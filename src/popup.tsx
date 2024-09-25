@@ -1,10 +1,7 @@
-import "~/styles/main.css"
+import "@/styles/main.css"
 import { useState, useCallback, useRef } from "react"
-import { Alert, AlertTitle, AlertDescription, Button, Input, Label } from "~ui"
+import { Alert, AlertTitle, AlertDescription, Button, Input, Label} from '@/components/ui'
 import * as geolib from 'geolib';
-
-// const regex = /^[+-]?(180(\.0+)?|1[0-7][0-9](\.\d+)?|[1-9]?[0-9](\.\d+)?)(\s*[\-,| ]\s*)[+-]?(180(\.0+)?|1[0-7][0-9](\.\d+)?|[1-9]?[0-9](\.\d+)?)\s*$/;
-
 
 function IndexPopup() {
   const [coordinate, setCoordinate] = useState("")

@@ -1,5 +1,8 @@
 {
   "exportall.config.folderListener": [
-    "/src/ui"
+    "/src/components/ui"
+  ],
+  "exportall.config.relExclusion": [
+    "/src"
   ]
 }
