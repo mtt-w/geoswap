@@ -18,10 +18,10 @@ export const Field = forwardRef<HTMLDivElement, FieldProps>(
             {label} {asterisk && <ChakraField.RequiredIndicator />}
           </ChakraField.Label>
         )}
-        {children}
         {helperText && (
-          <ChakraField.HelperText>{helperText}</ChakraField.HelperText>
+          <ChakraField.HelperText position='absolute' right={0}>{helperText}</ChakraField.HelperText>
         )}
+        {children}
         {errorText && (
           <ChakraField.ErrorText>{errorText}</ChakraField.ErrorText>
         )}

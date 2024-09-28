@@ -1,9 +1,9 @@
 {
-  "exportall.config.folderListener": [
-    "/src/components/ui"
-  ],
-  "exportall.config.relExclusion": [
-    "/src"
-  ],
-  "editor.formatOnSave": true
+  "exportall.config.folderListener": ["/src/components/ui"],
+  "exportall.config.relExclusion": ["/src"],
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.formatOnSave": true,
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  }
 }
