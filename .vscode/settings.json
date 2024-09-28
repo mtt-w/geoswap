@@ -4,5 +4,6 @@
   ],
   "exportall.config.relExclusion": [
     "/src"
-  ]
+  ],
+  "editor.formatOnSave": true
 }

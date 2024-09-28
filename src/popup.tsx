@@ -1,6 +1,6 @@
 import "@/styles/main.css"
 import { useState, useCallback, useRef } from "react"
-import { Alert, AlertTitle, AlertDescription, Button, Input, Label} from '@/components/ui'
+import { Alert, AlertTitle, AlertDescription, Button, Input, Label } from '@/components/ui'
 import * as geolib from 'geolib';
 
 function IndexPopup() {
@@ -12,10 +12,10 @@ function IndexPopup() {
 
   const validateCoordinates = useCallback((input: string) => {
     if (input?.trim() === "") {
-        return {
-            message: `The input is empty.`,
-            valid: false
-        };
+      return {
+        message: `The input is empty.`,
+        valid: false
+      };
     }
 
     const coordinateRegex = /^[+-]?(180(\.0+)?|1[0-7][0-9](\.\d+)?|[1-9]?[0-9](\.\d+)?)$/;
@@ -23,49 +23,49 @@ function IndexPopup() {
     const parts = input.split(/\s*[,| ]\s*/);
 
     if (parts.length < 2) {
-        return {
-            message: `The coordinates are missing a valid separator: <code>comma (,) pipe (|) spaces ( )</code>`,
-            valid: false
-        };
+      return {
+        message: `The coordinates are missing a valid separator: <code>comma (,) pipe (|) spaces ( )</code>`,
+        valid: false
+      };
     }
 
     const [firstCoordinate, secondCoordinate] = parts;
 
     // Validate both coordinates
     if (!coordinateRegex.test(firstCoordinate)) {
-        return {
-            message: `The first coordinate "${firstCoordinate}" is not a valid coordinate type.`,
-            valid: false
-        };
+      return {
+        message: `The first coordinate "${firstCoordinate}" is not a valid coordinate type.`,
+        valid: false
+      };
     }
 
     if (!coordinateRegex.test(secondCoordinate)) {
-        return {
-            message: `The second coordinate "${secondCoordinate}" is not a valid coordinate type.`,
-            valid: false
-        };
+      return {
+        message: `The second coordinate "${secondCoordinate}" is not a valid coordinate type.`,
+        valid: false
+      };
     }
 
     if (parts.length > 2) {
-        return {
-            message: `The elevation coordinates will be ignored`,
-            valid: true
-        };
+      return {
+        message: `The elevation coordinates will be ignored`,
+        valid: true
+      };
     }
 
     return {
-        message: `The input "${input}" is valid.`,
-        valid: true
+      message: `The input "${input}" is valid.`,
+      valid: true
     };
 
   }, []);
 
-  const validateCoordinatesWithValues = useCallback((input :string) => {
+  const validateCoordinatesWithValues = useCallback((input: string) => {
 
     if (input?.trim() === "") {
       return {
-          message: null,
-          valid: false
+        message: null,
+        valid: false
       };
     }
 
@@ -76,11 +76,11 @@ function IndexPopup() {
         return {
           message: `"${parts[0]}" is not a valid coordinate.`,
           valid: false
-      };
+        };
       }
       return {
-          message: `Only one coordinate was provided when two were expected.`,
-          valid: false
+        message: `Only one coordinate was provided when two were expected.`,
+        valid: false
       };
     }
 
@@ -109,16 +109,16 @@ function IndexPopup() {
 
     if (parts.length > 2) {
       return {
-          message: `Altitude coordinate will be ignored and removed.`,
-          valid: true
+        message: `Altitude coordinate will be ignored and removed.`,
+        valid: true
       };
-  }
+    }
 
     return {
-        message: `The input "${input}" is valid.`,
-        valid: true
+      message: `The input "${input}" is valid.`,
+      valid: true
     };
-    
+
   }, [])
 
 
@@ -131,12 +131,12 @@ function IndexPopup() {
   return (
     <div className="prose prose-slate p-5 min-w-[500]">
       <div className="grid w-full items-center gap-1.5">
-        <Label htmlFor="coordinatesInput" className="flex flex-row justify-between">Coordinates 
+        <Label htmlFor="coordinatesInput" className="flex flex-row justify-between">Coordinates
           <span className="text-xs text-slate-500">comma, pipe, or space separated</span></Label>
         <Input id="coordinatesInput" onChange={handleChange} value={coordinate} />
         {validation.valid == false && (
           <Alert>
-            <AlertTitle dangerouslySetInnerHTML={{ __html: validation.message}} />
+            <AlertTitle dangerouslySetInnerHTML={{ __html: validation.message }} />
             <AlertDescription>
               Latitude ranges between -90° and 90°. Longitude between -180° and 180°
             </AlertDescription>
