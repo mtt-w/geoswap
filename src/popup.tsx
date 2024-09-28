@@ -1,6 +1,6 @@
 import "@/styles/main.css"
 import { useState, useCallback, useRef } from "react"
-import { Alert, AlertTitle, AlertDescription, Button, Input, Label } from '@/components/ui'
+import { Alert, AlertTitle, AlertDescription, Button, Input, Label, Provider, ColorModeButton } from '@/components/ui'
 import * as geolib from 'geolib';
 
 function IndexPopup() {
@@ -129,22 +129,25 @@ function IndexPopup() {
   };
 
   return (
-    <div className="prose prose-slate p-5 min-w-[500]">
-      <div className="grid w-full items-center gap-1.5">
-        <Label htmlFor="coordinatesInput" className="flex flex-row justify-between">Coordinates
-          <span className="text-xs text-slate-500">comma, pipe, or space separated</span></Label>
-        <Input id="coordinatesInput" onChange={handleChange} value={coordinate} />
-        {validation.valid == false && (
-          <Alert>
-            <AlertTitle dangerouslySetInnerHTML={{ __html: validation.message }} />
-            <AlertDescription>
-              Latitude ranges between -90° and 90°. Longitude between -180° and 180°
-            </AlertDescription>
-          </Alert>
-        )}
-        {/* <Button className='w-full' disabled={!validation.valid}>Submit</Button> */}
+    <Provider>
+      <div className="prose prose-slate p-5 min-w-[500]">
+        <ColorModeButton />
+        <div className="grid w-full items-center gap-1.5">
+          <Label htmlFor="coordinatesInput" className="flex flex-row justify-between">Coordinates
+            <span className="text-xs text-slate-500">comma, pipe, or space separated</span></Label>
+          <Input id="coordinatesInput" onChange={handleChange} value={coordinate} />
+          {validation.valid == false && (
+            <Alert>
+              <AlertTitle dangerouslySetInnerHTML={{ __html: validation.message }} />
+              <AlertDescription>
+                Latitude ranges between -90° and 90°. Longitude between -180° and 180°
+              </AlertDescription>
+            </Alert>
+          )}
+          {/* <Button className='w-full' disabled={!validation.valid}>Submit</Button> */}
+        </div>
       </div>
-    </div>
+    </Provider>
   )
 }
 
