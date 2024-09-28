@@ -1,6 +1,6 @@
-import "@/styles/main.css"
 import { useState, useCallback, useRef } from "react"
-import { Alert, AlertTitle, AlertDescription, Button, Input, Label, Provider, ColorModeButton } from '@/components/ui'
+import { Box, Input, Text } from "@chakra-ui/react"
+import { Alert, Button, Field, Provider, ColorModeButton } from '@/components/ui'
 import * as geolib from 'geolib';
 
 function IndexPopup() {
@@ -130,23 +130,19 @@ function IndexPopup() {
 
   return (
     <Provider>
-      <div className="prose prose-slate p-5 min-w-[500]">
+      <Box minWidth={500} padding={5}>
         <ColorModeButton />
-        <div className="grid w-full items-center gap-1.5">
-          <Label htmlFor="coordinatesInput" className="flex flex-row justify-between">Coordinates
-            <span className="text-xs text-slate-500">comma, pipe, or space separated</span></Label>
+        <Field label="Coordinates" >
+          <Text textStyle="xs">comma, pipe, or space separated</Text>
           <Input id="coordinatesInput" onChange={handleChange} value={coordinate} />
-          {validation.valid == false && (
-            <Alert>
-              <AlertTitle dangerouslySetInnerHTML={{ __html: validation.message }} />
-              <AlertDescription>
-                Latitude ranges between -90° and 90°. Longitude between -180° and 180°
-              </AlertDescription>
-            </Alert>
-          )}
-          {/* <Button className='w-full' disabled={!validation.valid}>Submit</Button> */}
-        </div>
-      </div>
+        </Field>
+        {validation.valid == false && (
+          <Alert title={validation.message}>
+            Latitude ranges between -90° and 90°. Longitude between -180° and 180°
+          </Alert>
+        )}
+        {/* <Button className='w-full' disabled={!validation.valid}>Submit</Button> */}
+      </Box>
     </Provider>
   )
 }

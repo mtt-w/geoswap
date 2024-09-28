@@ -1,6 +1,5 @@
 export * from "./alert"
 export * from "./button"
 export * from "./color-mode"
-export * from "./input"
-export * from "./label"
+export * from "./field"
 export * from "./provider"
