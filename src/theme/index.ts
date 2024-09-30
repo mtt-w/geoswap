@@ -1,6 +1,13 @@
 import { createSystem, defaultConfig } from '@chakra-ui/react'
 
 export const system = createSystem(defaultConfig, {
+  globalCss: {
+    body: {
+      minHeight: 'unset',
+      minWidth: 500,
+      backgroundColor: 'bg.subtle'
+    }
+  },
   theme: {
     tokens: {
       colors: {
