@@ -4,7 +4,7 @@ export const system = createSystem(defaultConfig, {
   globalCss: {
     body: {
       minHeight: 'unset',
-      minWidth: 500,
+      minWidth: 650,
       backgroundColor: 'bg.subtle'
     }
   },

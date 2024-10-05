@@ -2,10 +2,10 @@ import {
   AbsoluteCenter,
   Button as ChakraButton,
   Span,
-  Spinner,
-} from "@chakra-ui/react"
-import type { ButtonProps as ChakraButtonProps } from "@chakra-ui/react"
-import { forwardRef } from "react"
+  Spinner
+} from '@chakra-ui/react'
+import type { ButtonProps as ChakraButtonProps } from '@chakra-ui/react'
+import { forwardRef } from 'react'
 
 interface ButtonLoadingProps {
   loading?: boolean
@@ -29,11 +29,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           : children}
       </ChakraButton>
     )
-  },
+  }
 )
 
 const ButtonSpinner = () => (
-  <AbsoluteCenter display="inline-flex">
-    <Spinner boxSize="1em" color="currentColor" />
+  <AbsoluteCenter display='inline-flex'>
+    <Spinner boxSize='1em' color='currentColor' />
   </AbsoluteCenter>
 )

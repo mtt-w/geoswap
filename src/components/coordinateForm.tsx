@@ -6,8 +6,10 @@ import {
 import { Box, Input, Kbd, Text } from '@chakra-ui/react'
 import React, { useState } from 'react'
 import { Controller, useForm, type SubmitHandler } from 'react-hook-form'
+import { useNavigate } from 'react-router-dom'
 
 const CoordinateForm = () => {
+  const navigation = useNavigate()
   const [coordinateInput, setCoordinateInput] = useState('')
   const [validation, setValidation] = useState<ValidationResult>({
     isValid: true,
@@ -18,7 +20,6 @@ const CoordinateForm = () => {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value
     setCoordinateInput(value)
-    // isValidCoordinates(value)
     setValidation(validateCoordinates(value))
   }
 
@@ -52,6 +53,11 @@ const CoordinateForm = () => {
           position={'absolute'}
           right={3}
           bottom={2}
+          onClick={() =>
+            navigation('/results', {
+              state: { coordinates: validation.coordinates }
+            })
+          }
         >
           Submit
         </Button>
