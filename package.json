@@ -5,7 +5,7 @@
   "description": "Instantly Validate and Visualize Coordinates, No Matter the Order",
   "author": "Matt Williams <mpwilliams89@gmail.com>",
   "scripts": {
-    "dev": "plasmo dev",
+    "dev": "plasmo dev --target=brave-mv3",
     "debug": "plasmo dev --verbose",
     "build": "plasmo build",
     "hoist": "plasmo build --hoist",

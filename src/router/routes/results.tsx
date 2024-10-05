@@ -6,7 +6,6 @@ import { useLocation } from 'react-router-dom'
 
 export const Results = () => {
   const { state } = useLocation()
-  console.log(state)
   const latLng = state.coordinates[0]
   const lngLat = state.coordinates[1]
   // const transformRequest = (url) => {
@@ -34,8 +33,8 @@ export const Results = () => {
                   zoom: 2
                 }}
                 style={{ width: '100%', height: '235px' }}
-                mapStyle={`https://api.maptiler.com/maps/openstreetmap/style.json?key=${process.env.PLASMO_PUBLIC_MAPTILER_KEY}`}
-                // mapStyle='https://basemaps.cartocdn.com/gl/positron-gl-style/style.json'
+                // mapStyle={`https://api.maptiler.com/maps/openstreetmap/style.json?key=${process.env.PLASMO_PUBLIC_MAPTILER_KEY}`}
+                mapStyle='https://basemaps.cartocdn.com/gl/positron-gl-style/style.json'
                 // transformRequest={transformRequest}
               >
                 <Marker
