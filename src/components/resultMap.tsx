@@ -36,6 +36,8 @@ const MarkerIndicator = React.memo(({ position }: { position: Position }) => {
       height='var(--height)'
       textAlign='center'
       zIndex={5}
+      pointerEvents={'none'}
+      userSelect={'none'}
     >
       Marker is offscreen
     </Box>

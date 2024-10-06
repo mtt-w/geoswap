@@ -1,16 +1,17 @@
 import { Navbar } from '@/components'
-import { ColorModeButton } from '@/components/ui'
 import { Box, Flex } from '@chakra-ui/react'
 import React from 'react'
 import { Outlet } from 'react-router-dom'
 
-const AppWrapper = () => {
+const AppWrapper = React.memo(() => {
   return (
-    <Flex padding={5} flexDirection={'column'} gap={4} minHeight={500}>
+    <Flex flexDirection={'column'} gap={4} minHeight={500}>
       <Navbar />
-      <Outlet />
+      <Flex paddingInline={5} flex={1} flexDirection={'column'}>
+        <Outlet />
+      </Flex>
     </Flex>
   )
-}
+})
 
 export { AppWrapper }

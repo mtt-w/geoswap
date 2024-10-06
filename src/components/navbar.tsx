@@ -9,25 +9,34 @@ import {
   useColorMode
 } from '@/components/ui'
 import { Flex, Group, IconButton, Image } from '@chakra-ui/react'
-import React from 'react'
+import React, { useMemo } from 'react'
 import { LuChevronDown, LuHome } from 'react-icons/lu'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Logo from 'react:@/assets/geoswap-logo.svg'
 import LogoMark from 'react:@/assets/geoswap-mark.svg'
 
-const Navbar = () => {
+const Navbar = React.memo(() => {
   const { toggleColorMode } = useColorMode()
   const navigation = useNavigate()
   let { pathname } = useLocation()
   const isHomePath = pathname === '/'
 
-  const AppMenu = React.memo(() => {
+  const AppMenu = useMemo(() => {
     return (
       <MenuRoot positioning={{ placement: 'bottom-end' }}>
         <MenuTrigger asChild>
-          <Flex marginTop={!isHomePath && -1}>
-            {isHomePath ? <Logo width={200} /> : <LogoMark width={45} />}
-            <IconButton variant='ghost' size='sm' aria-label='Open Menu'>
+          <Flex
+            marginTop={!isHomePath && -1}
+            cursor={'pointer'}
+            marginY={'auto'}
+          >
+            {isHomePath ? <Logo width={180} /> : <LogoMark width={45} />}
+            <IconButton
+              variant='ghost'
+              size='sm'
+              aria-label='Open Menu'
+              cursor={'inherit'}
+            >
               <LuChevronDown />
             </IconButton>
           </Flex>
@@ -65,7 +74,7 @@ const Navbar = () => {
         </MenuContent>
       </MenuRoot>
     )
-  })
+  }, [isHomePath, navigation, toggleColorMode])
 
   return (
     <Flex
@@ -74,12 +83,16 @@ const Navbar = () => {
       minHeight={'40px'}
       position={'relative'}
       zIndex={10}
+      borderBottom={'1px solid'}
+      borderColor={'bg.emphasized'}
+      paddingInline={5}
+      paddingBlock={2}
     >
-      <AppMenu />
+      {AppMenu}
       {!isHomePath && <CoordinateForm inline />}
     </Flex>
   )
-}
+})
 
 Navbar.displayName = 'Navbar'
 

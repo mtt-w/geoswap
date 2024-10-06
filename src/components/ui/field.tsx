@@ -1,7 +1,7 @@
-import { Field as ChakraField } from "@chakra-ui/react"
-import { forwardRef } from "react"
+import { Field as ChakraField } from '@chakra-ui/react'
+import { forwardRef } from 'react'
 
-export interface FieldProps extends Omit<ChakraField.RootProps, "label"> {
+export interface FieldProps extends Omit<ChakraField.RootProps, 'label'> {
   label?: React.ReactNode
   helperText?: React.ReactNode
   errorText?: React.ReactNode
@@ -19,7 +19,9 @@ export const Field = forwardRef<HTMLDivElement, FieldProps>(
           </ChakraField.Label>
         )}
         {helperText && (
-          <ChakraField.HelperText position='absolute' right={0}>{helperText}</ChakraField.HelperText>
+          <ChakraField.HelperText position='absolute' right={0} color='fg'>
+            {helperText}
+          </ChakraField.HelperText>
         )}
         {children}
         {errorText && (
@@ -27,5 +29,5 @@ export const Field = forwardRef<HTMLDivElement, FieldProps>(
         )}
       </ChakraField.Root>
     )
-  },
+  }
 )

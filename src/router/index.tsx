@@ -1,4 +1,4 @@
-import { AppWrapper } from '@/router/layouts/AppWrapper'
+import { AppWrapper } from '@/router/layouts'
 import { About, Home, Results, Settings } from '@/router/routes'
 import { Route, Routes } from 'react-router-dom'
 

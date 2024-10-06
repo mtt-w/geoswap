@@ -2,17 +2,18 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 
 import { ResultMap } from '@/components'
 import { Box, Flex, Text, VStack } from '@chakra-ui/react'
+import { useMemo } from 'react'
 import { useLocation } from 'react-router-dom'
 
 export const Results = () => {
   const { state } = useLocation()
 
-  const latLng = state.coordinates[0]
-  const lngLat = state.coordinates[1]
+  // Memoize coordinate values
+  const latLng = useMemo(() => state.coordinates[0], [state.coordinates])
+  const lngLat = useMemo(() => state.coordinates[1], [state.coordinates])
 
   return (
     <>
-      <Text textStyle={'2xl'}>Results page</Text>
       {state.coordinates.length > 0 && (
         <Flex gap={4}>
           {latLng && (

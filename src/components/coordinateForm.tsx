@@ -3,8 +3,8 @@ import {
   validateCoordinates,
   type ValidationResult
 } from '@/utils/validateCoordinates'
-import { Box, Group, IconButton, Input, Kbd, Text } from '@chakra-ui/react'
-import React from 'react'
+import { Box, Group, Input, Kbd, Text } from '@chakra-ui/react'
+import React, { useMemo } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { LuUndo2 } from 'react-icons/lu'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -91,7 +91,7 @@ const FormAlertInline = React.memo(
 const CoordinateForm: React.FC<CoordinateFormTypes> = React.memo(
   ({ inline }) => {
     const navigation = useNavigate()
-    const { pathname, state } = useLocation()
+    const { state } = useLocation()
 
     const {
       control,
@@ -119,14 +119,47 @@ const CoordinateForm: React.FC<CoordinateFormTypes> = React.memo(
       })
     }
 
+    const FormActions = useMemo(() => {
+      return (
+        <Group
+          position={'absolute'}
+          right={inline ? 2 : 3}
+          bottom={inline ? 1 : 2}
+          gap={1}
+        >
+          {isDirty && inline && (
+            <Button
+              colorPalette={'blue'}
+              aria-label='Reset'
+              variant='ghost'
+              size={'xs'}
+              onClick={() => reset()}
+            >
+              <LuUndo2 />
+            </Button>
+          )}
+          <Button
+            colorPalette={'blue'}
+            size={'xs'}
+            disabled={!isValid}
+            hidden={coordinateInput.length === 0}
+            type='submit'
+          >
+            Submit
+          </Button>
+        </Group>
+      )
+    }, [coordinateInput, isValid])
+
     return (
       <Box
         position={'relative'}
         background={!isValid && inline && 'orange.100'}
         borderTopRadius={'md'}
+        width={'100%'}
         maxWidth={500}
-        margin={pathname === '/' && 'auto'}
-        top={pathname === '/' && -4}
+        top={!inline && -4}
+        margin={inline ? 'unset' : 'auto'}
       >
         <Box
           position={'relative'}
@@ -149,37 +182,18 @@ const CoordinateForm: React.FC<CoordinateFormTypes> = React.memo(
               }}
               render={({ field }) => (
                 <Input
-                  className='light'
                   {...field}
                   borderBottomRadius={!inline && 0}
                   color={'fg'}
                   border={'none'}
                   paddingRight={20}
+                  size={inline ? 'sm' : 'md'}
+                  className='light'
                 />
               )}
             />
           </Field>
-          <Group position={'absolute'} right={3} bottom={2} gap={1}>
-            {isDirty && pathname !== '/' && (
-              <IconButton
-                aria-label='Reset'
-                variant='ghost'
-                size={'xs'}
-                onClick={() => reset()}
-              >
-                <LuUndo2 />
-              </IconButton>
-            )}
-            <Button
-              colorPalette={'blue'}
-              size={'xs'}
-              disabled={!isValid}
-              hidden={coordinateInput.length === 0}
-              type='submit'
-            >
-              Submit
-            </Button>
-          </Group>
+          {FormActions}
         </Box>
         {inline ? (
           <FormAlertInline validation={{ ...validation, isValid }} />
