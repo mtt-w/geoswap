@@ -5,14 +5,15 @@
   "description": "Instantly Validate and Visualize Coordinates, No Matter the Order",
   "author": "Matt Williams <mpwilliams89@gmail.com>",
   "scripts": {
-    "dev": "plasmo dev --target=brave-mv3",
+    "dev": "plasmo dev",
+    "dev:brave": "plasmo dev --target=brave-mv3",
     "debug": "plasmo dev --verbose",
     "build": "plasmo build",
     "hoist": "plasmo build --hoist",
     "package": "plasmo package"
   },
   "dependencies": {
-    "@chakra-ui/react": "^3.0.0-next.26",
+    "@chakra-ui/react": "^3.0.0-next.28",
     "@emotion/react": "^11.13.3",
     "@radix-ui/react-label": "^2.1.0",
     "@radix-ui/react-slot": "^1.1.0",

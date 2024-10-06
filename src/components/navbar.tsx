@@ -27,7 +27,7 @@ const Navbar = () => {
         <MenuTrigger asChild>
           <Flex marginTop={!isHomePath && -1}>
             {isHomePath ? <Logo width={200} /> : <LogoMark width={45} />}
-            <IconButton variant='ghost' size='sm'>
+            <IconButton variant='ghost' size='sm' aria-label='Open Menu'>
               <LuChevronDown />
             </IconButton>
           </Flex>

@@ -1,4 +1,4 @@
-type CoordinatePair = {
+export type Coordinates = {
   latitude: number
   longitude: number
 }
@@ -6,7 +6,7 @@ type CoordinatePair = {
 export type ValidationResult = {
   isValid: boolean
   message: string
-  coordinates: CoordinatePair[]
+  coordinates: Coordinates[]
   elevation?: string | null
 }
 
@@ -66,13 +66,13 @@ export const validateCoordinates = (input: string): ValidationResult => {
   }
 
   // 7. Create possible coordinate pairs (lat,lng) and (lng,lat)
-  const possibleCoords: CoordinatePair[] = [
+  const possibleCoords: Coordinates[] = [
     { latitude: coord1, longitude: coord2 },
     { latitude: coord2, longitude: coord1 }
   ]
 
   // 8. Validate each possible coordinate pair
-  const validCoordinates: CoordinatePair[] = []
+  const validCoordinates: Coordinates[] = []
 
   for (const coords of possibleCoords) {
     const { latitude, longitude } = coords

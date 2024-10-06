@@ -3,9 +3,10 @@ import {
   validateCoordinates,
   type ValidationResult
 } from '@/utils/validateCoordinates'
-import { Box, Input, Kbd, Text } from '@chakra-ui/react'
-import React, { useState } from 'react'
-import { Controller, useForm, type SubmitHandler } from 'react-hook-form'
+import { Box, Group, IconButton, Input, Kbd, Text } from '@chakra-ui/react'
+import React from 'react'
+import { Controller, useForm } from 'react-hook-form'
+import { LuUndo2 } from 'react-icons/lu'
 import { useLocation, useNavigate } from 'react-router-dom'
 
 type CoordinateFormTypes = {
@@ -33,7 +34,8 @@ const FormAlert = React.memo(
         color={validation.isValid ? 'fg' : 'orange.900'}
         background={validation.isValid ? 'bg.emphasized/50' : 'orange.100'}
         width={'100%'}
-        boxShadow={'0 4px 4px rgba(0, 0, 0, 0.05)'}
+        border='1px solid'
+        borderColor='bg.emphasized'
       >
         {!validation.isValid && (
           <Text fontWeight={'600'} textStyle={'sm'}>
@@ -56,21 +58,21 @@ const FormAlert = React.memo(
 const FormAlertInline = React.memo(
   ({ validation }: { validation: ValidationResult }) => {
     return (
-      <Box
-        borderBottomRadius={'md'}
-        display={'flex'}
-        flexDirection={'column'}
-        textStyle={'xs'}
-        paddingInline={3}
-        paddingBlock={2}
-        color={validation.isValid ? 'fg' : 'orange.900'}
-        background={validation.isValid ? 'bg.emphasized/50' : 'orange.100'}
-        position={'absolute'}
-        top={'100%'}
-        width={'100%'}
-        boxShadow={'0 4px 4px rgba(0, 0, 0, 0.05)'}
-      >
-        {!validation.isValid && (
+      !validation.isValid && (
+        <Box
+          borderBottomRadius={'md'}
+          display={'flex'}
+          flexDirection={'column'}
+          textStyle={'xs'}
+          paddingInline={3}
+          paddingBlock={2}
+          color={validation.isValid ? 'fg' : 'orange.900'}
+          background={validation.isValid ? 'bg.emphasized/50' : 'orange.100'}
+          position={'absolute'}
+          top={'100%'}
+          width={'100%'}
+          boxShadow={'0 4px 4px rgba(0, 0, 0, 0.05)'}
+        >
           <>
             <Text fontWeight={'600'} textStyle={'sm'}>
               {validation.message}
@@ -80,8 +82,8 @@ const FormAlertInline = React.memo(
               180°
             </Text>
           </>
-        )}
-      </Box>
+        </Box>
+      )
     )
   }
 )
@@ -89,50 +91,47 @@ const FormAlertInline = React.memo(
 const CoordinateForm: React.FC<CoordinateFormTypes> = React.memo(
   ({ inline }) => {
     const navigation = useNavigate()
-    const { state } = useLocation()
+    const { pathname, state } = useLocation()
 
-    const [coordinateInput, setCoordinateInput] = useState(
-      state?.submittedValue || ''
-    )
-    const [validation, setValidation] = useState<ValidationResult>({
-      isValid: true,
-      message: '',
-      coordinates: []
+    const {
+      control,
+      handleSubmit,
+      watch,
+      reset,
+      formState: { isDirty }
+    } = useForm({
+      defaultValues: {
+        coordinateInput: state?.submittedValue || ''
+      }
     })
 
-    const handleChange = React.useCallback(
-      (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value
-        setCoordinateInput(value)
-        setValidation(validateCoordinates(value))
-      },
-      [setCoordinateInput, setValidation]
-    )
+    const coordinateInput = watch('coordinateInput')
+    const validation = validateCoordinates(coordinateInput)
 
-    const handleSubmit = React.useCallback(
-      (event: React.FormEvent) => {
-        event.preventDefault()
+    const isValid = !isDirty || validation.isValid
 
-        navigation('/results', {
-          state: {
-            submittedValue: coordinateInput,
-            coordinates: validation.coordinates
-          }
-        })
-      },
-      [navigation, coordinateInput, validation.coordinates]
-    )
+    const onSubmit = (data: { coordinateInput: string }) => {
+      navigation('/results', {
+        state: {
+          submittedValue: data.coordinateInput,
+          coordinates: validation.coordinates
+        }
+      })
+    }
 
     return (
       <Box
         position={'relative'}
-        background={!validation.isValid && inline && 'orange.100'}
+        background={!isValid && inline && 'orange.100'}
         borderTopRadius={'md'}
+        maxWidth={500}
+        margin={pathname === '/' && 'auto'}
+        top={pathname === '/' && -4}
       >
         <Box
           position={'relative'}
           as='form'
-          onSubmit={handleSubmit}
+          onSubmit={handleSubmit(onSubmit)}
           minWidth={'350px'}
           zIndex={1}
         >
@@ -141,33 +140,51 @@ const CoordinateForm: React.FC<CoordinateFormTypes> = React.memo(
             helperText={!inline && <HelperText />}
             gap={1}
           >
-            <Input
-              className='light'
-              onChange={handleChange}
-              value={coordinateInput}
-              borderBottomRadius={!inline && 0}
-              color={'fg'}
-              border={'none'}
-              paddingRight={20}
+            <Controller
+              name='coordinateInput'
+              control={control}
+              rules={{
+                validate: (value) =>
+                  validateCoordinates(value).isValid || 'Invalid coordinates'
+              }}
+              render={({ field }) => (
+                <Input
+                  className='light'
+                  {...field}
+                  borderBottomRadius={!inline && 0}
+                  color={'fg'}
+                  border={'none'}
+                  paddingRight={20}
+                />
+              )}
             />
           </Field>
-          <Button
-            colorPalette={'blue'}
-            size={'xs'}
-            disabled={!validation.isValid}
-            hidden={coordinateInput.length === 0}
-            position={'absolute'}
-            right={3}
-            bottom={2}
-            type='submit'
-          >
-            Submit
-          </Button>
+          <Group position={'absolute'} right={3} bottom={2} gap={1}>
+            {isDirty && pathname !== '/' && (
+              <IconButton
+                aria-label='Reset'
+                variant='ghost'
+                size={'xs'}
+                onClick={() => reset()}
+              >
+                <LuUndo2 />
+              </IconButton>
+            )}
+            <Button
+              colorPalette={'blue'}
+              size={'xs'}
+              disabled={!isValid}
+              hidden={coordinateInput.length === 0}
+              type='submit'
+            >
+              Submit
+            </Button>
+          </Group>
         </Box>
         {inline ? (
-          <FormAlertInline validation={validation} />
+          <FormAlertInline validation={{ ...validation, isValid }} />
         ) : (
-          <FormAlert validation={validation} />
+          <FormAlert validation={{ ...validation, isValid }} />
         )}
       </Box>
     )
