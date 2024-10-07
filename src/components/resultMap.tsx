@@ -51,6 +51,7 @@ const ResultMap = React.memo(
       longitude: coordinates.longitude
     }
     const mapRef = useRef<MapRef>(null)
+    const markerRef = useRef<maplibregl.Marker>(null)
     const [viewState, setViewState] = useState<ViewState>({
       ...coordinates,
       zoom: 2,
@@ -59,19 +60,7 @@ const ResultMap = React.memo(
       padding: { top: 0, bottom: 0, left: 0, right: 0 }
     })
     const [indicatorPosition, setIndicatorPosition] = useState<Position>(null)
-    const [mapSize, setMapSize] = useState<Position>(null)
     const [showIndicator, setShowIndicator] = useState(false)
-
-    const updateShowPosition = useCallback(() => {
-      if (indicatorPosition && mapSize) {
-        const isOffScreen =
-          indicatorPosition.x <= 0 ||
-          indicatorPosition.x >= mapSize.x ||
-          indicatorPosition.y <= 0 ||
-          indicatorPosition.y >= mapSize.y
-        setShowIndicator(isOffScreen)
-      }
-    }, [indicatorPosition, mapSize])
 
     const handleMapMove = React.useCallback(
       (e: ViewStateChangeEvent) => {
@@ -81,24 +70,25 @@ const ResultMap = React.memo(
       [setViewState, adjustedCoordinates]
     )
 
-    const handleMapLoad = React.useCallback(
-      (e: MapEvent) => {
-        const container = e.target.getContainer()
-        setMapSize({ x: container.offsetWidth, y: container.offsetHeight })
-      },
-      [setMapSize]
-    )
-
     const handleMapRender = React.useCallback(
-      (e: MapEvent) => {
-        const markerPosition = e.target.project([
-          adjustedCoordinates.longitude,
-          adjustedCoordinates.latitude
-        ])
-        setIndicatorPosition(markerPosition)
-        updateShowPosition()
+      ({ target }: MapEvent) => {
+        const marker = markerRef?.current
+        const markerCoords = marker?.getLngLat()
+        const inBounds = target
+          .getBounds()
+          .contains([markerCoords.lng, markerCoords.lat])
+        if (inBounds) {
+          setShowIndicator(false)
+        } else {
+          const markerPosition = target.project([
+            markerCoords.lng,
+            markerCoords.lat
+          ])
+          setIndicatorPosition(markerPosition)
+          setShowIndicator(true)
+        }
       },
-      [setMapSize, updateShowPosition, adjustedCoordinates]
+      [setShowIndicator, setIndicatorPosition, markerRef]
     )
 
     // Watch for user change to coordinates and recenter
@@ -113,7 +103,7 @@ const ResultMap = React.memo(
           padding: { top: 0, bottom: 0, left: 0, right: 0 }
         })
       }
-    }, [coordinates, setIndicatorPosition, setMapSize])
+    }, [coordinates])
 
     return (
       <Flex flex={1} position='relative'>
@@ -122,17 +112,13 @@ const ResultMap = React.memo(
           ref={mapRef}
           style={{ width: '100%', height: '235px', borderRadius: '10px' }}
           mapStyle='https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json'
-          onMove={handleMapMove}
-          onLoad={handleMapLoad}
           onRender={handleMapRender}
+          onMove={handleMapMove}
           attributionControl={false}
         >
-          <AttributionControl
-            compact={true}
-            //@ts-ignore
-            className='d'
-          />
+          <AttributionControl compact={true} />
           <Marker
+            ref={markerRef}
             longitude={adjustedCoordinates.longitude}
             latitude={adjustedCoordinates.latitude}
             color='var(--chakra-colors-blue-500)'
