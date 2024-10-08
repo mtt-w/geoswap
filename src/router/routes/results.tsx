@@ -3,8 +3,8 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import { ClipboardCard, ResultMap } from '@/components'
 import { Alert } from '@/components/ui'
 import type { Coordinates, CoordinatesPair } from '@/utils/validateCoordinates'
-import { Badge, Flex, Separator, Text } from '@chakra-ui/react'
-import { useCallback, useMemo } from 'react'
+import { Badge, Box, Flex, Separator, Text } from '@chakra-ui/react'
+import React, { useCallback, useMemo } from 'react'
 import { useLocation } from 'react-router-dom'
 
 type ResultColumnProps = {
@@ -14,7 +14,7 @@ type ResultColumnProps = {
 
 export const Results = () => {
   const { state } = useLocation()
-  const stateSubmitted = state.submittedValue as string
+  const stateSubmitted = state.submittedTrimValue as string
   const stateCoords = state.coordinates as CoordinatesPair
 
   const lngLat = useMemo(() => stateCoords.lngLat, [stateCoords])
@@ -94,22 +94,24 @@ export const Results = () => {
           <Flex flex={1} direction={'column'} gap={2}>
             {lngLat ? (
               <>
-                <Flex gap={2}>
-                  <Text textStyle={'lg'} fontWeight={'bold'} color={'blue.500'}>
+                <Box>
+                  <Text textStyle={'sm'} fontWeight={'bold'} color={'blue.500'}>
                     {stateSubmitted}
                   </Text>
-                  <Text textStyle={'lg'} fontWeight={'bold'}>
-                    as Longitude, Latitude
-                  </Text>
-                  <Badge
-                    colorPalette={'blue'}
-                    textStyle={'lg'}
-                    paddingBlock={0}
-                    marginLeft={'auto'}
-                  >
-                    Y, X
-                  </Badge>
-                </Flex>
+                  <Flex marginTop={'-5px'}>
+                    <Text textStyle={'lg'} fontWeight={'bold'}>
+                      as Longitude, Latitude
+                    </Text>
+                    <Badge
+                      colorPalette={'blue'}
+                      textStyle={'md'}
+                      paddingBlock={0}
+                      marginLeft={'auto'}
+                    >
+                      Y, X
+                    </Badge>
+                  </Flex>
+                </Box>
                 <ResultColumn coordinates={lngLat} color='blue' />
               </>
             ) : (
@@ -124,22 +126,24 @@ export const Results = () => {
           <Flex flex={1} direction={'column'} gap={2}>
             {latLng ? (
               <>
-                <Flex gap={2}>
-                  <Text textStyle={'lg'} fontWeight={'bold'} color={'lime.500'}>
+                <Box>
+                  <Text textStyle={'sm'} fontWeight={'bold'} color={'lime.500'}>
                     {stateSubmitted}
                   </Text>
-                  <Text textStyle={'lg'} fontWeight={'bold'}>
-                    as Latitude, Longitude
-                  </Text>
-                  <Badge
-                    colorPalette={'lime'}
-                    textStyle={'lg'}
-                    paddingBlock={0}
-                    marginLeft={'auto'}
-                  >
-                    X, Y
-                  </Badge>
-                </Flex>
+                  <Flex marginTop={'-3px'}>
+                    <Text textStyle={'lg'} fontWeight={'bold'}>
+                      as Latitude, Longitude
+                    </Text>
+                    <Badge
+                      colorPalette={'lime'}
+                      textStyle={'md'}
+                      paddingBlock={0}
+                      marginLeft={'auto'}
+                    >
+                      X, Y
+                    </Badge>
+                  </Flex>
+                </Box>
                 <ResultColumn coordinates={latLng} color='lime' />
               </>
             ) : (

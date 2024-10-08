@@ -102,7 +102,7 @@ const CoordinateForm: React.FC<CoordinateFormTypes> = React.memo(
       formState: { isDirty }
     } = useForm({
       defaultValues: {
-        coordinateInput: state?.submittedValue || ''
+        coordinateInput: state?.submittedRawValue || ''
       }
     })
 
@@ -114,7 +114,8 @@ const CoordinateForm: React.FC<CoordinateFormTypes> = React.memo(
     const onSubmit = (data: { coordinateInput: string }) => {
       navigation('/results', {
         state: {
-          submittedValue: data.coordinateInput,
+          submittedRawValue: data.coordinateInput,
+          submittedTrimValue: validation.submittedTrim,
           coordinates: validation.coordinates
         }
       })
