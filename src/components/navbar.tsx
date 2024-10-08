@@ -81,10 +81,13 @@ const Navbar = React.memo(() => {
       alignItems={'center'}
       justifyContent={'space-between'}
       minHeight={'40px'}
-      position={'relative'}
+      position={'sticky'}
+      top={0}
       zIndex={10}
-      borderBottom={'1px solid'}
+      borderBottom={'2px solid'}
       borderColor={'bg.emphasized'}
+      background={'bg/70'}
+      backdropFilter={'blur(5px)'}
       paddingInline={5}
       paddingBlock={2}
     >

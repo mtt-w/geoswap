@@ -15,37 +15,46 @@ type Position = {
   y: number
 } | null
 
-const MarkerIndicator = React.memo(({ position }: { position: Position }) => {
-  if (!position) return null
-  return (
-    <Box
-      position='absolute'
-      css={{
-        '--height': '26px',
-        '--offscreen-top': `clamp(5px, ${position.y}px, calc(100% - var(--height) - 5px))`,
-        '--offscreen-left': `clamp(65px, ${position.x}px, calc(100% - 65px))`
-      }}
-      top='var(--offscreen-top)'
-      left='var(--offscreen-left)'
-      transform='translateX(-50%)'
-      backgroundColor='blue.500'
-      color='white'
-      padding={1}
-      borderRadius='sm'
-      width='120px'
-      height='var(--height)'
-      textAlign='center'
-      zIndex={5}
-      pointerEvents={'none'}
-      userSelect={'none'}
-    >
-      Marker is offscreen
-    </Box>
-  )
-})
+const MarkerIndicator = React.memo(
+  ({ position, color = 'blue' }: { position: Position; color: string }) => {
+    if (!position) return null
+    return (
+      <Box
+        position={'absolute'}
+        css={{
+          '--height': '26px',
+          '--offscreen-top': `clamp(5px, ${position.y}px, calc(100% - var(--height) - 5px))`,
+          '--offscreen-left': `clamp(65px, ${position.x}px, calc(100% - 65px))`
+        }}
+        top={'var(--offscreen-top)'}
+        left={'var(--offscreen-left)'}
+        transform={'translateX(-50%)'}
+        backgroundColor={`${color}.700`}
+        color={'white'}
+        padding={1}
+        borderRadius={'sm'}
+        width={'120px'}
+        height={'var(--height)'}
+        textAlign={'center'}
+        zIndex={5}
+        pointerEvents={'none'}
+        userSelect={'none'}
+        willChange={'top, left'}
+      >
+        Marker is offscreen
+      </Box>
+    )
+  }
+)
 
 const ResultMap = React.memo(
-  ({ coordinates }: { coordinates: Coordinates }) => {
+  ({
+    coordinates,
+    markerColor
+  }: {
+    coordinates: Coordinates
+    markerColor: string
+  }) => {
     const adjustedCoordinates = {
       latitude: coordinates.latitude === -90 ? -89.99 : coordinates.latitude,
       longitude: coordinates.longitude
@@ -115,17 +124,18 @@ const ResultMap = React.memo(
           onRender={handleMapRender}
           onMove={handleMapMove}
           attributionControl={false}
+          pitch={0}
         >
           <AttributionControl compact={true} />
           <Marker
             ref={markerRef}
             longitude={adjustedCoordinates.longitude}
             latitude={adjustedCoordinates.latitude}
-            color='var(--chakra-colors-blue-500)'
+            color={`var(--chakra-colors-${markerColor}-500)`}
           />
         </Map>
         {showIndicator && indicatorPosition && (
-          <MarkerIndicator position={indicatorPosition} />
+          <MarkerIndicator color={markerColor} position={indicatorPosition} />
         )}
       </Flex>
     )

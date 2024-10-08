@@ -183,9 +183,10 @@ const CoordinateForm: React.FC<CoordinateFormTypes> = React.memo(
               render={({ field }) => (
                 <Input
                   {...field}
+                  placeholder={inline && 'Coordinates'}
                   borderBottomRadius={!inline && 0}
                   color={'fg'}
-                  border={'none'}
+                  borderBottom={!inline && 'none'}
                   paddingRight={20}
                   size={inline ? 'sm' : 'md'}
                   className='light'

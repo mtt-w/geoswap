@@ -3,17 +3,22 @@ export type Coordinates = {
   longitude: number
 }
 
+export type CoordinatesPair = {
+  latLng?: Coordinates
+  lngLat?: Coordinates
+}
+
 export type ValidationResult = {
   isValid: boolean
   message: string
-  coordinates: Coordinates[]
+  coordinates: CoordinatesPair
   elevation?: string | null
 }
 
 export const validateCoordinates = (input: string): ValidationResult => {
   // 1. Check if input is empty
   if (!input.trim()) {
-    return { isValid: false, message: 'Input is empty', coordinates: [] }
+    return { isValid: false, message: 'Input is empty', coordinates: {} }
   }
 
   // 2. Split input into parts
@@ -27,7 +32,7 @@ export const validateCoordinates = (input: string): ValidationResult => {
     return {
       isValid: false,
       message: 'Please provide two coordinate values.',
-      coordinates: []
+      coordinates: {}
     }
   }
 
@@ -38,7 +43,7 @@ export const validateCoordinates = (input: string): ValidationResult => {
     return {
       isValid: false,
       message: 'Too many coordinates values provided.',
-      coordinates: []
+      coordinates: {}
     }
   }
 
@@ -61,36 +66,38 @@ export const validateCoordinates = (input: string): ValidationResult => {
     return {
       isValid: false,
       message,
-      coordinates: []
+      coordinates: {}
     }
   }
 
   // 7. Create possible coordinate pairs (lat,lng) and (lng,lat)
-  const possibleCoords: Coordinates[] = [
-    { latitude: coord1, longitude: coord2 },
-    { latitude: coord2, longitude: coord1 }
-  ]
+  const possibleCoords: CoordinatesPair = {
+    latLng: { latitude: coord1, longitude: coord2 },
+    lngLat: { latitude: coord2, longitude: coord1 }
+  }
 
   // 8. Validate each possible coordinate pair
-  const validCoordinates: Coordinates[] = []
+  const validCoordinates: { [key: string]: Coordinates } = {}
 
-  for (const coords of possibleCoords) {
-    const { latitude, longitude } = coords
+  for (const key in possibleCoords) {
+    if (possibleCoords.hasOwnProperty(key)) {
+      const { latitude, longitude } = possibleCoords[key]
 
-    const isValidLatitude = latitude >= -90 && latitude <= 90
-    const isValidLongitude = longitude >= -180 && longitude <= 180
+      const isValidLatitude = latitude >= -90 && latitude <= 90
+      const isValidLongitude = longitude >= -180 && longitude <= 180
 
-    if (isValidLatitude && isValidLongitude) {
-      validCoordinates.push(coords)
+      if (isValidLatitude && isValidLongitude) {
+        validCoordinates[key] = possibleCoords[key]
+      }
     }
   }
 
   // 9. Return results based on validation
-  if (validCoordinates.length === 0) {
+  if (Object.keys(validCoordinates).length === 0) {
     return {
       isValid: false,
       message: 'Invalid coordinates provided.',
-      coordinates: []
+      coordinates: {}
     }
   }
 

@@ -3,12 +3,12 @@ import { createSystem, defaultConfig } from '@chakra-ui/react'
 export const system = createSystem(defaultConfig, {
   globalCss: {
     html: {
-      backgroundColor: 'bg.subtle'
+      backgroundColor: 'bg.muted'
     },
     body: {
       minHeight: 'unset',
-      minWidth: 650,
-      backgroundColor: 'bg.subtle'
+      minWidth: 750,
+      backgroundColor: 'bg.muted'
     }
   },
   theme: {
@@ -39,6 +39,43 @@ export const system = createSystem(defaultConfig, {
           800: { value: '#075985' },
           900: { value: '#0c4a6e' },
           950: { value: '#082f49' }
+        },
+        lime: {
+          50: { value: '#f7fee7' },
+          100: { value: '#ecfccb' },
+          200: { value: '#d9f99d' },
+          300: { value: '#bef264' },
+          400: { value: '#a3e635' },
+          500: { value: '#84cc16' },
+          600: { value: '#65a30d' },
+          700: { value: '#4d7c0f' },
+          800: { value: '#3f6212' },
+          900: { value: '#365314' },
+          950: { value: '#1a2e05' }
+        }
+      }
+    },
+    semanticTokens: {
+      colors: {
+        lime: {
+          contrast: {
+            value: { _light: 'white', _dark: 'white' }
+          },
+          fg: {
+            value: { _light: '{colors.lime.700}', _dark: '{colors.lime.300}' }
+          },
+          muted: {
+            value: { _light: '{colors.lime.50}', _dark: '{colors.lime.950}' }
+          },
+          subtle: {
+            value: { _light: '{colors.lime.100}', _dark: '{colors.lime.900}' }
+          },
+          emphasized: {
+            value: { _light: '{colors.lime.200}', _dark: '{colors.lime.800}' }
+          },
+          solid: {
+            value: { _light: '{colors.lime.600}', _dark: '{colors.lime.600}' }
+          }
         }
       }
     }

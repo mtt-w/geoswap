@@ -13,9 +13,11 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
       <ChakraAlert.Root ref={ref} {...rest}>
         {icon && <ChakraAlert.Indicator>{icon}</ChakraAlert.Indicator>}
         {children ? (
-          <Stack gap='1'>
-            <ChakraAlert.Title>{title}</ChakraAlert.Title>
-            <ChakraAlert.Description>{children}</ChakraAlert.Description>
+          <Stack gap='0'>
+            <ChakraAlert.Title textStyle={'lg'}>{title}</ChakraAlert.Title>
+            <ChakraAlert.Description marginTop={-1}>
+              {children}
+            </ChakraAlert.Description>
           </Stack>
         ) : (
           <ChakraAlert.Title>{title}</ChakraAlert.Title>
