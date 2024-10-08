@@ -40,8 +40,7 @@
   },
   "manifest": {
     "permissions": [
-      "declarativeNetRequest",
-      "https://api.maptiler.com/*"
+      "declarativeNetRequest"
     ],
     "host_permissions": [
       "https://*/*"

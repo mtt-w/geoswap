@@ -43,7 +43,8 @@ const FormAlert = React.memo(
           </Text>
         )}
         <Box>
-          Latitude ranges between -90° and 90°. Longitude between -180° and 180°
+          Latitude ranges between -90° and 90°. Longitude between -180° and
+          180°.
           {validation.elevation && (
             <Text fontStyle={'italic'}>
               Elevation <strong>{validation.elevation}</strong> will be ignored
@@ -79,7 +80,7 @@ const FormAlertInline = React.memo(
             </Text>
             <Text>
               Latitude ranges between -90° and 90°. Longitude between -180° and
-              180°
+              180°.
             </Text>
           </>
         </Box>

@@ -116,7 +116,8 @@ export const Results = () => {
               <Alert
                 title={`${stateSubmitted} as Longitude, Latitude is invalid`}
               >
-                No bueno
+                Latitude ranges between -90° and 90°. Longitude between -180°
+                and 180°.
               </Alert>
             )}
           </Flex>
@@ -147,7 +148,8 @@ export const Results = () => {
                 status={'warning'}
                 variant='surface'
               >
-                No bueno
+                Latitude ranges between -90° and 90°. Longitude between -180°
+                and 180°.
               </Alert>
             )}
           </Flex>
