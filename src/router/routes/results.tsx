@@ -1,7 +1,8 @@
 import 'maplibre-gl/dist/maplibre-gl.css'
 
-import { ClipboardCard, ResultMap } from '@/components'
+import { ClipboardCard, ClipboardCardPro, ResultMap } from '@/components'
 import { Alert } from '@/components/ui'
+import { degreesToDMS } from '@/utils/degreesToDMS'
 import type { Coordinates, CoordinatesPair } from '@/utils/validateCoordinates'
 import { Badge, Box, Flex, Separator, Text } from '@chakra-ui/react'
 import React, { useCallback, useMemo } from 'react'
@@ -26,31 +27,34 @@ export const Results = () => {
         <>
           <ResultMap coordinates={coordinates} markerColor={color} />
           <Flex
+            direction={'column'}
             border={'1px solid'}
             borderColor={'bg.emphasized'}
             borderRadius={'md'}
             overflow='hidden'
-            flexWrap={'wrap'}
           >
-            <ClipboardCard
+            <ClipboardCardPro
               label={'Location'}
-              value={'PRO FEATURE'}
-              color={color}
+              value={'Reverse geocoders are expensive :('}
+              badge={'Pro'}
+              color={'yellow'}
             />
             <Separator size='md' orientation={'horizontal'} />
-            <ClipboardCard
-              label={'Latitude'}
-              badge={'Y'}
-              value={coordinates.latitude}
-              color={color}
-            />
-            <Separator size='md' orientation={'vertical'} height='auto' />
-            <ClipboardCard
-              label={'Longitude'}
-              badge={'X'}
-              value={coordinates.longitude}
-              color={color}
-            />
+            <Flex>
+              <ClipboardCard
+                label={'Latitude'}
+                badge={'Y'}
+                value={coordinates.latitude}
+                color={color}
+              />
+              <Separator size='md' orientation={'vertical'} height='auto' />
+              <ClipboardCard
+                label={'Longitude'}
+                badge={'X'}
+                value={coordinates.longitude}
+                color={color}
+              />
+            </Flex>
           </Flex>
           <Flex
             flexDirection='column'
@@ -75,9 +79,9 @@ export const Results = () => {
             />
             <Separator size='md' />
             <ClipboardCard
-              label={'Degrees° Minutes\' Seconds"'}
-              badge={'X'}
-              value={`TKTK`}
+              label={'DMS'}
+              badge={'Y, X'}
+              value={`${degreesToDMS(coordinates.latitude, 'lat')}, ${degreesToDMS(coordinates.longitude, 'lng')}`}
               color={color}
             />
           </Flex>
@@ -130,7 +134,7 @@ export const Results = () => {
                   <Text textStyle={'sm'} fontWeight={'bold'} color={'lime.500'}>
                     {stateSubmitted}
                   </Text>
-                  <Flex marginTop={'-3px'}>
+                  <Flex marginTop={'-5px'}>
                     <Text textStyle={'lg'} fontWeight={'bold'}>
                       as Latitude, Longitude
                     </Text>

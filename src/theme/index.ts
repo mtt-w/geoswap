@@ -3,12 +3,14 @@ import { createSystem, defaultConfig } from '@chakra-ui/react'
 export const system = createSystem(defaultConfig, {
   globalCss: {
     html: {
-      backgroundColor: 'bg.muted'
+      backgroundColor: 'bg.subtle'
     },
     body: {
       minHeight: 'unset',
       minWidth: 750,
-      backgroundColor: 'bg.muted'
+      backgroundColor: 'bg.subtle',
+      fontSize: '100% !important',
+      fontFamily: 'unset !important'
     }
   },
   theme: {

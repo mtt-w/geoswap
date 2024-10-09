@@ -21,7 +21,10 @@ export const validateCoordinates = (input: string): ValidationResult => {
     return { isValid: false, message: 'Input is empty', coordinates: {} }
   }
 
-  const parts = input
+  // removes degrees symbol
+  const sanitizedInput = input.replace(/\u00B0/g, '')
+
+  const parts = sanitizedInput
     .trim()
     .split(/\s*[,|\s]\s*/)
     .filter((part) => part !== '')
@@ -86,12 +89,13 @@ export const validateCoordinates = (input: string): ValidationResult => {
     }
   }
 
-  // 9. Return results based on validation
   if (Object.keys(validCoordinates).length === 0) {
     return {
       isValid: false,
       message: 'Invalid coordinates provided.',
-      coordinates: {}
+      coordinates: {},
+      elevation: null,
+      submittedTrim: null
     }
   }
 

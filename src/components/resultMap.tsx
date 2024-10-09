@@ -40,6 +40,7 @@ const MarkerIndicator = React.memo(
         pointerEvents={'none'}
         userSelect={'none'}
         willChange={'top, left'}
+        fontSize={'xs'}
       >
         Marker is offscreen
       </Box>

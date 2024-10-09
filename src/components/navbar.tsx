@@ -29,6 +29,7 @@ const Navbar = React.memo(() => {
             marginTop={!isHomePath && -1}
             cursor={'pointer'}
             marginY={'auto'}
+            gap={1}
           >
             {isHomePath ? <Logo width={180} /> : <LogoMark width={45} />}
             <IconButton
@@ -41,9 +42,9 @@ const Navbar = React.memo(() => {
             </IconButton>
           </Flex>
         </MenuTrigger>
-        <MenuContent>
-          <MenuItem value='about' onClick={() => navigation('/about')}>
-            About
+        <MenuContent border={'1px solid'} borderColor={'bg.emphasized'}>
+          <MenuItem value='about' onClick={() => navigation('/pro')}>
+            Go Pro
           </MenuItem>
           <MenuItem value='settings' onClick={() => navigation('/settings')}>
             Settings

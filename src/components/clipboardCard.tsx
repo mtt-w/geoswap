@@ -2,11 +2,13 @@ import {
   ClipboardIndicator,
   ClipboardRoot,
   ClipboardTrigger,
+  Skeleton,
   toaster
 } from '@/components/ui'
 import {
   Badge,
   Button,
+  Skeleton as ChakraSkeleton,
   Flex,
   Group,
   Text,
@@ -20,6 +22,41 @@ type ClipboardCardProps = FlexProps & {
   value: number | string
   color: string
 }
+
+const ClipboardCardPro: React.FC<ClipboardCardProps> = React.memo(
+  ({ label, badge, value, color, ...rest }) => {
+    return (
+      <Flex
+        className='group'
+        position={'relative'}
+        flexDirection={'column'}
+        flex={1}
+        paddingX={3}
+        paddingY={1.5}
+        userSelect='none'
+        _after={{
+          content: '""',
+          display: 'block',
+          position: 'absolute',
+          inset: 0,
+          backdropFilter: 'blur(3px)',
+          background: 'bg/20'
+        }}
+        {...rest}
+      >
+        <Group position='relative' zIndex={1}>
+          <Text textStyle={'sm'}>{label}</Text>
+          {badge && <Badge colorPalette={color}>{badge}</Badge>}
+        </Group>
+        <Skeleton variant='none' background={'bg.emphasized'} marginY={1}>
+          <Text textStyle={'2xs'} fontWeight={'bold'}>
+            {value.toString()}
+          </Text>
+        </Skeleton>
+      </Flex>
+    )
+  }
+)
 
 const ClipboardCard: React.FC<ClipboardCardProps> = React.memo(
   ({ label, badge, value, color, ...rest }) => {
@@ -55,7 +92,7 @@ const ClipboardCard: React.FC<ClipboardCardProps> = React.memo(
                 <Text textStyle={'sm'}>{label}</Text>
                 {badge && <Badge colorPalette={color}>{badge}</Badge>}
               </Group>
-              <Text textStyle={'md'} fontWeight={'bold'} marginTop={-1}>
+              <Text textStyle={'sm'} fontWeight={'bold'} marginTop={-1}>
                 {value.toString()}
               </Text>
               <Button
@@ -81,6 +118,7 @@ const ClipboardCard: React.FC<ClipboardCardProps> = React.memo(
   }
 )
 
+ClipboardCardPro.displayName = 'ClipboardCardPro'
 ClipboardCard.displayName = 'ClipboardCard'
 
-export { ClipboardCard }
+export { ClipboardCard, ClipboardCardPro }
