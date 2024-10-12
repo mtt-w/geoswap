@@ -8,12 +8,22 @@ import { Badge, Box, Flex, Separator, Text } from '@chakra-ui/react'
 import React, { useCallback, useMemo } from 'react'
 import { useLocation } from 'react-router-dom'
 
+import { useStorage } from '@plasmohq/storage/hook'
+
 type ResultColumnProps = {
   coordinates: Coordinates
   color: string
 }
 
 export const Results = () => {
+  // const [inputValue] = useStorage<string>('inputValue')
+  // const [submittedTrimValue] = useStorage<string>('submittedTrimValue')
+  // const [coordinates] = useStorage<CoordinatesPair>('coordinates')
+  // console.log({ inputValue })
+  // const lngLat = useMemo(() => coordinates.lngLat, [coordinates])
+  // const latLng = useMemo(() => coordinates.latLng, [coordinates])
+  // console.log({ submittedTrimValue })
+
   const { state } = useLocation()
   const stateSubmitted = state.submittedTrimValue as string
   const stateCoords = state.coordinates as CoordinatesPair

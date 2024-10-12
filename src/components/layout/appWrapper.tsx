@@ -1,6 +1,6 @@
-import { Navbar } from '@/components'
+import { Navbar } from '@/components/layout'
 import { Toaster } from '@/components/ui'
-import { Box, Flex } from '@chakra-ui/react'
+import { Flex } from '@chakra-ui/react'
 import React from 'react'
 import { Outlet } from 'react-router-dom'
 

@@ -1,5 +1,5 @@
-import { AppWrapper } from '@/router/layouts'
-import { Home, Pro, Results, Settings } from '@/router/routes'
+import { AppWrapper } from '@/components/layout'
+import { Home, Pro, Results, Settings } from '@/router/views'
 import { Route, Routes } from 'react-router-dom'
 
 export const AppRoutes = () => (
