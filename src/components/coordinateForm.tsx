@@ -1,4 +1,5 @@
 import { Button, Field } from '@/components/ui'
+import { storageLocal } from '@/utils/storage'
 import {
   validateCoordinates,
   type ValidationResult
@@ -8,6 +9,8 @@ import React, { useMemo } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { LuUndo2 } from 'react-icons/lu'
 import { useLocation, useNavigate } from 'react-router-dom'
+
+import { useStorage } from '@plasmohq/storage/hook'
 
 type CoordinateFormTypes = {
   inline?: boolean
@@ -93,7 +96,9 @@ const CoordinateForm: React.FC<CoordinateFormTypes> = React.memo(
   ({ inline }) => {
     const navigation = useNavigate()
     const { state } = useLocation()
-
+    const [inputRaw, setInputRaw] = useStorage('inputRaw')
+    const [inputTrim, setInputTrim] = useStorage('inputTrim')
+    const [coordinates, setCoordinates] = useStorage('coordinates')
     const {
       control,
       handleSubmit,
@@ -112,6 +117,9 @@ const CoordinateForm: React.FC<CoordinateFormTypes> = React.memo(
     const isValid = !isDirty || validation.isValid
 
     const onSubmit = (data: { coordinateInput: string }) => {
+      setInputRaw(data.coordinateInput)
+      setInputTrim(validation.submittedTrim)
+      setCoordinates(validation.coordinates)
       navigation('/results', {
         state: {
           submittedRawValue: data.coordinateInput,

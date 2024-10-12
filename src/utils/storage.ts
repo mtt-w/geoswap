@@ -15,7 +15,7 @@ export const watchKeyChanges = (
   if (!debug) return
   const watchers = keys.reduce((acc, key) => {
     acc[key] = (change) => {
-      console.log(`Key: ${key}`, change)
+      console.table(key, change)
     }
     return acc
   }, {})
