@@ -9,9 +9,8 @@ export const AppRoutes = () => {
   const [inputTrim, _it, { isLoading: trimHydrated }] = useStorage('inputTrim')
   const [coordinates, _co, { isLoading: coordsHydrated }] =
     useStorage('coordinates')
-
   return (
-    <MemoryRouter initialEntries={['/results']}>
+    <MemoryRouter>
       <Routes>
         <Route path='/' element={<AppWrapper />}>
           <Route index element={<Home />} />
