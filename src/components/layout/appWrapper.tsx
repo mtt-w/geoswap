@@ -7,7 +7,7 @@ import { Outlet } from 'react-router-dom'
 const AppWrapper = React.memo(() => {
   return (
     <>
-      <Flex flexDirection={'column'} gap={4} minHeight={500}>
+      <Flex flexDirection={'column'} gap={4} minHeight={600}>
         <Navbar />
         <Flex
           paddingInline={5}

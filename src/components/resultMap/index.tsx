@@ -1,6 +1,6 @@
 import type { Coordinates } from '@/utils/validateCoordinates'
 import { Box, Flex } from '@chakra-ui/react'
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Map, {
   AttributionControl,
   Marker,
@@ -10,43 +10,8 @@ import Map, {
   type ViewStateChangeEvent
 } from 'react-map-gl/maplibre'
 
-type Position = {
-  x: number
-  y: number
-} | null
-
-const MarkerIndicator = React.memo(
-  ({ position, color = 'blue' }: { position: Position; color: string }) => {
-    if (!position) return null
-    return (
-      <Box
-        position={'absolute'}
-        css={{
-          '--height': '26px',
-          '--offscreen-top': `clamp(5px, ${position.y}px, calc(100% - var(--height) - 5px))`,
-          '--offscreen-left': `clamp(65px, ${position.x}px, calc(100% - 65px))`
-        }}
-        top={'var(--offscreen-top)'}
-        left={'var(--offscreen-left)'}
-        transform={'translateX(-50%)'}
-        backgroundColor={`${color}.700`}
-        color={'white'}
-        padding={1}
-        borderRadius={'sm'}
-        width={'120px'}
-        height={'var(--height)'}
-        textAlign={'center'}
-        zIndex={5}
-        pointerEvents={'none'}
-        userSelect={'none'}
-        willChange={'top, left'}
-        fontSize={'xs'}
-      >
-        Marker is offscreen
-      </Box>
-    )
-  }
-)
+import { MarkerIndicator, type Position } from './MarkerIndicator'
+import { MarkerPin } from './MarkerPin'
 
 const ResultMap = React.memo(
   ({
@@ -120,7 +85,11 @@ const ResultMap = React.memo(
         <Map
           initialViewState={viewState}
           ref={mapRef}
-          style={{ width: '100%', height: '235px', borderRadius: '10px' }}
+          style={{
+            width: '100%',
+            height: '210px',
+            borderRadius: 'var(--chakra-radii-2xl)'
+          }}
           mapStyle='https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json'
           onRender={handleMapRender}
           onMove={handleMapMove}
@@ -133,7 +102,10 @@ const ResultMap = React.memo(
             longitude={adjustedCoordinates.longitude}
             latitude={adjustedCoordinates.latitude}
             color={`var(--chakra-colors-${markerColor}-500)`}
-          />
+            offset={[0, -15]}
+          >
+            <MarkerPin color={`var(--chakra-colors-${markerColor}-500)`} />
+          </Marker>
         </Map>
         {showIndicator && indicatorPosition && (
           <MarkerIndicator color={markerColor} position={indicatorPosition} />

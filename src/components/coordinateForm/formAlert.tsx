@@ -44,12 +44,12 @@ export const BaseAlert = React.memo(
         flexDirection={'column'}
         textStyle={'xs'}
         paddingInline={3}
-        paddingBlock={2}
+        paddingBlock={2.5}
         color={validation.isValid ? 'fg' : 'orange.900'}
         background={validation.isValid ? 'bg.emphasized/50' : 'orange.100'}
         width={'100%'}
         border='1px solid'
-        borderColor={validation.isValid ? 'bg.emphasized' : 'orange.200'}
+        borderColor={validation.isValid ? 'border.emphasized' : 'orange.200'}
       >
         {!validation.isValid && (
           <Text fontWeight={'600'} textStyle={'sm'}>

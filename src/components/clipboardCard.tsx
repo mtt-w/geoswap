@@ -8,7 +8,6 @@ import {
 import {
   Badge,
   Button,
-  Skeleton as ChakraSkeleton,
   Flex,
   Group,
   Text,
@@ -62,12 +61,18 @@ const ClipboardCard: React.FC<ClipboardCardProps> = React.memo(
   ({ label, badge, value, color, ...rest }) => {
     return (
       <Flex
+        css={{ '--color': `colors.${color}.400` }}
         className='group'
         position={'relative'}
         flexDirection={'column'}
         flex={1}
+        background={'bg.subtle'}
+        borderRadius={'xl'}
+        border={'1px solid'}
+        borderColor={'border'}
+        transition={''}
         _hover={{
-          backgroundColor: 'bg.subtle'
+          bgGradient: `radial-gradient(60% 70% at 100% 50%, {var(--color)/20} 0%, transparent 100%)`
         }}
         {...rest}
       >
@@ -90,12 +95,27 @@ const ClipboardCard: React.FC<ClipboardCardProps> = React.memo(
             >
               <Group>
                 <Text textStyle={'sm'}>{label}</Text>
-                {badge && <Badge colorPalette={color}>{badge}</Badge>}
+                {badge && (
+                  <Badge
+                    colorPalette={color}
+                    fontFamily={'mono'}
+                    fontWeight={'bold'}
+                    variant={'subtle'}
+                  >
+                    {badge}
+                  </Badge>
+                )}
               </Group>
-              <Text textStyle={'sm'} fontWeight={'bold'} marginTop={-1}>
+              <Text
+                textStyle={'sm'}
+                fontWeight={'bold'}
+                marginTop={-0.5}
+                fontFamily={'mono'}
+              >
                 {value.toString()}
               </Text>
               <Button
+                css={{ '--color': `colors.${color}.700` }}
                 cursor={'initial'}
                 variant='surface'
                 size='xs'
@@ -104,6 +124,11 @@ const ClipboardCard: React.FC<ClipboardCardProps> = React.memo(
                 top={'50%'}
                 transform={'translateY(-50%)'}
                 right={3}
+                colorPalette={color}
+                shadowColor={'gray.900'}
+                boxShadow={
+                  'inset 0 0 0px 1px {var(--color)/30}, 0 1px 0px 0px {var(--shadow-color)/10}'
+                }
                 _groupHover={{
                   opacity: 1
                 }}

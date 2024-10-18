@@ -21,6 +21,7 @@ const CoordinateForm = React.memo(({ inline }: { inline?: boolean }) => {
   const [inputRaw, setInputRaw, { setRenderValue }] = useStorage('inputRaw')
   const [inputTrim, setInputTrim] = useStorage('inputTrim')
   const [coordinates, setCoordinates] = useStorage('coordinates')
+  const [submitted, setSubmitted] = useStorage('submitted')
   // prettier-ignore
   const { control, handleSubmit, watch, reset, formState: { isDirty }
   } = useForm({
@@ -28,8 +29,6 @@ const CoordinateForm = React.memo(({ inline }: { inline?: boolean }) => {
       coordinateInput: inputRaw || ''
     }
   })
-
-  console.log(typeof inputRaw)
 
   const coordinateInput = watch('coordinateInput')
   const validation = validateCoordinates(coordinateInput)
@@ -40,6 +39,11 @@ const CoordinateForm = React.memo(({ inline }: { inline?: boolean }) => {
     setInputRaw(data.coordinateInput)
     setInputTrim(validation.submittedTrim)
     setCoordinates(validation.coordinates)
+    setSubmitted({
+      submittedRawValue: data.coordinateInput,
+      submittedTrimValue: validation.submittedTrim,
+      coordinates: validation.coordinates
+    })
     navigation('/results', {
       state: {
         submittedRawValue: data.coordinateInput,
@@ -53,7 +57,7 @@ const CoordinateForm = React.memo(({ inline }: { inline?: boolean }) => {
     <Box
       position={'relative'}
       background={!isValid && inline && 'orange.100'}
-      borderTopRadius={'md'}
+      borderTopRadius={'xl'}
       width={'100%'}
       maxWidth={500}
       top={!inline && -4}
@@ -82,6 +86,7 @@ const CoordinateForm = React.memo(({ inline }: { inline?: boolean }) => {
               <Input
                 {...field}
                 placeholder={inline && 'Coordinates'}
+                borderRadius={'lg'}
                 borderBottomRadius={!inline && 0}
                 color={'fg'}
                 borderBottom={!inline && 'none'}

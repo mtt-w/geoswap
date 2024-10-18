@@ -1,6 +1,7 @@
 import 'maplibre-gl/dist/maplibre-gl.css'
 
-import { ClipboardCard, ClipboardCardPro, ResultMap } from '@/components'
+import { ClipboardCard, ClipboardCardPro } from '@/components'
+import { ResultMap } from '@/components/resultMap'
 import { Alert } from '@/components/ui'
 import { degreesToDMS } from '@/utils/degreesToDMS'
 import type { Coordinates, CoordinatesPair } from '@/utils/validateCoordinates'
@@ -40,8 +41,11 @@ export const Results = () => {
             direction={'column'}
             border={'1px solid'}
             borderColor={'bg.emphasized'}
-            borderRadius={'md'}
+            background={'bg'}
+            borderRadius={'2xl'}
+            padding={1.5}
             overflow='hidden'
+            gap={1}
           >
             <ClipboardCardPro
               label={'Location'}
@@ -49,15 +53,13 @@ export const Results = () => {
               badge={'Pro'}
               color={'yellow'}
             />
-            <Separator size='md' orientation={'horizontal'} />
-            <Flex>
+            <Flex gap={1.5}>
               <ClipboardCard
                 label={'Latitude'}
                 badge={'Y'}
                 value={coordinates.latitude}
                 color={color}
               />
-              <Separator size='md' orientation={'vertical'} height='auto' />
               <ClipboardCard
                 label={'Longitude'}
                 badge={'X'}
@@ -70,8 +72,11 @@ export const Results = () => {
             flexDirection='column'
             border={'1px solid'}
             borderColor={'bg.emphasized'}
-            borderRadius={'md'}
+            background={'bg'}
+            borderRadius={'2xl'}
+            padding={1.5}
             overflow='hidden'
+            gap={1.5}
           >
             <ClipboardCard
               label={'Longitude, Latitude'}
@@ -79,15 +84,12 @@ export const Results = () => {
               value={`${coordinates.latitude}, ${coordinates.longitude}`}
               color={color}
             />
-            <Separator size='md' />
             <ClipboardCard
               label={'Latitude, Longitude'}
               badge={'Y, X'}
               value={`${coordinates.longitude}, ${coordinates.latitude}`}
-              borderYWidth={'0'}
               color={color}
             />
-            <Separator size='md' />
             <ClipboardCard
               label={'DMS'}
               badge={'Y, X'}
@@ -104,7 +106,7 @@ export const Results = () => {
   return (
     <>
       {stateCoords && (
-        <Flex gap={4}>
+        <Flex gap={3}>
           <Flex flex={1} direction={'column'} gap={2}>
             {lngLat ? (
               <>
@@ -121,8 +123,10 @@ export const Results = () => {
                       textStyle={'md'}
                       paddingBlock={0}
                       marginLeft={'auto'}
+                      fontFamily={'mono'}
+                      fontWeight={'bold'}
                     >
-                      Y, X
+                      Y,X
                     </Badge>
                   </Flex>
                 </Box>
@@ -153,8 +157,10 @@ export const Results = () => {
                       textStyle={'md'}
                       paddingBlock={0}
                       marginLeft={'auto'}
+                      fontFamily={'mono'}
+                      fontWeight={'bold'}
                     >
-                      X, Y
+                      X,Y
                     </Badge>
                   </Flex>
                 </Box>
