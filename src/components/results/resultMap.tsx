@@ -10,15 +10,15 @@ import Map, {
   type ViewStateChangeEvent
 } from 'react-map-gl/maplibre'
 
-import { MarkerIndicator, type Position } from './MarkerIndicator'
-import { MarkerPin } from './MarkerPin'
+import { MarkerIndicator, type Position } from './markerIndicator'
+import { MarkerPin } from './markerPin'
 
 const ResultMap = React.memo(
   ({
     coordinates,
     markerColor
   }: {
-    coordinates: Coordinates
+    coordinates?: Coordinates
     markerColor: string
   }) => {
     const adjustedCoordinates = {
@@ -49,9 +49,9 @@ const ResultMap = React.memo(
       ({ target }: MapEvent) => {
         const marker = markerRef?.current
         const markerCoords = marker?.getLngLat()
-        const inBounds = target
-          .getBounds()
-          .contains([markerCoords.lng, markerCoords.lat])
+        const inBounds = markerCoords
+          ? target.getBounds().contains([markerCoords.lng, markerCoords.lat])
+          : true
         if (inBounds) {
           setShowIndicator(false)
         } else {
@@ -81,36 +81,38 @@ const ResultMap = React.memo(
     }, [coordinates])
 
     return (
-      <Flex flex={1} position='relative'>
-        <Map
-          initialViewState={viewState}
-          ref={mapRef}
-          style={{
-            width: '100%',
-            height: '210px',
-            borderRadius: 'var(--chakra-radii-2xl)'
-          }}
-          mapStyle='https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json'
-          onRender={handleMapRender}
-          onMove={handleMapMove}
-          attributionControl={false}
-          pitch={0}
-        >
-          <AttributionControl compact={true} />
-          <Marker
-            ref={markerRef}
-            longitude={adjustedCoordinates.longitude}
-            latitude={adjustedCoordinates.latitude}
-            color={`var(--chakra-colors-${markerColor}-500)`}
-            offset={[0, -15]}
+      coordinates && (
+        <Flex flex={1} position='relative'>
+          <Map
+            initialViewState={viewState}
+            ref={mapRef}
+            style={{
+              width: '100%',
+              height: '210px',
+              borderRadius: 'var(--chakra-radii-2xl)'
+            }}
+            mapStyle='https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json'
+            onRender={handleMapRender}
+            onMove={handleMapMove}
+            attributionControl={false}
+            pitch={0}
           >
-            <MarkerPin color={`var(--chakra-colors-${markerColor}-500)`} />
-          </Marker>
-        </Map>
-        {showIndicator && indicatorPosition && (
-          <MarkerIndicator color={markerColor} position={indicatorPosition} />
-        )}
-      </Flex>
+            <AttributionControl compact={true} />
+            <Marker
+              ref={markerRef}
+              longitude={adjustedCoordinates.longitude}
+              latitude={adjustedCoordinates.latitude}
+              color={`var(--chakra-colors-${markerColor}-500)`}
+              offset={[0, -15]}
+            >
+              <MarkerPin color={`var(--chakra-colors-${markerColor}-500)`} />
+            </Marker>
+          </Map>
+          {showIndicator && indicatorPosition && (
+            <MarkerIndicator color={markerColor} position={indicatorPosition} />
+          )}
+        </Flex>
+      )
     )
   }
 )

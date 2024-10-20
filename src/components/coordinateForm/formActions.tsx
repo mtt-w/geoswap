@@ -8,7 +8,7 @@ type FormActionsProps = {
   isDirty: boolean
   isValid: boolean
   reset: UseFormReset<FieldValues>
-  coordinateInput: any
+  coordinateInputValue: any
 }
 
 export const FormActions = React.memo((props: FormActionsProps) => {
@@ -37,7 +37,7 @@ export const FormActions = React.memo((props: FormActionsProps) => {
         size={'xs'}
         borderRadius={'md'}
         disabled={!props.isValid}
-        hidden={props.coordinateInput.length === 0}
+        hidden={props.coordinateInputValue.length === 0}
         type='submit'
       >
         Submit

@@ -13,6 +13,7 @@ import {
   Text,
   type FlexProps
 } from '@chakra-ui/react'
+import noiseImage from 'data-base64:@/assets/noise.png'
 import React from 'react'
 
 type ClipboardCardProps = FlexProps & {
@@ -71,10 +72,41 @@ const ClipboardCard: React.FC<ClipboardCardProps> = React.memo(
         border={'1px solid'}
         borderColor={'border'}
         transition={''}
-        _hover={{
-          bgGradient: `radial-gradient(60% 70% at 100% 50%, {var(--color)/20} 0%, transparent 100%)`
-        }}
+        overflow={'hidden'}
         {...rest}
+        _hover={{
+          _before: {
+            opacity: 1
+          },
+          _after: {
+            opacity: 0.8,
+            animationPlayState: 'running'
+          }
+        }}
+        _before={{
+          content: '""',
+          display: 'block',
+          position: 'absolute',
+          inset: 0,
+          bgImage: `radial-gradient(60% 70% at 100% 50%, {var(--color)/20} 0%, transparent 100%)`,
+          borderRadius: 'inherit',
+          opacity: 0,
+          transition: 'ease-in opacity 200ms'
+        }}
+        _after={{
+          content: '""',
+          '--animate-from': '150px',
+          animation: 'bg-position 4.5s linear infinite',
+          animationPlayState: 'paused',
+          display: 'block',
+          position: 'absolute',
+          inset: '0',
+          bgImage: `url(${noiseImage})`,
+          mixBlendMode: { base: 'hard-light', _dark: 'overlay' },
+          borderRadius: 'inherit',
+          opacity: 0,
+          transition: 'ease-in opacity 200ms'
+        }}
       >
         <ClipboardRoot
           timeout={1500}
@@ -91,7 +123,9 @@ const ClipboardCard: React.FC<ClipboardCardProps> = React.memo(
               flex={1}
               paddingX={3}
               paddingY={1.5}
-              userSelect='none'
+              userSelect={'none'}
+              position={'relative'}
+              zIndex={1}
             >
               <Group>
                 <Text textStyle={'sm'}>{label}</Text>

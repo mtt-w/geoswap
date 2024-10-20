@@ -14,16 +14,8 @@ import { Code, Table } from '@chakra-ui/react'
 import { useStorage } from '@plasmohq/storage/hook'
 
 const DebugDrawer = () => {
-  const [inputRaw, _ir, { isLoading: irLoading }] =
-    useStorage<string>('inputRaw')
-  const [inputTrim, _it, { isLoading: itLoading }] =
-    useStorage<string>('inputTrim')
-  const [coordinates, _co, { isLoading: coLoading }] = useStorage('coordinates')
   const [submitted, _su, { isLoading: suLoading }] = useStorage('submitted')
   const debuggerKeys = [
-    { key: 'inputRaw', value: inputRaw },
-    { key: 'inputTrim', value: inputTrim },
-    { key: 'coordinates', value: JSON.stringify(coordinates, null, 2) },
     { key: 'submitted', value: JSON.stringify(submitted, null, 2) }
   ]
 
@@ -35,7 +27,7 @@ const DebugDrawer = () => {
           variant='outline'
           size='sm'
           position={'fixed'}
-          zIndex={1}
+          zIndex={10}
           bottom={3}
           right={3}
         >

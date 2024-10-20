@@ -9,11 +9,12 @@ export type CoordinatesPair = {
 }
 
 export type ValidationResult = {
-  isValid: boolean
-  message: string
-  coordinates: CoordinatesPair
+  isValid?: boolean
+  message?: string
+  coordinates?: CoordinatesPair
   elevation?: string | null
   submittedTrim?: string
+  submittedRaw?: string
 }
 
 export const validateCoordinates = (input: string): ValidationResult => {
@@ -104,6 +105,7 @@ export const validateCoordinates = (input: string): ValidationResult => {
     message: 'Valid coordinates found.',
     coordinates: validCoordinates,
     elevation: hasElevation,
-    submittedTrim: `${coord1}, ${coord2}`
+    submittedTrim: `${coord1}, ${coord2}`,
+    submittedRaw: input
   }
 }

@@ -2,13 +2,7 @@ import { AppWrapper } from '@/components/layout'
 import { Home, Pro, Results, Settings } from '@/router/views'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
-import { useStorage } from '@plasmohq/storage/hook'
-
 export const AppRoutes = () => {
-  const [inputRaw, _ir, { isLoading: rawHydrated }] = useStorage('inputRaw')
-  const [inputTrim, _it, { isLoading: trimHydrated }] = useStorage('inputTrim')
-  const [coordinates, _co, { isLoading: coordsHydrated }] =
-    useStorage('coordinates')
   return (
     <MemoryRouter>
       <Routes>

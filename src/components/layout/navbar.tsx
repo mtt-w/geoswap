@@ -8,18 +8,28 @@ import {
   MenuTrigger,
   useColorMode
 } from '@/components/ui'
-import { Flex, Group, IconButton, Image } from '@chakra-ui/react'
-import React, { useMemo } from 'react'
+import type { ValidationResult } from '@/utils/validateCoordinates'
+import { Flex, Group, IconButton } from '@chakra-ui/react'
+import React, { useEffect, useMemo } from 'react'
 import { LuChevronDown, LuHome } from 'react-icons/lu'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Logo from 'react:@/assets/geoswap-logo.svg'
 import LogoMark from 'react:@/assets/geoswap-mark.svg'
+
+import { useStorage } from '@plasmohq/storage/hook'
 
 const Navbar = React.memo(() => {
   const { toggleColorMode } = useColorMode()
   const navigation = useNavigate()
   let { pathname } = useLocation()
   const isHomePath = pathname === '/'
+
+  const [_submitted, setSubmitted] = useStorage<ValidationResult>('submitted')
+
+  const handleNavHome = () => {
+    setSubmitted(null)
+    navigation('/')
+  }
 
   const AppMenu = useMemo(() => {
     return (
@@ -53,7 +63,7 @@ const Navbar = React.memo(() => {
           <Group grow gap='0'>
             <MenuItem
               value='main'
-              onClick={() => navigation('/')}
+              onClick={() => handleNavHome()}
               width='14'
               gap='1'
               flexDirection='column'
