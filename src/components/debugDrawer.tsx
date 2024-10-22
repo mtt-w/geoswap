@@ -1,0 +1,72 @@
+import { Button } from '@/components/ui/button'
+import {
+  DrawerBackdrop,
+  DrawerBody,
+  DrawerCloseTrigger,
+  DrawerContent,
+  DrawerHeader,
+  DrawerRoot,
+  DrawerTitle,
+  DrawerTrigger
+} from '@/components/ui/drawer'
+import { Code, Table } from '@chakra-ui/react'
+
+import { useStorage } from '@plasmohq/storage/hook'
+
+const debug =
+  process.env.PLASMO_TAG !== 'prod' && process.env.PLASMO_PUBLIC_DEBUG_STORAGE
+
+const DebugDrawer = () => {
+  const [submitted, _su, { isLoading: suLoading }] = useStorage('submitted')
+  const debuggerKeys = [
+    { key: 'submitted', value: JSON.stringify(submitted, null, 2) }
+  ]
+
+  return (
+    debug && (
+      <DrawerRoot size={'md'}>
+        <DrawerBackdrop />
+        <DrawerTrigger asChild>
+          <Button
+            variant='outline'
+            size='sm'
+            position={'fixed'}
+            zIndex={10}
+            bottom={3}
+            right={3}
+          >
+            Open Debugger
+          </Button>
+        </DrawerTrigger>
+        <DrawerContent>
+          <DrawerCloseTrigger />
+          <DrawerHeader>
+            <DrawerTitle>Storage Keys</DrawerTitle>
+          </DrawerHeader>
+          <DrawerBody>
+            <Table.Root size='sm'>
+              <Table.Header>
+                <Table.Row>
+                  <Table.ColumnHeader>Key</Table.ColumnHeader>
+                  <Table.ColumnHeader textAlign='end'>Value</Table.ColumnHeader>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {debuggerKeys.map((item) => (
+                  <Table.Row key={item.key}>
+                    <Table.Cell>{item.key}</Table.Cell>
+                    <Table.Cell textAlign='end'>
+                      <Code>{item.value}</Code>
+                    </Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table.Root>
+          </DrawerBody>
+        </DrawerContent>
+      </DrawerRoot>
+    )
+  )
+}
+
+export { DebugDrawer }
