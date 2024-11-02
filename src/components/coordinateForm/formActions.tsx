@@ -16,7 +16,7 @@ export const FormActions = React.memo((props: FormActionsProps) => {
     <Group
       position={'absolute'}
       right={props.inline ? 1.5 : 2}
-      bottom={props.inline ? 1 : 2}
+      bottom={props.inline ? 1.5 : 2}
       gap={1}
     >
       {props.isDirty && props.inline && (
@@ -26,7 +26,7 @@ export const FormActions = React.memo((props: FormActionsProps) => {
           aria-label='Reset'
           variant='subtle'
           borderRadius={'md'}
-          size={'xs'}
+          size={'2xs'}
           onClick={() => props.reset()}
         >
           <LuUndo2 />
@@ -34,7 +34,7 @@ export const FormActions = React.memo((props: FormActionsProps) => {
       )}
       <Button
         colorPalette={'blue'}
-        size={'xs'}
+        size={'2xs'}
         borderRadius={'md'}
         disabled={!props.isValid}
         hidden={props.coordinateInputValue.length === 0}

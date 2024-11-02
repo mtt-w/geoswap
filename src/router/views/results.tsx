@@ -32,7 +32,10 @@ export const Results = () => {
                 color='blue'
               />
             ) : (
-              <Alert title={`${trimValue} as Longitude, Latitude is invalid`}>
+              <Alert
+                title={`${trimValue} as Longitude, Latitude is invalid`}
+                closable
+              >
                 Latitude ranges between -90° and 90°. Longitude between -180°
                 and 180°.
               </Alert>

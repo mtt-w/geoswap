@@ -16,10 +16,10 @@
     "chakra:theme": "npx @chakra-ui/cli@next typegen ./src/theme/index.ts --watch"
   },
   "dependencies": {
-    "@chakra-ui/react": "^3.0.0-next.29",
+    "@chakra-ui/react": "^3.0.2",
     "@emotion/react": "^11.13.3",
     "@plasmohq/storage": "^1.12.0",
-    "geolib": "^3.3.4",
+    "@supabase/supabase-js": "^2.45.6",
     "maplibre-gl": "^4.7.1",
     "next-themes": "^0.3.0",
     "plasmo": "^0.89.3",
@@ -49,6 +49,20 @@
       "gecko": {
         "id": "32abc4d8-1ccb-4ff3-9622-810b6cd9d271"
       }
-    }
+    },
+    "key": "$CRX_KEY",
+    "web_accessible_resources": [
+      {
+        "resources": [
+          "options.html"
+        ],
+        "matches": [
+          "<all_urls>"
+        ],
+        "extension_ids": [
+          "$CRX_ID"
+        ]
+      }
+    ]
   }
 }

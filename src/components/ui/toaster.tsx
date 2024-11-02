@@ -22,7 +22,6 @@ export const Toaster = () => {
     <Portal>
       <ChakraToaster
         toaster={toaster}
-        insetInline={'auto'}
         margin={'auto'}
         textAlign={'center'}
         width={300}
@@ -32,8 +31,9 @@ export const Toaster = () => {
             background='bg.inverted/60'
             color='fg.inverted'
             backdropFilter={'blur(5px)'}
+            padding={'2'}
           >
-            <Stack gap='1' flex='1' maxWidth='100%'>
+            <Stack gap='0' flex='1' maxWidth='100%'>
               {toast.title && <Toast.Title>{toast.title}</Toast.Title>}
               {toast.description && (
                 <Toast.Description>{toast.description}</Toast.Description>
@@ -42,7 +42,9 @@ export const Toaster = () => {
             {toast.action && (
               <Toast.ActionTrigger>{toast.action.label}</Toast.ActionTrigger>
             )}
-            {toast.meta?.closable && <Toast.CloseTrigger />}
+            {toast.meta?.closable && (
+              <Toast.CloseTrigger padding={0} width={'18px'} />
+            )}
           </Toast.Root>
         )}
       </ChakraToaster>

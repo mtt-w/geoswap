@@ -1,13 +1,12 @@
-import { Button, Field } from '@/components/ui'
-import { storageLocal } from '@/utils/storage'
+import { Field } from '@/components/ui'
 import {
   validateCoordinates,
   type ValidationResult
 } from '@/utils/validateCoordinates'
-import { Box, Group, Input, Kbd, Text } from '@chakra-ui/react'
+import { Box, Input } from '@chakra-ui/react'
 import React from 'react'
-import { Controller, useForm, type FieldValues } from 'react-hook-form'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useForm } from 'react-hook-form'
+import { useNavigate } from 'react-router-dom'
 
 import { useStorage } from '@plasmohq/storage/hook'
 
@@ -74,10 +73,12 @@ const CoordinateForm = React.memo(({ inline }: { inline?: boolean }) => {
             borderRadius={'lg'}
             borderBottomRadius={!inline && 0}
             color={'fg'}
+            background={'bg'}
             borderBottom={!inline && 'none'}
             paddingRight={20}
             size={inline ? 'sm' : 'md'}
             className='light'
+            focusRingColor={'blue.500/50'}
           />
         </Field>
         <FormActions

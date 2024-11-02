@@ -67,7 +67,7 @@ const ClipboardCard: React.FC<ClipboardCardProps> = React.memo(
         position={'relative'}
         flexDirection={'column'}
         flex={1}
-        background={'bg.subtle'}
+        background={'bg.muted'}
         borderRadius={'xl'}
         border={'1px solid'}
         borderColor={'border'}
@@ -113,7 +113,9 @@ const ClipboardCard: React.FC<ClipboardCardProps> = React.memo(
           value={value.toString()}
           onStatusChange={() =>
             toaster.create({
-              title: `Copied ${label} : ${value}`
+              title: `Copied to clipboard`,
+              description: `${value}`,
+              meta: { closable: true }
             })
           }
         >
@@ -152,7 +154,7 @@ const ClipboardCard: React.FC<ClipboardCardProps> = React.memo(
                 css={{ '--color': `colors.${color}.700` }}
                 cursor={'initial'}
                 variant='surface'
-                size='xs'
+                size='2xs'
                 opacity={0}
                 position={'absolute'}
                 top={'50%'}
