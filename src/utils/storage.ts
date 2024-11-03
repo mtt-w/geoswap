@@ -1,18 +1,14 @@
-import { Storage, type Storage as StorageType } from '@plasmohq/storage'
+import { type Storage as StorageType } from '@plasmohq/storage'
 
 const extRuntime = chrome || browser
-const debug =
+const debugFlag =
   process.env.PLASMO_TAG !== 'prod' && process.env.PLASMO_PUBLIC_DEBUG_STORAGE
-
-export const storageLocal = new Storage({
-  area: 'local'
-})
 
 export const watchKeyChanges = (
   storageInstance: StorageType,
   keys: string[]
 ) => {
-  if (!debug) return
+  if (!debugFlag) return
   const watchers = keys.reduce((acc, key) => {
     acc[key] = (change) => {
       console.table(key, change)
@@ -24,7 +20,7 @@ export const watchKeyChanges = (
 }
 
 export const watchStorageChanges = () => {
-  if (!debug) return
+  if (!debugFlag) return
   extRuntime.storage.onChanged.addListener((changes, areaName) => {
     console.log(`Changes in ${areaName} to:`, changes)
   })
