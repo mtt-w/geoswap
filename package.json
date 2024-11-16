@@ -40,6 +40,9 @@
     "prettier": "^3.2.4",
     "typescript": "5.3.3"
   },
+  "overrides": {
+    "@swc/core": "1.9.2"
+  },
   "manifest": {
     "host_permissions": [
       "https://*.cartocdn.com/*",
