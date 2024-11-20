@@ -1,4 +1,5 @@
 import { ClipboardCard, ClipboardCardPro } from '@/components/clipboardCard'
+import useIsProAccount from '@/hooks/useIsProAccount'
 import { degreesToDMS } from '@/utils/degreesToDMS'
 import type { Coordinates } from '@/utils/validateCoordinates'
 import { Badge, Box, Flex, Text } from '@chakra-ui/react'
@@ -15,6 +16,8 @@ type ResultColumnProps = {
 
 const ResultColumn = React.memo(
   ({ trimValue, coordinates, format, color }: ResultColumnProps) => {
+    const isPro = useIsProAccount()
+
     return (
       <>
         <Box>
@@ -49,12 +52,14 @@ const ResultColumn = React.memo(
           overflow='hidden'
           gap={1}
         >
-          <ClipboardCardPro
-            label={'Location'}
-            value={'Reverse geocoders are expensive :('}
-            badge={'Pro'}
-            color={'yellow'}
-          />
+          {isPro && (
+            <ClipboardCardPro
+              label={'Location'}
+              value={'Reverse geocoders are expensive :('}
+              badge={'Pro'}
+              color={'yellow'}
+            />
+          )}
           <Flex gap={1}>
             <ClipboardCard
               label={format === 'xy' ? 'Longitude' : 'Latitude'}

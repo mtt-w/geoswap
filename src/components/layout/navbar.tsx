@@ -8,6 +8,7 @@ import {
   MenuTrigger,
   useColorMode
 } from '@/components/ui'
+import useIsProAccount from '@/hooks/useIsProAccount'
 import type { ValidationResult } from '@/utils/validateCoordinates'
 import { Flex, Group, IconButton } from '@chakra-ui/react'
 import React, { useEffect, useMemo } from 'react'
@@ -31,8 +32,10 @@ const Navbar = React.memo(() => {
     navigation('/')
   }
 
+  const isPro = useIsProAccount()
+
   const AppMenu = useMemo(() => {
-    return (
+    return isPro ? (
       <MenuRoot positioning={{ placement: 'bottom-end' }}>
         <MenuTrigger asChild>
           <Flex
@@ -84,8 +87,21 @@ const Navbar = React.memo(() => {
           </Group>
         </MenuContent>
       </MenuRoot>
+    ) : (
+      <Flex
+        marginTop={!isHomePath && -1}
+        cursor={'pointer'}
+        marginY={'auto'}
+        height={'36px'}
+      >
+        {isHomePath ? (
+          <Logo width={180} onClick={() => handleNavHome()} />
+        ) : (
+          <LogoMark width={45} onClick={() => handleNavHome()} />
+        )}
+      </Flex>
     )
-  }, [isHomePath, navigation, toggleColorMode])
+  }, [isPro, isHomePath, navigation, toggleColorMode])
 
   return (
     <Flex
