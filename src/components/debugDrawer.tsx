@@ -9,6 +9,7 @@ import {
   DrawerTitle,
   DrawerTrigger
 } from '@/components/ui/drawer'
+import { watchStorageChanges } from '@/utils/storage'
 import { Code, Table } from '@chakra-ui/react'
 
 import { useStorage } from '@plasmohq/storage/hook'
@@ -21,6 +22,8 @@ const DebugDrawer = () => {
   const debuggerKeys = [
     { key: 'submitted', value: JSON.stringify(submitted, null, 2) }
   ]
+
+  watchStorageChanges()
 
   return (
     debug && (
@@ -38,7 +41,7 @@ const DebugDrawer = () => {
             Open Debugger
           </Button>
         </DrawerTrigger>
-        <DrawerContent>
+        <DrawerContent offset='2' rounded='md'>
           <DrawerCloseTrigger />
           <DrawerHeader>
             <DrawerTitle>Storage Keys</DrawerTitle>
