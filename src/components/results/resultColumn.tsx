@@ -1,6 +1,6 @@
 import { ClipboardCard, ClipboardCardPro } from '@/components/clipboardCard'
 import useIsProAccount from '@/hooks/useIsProAccount'
-import { degreesToDMS } from '@/utils/degreesToDMS'
+import { degreesToDMS } from '@/utils/conversions'
 import type { Coordinates } from '@/utils/validateCoordinates'
 import { Badge, Box, Flex, Text } from '@chakra-ui/react'
 import React from 'react'

@@ -27,7 +27,7 @@ export const validateCoordinates = (input: string): ValidationResult => {
 
   const parts = sanitizedInput
     .trim()
-    .split(/\s*[,|\s]\s*/)
+    .split(/[\/\\|,\s]+/)
     .filter((part) => part !== '')
 
   if (parts.length < 2) {

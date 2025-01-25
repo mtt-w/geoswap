@@ -1,3 +1,8 @@
+/**
+ * Converts from degree to DMS
+ * - Corodinate System: **Geodetic**
+ * - Format: **DMS**
+ */
 export const degreesToDMS = (
   coordinate: number,
   type: 'lat' | 'latitude' | 'lng' | 'long' | 'longitude'

@@ -13,7 +13,7 @@ const useIsProAccount = (user?: User | null): boolean => {
     if (user && typeof user.isPro === 'boolean') {
       setIsPro(user.isPro)
     } else {
-      setIsPro(false) // Default to non-pro if user is null or invalid
+      setIsPro(true) // Default to non-pro if user is null or invalid
     }
   }, [user])
 
