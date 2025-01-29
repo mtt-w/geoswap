@@ -1,3 +1,4 @@
+import noiseImage from '@/assets/noise.png'
 import {
   ClipboardIndicator,
   ClipboardRoot,
@@ -13,7 +14,6 @@ import {
   Text,
   type FlexProps
 } from '@chakra-ui/react'
-import noiseImage from 'data-base64:@/assets/noise.png'
 import React from 'react'
 
 type ClipboardCardProps = FlexProps & {

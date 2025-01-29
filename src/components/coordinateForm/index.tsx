@@ -1,14 +1,13 @@
+import React from 'react'
 import { Field } from '@/components/ui'
 import {
   validateCoordinates,
   type ValidationResult
 } from '@/utils/validateCoordinates'
 import { Box, Input } from '@chakra-ui/react'
-import React from 'react'
+import { useStorage } from '@plasmohq/storage/hook'
 import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
-
-import { useStorage } from '@plasmohq/storage/hook'
 
 import { FormActions } from './formActions'
 import { FormAlert } from './formAlert'

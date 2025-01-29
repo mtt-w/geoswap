@@ -9,21 +9,18 @@ import {
   DrawerTitle,
   DrawerTrigger
 } from '@/components/ui/drawer'
-import { watchStorageChanges } from '@/utils/storage'
 import { Code, Table } from '@chakra-ui/react'
 
-import { useStorage } from '@plasmohq/storage/hook'
-
-const debug =
-  process.env.PLASMO_TAG !== 'prod' && process.env.PLASMO_PUBLIC_DEBUG_STORAGE
+const debug = import.meta.env.DEV && import.meta.env.WXT_DEBUG_STORAGE
 
 const DebugDrawer = () => {
-  const [submitted, _su, { isLoading: suLoading }] = useStorage('submitted')
-  const debuggerKeys = [
-    { key: 'submitted', value: JSON.stringify(submitted, null, 2) }
-  ]
-
-  watchStorageChanges()
+  // const [submitted, _su, { isLoading: suLoading }] = useStorage('submitted')
+  // const allKeys = await storage.getItems('')
+  // const submitted = {}
+  // const debuggerKeys = [
+  //   { key: 'submitted', value: JSON.stringify(submitted, null, 2) }
+  // ]
+  console.log(import.meta.env.DEV)
 
   return (
     debug && (
@@ -55,14 +52,14 @@ const DebugDrawer = () => {
                 </Table.Row>
               </Table.Header>
               <Table.Body>
-                {debuggerKeys.map((item) => (
+                {/* {debuggerKeys.map((item) => (
                   <Table.Row key={item.key}>
                     <Table.Cell>{item.key}</Table.Cell>
                     <Table.Cell textAlign='end'>
                       <Code>{item.value}</Code>
                     </Table.Cell>
                   </Table.Row>
-                ))}
+                ))} */}
               </Table.Body>
             </Table.Root>
           </DrawerBody>

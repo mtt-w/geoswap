@@ -1,27 +1,14 @@
-import { type Storage as StorageType } from '@plasmohq/storage'
+import { browser } from 'wxt/browser'
+import { storage } from 'wxt/storage'
 
-const extRuntime = chrome || browser
-const debugFlag =
-  process.env.PLASMO_TAG !== 'prod' && process.env.PLASMO_PUBLIC_DEBUG_STORAGE
+import { ValidationResult } from './validateCoordinates'
 
-export const watchKeyChanges = (
-  storageInstance: StorageType,
-  keys: string[]
-) => {
-  if (!debugFlag) return
-  const watchers = keys.reduce((acc, key) => {
-    acc[key] = (change) => {
-      console.table(key, change)
-    }
-    return acc
-  }, {})
+const debugFlag = import.meta.env.DEV && import.meta.env.WXT_DEBUG_STORAGE
 
-  storageInstance.watch(watchers)
-}
-
-export const watchStorageChanges = () => {
-  if (!debugFlag) return
-  extRuntime.storage.onChanged.addListener((changes, areaName) => {
-    console.log(`Changes in ${areaName} to:`, changes)
-  })
-}
+// utils/storage.ts
+export const storeSubmitted = storage.defineItem<ValidationResult>(
+  'sync:submitted',
+  {
+    version: 1
+  }
+)

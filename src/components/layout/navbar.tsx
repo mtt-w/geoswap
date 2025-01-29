@@ -1,4 +1,4 @@
-import { CoordinateForm } from '@/components/coordinateForm'
+import { CoordinateForm, Logo } from '@/components'
 import {
   ColorModeIcon,
   MenuContent,
@@ -10,12 +10,10 @@ import {
 } from '@/components/ui'
 import useIsProAccount from '@/hooks/useIsProAccount'
 import type { ValidationResult } from '@/utils/validateCoordinates'
-import { Flex, Group, IconButton } from '@chakra-ui/react'
+import { Flex, Group, IconButton, Image } from '@chakra-ui/react'
 import React, { useEffect, useMemo } from 'react'
 import { LuChevronDown, LuHome } from 'react-icons/lu'
 import { useLocation, useNavigate } from 'react-router-dom'
-import Logo from 'react:@/assets/geoswap-logo.svg'
-import LogoMark from 'react:@/assets/geoswap-mark.svg'
 
 import { useStorage } from '@plasmohq/storage/hook'
 
@@ -39,12 +37,15 @@ const Navbar = React.memo(() => {
       <MenuRoot positioning={{ placement: 'bottom-end' }}>
         <MenuTrigger asChild>
           <Flex
-            marginTop={!isHomePath && -1}
+            marginTop={!isHomePath ? -1 : undefined}
             cursor={'pointer'}
             marginY={'auto'}
             gap={1}
           >
-            {isHomePath ? <Logo width={180} /> : <LogoMark width={45} />}
+            <Logo
+              variant={isHomePath ? 'logo' : 'mark'}
+              width={isHomePath ? 180 : 45}
+            />
             <IconButton
               variant='ghost'
               size='sm'
@@ -89,16 +90,15 @@ const Navbar = React.memo(() => {
       </MenuRoot>
     ) : (
       <Flex
-        marginTop={!isHomePath && -1}
+        marginTop={!isHomePath ? -1 : undefined}
         cursor={'pointer'}
         marginY={'auto'}
         height={'36px'}
       >
-        {isHomePath ? (
-          <Logo width={180} onClick={() => handleNavHome()} />
-        ) : (
-          <LogoMark width={45} onClick={() => handleNavHome()} />
-        )}
+        <Logo
+          variant={isHomePath ? 'logo' : 'mark'}
+          width={isHomePath ? 180 : 45}
+        />
       </Flex>
     )
   }, [isPro, isHomePath, navigation, toggleColorMode])

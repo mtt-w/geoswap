@@ -1,8 +1,8 @@
-import { DebugDrawer } from '@/components'
+import { DebugDrawer } from '@/components/debugDrawer'
 import { Provider as ThemeProvider } from '@/components/ui'
 import { AppRoutes } from '@/router'
 
-function IndexPopup() {
+function App() {
   return (
     <ThemeProvider>
       <DebugDrawer />
@@ -11,4 +11,4 @@ function IndexPopup() {
   )
 }
 
-export default IndexPopup
+export default App

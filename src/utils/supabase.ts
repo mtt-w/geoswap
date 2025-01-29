@@ -16,7 +16,7 @@ const options = {
 }
 
 export const supabasePlasmo = createClient(
-  process.env.PLASMO_PUBLIC_SUPABASE_URL,
-  process.env.PLASMO_PUBLIC_SUPABASE_KEY,
+  import.meta.env.WXT_SUPABASE_URL,
+  import.meta.env.WXT_SUPABASE_KEY,
   options
 )

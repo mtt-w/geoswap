@@ -18,7 +18,7 @@ const ResultMap = React.memo(
     coordinates,
     markerColor
   }: {
-    coordinates?: Coordinates
+    coordinates: Coordinates
     markerColor: string
   }) => {
     const adjustedCoordinates = {

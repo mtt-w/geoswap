@@ -15,7 +15,7 @@ export const Results = () => {
     !submittedLoading && submitted ? submitted.submittedTrim : ''
   const coordinatePair =
     !submittedLoading && submitted ? submitted.coordinates : {}
-
+  console.log({ submitted })
   const lngLat = useMemo(() => coordinatePair?.lngLat, [coordinatePair])
   const latLng = useMemo(() => coordinatePair?.latLng, [coordinatePair])
   return (
