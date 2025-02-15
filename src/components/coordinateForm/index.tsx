@@ -1,11 +1,11 @@
-import React from 'react'
 import { Field } from '@/components/ui'
+import { storeSubmitted } from '@/utils/storage'
 import {
   validateCoordinates,
   type ValidationResult
 } from '@/utils/validateCoordinates'
 import { Box, Input } from '@chakra-ui/react'
-import { useStorage } from '@plasmohq/storage/hook'
+import React from 'react'
 import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 
@@ -21,6 +21,8 @@ const CoordinateForm = React.memo(({ inline }: { inline?: boolean }) => {
   const navigation = useNavigate()
   const [submitted, setSubmitted, { isLoading: submittedLoading }] =
     useStorage<ValidationResult>('submitted')
+
+  const thing = storeSubmitted.watch()
 
   const {
     register,

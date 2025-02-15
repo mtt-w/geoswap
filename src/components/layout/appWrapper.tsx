@@ -8,7 +8,7 @@ const AppWrapper = React.memo(() => {
   return (
     <>
       <Flex flexDirection={'column'} gap={4} minHeight={600}>
-        <Navbar />
+        {/* <Navbar /> */}
         <Flex
           paddingInline={5}
           paddingBottom={5}

@@ -5,7 +5,7 @@ import { AppRoutes } from '@/router'
 function App() {
   return (
     <ThemeProvider>
-      <DebugDrawer />
+      {/* <DebugDrawer /> */}
       <AppRoutes />
     </ThemeProvider>
   )
