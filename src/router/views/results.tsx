@@ -1,16 +1,15 @@
 import 'maplibre-gl/dist/maplibre-gl.css'
 
+import React, { useMemo } from 'react'
 import { ResultColumn } from '@/components/results'
 import { Alert } from '@/components/ui'
-import type { ValidationResult } from '@/utils/validateCoordinates'
+import { useStorage } from '@/hooks/useStorage'
+import { storeSubmitted } from '@/utils/storage'
 import { Flex } from '@chakra-ui/react'
-import React, { useMemo } from 'react'
-
-import { useStorage } from '@plasmohq/storage/hook'
 
 export const Results = () => {
-  const [submitted, _setSubmitted, { isLoading: submittedLoading }] =
-    useStorage<ValidationResult>('submitted')
+  const { value: submitted, isLoading: submittedLoading } =
+    useStorage(storeSubmitted)
   const trimValue =
     !submittedLoading && submitted ? submitted.submittedTrim : ''
   const coordinatePair =

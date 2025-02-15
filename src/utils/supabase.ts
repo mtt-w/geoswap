@@ -1,21 +1,17 @@
 import { createClient } from '@supabase/supabase-js'
 
-import { Storage } from '@plasmohq/storage'
-
-const storage = new Storage({
-  area: 'sync'
-})
+import { storeSupabase } from './storage'
 
 const options = {
   auth: {
-    storage,
+    storeSupabase,
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: true
   }
 }
 
-export const supabasePlasmo = createClient(
+export const supabaseClient = createClient(
   import.meta.env.WXT_SUPABASE_URL,
   import.meta.env.WXT_SUPABASE_KEY,
   options
