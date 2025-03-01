@@ -63,6 +63,7 @@ export function useStorage<T>(
   }
 
   const key = item.key
+  const fallback = item.fallback
 
-  return { value, setValue, isLoading, removeValue, key, error }
+  return { value, setValue, fallback, isLoading, removeValue, key, error }
 }

@@ -1,17 +1,21 @@
-import { Button, Group } from '@chakra-ui/react'
 import React from 'react'
-import type { FieldValues, UseFormReset } from 'react-hook-form'
+import { Button, Group } from '@chakra-ui/react'
+import { FormState } from '@tanstack/react-form'
 import { LuUndo2 } from 'react-icons/lu'
 
-type FormActionsProps = {
-  inline: boolean
-  isDirty: boolean
-  isValid: boolean
-  reset: UseFormReset<FieldValues>
-  coordinateInputValue: any
+interface FormActionsProps
+  extends FormState<{
+    coordinateInput: string
+  }> {
+  inline?: boolean
+  resetHandler: (
+    values?: { coordinateInput: string },
+    opts?: { keepDefaultValues: boolean | undefined }
+  ) => void
 }
 
 export const FormActions = React.memo((props: FormActionsProps) => {
+  const { fieldMeta } = props
   return (
     <Group
       position={'absolute'}
@@ -19,7 +23,7 @@ export const FormActions = React.memo((props: FormActionsProps) => {
       bottom={props.inline ? 1.5 : 2}
       gap={1}
     >
-      {props.isDirty && props.inline && (
+      {fieldMeta.coordinateInput?.isDirty && props.inline && (
         <Button
           className='light'
           colorPalette={'blue'}
@@ -27,7 +31,7 @@ export const FormActions = React.memo((props: FormActionsProps) => {
           variant='subtle'
           borderRadius={'md'}
           size={'2xs'}
-          onClick={() => props.reset()}
+          onClick={() => props.resetHandler}
         >
           <LuUndo2 />
         </Button>
@@ -37,7 +41,7 @@ export const FormActions = React.memo((props: FormActionsProps) => {
         size={'2xs'}
         borderRadius={'md'}
         disabled={!props.isValid}
-        hidden={props.coordinateInputValue.length === 0}
+        // hidden={props.coordinateInputValue.length === 0}
         type='submit'
       >
         Submit
