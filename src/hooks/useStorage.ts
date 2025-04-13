@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { WxtStorageItem } from 'wxt/storage'
+import type { WxtStorageItem } from '#imports'
 
 interface debugOptions {
   delay?: number

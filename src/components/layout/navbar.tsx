@@ -14,7 +14,7 @@ import { useStorage } from '@/hooks/useStorage'
 import { storeSubmitted } from '@/utils/storage'
 import type { ValidationResult } from '@/utils/validateCoordinates'
 import { Flex, Group, IconButton, Image } from '@chakra-ui/react'
-import { LuChevronDown, LuHome } from 'react-icons/lu'
+import { LuChevronDown, LuHouse } from 'react-icons/lu'
 import { useLocation, useNavigate } from 'react-router-dom'
 
 const Navbar = React.memo(() => {
@@ -73,7 +73,7 @@ const Navbar = React.memo(() => {
               flexDirection='column'
               justifyContent='center'
             >
-              <LuHome />
+              <LuHouse />
             </MenuItem>
             <MenuItem
               value='sheesh'

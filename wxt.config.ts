@@ -4,9 +4,6 @@ import { defineConfig } from 'wxt'
 export default defineConfig({
   imports: false,
   srcDir: 'src',
-  extensionApi: 'chrome',
   modules: ['@wxt-dev/module-react'],
-  manifest: {
-    permissions: ['storage']
-  }
+  manifest: { permissions: ['storage'] }
 })
