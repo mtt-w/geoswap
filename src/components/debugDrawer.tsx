@@ -12,7 +12,6 @@ import {
 import { Code, Table } from '@chakra-ui/react'
 
 const debug = import.meta.env.DEV && import.meta.env.WXT_DEBUG_STORAGE
-
 const DebugDrawer = () => {
   // const [submitted, _su, { isLoading: suLoading }] = useStorage('submitted')
   // const allKeys = await storage.getItems('')
@@ -20,39 +19,58 @@ const DebugDrawer = () => {
   // const debuggerKeys = [
   //   { key: 'submitted', value: JSON.stringify(submitted, null, 2) }
   // ]
-  console.log(import.meta.env.DEV)
 
+  const openPopup = () => {
+    chrome.tabs.create({
+      active: true,
+      url: chrome.runtime.getURL('popup.html')
+    })
+  }
   return (
     debug && (
-      <DrawerRoot size={'md'}>
-        <DrawerBackdrop />
-        <DrawerTrigger asChild>
-          <Button
-            variant='outline'
-            size='sm'
-            position={'fixed'}
-            zIndex={10}
-            bottom={3}
-            right={3}
-          >
-            Open Debugger
-          </Button>
-        </DrawerTrigger>
-        <DrawerContent offset='2' rounded='md'>
-          <DrawerCloseTrigger />
-          <DrawerHeader>
-            <DrawerTitle>Storage Keys</DrawerTitle>
-          </DrawerHeader>
-          <DrawerBody>
-            <Table.Root size='sm'>
-              <Table.Header>
-                <Table.Row>
-                  <Table.ColumnHeader>Key</Table.ColumnHeader>
-                  <Table.ColumnHeader textAlign='end'>Value</Table.ColumnHeader>
-                </Table.Row>
-              </Table.Header>
-              <Table.Body>
-                {/* {debuggerKeys.map((item) => (
+      <>
+        <Button
+          variant='outline'
+          size='sm'
+          position={'fixed'}
+          zIndex={10}
+          bottom={3}
+          right={40}
+          onClick={() => openPopup()}
+        >
+          Open in tab
+        </Button>
+        <DrawerRoot size={'md'}>
+          <DrawerBackdrop />
+          <DrawerTrigger asChild>
+            <Button
+              variant='outline'
+              size='sm'
+              position={'fixed'}
+              zIndex={10}
+              bottom={3}
+              right={3}
+            >
+              Open Debugger
+            </Button>
+          </DrawerTrigger>
+          <DrawerContent offset='2' rounded='md'>
+            <DrawerCloseTrigger />
+            <DrawerHeader>
+              <DrawerTitle>Storage Keys</DrawerTitle>
+            </DrawerHeader>
+            <DrawerBody>
+              <Table.Root size='sm'>
+                <Table.Header>
+                  <Table.Row>
+                    <Table.ColumnHeader>Key</Table.ColumnHeader>
+                    <Table.ColumnHeader textAlign='end'>
+                      Value
+                    </Table.ColumnHeader>
+                  </Table.Row>
+                </Table.Header>
+                <Table.Body>
+                  {/* {debuggerKeys.map((item) => (
                   <Table.Row key={item.key}>
                     <Table.Cell>{item.key}</Table.Cell>
                     <Table.Cell textAlign='end'>
@@ -60,11 +78,12 @@ const DebugDrawer = () => {
                     </Table.Cell>
                   </Table.Row>
                 ))} */}
-              </Table.Body>
-            </Table.Root>
-          </DrawerBody>
-        </DrawerContent>
-      </DrawerRoot>
+                </Table.Body>
+              </Table.Root>
+            </DrawerBody>
+          </DrawerContent>
+        </DrawerRoot>
+      </>
     )
   )
 }
