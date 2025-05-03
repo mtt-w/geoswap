@@ -10,22 +10,23 @@ import {
   DrawerTrigger
 } from '@/components/ui/drawer'
 import { Code, Table } from '@chakra-ui/react'
+import { browser } from 'wxt/browser'
 
-const debug = import.meta.env.DEV && import.meta.env.WXT_DEBUG_STORAGE
 const DebugDrawer = () => {
+  const debug = import.meta.env.DEV && import.meta.env.WXT_DEBUG_STORAGE
+  const isPopup = browser.extension.getViews({ type: 'popup' }).length > 0
+  const openTab = () => {
+    browser.tabs.create({
+      active: true,
+      url: browser.runtime.getURL('/popup.html')
+    })
+  }
   // const [submitted, _su, { isLoading: suLoading }] = useStorage('submitted')
   // const allKeys = await storage.getItems('')
   // const submitted = {}
   // const debuggerKeys = [
   //   { key: 'submitted', value: JSON.stringify(submitted, null, 2) }
   // ]
-
-  const openPopup = () => {
-    chrome.tabs.create({
-      active: true,
-      url: chrome.runtime.getURL('popup.html')
-    })
-  }
   return (
     debug && (
       <>
@@ -36,7 +37,7 @@ const DebugDrawer = () => {
           zIndex={10}
           bottom={3}
           right={40}
-          onClick={() => openPopup()}
+          onClick={() => openTab()}
         >
           Open in tab
         </Button>
