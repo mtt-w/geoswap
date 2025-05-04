@@ -1,3 +1,4 @@
+import React, { useEffect, useMemo } from 'react'
 import { CoordinateForm, Logo } from '@/components'
 import {
   ColorModeIcon,
@@ -13,9 +14,8 @@ import { useStorage } from '@/hooks/useStorage'
 import { storeSubmitted } from '@/utils/storage'
 import type { ValidationResult } from '@/utils/validateCoordinates'
 import { Flex, Group, IconButton, Image } from '@chakra-ui/react'
-import React, { useEffect, useMemo } from 'react'
 import { LuChevronDown, LuHouse } from 'react-icons/lu'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router'
 
 const Navbar = React.memo(() => {
   const { toggleColorMode } = useColorMode()

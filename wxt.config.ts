@@ -4,6 +4,13 @@ import { defineConfig } from 'wxt'
 export default defineConfig({
   imports: false,
   srcDir: 'src',
+  manifest: { permissions: ['storage'] },
   modules: ['@wxt-dev/module-react'],
-  manifest: { permissions: ['storage'] }
+  react: {
+    vite: {
+      babel: {
+        plugins: [['babel-plugin-react-compiler']]
+      }
+    }
+  }
 })

@@ -9,7 +9,7 @@ import {
 import { Box, Button, Input } from '@chakra-ui/react'
 import { useForm } from '@tanstack/react-form'
 // import { useForm } from 'react-hook-form'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 
 import { FormActions } from './formActions'
 import { FormAlert } from './formAlert'

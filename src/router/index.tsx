@@ -1,6 +1,6 @@
 import { AppWrapper } from '@/components/layout'
 import { Home, Pro, Results, Settings } from '@/router/views'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router'
 
 export const AppRoutes = () => {
   return (

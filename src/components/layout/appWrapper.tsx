@@ -2,7 +2,7 @@ import React from 'react'
 import { Navbar } from '@/components/layout'
 import { Toaster } from '@/components/ui'
 import { Flex } from '@chakra-ui/react'
-import { Outlet } from 'react-router-dom'
+import { Outlet } from 'react-router'
 
 const AppWrapper = React.memo(() => {
   return (
