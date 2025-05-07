@@ -1,6 +1,5 @@
 import 'maplibre-gl/dist/maplibre-gl.css'
 
-import React, { useMemo } from 'react'
 import { ResultColumn } from '@/components/results'
 import { Alert } from '@/components/ui'
 import { useStorage } from '@/hooks/useStorage'
@@ -15,8 +14,8 @@ export const Results = () => {
   const coordinatePair =
     !submittedLoading && submitted ? submitted.coordinates : {}
   console.log({ submitted })
-  const lngLat = useMemo(() => coordinatePair?.lngLat, [coordinatePair])
-  const latLng = useMemo(() => coordinatePair?.latLng, [coordinatePair])
+  const lngLat = () => coordinatePair?.lngLat
+  const latLng = () => coordinatePair?.latLng
   return (
     <>
       {submittedLoading && 'Loading...'}

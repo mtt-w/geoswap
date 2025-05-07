@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react'
+import React, { useEffect } from 'react'
 import { CoordinateForm, Logo } from '@/components'
 import {
   ColorModeIcon,
@@ -17,7 +17,7 @@ import { Flex, Group, IconButton, Image } from '@chakra-ui/react'
 import { LuChevronDown, LuHouse } from 'react-icons/lu'
 import { useLocation, useNavigate } from 'react-router'
 
-const Navbar = React.memo(() => {
+const Navbar = () => {
   const { toggleColorMode } = useColorMode()
   const navigation = useNavigate()
   let { pathname } = useLocation()
@@ -32,7 +32,7 @@ const Navbar = React.memo(() => {
 
   const isPro = useIsProAccount()
 
-  const AppMenu = useMemo(() => {
+  const AppMenu = () => {
     return isPro ? (
       <MenuRoot positioning={{ placement: 'bottom-end' }}>
         <MenuTrigger asChild>
@@ -101,7 +101,7 @@ const Navbar = React.memo(() => {
         />
       </Flex>
     )
-  }, [isPro, isHomePath, navigation, toggleColorMode])
+  }
 
   return (
     <Flex
@@ -118,11 +118,11 @@ const Navbar = React.memo(() => {
       paddingInline={5}
       paddingBlock={2}
     >
-      {AppMenu}
+      <AppMenu />
       {!isHomePath && <CoordinateForm inline />}
     </Flex>
   )
-})
+}
 
 Navbar.displayName = 'Navbar'
 

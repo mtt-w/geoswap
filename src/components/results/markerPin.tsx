@@ -4,7 +4,7 @@ interface MarkerPinProps {
   color: string
 }
 
-const MarkerPin: React.FC<MarkerPinProps> = React.memo(({ color }) => {
+const MarkerPin: React.FC<MarkerPinProps> = ({ color }) => {
   return (
     <svg
       width='23'
@@ -28,6 +28,6 @@ const MarkerPin: React.FC<MarkerPinProps> = React.memo(({ color }) => {
       />
     </svg>
   )
-})
+}
 
 export { MarkerPin }

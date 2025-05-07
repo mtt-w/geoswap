@@ -6,7 +6,7 @@ import {
   validateCoordinates,
   type ValidationResult
 } from '@/utils/validateCoordinates'
-import { Box, Button, Input } from '@chakra-ui/react'
+import { Box, Input } from '@chakra-ui/react'
 import { useForm } from '@tanstack/react-form'
 // import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router'
@@ -19,7 +19,7 @@ interface FormValues {
   coordinateInput: string
 }
 
-const CoordinateForm = React.memo(({ inline }: { inline?: boolean }) => {
+const CoordinateForm = ({ inline }: { inline?: boolean }) => {
   const navigation = useNavigate()
   const {
     value: submitted,
@@ -170,7 +170,7 @@ const CoordinateForm = React.memo(({ inline }: { inline?: boolean }) => {
   //     <FormAlert validation={{ ...validation, isValid }} inline={inline} />
   //   </Box>
   // )
-})
+}
 
 CoordinateForm.displayName = 'CoordinateForm'
 

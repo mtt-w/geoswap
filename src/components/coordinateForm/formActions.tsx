@@ -1,4 +1,3 @@
-import React from 'react'
 import { Button, Group } from '@chakra-ui/react'
 import { FormState } from '@tanstack/react-form'
 import { LuUndo2 } from 'react-icons/lu'
@@ -14,7 +13,7 @@ interface FormActionsProps
   ) => void
 }
 
-export const FormActions = React.memo((props: FormActionsProps) => {
+export const FormActions = (props: FormActionsProps) => {
   const { fieldMeta } = props
   return (
     <Group
@@ -48,4 +47,4 @@ export const FormActions = React.memo((props: FormActionsProps) => {
       </Button>
     </Group>
   )
-})
+}

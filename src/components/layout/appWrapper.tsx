@@ -4,7 +4,7 @@ import { Toaster } from '@/components/ui'
 import { Flex } from '@chakra-ui/react'
 import { Outlet } from 'react-router'
 
-const AppWrapper = React.memo(() => {
+const AppWrapper = () => {
   return (
     <>
       <Flex flexDirection={'column'} gap={4} minHeight={600}>
@@ -21,6 +21,6 @@ const AppWrapper = React.memo(() => {
       <Toaster />
     </>
   )
-})
+}
 
 export { AppWrapper }
