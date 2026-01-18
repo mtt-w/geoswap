@@ -1,0 +1,133 @@
+/**
+ * Detect coordinate format from input string
+ */
+
+import type { CoordinateFormat } from '../types'
+import { normalizeInput, removeWhitespace } from '../normalize'
+
+export function detectFormat(input: string): CoordinateFormat {
+  const normalized = normalizeInput(input)
+  const noSpace = removeWhitespace(normalized)
+  
+  // 1. GeoJSON - Check for JSON structure with "type":"Point"
+  if (normalized.trim().startsWith('{')) {
+    try {
+      const json = JSON.parse(normalized)
+      // If it's valid JSON with a type field, check if it's Point
+      if (json.type) {
+        if (json.type === 'Point' && Array.isArray(json.coordinates)) {
+          return 'GeoJSON'
+        }
+        // If it's valid GeoJSON but not a Point, mark it as Unknown
+        // so it doesn't accidentally match other coordinate patterns
+        return 'Unknown'
+      }
+    } catch {
+      // Not valid JSON, continue
+    }
+  }
+  
+  // 2. WKT - Starts with POINT(
+  if (normalized.toUpperCase().startsWith('POINT')) {
+    return 'WKT'
+  }
+  
+  // 3. MGRS - UTM zone (1-60) + latitude band letter + grid square
+  // Format: 17TNE8913847781 or 33T WN 00004 10000
+  const mgrsPattern = /^(\d{1,2})([C-X])([A-Z]{2})(\d+)$/i
+  if (mgrsPattern.test(noSpace)) {
+    return 'MGRS'
+  }
+  
+  // 4. UTM - zone number + hemisphere + easting + northing
+  // Format: 17 N 589138.14 4477813.19
+  const utmPattern = /^(\d{1,2})\s*([NS])\s+(\d+\.?\d*)\s+(\d+\.?\d*)$/i
+  if (utmPattern.test(normalized)) {
+    return 'UTM'
+  }
+  
+  // 5. USNG - Formatted MGRS with spaces
+  // Format: 17T NE 89138 47781
+  const usngPattern = /^(\d{1,2})([C-X])\s+([A-Z]{2})\s+(\d+)\s+(\d+)$/i
+  if (usngPattern.test(normalized)) {
+    return 'USNG'
+  }
+  
+  // 6. Maidenhead - 6-10 letter+number alternating pairs
+  // Format: FN00aa12bc (2 letters, 2 numbers, 2 letters, optional 2 numbers + 2 letters)
+  const maidenheadPattern = /^[A-R]{2}[0-9]{2}([a-x]{2}([0-9]{2}([a-x]{2})?)?)?$/i
+  if (maidenheadPattern.test(noSpace)) {
+    return 'Maidenhead'
+  }
+  
+  // 7. ECEF - Three large numbers (typically > 1,000,000)
+  const ecefPattern = /^(-?\d+\.?\d*)[,\s]+(-?\d+\.?\d*)[,\s]+(-?\d+\.?\d*)$/
+  const ecefMatch = normalized.match(ecefPattern)
+  if (ecefMatch) {
+    const [, x, y, z] = ecefMatch
+    const xVal = Math.abs(parseFloat(x))
+    const yVal = Math.abs(parseFloat(y))
+    const zVal = Math.abs(parseFloat(z))
+    // ECEF values are typically > 1 million meters
+    if (xVal > 1000000 || yVal > 1000000 || zVal > 1000000) {
+      return 'ECEF'
+    }
+  }
+  
+  // 8. Geohash - 1-12 base32 chars (specific alphabet, no 'a', 'i', 'l', 'o')
+  const geohashAlphabet = '0123456789bcdefghjkmnpqrstuvwxyz'
+  if (noSpace.length >= 1 && noSpace.length <= 12) {
+    const isGeohash = noSpace.toLowerCase().split('').every(char => geohashAlphabet.includes(char))
+    if (isGeohash && !/[ailo]/.test(noSpace.toLowerCase())) {
+      return 'Geohash'
+    }
+  }
+  
+  // 9. GARS - Numeric zone (001-720) + letter band
+  // Format: 213LX17 or 213LX
+  const garsPattern = /^(\d{3})([A-Z]{2})(\d{1,2})?$/
+  if (garsPattern.test(noSpace)) {
+    const match = noSpace.match(garsPattern)
+    if (match) {
+      const zone = parseInt(match[1])
+      if (zone >= 1 && zone <= 720) {
+        return 'GARS'
+      }
+    }
+  }
+  
+  // 10. GEOREF - 15°×15° cells subdivided
+  // Format: PGAM16281221 or PGAM1628
+  const georefPattern = /^([A-Z]{4})(\d{4,8})$/i
+  if (georefPattern.test(noSpace)) {
+    return 'GEOREF'
+  }
+  
+  // 11. Lat/Lon formats (DD/DDM/DMS)
+  // Look for degree symbols, direction letters (N/S/E/W), or coordinate patterns
+  if (
+    normalized.includes('°') ||
+    /[NSEW]/i.test(normalized) ||
+    /[-+]?\d+\.?\d*[,\s]+[-+]?\d+\.?\d*/.test(normalized)
+  ) {
+    // Further distinguish between DD, DDM, DMS
+    // Check for DMS: Has both ' and " or has 3 space-separated numbers per coordinate or packed format
+    if ((normalized.includes("'") && normalized.includes('"')) || 
+        /\d+[°\s]+\d+[′'\s]+\d+[″"\s]*[NSEW]/i.test(normalized) ||
+        /\d+\s+\d+\s+\d+\s*[NSEW]/i.test(normalized) ||
+        /\d{6,7}([NS])\s+\d{7,8}([EW])/i.test(normalized)) {  // Packed DMS: 402646N 0795856W
+      return 'DMS'
+    }
+    // Check for DDM: Has ' symbol or has 2 numbers with decimal in second number per coordinate
+    else if (normalized.includes("'") || 
+             /\d+[°\s]+\d+\.\d+\s*[NSEW]/i.test(normalized)) {
+      return 'DDM'
+    } 
+    // Otherwise it's DD
+    else {
+      return 'DD'
+    }
+  }
+  
+  return 'Unknown'
+}

@@ -1,0 +1,476 @@
+# GeoSwap Copilot Instructions
+
+## Project Overview
+
+GeoSwap is a **browser extension** (WXT-based, targeting Brave/Firefox) that validates and visualizes geographic coordinates. Users input coordinates in various formats, and the extension shows both possible interpretations (lat,lng vs lng,lat) with maps and conversion outputs.
+
+**Core value prop**: Instantly resolve the ambiguity of coordinate order (Y,X vs X,Y) with visual confirmation.
+
+## Architecture
+
+### Tech Stack
+- **Framework**: [WXT](https://wxt.dev/) with React 19 + React Compiler
+- **UI**: Chakra UI v3 with custom theme (`src/theme/index.ts`)
+- **Routing**: React Router with `MemoryRouter` (extension context, no URL bar)
+- **Maps**: MapLibre GL via `react-map-gl/maplibre` with CARTO basemaps
+- **Storage**: WXT's typed storage API synced to browser (`storage.defineItem`)
+- **Backend**: Supabase for auth/pro accounts
+
+### Key Data Flow
+```
+User Input → parseUniversal() → storage.sync → Results view
+                                     ↓
+                         Two columns: latLng + lngLat interpretations
+                         Each with: Map + Coordinate cards + Conversions
+```
+
+### Directory Structure
+- `src/entrypoints/popup/` - Extension popup entry point
+- `src/router/views/` - Page components (Home, Results, Pro, Settings)
+- `src/components/coordinateForm/` - Input form with TanStack Form
+- `src/components/results/` - Result display: maps, cards, clipboard
+- `src/utils/validateCoordinates.ts` - **Core parsing logic** (NEEDS REWRITE - see spec below)
+- `src/utils/conversions/` - Format converters (DMS, etc.)
+- `src/hooks/useStorage.ts` - Reactive wrapper for WXT storage
+
+## Development Commands
+
+```bash
+npm run dev          # Dev server (Brave)
+npm run dev:firefox  # Dev server (Firefox)
+npm run build        # Production build
+npm run chakra:add   # Add Chakra UI snippets
+```
+
+## Environment Variables
+
+Create a `.env` file with:
+```bash
+WXT_SUPABASE_URL=<your-supabase-project-url>
+WXT_SUPABASE_KEY=<your-supabase-anon-key>
+```
+
+## Code Patterns
+
+### Storage Pattern
+Use WXT's typed storage items defined in `src/utils/storage.ts`:
+```typescript
+// Define typed storage item
+export const storeSubmittedValue = storage.defineItem<string>('sync:submittedValue', { fallback: '' })
+
+// Use in components via hook
+const { value, setValue, isLoading } = useStorage(storeSubmittedValue)
+```
+
+### Component Exports
+Use barrel exports (`index.ts`) for component folders:
+```typescript
+// src/components/results/index.ts
+export * from './clipboardCard'
+export * from './resultColumn'
+```
+
+### Import Aliases
+Use `@/` path alias for src imports:
+```typescript
+import { CoordinateForm } from '@/components/coordinateForm'
+import { useStorage } from '@/hooks/useStorage'
+```
+
+### Theme Colors
+Custom semantic colors: `blue`, `lime`, `gray`. Use Chakra's color palette system:
+```typescript
+color={`${color}.500`}
+colorPalette={color}
+```
+
+## Pro Account Features
+
+Pro accounts (via Supabase auth) unlock:
+- **Reverse geocoding** - Location name from coordinates
+- **Additional output formats** - Extended conversion options
+- **History** - Saved coordinate lookups
+
+The `useIsProAccount` hook in `src/hooks/useIsProAccount.ts` controls feature gating. Currently defaults to `true` for development.
+
+## Testing
+
+Use Vitest for unit testing. Focus test coverage on:
+- **Coordinate parser** - All input format variations and edge cases
+- **Conversion functions** - Round-trip accuracy
+- **Ambiguity resolution** - Both interpretations returned correctly
+
+### Vitest Setup
+
+Install dependencies:
+```bash
+npm install -D vitest @vitest/coverage-v8
+```
+
+Add to `package.json` scripts:
+```json
+{
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+  }
+}
+```
+
+Create `vitest.config.ts`:
+```typescript
+import { defineConfig } from 'vitest/config'
+import path from 'path'
+
+export default defineConfig({
+  test: {
+    globals: true,
+    environment: 'node',
+    include: ['src/**/*.test.ts'],
+  },
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+    },
+  },
+})
+```
+
+Run tests:
+```bash
+npm run test         # Run once
+npm run test:watch   # Watch mode
+npm run test:coverage # With coverage report
+```
+
+## Extension Constraints
+
+- **Bundle size matters** - This runs in browser extensions and Lambda
+- **No server-side rendering** - Pure client-side React
+- **Storage sync** - Use `sync:` prefix for cross-device sync, `local:` for device-only
+- **Permissions** - Only `storage` permission currently declared in `wxt.config.ts`
+
+## UI Components
+
+Chakra UI v3 snippets live in `src/components/ui/`. Add new ones with:
+```bash
+npm run chakra:add
+```
+
+Custom components wrap Chakra primitives. The `Provider` component in `src/components/ui/provider.tsx` sets up theming and color mode.
+
+---
+
+# Universal Coordinate Parser Implementation Guide
+
+**STATUS**: The current `validateCoordinates.ts` is outdated and only handles basic decimal degrees. It needs a complete rewrite following this specification.
+
+## Goal
+
+Build a **universal coordinate parser** that:
+1. Accepts coordinates in **any common format**
+2. Converts to **all supported output formats**
+3. Handles **ambiguity** (lat,lng vs lng,lat) with dual interpretations
+4. Is **lightweight** for browser extension and Lambda deployment
+
+## Reference Materials
+
+- **ArcGIS notation formats**: https://pro.arcgis.com/en/pro-app/latest/tool-reference/data-management/supported-notation-formats.htm
+- **QGIS coordinates-converter**: https://github.com/a-abdelkarim/coordinates-converter
+- **Full parser spec**: `.github/instructions/coordinate_parser_spec.instructions.md`
+
+## Supported Input Formats
+
+### 1. Decimal Degrees (DD)
+```
+40.446, -79.982
+40.446° N, 79.982° W
+40.446N 79.982W
+N40.446 W79.982
++27.00 -087.00
+27N -87
+```
+
+### 2. Degrees Decimal Minutes (DDM)
+```
+40° 26.767' N, 79° 58.933' W
+40 26.767 N 79 58.933 W
+N40 26.767 W79 58.933
+27 54.00N 087 59.00W
+```
+
+### 3. Degrees Minutes Seconds (DMS)
+```
+40° 26' 46" N, 79° 58' 56" W
+40 26 46 N 79 58 56 W
+271800.00N 0870000.00W          # Packed DMS format
+84°17'14.0363"N, 042°14'52.4473"E
+```
+
+### 4. UTM (Universal Transverse Mercator)
+```
+17 N 589138.14 4477813.19       # zone hemisphere easting northing
+17 N 589138 4477813
+554577,4183342,10S              # easting,northing,zone
+```
+
+### 5. MGRS (Military Grid Reference System)
+```
+33TWN0000410000                 # Compact
+33T WN 00004 10000              # Spaced
+17TNE8913847781
+15SWC8081751205                 # 1-meter precision
+15SWC808512                     # 100-meter precision
+```
+
+### 6. USNG (U.S. National Grid)
+```
+17T NE 89138 47781              # Same as MGRS but always spaced
+11S MT 82464 75207
+```
+
+### 7. Maidenhead Locator
+```
+FN00aa                          # 6 chars (~5 km precision)
+FN00aa12bc                      # 10 chars (~3.5 m precision)
+```
+
+### 8. ECEF (Earth-Centered, Earth-Fixed)
+```
+1113194.91 -4841695.21 4078625.30
+1113194.91, -4841695.21, 4078625.30
+```
+Detection: All three values typically > 1,000,000 meters
+
+### 9. Geohash
+```
+dr5ru7k28f                      # 10 chars
+u4pruydq                        # 8 chars
+```
+Alphabet: `0123456789bcdefghjkmnpqrstuvwxyz` (no 'a', 'i', 'l', 'o')
+
+### 10. GARS (Global Area Reference System)
+```
+213LX17                         # Full precision
+213LX                           # Base cell only
+391JL41
+```
+
+### 11. GEOREF (World Geographic Reference System)
+```
+PGAM16281221                    # Full precision (0.01 minutes)
+PGAM1628                        # Minute precision
+```
+Based on 15°×15° cells subdivided into 1°×1° cells, then 60×60 minutes.
+
+### 12. GeoJSON Point
+```json
+{"type":"Point","coordinates":[-79.982,40.446]}
+{"type":"Point","coordinates":[-79.982,40.446,250]}
+```
+Only `Point` type supported. Order is always `[longitude, latitude]`.
+
+### 13. WKT Point (Well-Known Text)
+```
+POINT(-79.982 40.446)
+POINT Z (-79.982 40.446 250)
+```
+Only `Point` type supported.
+
+## Output Format Structure
+
+```typescript
+interface ParseResult {
+  // For ambiguous inputs (both lat,lng and lng,lat valid)
+  interpretations?: [
+    { order: 'lat,lng', ...ConversionOutput },
+    { order: 'lng,lat', ...ConversionOutput }
+  ]
+  
+  // For unambiguous inputs (single interpretation)
+  ...ConversionOutput
+}
+
+interface ConversionOutput {
+  decimal: { lat: number, lng: number, altitude?: number }
+  ddm: { lat: string, lng: string }
+  dms: { lat: string, lng: string }
+  utm: string           // "17 N 589138.14 4477813.19"
+  mgrs: string          // "17TNE8913847781"
+  usng: string          // "17T NE 89138 47781"
+  maidenhead: string    // "FN00aa12bc" (10 chars)
+  ecef: { x: number, y: number, z: number }
+  geohash: string       // 10 chars
+  gars: string          // "213LX17"
+  georef: string        // "PGAM16281221"
+  geojson: { type: 'Point', coordinates: [lng, lat] | [lng, lat, alt] }
+  wkt: string           // "POINT(-79.982 40.446)"
+}
+
+// Configurable precision options
+interface PrecisionOptions {
+  decimal?: number      // Decimal places for DD (default: 6)
+  utm?: number          // Decimal places for UTM easting/northing (default: 2)
+  geohash?: number      // Geohash length 1-12 (default: 10)
+  maidenhead?: number   // Maidenhead length 6|8|10 (default: 10)
+  dms?: number          // Decimal places for DMS seconds (default: 3)
+}
+```
+
+## Error Handling
+
+Use **graceful error handling** - never throw exceptions that could break the app. Return structured error objects:
+
+```typescript
+// Error codes for common issues
+type ErrorCode = 
+  | 'EMPTY_INPUT'           // No input provided
+  | 'INVALID_FORMAT'        // Could not detect any valid format
+  | 'OUT_OF_RANGE'          // Values outside valid bounds
+  | 'AMBIGUOUS_FORMAT'      // Could match multiple formats (rare)
+  | 'ALTITUDE_NOT_ALLOWED'  // Altitude provided for UTM/MGRS/USNG
+  | 'POLAR_NOT_SUPPORTED'   // UPS regions not implemented
+
+// Example return for invalid input
+{
+  error: {
+    code: 'OUT_OF_RANGE',
+    message: 'Latitude must be between -90 and 90. Got: 95.5'
+  }
+}
+
+// Example return for valid but ambiguous input
+{
+  interpretations: [
+    { order: 'lat,lng', decimal: { lat: 25.22, lng: 45.23 }, ... },
+    { order: 'lng,lat', decimal: { lat: 45.23, lng: 25.22 }, ... }
+  ]
+}
+```
+
+## Format Detection Order
+
+Try formats in this order to avoid false positives:
+1. **GeoJSON** - Check for JSON structure with `"type":"Point"`
+2. **WKT** - Starts with `POINT(`
+3. **MGRS** - UTM zone (1-60) + latitude band letter + grid square
+4. **UTM** - Zone number + hemisphere + easting + northing
+5. **USNG** - Formatted MGRS with spaces
+6. **Maidenhead** - 6-10 letter+number alternating pairs
+7. **ECEF** - Three large numbers (all > 1,000,000)
+8. **Geohash** - 1-12 base32 chars (specific alphabet)
+9. **GARS** - Numeric zone (001-720) + letter band
+10. **Lat/Lng** - DD/DDM/DMS with optional direction letters
+
+## Unicode Normalization
+
+Apply **NFKC normalization** before parsing. Support these symbol variants:
+
+| Symbol | Variants |
+|--------|----------|
+| Degree | `°` (U+00B0), `˚` (U+02DA), `ᵒ` (U+1D52), `º` (U+00BA), `^`, `~`, `*` |
+| Minute | `'` (U+0027), `′` (U+2032), `'` (U+2019), `ʹ` (U+02B9) |
+| Second | `"` (U+0022), `″` (U+2033), `ʺ` (U+02BA), `¨` (U+00A8) |
+
+## Ambiguity Resolution Rules
+
+When **two numbers** could be either lat,lng or lng,lat (e.g., `25.22, 45.23`):
+1. Check if both orderings are geometrically valid (lat: -90 to 90, lng: -180 to 180)
+2. If **both valid** → Return `interpretations` array with both possibilities
+3. If **one valid** → Use that interpretation
+4. If **neither valid** → Return `{ error: { code: 'OUT_OF_RANGE', message: '...' } }`
+
+Formats that are **never ambiguous**:
+- Any format with hemisphere letters (N/S/E/W)
+- MGRS, UTM, USNG (have explicit structure)
+- GeoJSON, WKT (always lng,lat by spec)
+
+## Altitude Handling
+
+- **Allowed for**: DD, DDM, DMS, GeoJSON, WKT
+- **Not allowed for**: UTM, MGRS, USNG (return `ALTITUDE_NOT_ALLOWED` error)
+- Can be appended as third number or with suffix: `250m`, `250ft`
+
+## Recommended Dependencies
+
+Keep bundle small. These are vetted for size/functionality:
+- **`geodesy`** (~271 KB) - UTM ↔ Lat/Lng, MGRS ↔ Lat/Lng
+- **`@ngageoint/gars-js`** (~50 KB) - GARS ↔ Lat/Lng
+- **`ngeohash`** (~20 KB) - Geohash ↔ Lat/Lng
+
+## Implementation Architecture
+
+```
+src/utils/
+├── parseUniversal.ts          # Main entry point
+├── parsers/
+│   ├── index.ts               # Barrel export
+│   ├── detectFormat.ts        # Format detection logic
+│   ├── parseDD.ts             # Decimal degrees
+│   ├── parseDDM.ts            # Degrees decimal minutes
+│   ├── parseDMS.ts            # Degrees minutes seconds
+│   ├── parseUTM.ts            # UTM
+│   ├── parseMGRS.ts           # MGRS
+│   ├── parseUSNG.ts           # USNG
+│   ├── parseMaidenhead.ts     # Maidenhead
+│   ├── parseECEF.ts           # ECEF
+│   ├── parseGeohash.ts        # Geohash
+│   ├── parseGARS.ts           # GARS
+│   ├── parseGEOREF.ts         # GEOREF
+│   ├── parseGeoJSON.ts        # GeoJSON
+│   └── parseWKT.ts            # WKT
+├── converters/
+│   ├── index.ts               # Barrel export
+│   ├── toDD.ts
+│   ├── toDDM.ts
+│   ├── toDMS.ts
+│   ├── toUTM.ts
+│   ├── toMGRS.ts
+│   ├── toUSNG.ts
+│   ├── toMaidenhead.ts
+│   ├── toECEF.ts
+│   ├── toGeohash.ts
+│   ├── toGARS.ts
+│   ├── toGEOREF.ts
+│   ├── toGeoJSON.ts
+│   └── toWKT.ts
+└── normalize.ts               # Unicode normalization + cleanup
+```
+
+## Known Limitations
+
+Document these clearly:
+- **No UPS support** - MGRS/UTM at poles (84°N-90°N, 80°S-90°S) not implemented
+- **No arbitrary projections** - No Web Mercator, State Plane, Lambert, etc.
+- **No geodesic math** - No distance/bearing calculations
+- **MGRS/UTM limited** - Only non-polar regions (80°S to 84°N)
+
+## Testing Strategy
+
+Create comprehensive tests for:
+1. **Each input format** - Valid inputs, edge cases, invalid inputs
+2. **Ambiguity detection** - Both interpretations returned correctly
+3. **Unicode normalization** - Copy-paste artifacts handled
+4. **Round-trip accuracy** - Parse → Convert → Parse = same result
+5. **Error messages** - Descriptive errors for invalid inputs
+
+Example test structure:
+```typescript
+describe('parseUniversal', () => {
+  describe('DD format', () => {
+    it('parses basic decimal degrees', () => {})
+    it('handles hemisphere letters', () => {})
+    it('handles Unicode degree symbols', () => {})
+    it('returns both interpretations for ambiguous input', () => {})
+  })
+  
+  describe('MGRS format', () => {
+    it('parses compact MGRS', () => {})
+    it('parses spaced MGRS', () => {})
+    it('handles variable precision', () => {})
+  })
+  
+  // ... etc
+})
+```
