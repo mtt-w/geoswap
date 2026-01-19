@@ -131,7 +131,7 @@ const ResultColumn = ({
         </Button>
         <ClipboardCard
           label={isFlipped ? 'Latitude, Longitude' : 'Longitude, Latitude'}
-          badge={isFlipped ? 'Y X' : 'X Y'}
+          badge={isFlipped ? 'Y, X' : 'X, Y'}
           value={
             isFlipped
               ? `${decimal.lat}, ${decimal.lng}`
@@ -142,7 +142,7 @@ const ResultColumn = ({
         />
         <ClipboardCard
           label={'DDM'}
-          badge={isFlipped ? 'Y X' : 'X Y'}
+          badge={isFlipped ? 'Y, X' : 'X, Y'}
           value={
             isFlipped ? `${ddm.lat}, ${ddm.lng}` : `${ddm.lng}, ${ddm.lat}`
           }
@@ -151,7 +151,7 @@ const ResultColumn = ({
         />
         <ClipboardCard
           label={'DMS'}
-          badge={isFlipped ? 'Y X' : 'X Y'}
+          badge={isFlipped ? 'Y, X' : 'X, Y'}
           value={
             isFlipped ? `${dms.lat}, ${dms.lng}` : `${dms.lng}, ${dms.lat}`
           }
@@ -200,28 +200,24 @@ const ResultColumn = ({
       >
         <ClipboardCard
           label={'Maidenhead'}
-          badge={'Ham'}
           value={maidenhead}
           color={color}
           borderBottomRadius={0}
         />
         <ClipboardCard
           label={'Geohash'}
-          badge={'Hash'}
           value={geohash}
           color={color}
           borderRadius={0}
         />
         <ClipboardCard
           label={'GARS'}
-          badge={'GARS'}
           value={gars}
           color={color}
           borderRadius={0}
         />
         <ClipboardCard
           label={'GEOREF'}
-          badge={'GEOREF'}
           value={georef}
           color={color}
           borderTopRadius={0}
@@ -239,21 +235,19 @@ const ResultColumn = ({
       >
         <ClipboardCard
           label={'ECEF'}
-          badge={'XYZ'}
+          badge={'X, Y, Z'}
           value={`${ecef.x.toFixed(2)}, ${ecef.y.toFixed(2)}, ${ecef.z.toFixed(2)}`}
           color={color}
           borderBottomRadius={0}
         />
         <ClipboardCard
           label={'GeoJSON'}
-          badge={'JSON'}
           value={JSON.stringify(geojson)}
           color={color}
           borderRadius={0}
         />
         <ClipboardCard
           label={'WKT'}
-          badge={'WKT'}
           value={wkt}
           color={color}
           borderTopRadius={0}
