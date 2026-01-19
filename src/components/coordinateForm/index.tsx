@@ -2,13 +2,9 @@ import React, { useEffect } from 'react'
 import { Field } from '@/components/ui'
 import { useStorage } from '@/hooks/useStorage'
 import { storeSubmitted, storeSubmittedValue } from '@/utils/storage'
-import {
-  validateCoordinates,
-  type ValidationResult
-} from '@/utils/validateCoordinates'
+import { parseUniversal } from '@/utils/parseUniversal'
 import { Box, Input } from '@chakra-ui/react'
 import { useForm } from '@tanstack/react-form'
-// import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 
 import { FormActions } from './formActions'
@@ -37,7 +33,22 @@ const CoordinateForm = ({ inline }: { inline?: boolean }) => {
       coordinateInput: submitted || ''
     },
     onSubmit: async ({ value }) => {
-      setSubmitted(value.coordinateInput)
+      const input = value.coordinateInput.trim()
+      
+      // Clear any old results first
+      await storeSubmitted.setValue(undefined as any)
+      
+      // Store the new input
+      setSubmitted(input)
+      
+      // Parse coordinates with parseUniversal
+      const parseResult = parseUniversal(input)
+      await storeSubmitted.setValue(parseResult)
+      
+      console.log('Parsed result:', parseResult)
+      
+      // Always navigate to results (even for errors)
+      navigation('/results')
     }
   })
 

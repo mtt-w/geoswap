@@ -1,4 +1,3 @@
-import { Button } from '@/components/ui/button'
 import {
   DrawerBackdrop,
   DrawerBody,
@@ -9,7 +8,7 @@ import {
   DrawerTitle,
   DrawerTrigger
 } from '@/components/ui/drawer'
-import { Code, Table } from '@chakra-ui/react'
+import { Button, Table } from '@chakra-ui/react'
 import { browser } from 'wxt/browser'
 
 const DebugDrawer = () => {

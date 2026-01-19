@@ -3,51 +3,66 @@
  * Main entry point for parsing any coordinate format and converting to all output formats
  */
 
-import type { ParseResult, ConversionOutput, PrecisionOptions, DecimalCoordinate, ParseError } from './types'
-import { normalizeInput, isValidCoordinate } from './normalize'
+import {
+  toDDM,
+  toDMS,
+  toECEF,
+  toGARS,
+  toGeohash,
+  toGeoJSON,
+  toGEOREF,
+  toMaidenhead,
+  toMGRS,
+  toUSNG,
+  toUTM,
+  toWKT
+} from './converters'
+import {
+  getDegreePattern,
+  isValidCoordinate,
+  normalizeInput
+} from './normalize'
 import {
   detectFormat,
   parseDD,
   parseDDM,
   parseDMS,
-  parseUTM,
+  parseECEF,
+  parseGARS,
+  parseGeohash,
+  parseGeoJSON,
+  parseGEOREF,
+  parseMaidenhead,
   parseMGRS,
   parseUSNG,
-  parseMaidenhead,
-  parseECEF,
-  parseGeohash,
-  parseGARS,
-  parseGEOREF,
-  parseGeoJSON,
+  parseUTM,
   parseWKT
 } from './parsers'
-import {
-  toDDM,
-  toDMS,
-  toUTM,
-  toMGRS,
-  toUSNG,
-  toMaidenhead,
-  toECEF,
-  toGeohash,
-  toGARS,
-  toGEOREF,
-  toGeoJSON,
-  toWKT
-} from './converters'
+import type {
+  ConversionOutput,
+  CoordinateFormat,
+  DecimalCoordinate,
+  ParseError,
+  ParseResult,
+  PrecisionOptions
+} from './types'
 
 /**
  * Convert a DecimalCoordinate to all output formats
  */
 function convertToAllFormats(
   coord: DecimalCoordinate,
+  detectedFormat: CoordinateFormat,
+  order?: 'lat,lng' | 'lng,lat',
   options?: PrecisionOptions
 ): ConversionOutput {
   const { lat, lng, altitude } = coord
   const precision = options?.decimal ?? 6
-  
+
   try {
     return {
+      detectedFormat,
+      order,
       decimal: {
         lat: parseFloat(lat.toFixed(precision)),
         lng: parseFloat(lng.toFixed(precision)),
@@ -67,7 +82,9 @@ function convertToAllFormats(
       wkt: toWKT(lat, lng, altitude)
     }
   } catch (error) {
-    throw new Error(`Failed to convert coordinates: ${error instanceof Error ? error.message : 'Unknown error'}`)
+    throw new Error(
+      `Failed to convert coordinates: ${error instanceof Error ? error.message : 'Unknown error'}`
+    )
   }
 }
 
@@ -78,7 +95,7 @@ function checkAmbiguity(val1: number, val2: number): boolean {
   // Both interpretations must be geometrically valid
   const latLngValid = isValidCoordinate(val1, val2)
   const lngLatValid = isValidCoordinate(val2, val1)
-  
+
   return latLngValid && lngLatValid
 }
 
@@ -98,12 +115,78 @@ export function parseUniversal(
       }
     }
   }
-  
+
   const normalized = normalizeInput(input)
   const format = detectFormat(normalized)
-  
+
+  // Detect the original order before parsing
+  let originalOrder: 'lat,lng' | 'lng,lat' | undefined
+
+  const degreePattern = getDegreePattern()
+
+  if (format === 'DD') {
+    // Pattern that handles degree symbols and optional direction letters
+    // After normalization, degree symbols are standardized to °
+    const ddPattern = new RegExp(
+      `^([+-]?\\d+\\.?\\d*)\\s*${degreePattern}?\\s*([NSEW])?\\s+([+-]?\\d+\\.?\\d*)\\s*${degreePattern}?\\s*([NSEW])?`,
+      'i'
+    )
+    const match = normalized.match(ddPattern)
+    if (match) {
+      const [, val1Str, dir1, val2Str, dir2] = match
+      const val1 = parseFloat(val1Str)
+      const val2 = parseFloat(val2Str)
+
+      // If there are direction letters, use them to determine order
+      if (dir1 || dir2) {
+        const direction1 = dir1?.toUpperCase()
+        const direction2 = dir2?.toUpperCase()
+
+        if (direction1 === 'N' || direction1 === 'S') {
+          originalOrder = 'lat,lng'
+        } else if (direction1 === 'E' || direction1 === 'W') {
+          originalOrder = 'lng,lat'
+        }
+      } else {
+        // No direction letters - check which order makes sense
+        const latLngValid = isValidCoordinate(val1, val2)
+        const lngLatValid = isValidCoordinate(val2, val1)
+
+        if (latLngValid && !lngLatValid) {
+          originalOrder = 'lat,lng'
+        } else if (lngLatValid && !latLngValid) {
+          originalOrder = 'lng,lat'
+        }
+        // If both valid, originalOrder stays undefined and we show ambiguous results
+      }
+    }
+  } else if (format === 'DDM' || format === 'DMS') {
+    // For DDM/DMS, detect order based on direction letters
+    // Check which direction letter appears first in the input
+    const firstNS = normalized.search(/[NS]/i)
+    const firstEW = normalized.search(/[EW]/i)
+
+    if (firstNS !== -1 && firstEW !== -1) {
+      // Both found, check which comes first
+      if (firstNS < firstEW) {
+        originalOrder = 'lat,lng'
+      } else {
+        originalOrder = 'lng,lat'
+      }
+    } else if (firstNS !== -1) {
+      // Only N/S found, assume it's first coordinate
+      originalOrder = 'lat,lng'
+    } else if (firstEW !== -1) {
+      // Only E/W found, assume it's first coordinate
+      originalOrder = 'lng,lat'
+    }
+  } else if (format === 'GeoJSON' || format === 'WKT') {
+    // GeoJSON and WKT always use [lng, lat] order by specification
+    originalOrder = 'lng,lat'
+  }
+
   let parseResult: DecimalCoordinate | { error: ParseError }
-  
+
   // Parse based on detected format
   switch (format) {
     case 'DD':
@@ -153,34 +236,49 @@ export function parseUniversal(
         }
       }
   }
-  
+
   // Check for parse errors
   if ('error' in parseResult) {
     return parseResult
   }
-  
+
   const coord = parseResult as DecimalCoordinate
-  
-  // Check for ambiguity (only for DD format with simple two numbers)
-  if (format === 'DD') {
-    // Try to detect if this was a simple two-number input
-    const simplePattern = /^([+-]?\d+\.?\d*)[,\s]+([+-]?\d+\.?\d*)$/
+
+  // Check for ambiguity (only for DD format with simple two or three numbers)
+  if (format === 'DD' && originalOrder === undefined) {
+    // Try to detect if this was a simple two or three-number input (with optional altitude)
+    // Pattern accounts for optional degree symbols after numbers using the degree symbol pattern
+    const simplePattern = new RegExp(
+      `^([+-]?\\d+\\.?\\d*)\\s*${degreePattern}?\\s+([+-]?\\d+\\.?\\d*)\\s*${degreePattern}?(?:\\s+([+-]?\\d+\\.?\\d*)(?:\\s*m)?)?$`
+    )
     const match = normalized.match(simplePattern)
-    
+
     if (match) {
       const val1 = parseFloat(match[1])
       const val2 = parseFloat(match[2])
-      
+      const altitude = match[3] ? parseFloat(match[3]) : undefined
+
       // Check if no direction letters were present (making it ambiguous)
       const hasDirection = /[NSEW]/i.test(normalized)
-      
+
       if (!hasDirection && checkAmbiguity(val1, val2)) {
         // Return both interpretations
         try {
-          const latLngOutput = convertToAllFormats({ lat: val1, lng: val2, altitude: coord.altitude }, options)
-          const lngLatOutput = convertToAllFormats({ lat: val2, lng: val1, altitude: coord.altitude }, options)
-          
+          const latLngOutput = convertToAllFormats(
+            { lat: val1, lng: val2, altitude },
+            format,
+            'lat,lng',
+            options
+          )
+          const lngLatOutput = convertToAllFormats(
+            { lat: val2, lng: val1, altitude },
+            format,
+            'lng,lat',
+            options
+          )
+
           return {
+            detectedFormat: format,
             interpretations: [
               { order: 'lat,lng', ...latLngOutput },
               { order: 'lng,lat', ...lngLatOutput }
@@ -197,10 +295,10 @@ export function parseUniversal(
       }
     }
   }
-  
-  // Return single interpretation
+
+  // Return single interpretation with the detected order
   try {
-    return convertToAllFormats(coord, options)
+    return convertToAllFormats(coord, format, originalOrder, options)
   } catch (error) {
     return {
       error: {

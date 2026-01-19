@@ -43,6 +43,8 @@ export interface GeoJSONPoint {
 }
 
 export interface ConversionOutput {
+  detectedFormat: CoordinateFormat  // Format that was detected from input
+  order?: 'lat,lng' | 'lng,lat'     // Coordinate order (for DD/DDM/DMS formats)
   decimal: DecimalCoordinate
   ddm: DDMCoordinate
   dms: DMSCoordinate
@@ -67,6 +69,7 @@ export interface PrecisionOptions {
 }
 
 export interface AmbiguousResult {
+  detectedFormat: CoordinateFormat  // Format that was detected from input
   interpretations: [
     { order: 'lat,lng' } & ConversionOutput,
     { order: 'lng,lat' } & ConversionOutput

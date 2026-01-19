@@ -29,7 +29,7 @@ export function parseGeoJSON(input: string): DecimalCoordinate | { error: ParseE
     // GeoJSON is always [longitude, latitude, altitude?]
     const lng = coords[0]
     const lat = coords[1]
-    const altitude = json.coordinates?.[2]
+    const altitude = coords[2]
     
     if (!isValidCoordinate(lat, lng)) {
       return {

@@ -64,10 +64,75 @@ describe('parseUniversal', () => {
     })
 
     it('returns error for out of range coordinates', () => {
-      const result = parseUniversal('95.5, -79.982')
+      const result = parseUniversal('200, 300')  // Both values invalid for lat, 200 also invalid for lng
       expect(result).toHaveProperty('error')
       if ('error' in result) {
         expect(result.error.code).toBe('OUT_OF_RANGE')
+      }
+    })
+  })
+
+  describe('Separator handling', () => {
+    it('parses with pipe separator', () => {
+      const result = parseUniversal('40.446 | -79.982')
+      expect(result).not.toHaveProperty('error')
+      if (!('error' in result) && !('interpretations' in result)) {
+        expect(result.decimal.lat).toBeCloseTo(40.446, 3)
+        expect(result.decimal.lng).toBeCloseTo(-79.982, 3)
+      }
+    })
+
+    it('parses with forward slash separator', () => {
+      const result = parseUniversal('40.446 / -79.982')
+      expect(result).not.toHaveProperty('error')
+      if (!('error' in result) && !('interpretations' in result)) {
+        expect(result.decimal.lat).toBeCloseTo(40.446, 3)
+        expect(result.decimal.lng).toBeCloseTo(-79.982, 3)
+      }
+    })
+
+    it('parses with backslash separator', () => {
+      const result = parseUniversal('40.446 \\ -79.982')
+      expect(result).not.toHaveProperty('error')
+      if (!('error' in result) && !('interpretations' in result)) {
+        expect(result.decimal.lat).toBeCloseTo(40.446, 3)
+        expect(result.decimal.lng).toBeCloseTo(-79.982, 3)
+      }
+    })
+
+    it('parses with underscore separator', () => {
+      const result = parseUniversal('40.446_-79.982')
+      expect(result).not.toHaveProperty('error')
+      if (!('error' in result) && !('interpretations' in result)) {
+        expect(result.decimal.lat).toBeCloseTo(40.446, 3)
+        expect(result.decimal.lng).toBeCloseTo(-79.982, 3)
+      }
+    })
+
+    it('parses with multiple spaces', () => {
+      const result = parseUniversal('40.446    -79.982')
+      expect(result).not.toHaveProperty('error')
+      if (!('error' in result) && !('interpretations' in result)) {
+        expect(result.decimal.lat).toBeCloseTo(40.446, 3)
+        expect(result.decimal.lng).toBeCloseTo(-79.982, 3)
+      }
+    })
+
+    it('parses with mixed separators', () => {
+      const result = parseUniversal('40.446,| -79.982')
+      expect(result).not.toHaveProperty('error')
+      if (!('error' in result) && !('interpretations' in result)) {
+        expect(result.decimal.lat).toBeCloseTo(40.446, 3)
+        expect(result.decimal.lng).toBeCloseTo(-79.982, 3)
+      }
+    })
+
+    it('parses with consecutive pipes', () => {
+      const result = parseUniversal('40.446 || -79.982')
+      expect(result).not.toHaveProperty('error')
+      if (!('error' in result) && !('interpretations' in result)) {
+        expect(result.decimal.lat).toBeCloseTo(40.446, 3)
+        expect(result.decimal.lng).toBeCloseTo(-79.982, 3)
       }
     })
   })

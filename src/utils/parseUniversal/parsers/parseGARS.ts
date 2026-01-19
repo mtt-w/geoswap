@@ -5,7 +5,7 @@
 
 import type { DecimalCoordinate, ParseError } from '../types'
 import { normalizeInput, removeWhitespace, isValidCoordinate } from '../normalize'
-import { GARS } from '@ngageoint/gars-js'
+import { garsToCenterLl } from 'gars-utils'
 
 export function parseGARS(input: string): DecimalCoordinate | { error: ParseError } {
   const normalized = normalizeInput(input)
@@ -37,13 +37,10 @@ export function parseGARS(input: string): DecimalCoordinate | { error: ParseErro
   }
   
   try {
-    // Parse GARS using the library
-    const garsCoord = GARS.parse(gars)
-    
-    // Convert to lat/lng (returns center of the cell)
-    const point = garsCoord.toPoint()
-    const lat = point.getLatitude()
-    const lng = point.getLongitude()
+    // Parse GARS using gars-utils
+    const center = garsToCenterLl(gars)
+    const lat = center.lat
+    const lng = center.lng
     
     if (!isValidCoordinate(lat, lng)) {
       return {

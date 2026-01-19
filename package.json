@@ -17,16 +17,18 @@
     "chakra:theme": "npx @chakra-ui/cli@next typegen ./src/theme/index.ts --watch",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
-    "@chakra-ui/react": "^3.16.0",
+    "@chakra-ui/react": "^3.31.0",
     "@emotion/react": "^11.14.0",
-    "@ngageoint/gars-js": "^1.0.0",
     "@supabase/supabase-js": "^2.45.6",
     "@tanstack/react-form": "^1.9.0",
     "@turf/helpers": "^7.3.2",
     "@turf/invariant": "^7.3.2",
+    "gars-utils": "^0.0.1",
     "geodesy": "^2.4.0",
     "maplibre-gl": "^5.4.0",
     "next-themes": "^0.4.0",
@@ -53,6 +55,6 @@
     "prettier": "^3.2.4",
     "typescript": "^5.6.3",
     "vitest": "^4.0.16",
-    "wxt": "^0.20.5"
+    "wxt": "^0.20.13"
   }
 }

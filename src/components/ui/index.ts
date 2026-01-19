@@ -1,6 +1,5 @@
 export * from './alert'
 export * from './avatar'
-export * from './button'
 export * from './clipboard'
 export * from './close-button'
 export * from './color-mode'

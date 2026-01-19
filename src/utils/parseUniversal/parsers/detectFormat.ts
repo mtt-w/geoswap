@@ -9,7 +9,12 @@ export function detectFormat(input: string): CoordinateFormat {
   const normalized = normalizeInput(input)
   const noSpace = removeWhitespace(normalized)
   
+  // Check if original input had coordinate separators (commas, spaces, etc.)
+  // This helps distinguish "36, 12, 33" (coordinates) from "361233" (geohash)
+  const hadSeparators = /[,\s|/\\_]+/.test(input)
+  
   // 1. GeoJSON - Check for JSON structure with "type":"Point"
+  // Very specific format, check early
   if (normalized.trim().startsWith('{')) {
     try {
       const json = JSON.parse(normalized)
@@ -28,26 +33,30 @@ export function detectFormat(input: string): CoordinateFormat {
   }
   
   // 2. WKT - Starts with POINT(
+  // Very specific format, check early
   if (normalized.toUpperCase().startsWith('POINT')) {
     return 'WKT'
   }
   
-  // 3. MGRS - UTM zone (1-60) + latitude band letter + grid square
-  // Format: 17TNE8913847781 or 33T WN 00004 10000
-  const mgrsPattern = /^(\d{1,2})([C-X])([A-Z]{2})(\d+)$/i
-  if (mgrsPattern.test(noSpace)) {
-    return 'MGRS'
-  }
-  
-  // 4. UTM - zone number + hemisphere + easting + northing
+  // 3. UTM - zone number + hemisphere + easting + northing
   // Format: 17 N 589138.14 4477813.19
+  // Check before DD to avoid false positives
   const utmPattern = /^(\d{1,2})\s*([NS])\s+(\d+\.?\d*)\s+(\d+\.?\d*)$/i
   if (utmPattern.test(normalized)) {
     return 'UTM'
   }
   
+  // 4. MGRS - UTM zone (1-60) + latitude band letter + grid square
+  // Format: 17TNE8913847781 or 33T WN 00004 10000
+  // Check before DD to avoid false positives
+  const mgrsPattern = /^(\d{1,2})([C-X])([A-Z]{2})(\d+)$/i
+  if (mgrsPattern.test(noSpace)) {
+    return 'MGRS'
+  }
+  
   // 5. USNG - Formatted MGRS with spaces
   // Format: 17T NE 89138 47781
+  // Check before DD to avoid false positives
   const usngPattern = /^(\d{1,2})([C-X])\s+([A-Z]{2})\s+(\d+)\s+(\d+)$/i
   if (usngPattern.test(normalized)) {
     return 'USNG'
@@ -55,12 +64,36 @@ export function detectFormat(input: string): CoordinateFormat {
   
   // 6. Maidenhead - 6-10 letter+number alternating pairs
   // Format: FN00aa12bc (2 letters, 2 numbers, 2 letters, optional 2 numbers + 2 letters)
+  // Check before DD since it has a specific pattern
   const maidenheadPattern = /^[A-R]{2}[0-9]{2}([a-x]{2}([0-9]{2}([a-x]{2})?)?)?$/i
   if (maidenheadPattern.test(noSpace)) {
     return 'Maidenhead'
   }
   
-  // 7. ECEF - Three large numbers (typically > 1,000,000)
+  // 7. GARS - Numeric zone (001-720) + letter band
+  // Format: 213LX17 or 213LX
+  // Check before DD to avoid false positives
+  const garsPattern = /^(\d{3})([A-Z]{2})(\d{1,2})?$/
+  if (garsPattern.test(noSpace)) {
+    const match = noSpace.match(garsPattern)
+    if (match) {
+      const zone = parseInt(match[1])
+      if (zone >= 1 && zone <= 720) {
+        return 'GARS'
+      }
+    }
+  }
+  
+  // 8. GEOREF - 15°×15° cells subdivided
+  // Format: PGAM16281221 or PGAM1628
+  // Check before DD to avoid false positives
+  const georefPattern = /^([A-Z]{4})(\d{4,8})$/i
+  if (georefPattern.test(noSpace)) {
+    return 'GEOREF'
+  }
+  
+  // 9. ECEF - Three large numbers (typically > 1,000,000)
+  // Check before DD since DD won't have such large numbers
   const ecefPattern = /^(-?\d+\.?\d*)[,\s]+(-?\d+\.?\d*)[,\s]+(-?\d+\.?\d*)$/
   const ecefMatch = normalized.match(ecefPattern)
   if (ecefMatch) {
@@ -74,36 +107,32 @@ export function detectFormat(input: string): CoordinateFormat {
     }
   }
   
-  // 8. Geohash - 1-12 base32 chars (specific alphabet, no 'a', 'i', 'l', 'o')
+  // 10. Geohash - 1-12 base32 chars (specific alphabet, no 'a', 'i', 'l', 'o')
+  // Check before DD but after other structured formats
+  // Be careful: avoid matching simple numeric coordinate pairs like "1222" (which is "12 22")
   const geohashAlphabet = '0123456789bcdefghjkmnpqrstuvwxyz'
   if (noSpace.length >= 1 && noSpace.length <= 12) {
     const isGeohash = noSpace.toLowerCase().split('').every(char => geohashAlphabet.includes(char))
-    if (isGeohash && !/[ailo]/.test(noSpace.toLowerCase())) {
-      return 'Geohash'
-    }
-  }
-  
-  // 9. GARS - Numeric zone (001-720) + letter band
-  // Format: 213LX17 or 213LX
-  const garsPattern = /^(\d{3})([A-Z]{2})(\d{1,2})?$/
-  if (garsPattern.test(noSpace)) {
-    const match = noSpace.match(garsPattern)
-    if (match) {
-      const zone = parseInt(match[1])
-      if (zone >= 1 && zone <= 720) {
-        return 'GARS'
+    const hasInvalidChars = /[ailo]/.test(noSpace.toLowerCase())
+    const isPurelyNumeric = /^\d+$/.test(noSpace)
+    const isShortNumeric = isPurelyNumeric && noSpace.length <= 5
+    
+    // Only match as geohash if:
+    // 1. Uses valid geohash alphabet
+    // 2. Doesn't have invalid chars (a, i, l, o)
+    // 3. Either has letters OR (is purely numeric AND didn't have separators)
+    // Skip if it's a purely numeric string that originally had separators (likely coordinates)
+    if (isGeohash && !hasInvalidChars && !isShortNumeric) {
+      // If purely numeric and had separators, it's probably coordinates not a geohash
+      if (isPurelyNumeric && hadSeparators) {
+        // Skip geohash, continue to DD detection
+      } else {
+        return 'Geohash'
       }
     }
   }
   
-  // 10. GEOREF - 15°×15° cells subdivided
-  // Format: PGAM16281221 or PGAM1628
-  const georefPattern = /^([A-Z]{4})(\d{4,8})$/i
-  if (georefPattern.test(noSpace)) {
-    return 'GEOREF'
-  }
-  
-  // 11. Lat/Lon formats (DD/DDM/DMS)
+  // 11. Lat/Lon formats (DD/DDM/DMS) - MOST COMMON, but check last to avoid false positives
   // Look for degree symbols, direction letters (N/S/E/W), or coordinate patterns
   if (
     normalized.includes('°') ||

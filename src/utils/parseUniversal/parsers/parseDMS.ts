@@ -3,39 +3,65 @@
  * Supports: 40° 26' 46" N, 79° 58' 56" W | 40 26 46 N 79 58 56 W | 271800.00N 0870000.00W (packed)
  */
 
+import {
+  getDegreePattern,
+  getMinutePattern,
+  getSecondPattern,
+  isValidCoordinate,
+  normalizeInput
+} from '../normalize'
 import type { DecimalCoordinate, ParseError } from '../types'
-import { normalizeInput, isValidCoordinate } from '../normalize'
 
-export function parseDMS(input: string): DecimalCoordinate | { error: ParseError } {
+export function parseDMS(
+  input: string
+): DecimalCoordinate | { error: ParseError } {
   const normalized = normalizeInput(input)
-  
+
+  const degreePattern = getDegreePattern()
+  const minutePattern = getMinutePattern()
+  const secondPattern = getSecondPattern()
+
   // Try packed DMS format first: 271800.00N 0870000.00W (DDMMSS.ssN DDDMMSS.ssW)
-  const packedPattern = /(\d{6,7}\.?\d*)([NS])\s+(\d{7,8}\.?\d*)([EW])/i
+  // Support both lat,lng and lng,lat order
+  const packedPattern = /(\d{6,8}\.?\d*)([NSEW])\s+(\d{6,8}\.?\d*)([NSEW])/i
   const packedMatch = normalized.match(packedPattern)
-  
+
   if (packedMatch) {
-    const [, latPacked, latDir, lngPacked, lngDir] = packedMatch
-    
-    // Parse packed format: first 2-3 digits = degrees, next 2 = minutes, rest = seconds
-    const latStr = latPacked
-    const lngStr = lngPacked
-    
-    // Latitude: 2 digits for degrees
-    const latDeg = parseInt(latStr.substring(0, 2))
-    const latMin = parseInt(latStr.substring(2, 4))
-    const latSec = parseFloat(latStr.substring(4))
-    
-    // Longitude: 3 digits for degrees
-    const lngDeg = parseInt(lngStr.substring(0, 3))
-    const lngMin = parseInt(lngStr.substring(3, 5))
-    const lngSec = parseFloat(lngStr.substring(5))
-    
-    let lat = latDeg + latMin / 60 + latSec / 3600
-    let lng = lngDeg + lngMin / 60 + lngSec / 3600
-    
-    if (latDir.toUpperCase() === 'S') lat = -lat
-    if (lngDir.toUpperCase() === 'W') lng = -lng
-    
+    const [, packed1, dir1, packed2, dir2] = packedMatch
+
+    let lat: number, lng: number
+
+    // Determine which is lat and which is lng based on direction letters
+    if (dir1.toUpperCase() === 'N' || dir1.toUpperCase() === 'S') {
+      // First coordinate is latitude (2 digits for degrees)
+      const latDeg = parseInt(packed1.substring(0, 2))
+      const latMin = parseInt(packed1.substring(2, 4))
+      const latSec = parseFloat(packed1.substring(4))
+      lat = latDeg + latMin / 60 + latSec / 3600
+      if (dir1.toUpperCase() === 'S') lat = -lat
+
+      // Second coordinate is longitude (3 digits for degrees)
+      const lngDeg = parseInt(packed2.substring(0, 3))
+      const lngMin = parseInt(packed2.substring(3, 5))
+      const lngSec = parseFloat(packed2.substring(5))
+      lng = lngDeg + lngMin / 60 + lngSec / 3600
+      if (dir2.toUpperCase() === 'W') lng = -lng
+    } else {
+      // First coordinate is longitude (3 digits for degrees)
+      const lngDeg = parseInt(packed1.substring(0, 3))
+      const lngMin = parseInt(packed1.substring(3, 5))
+      const lngSec = parseFloat(packed1.substring(5))
+      lng = lngDeg + lngMin / 60 + lngSec / 3600
+      if (dir1.toUpperCase() === 'W') lng = -lng
+
+      // Second coordinate is latitude (2 digits for degrees)
+      const latDeg = parseInt(packed2.substring(0, 2))
+      const latMin = parseInt(packed2.substring(2, 4))
+      const latSec = parseFloat(packed2.substring(4))
+      lat = latDeg + latMin / 60 + latSec / 3600
+      if (dir2.toUpperCase() === 'S') lat = -lat
+    }
+
     if (!isValidCoordinate(lat, lng)) {
       return {
         error: {
@@ -44,16 +70,19 @@ export function parseDMS(input: string): DecimalCoordinate | { error: ParseError
         }
       }
     }
-    
+
     return { lat, lng }
   }
-  
+
   // Standard DMS format: 40° 26' 46" N, 79° 58' 56" W or 40 26 46 N 79 58 56 W
-  // Make symbols optional to handle both formats
-  const pattern = /([NS])?[\s°]*(\d+)[\s°]+(\d+)['′\s]+(\d+\.?\d*)["″\s]*([NS])?\s*[,\s]+\s*([EW])?[\s°]*(\d+)[\s°]+(\d+)['′\s]+(\d+\.?\d*)["″\s]*([EW])?/i
-  
+  // More flexible pattern that accepts either lat,lng or lng,lat order
+  const pattern = new RegExp(
+    `([NSEW])?\\s*${degreePattern}?\\s*(\\d+)\\s*${degreePattern}*\\s+(\\d+)\\s*${minutePattern}?\\s+(\\d+\\.?\\d*)\\s*${secondPattern}?\\s*([NSEW])?\\s*[,\\s]+\\s*([NSEW])?\\s*${degreePattern}?\\s*(\\d+)\\s*${degreePattern}*\\s+(\\d+)\\s*${minutePattern}?\\s+(\\d+\\.?\\d*)\\s*${secondPattern}?\\s*([NSEW])?`,
+    'i'
+  )
+
   const match = normalized.match(pattern)
-  
+
   if (!match) {
     return {
       error: {
@@ -62,25 +91,43 @@ export function parseDMS(input: string): DecimalCoordinate | { error: ParseError
       }
     }
   }
-  
-  const [, latDir1, latDeg, latMin, latSec, latDir2, lngDir1, lngDeg, lngMin, lngSec, lngDir2] = match
-  
-  // Convert DMS to DD
-  let lat = parseFloat(latDeg) + parseFloat(latMin) / 60 + parseFloat(latSec) / 3600
-  let lng = parseFloat(lngDeg) + parseFloat(lngMin) / 60 + parseFloat(lngSec) / 3600
-  
-  // Apply direction letters
-  const latDirection = latDir1 || latDir2
-  const lngDirection = lngDir1 || lngDir2
-  
-  if (latDirection && latDirection.toUpperCase() === 'S') {
-    lat = -lat
+
+  const [, dir1a, deg1, min1, sec1, dir1b, dir2a, deg2, min2, sec2, dir2b] =
+    match
+
+  // Convert DMS to DD for both coordinates
+  const coord1 =
+    parseFloat(deg1) + parseFloat(min1) / 60 + parseFloat(sec1) / 3600
+  const coord2 =
+    parseFloat(deg2) + parseFloat(min2) / 60 + parseFloat(sec2) / 3600
+
+  // Determine which is lat and which is lng based on direction letters
+  const direction1 = (dir1a || dir1b)?.toUpperCase()
+  const direction2 = (dir2a || dir2b)?.toUpperCase()
+
+  let lat: number
+  let lng: number
+
+  // Figure out which coordinate is which based on direction letters
+  if (direction1 === 'N' || direction1 === 'S') {
+    // First coordinate is latitude
+    lat = direction1 === 'S' ? -coord1 : coord1
+    lng = direction2 === 'W' ? -coord2 : coord2
+  } else if (direction1 === 'E' || direction1 === 'W') {
+    // First coordinate is longitude, second is latitude
+    lng = direction1 === 'W' ? -coord1 : coord1
+    lat = direction2 === 'S' ? -coord2 : coord2
+  } else {
+    // No direction letters found, can't determine order
+    return {
+      error: {
+        code: 'INVALID_FORMAT',
+        message:
+          'Could not determine coordinate order without direction letters'
+      }
+    }
   }
-  
-  if (lngDirection && lngDirection.toUpperCase() === 'W') {
-    lng = -lng
-  }
-  
+
   // Validate ranges
   if (!isValidCoordinate(lat, lng)) {
     return {
@@ -90,6 +137,6 @@ export function parseDMS(input: string): DecimalCoordinate | { error: ParseError
       }
     }
   }
-  
+
   return { lat, lng }
 }
