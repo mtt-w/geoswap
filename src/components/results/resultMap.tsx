@@ -48,7 +48,7 @@ const ResultMap = ({
       : true
     if (inBounds) {
       setShowIndicator(false)
-    } else {
+    } else if (markerCoords) {
       const markerPosition = target.project([
         markerCoords.lng,
         markerCoords.lat

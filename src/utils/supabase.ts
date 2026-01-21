@@ -1,10 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 
-import { storeSupabase } from './storage'
-
 const options = {
   auth: {
-    storeSupabase,
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: true

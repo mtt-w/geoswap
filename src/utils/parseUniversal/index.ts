@@ -277,12 +277,18 @@ export function parseUniversal(
             options
           )
 
+          const latLngInterpretation = {
+            ...latLngOutput,
+            order: 'lat,lng' as const
+          }
+          const lngLatInterpretation = {
+            ...lngLatOutput,
+            order: 'lng,lat' as const
+          }
+
           return {
             detectedFormat: format,
-            interpretations: [
-              { order: 'lat,lng', ...latLngOutput },
-              { order: 'lng,lat', ...lngLatOutput }
-            ]
+            interpretations: [latLngInterpretation, lngLatInterpretation]
           }
         } catch (error) {
           return {

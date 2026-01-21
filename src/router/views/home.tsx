@@ -8,7 +8,7 @@ import { Navigate } from 'react-router'
 export const Home = () => {
   const { value: submitted } = useStorage(storeSubmitted)
 
-  if (submitted?.isValid) {
+  if (submitted && !('error' in submitted)) {
     return <Navigate to='/results' replace />
   }
 

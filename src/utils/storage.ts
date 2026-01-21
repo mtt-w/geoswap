@@ -10,7 +10,7 @@ export const storeSubmittedValue = storage.defineItem<string>(
   { fallback: '', version: 2 }
 )
 
-export const storeSubmitted = storage.defineItem<ParseResult>(
+export const storeSubmitted = storage.defineItem<ParseResult | undefined>(
   'sync:submitted',
   { version: 2 }
 )

@@ -6,6 +6,7 @@ export type Coordinates = {
 export type CoordinatesPair = {
   latLng?: Coordinates
   lngLat?: Coordinates
+  [key: string]: Coordinates | undefined
 }
 
 export type ValidationResult = {
@@ -81,13 +82,16 @@ export const validateCoordinates = (input: string): ValidationResult => {
 
   for (const key in possibleCoords) {
     if (possibleCoords.hasOwnProperty(key)) {
-      const { latitude, longitude } = possibleCoords[key]
+      const coords = possibleCoords[key]
+      if (!coords) continue
+
+      const { latitude, longitude } = coords
 
       const isValidLatitude = latitude >= -90 && latitude <= 90
       const isValidLongitude = longitude >= -180 && longitude <= 180
 
       if (isValidLatitude && isValidLongitude) {
-        validCoordinates[key] = possibleCoords[key]
+        validCoordinates[key] = coords
       }
     }
   }
@@ -98,7 +102,7 @@ export const validateCoordinates = (input: string): ValidationResult => {
       message: 'Invalid coordinates provided.',
       coordinates: {},
       elevation: null,
-      submittedTrim: null
+      submittedTrim: undefined
     }
   }
 

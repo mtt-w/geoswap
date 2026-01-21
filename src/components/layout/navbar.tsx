@@ -26,7 +26,7 @@ const Navbar = () => {
   const { setValue: setSubmitted } = useStorage(storeSubmitted)
 
   const handleNavHome = () => {
-    setSubmitted({})
+    setSubmitted(undefined)
     navigation('/')
   }
 

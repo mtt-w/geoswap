@@ -1,12 +1,10 @@
 import { Button, Group } from '@chakra-ui/react'
-import { FormState } from '@tanstack/react-form'
 import { LuUndo2 } from 'react-icons/lu'
 
-interface FormActionsProps
-  extends FormState<{
-    coordinateInput: string
-  }> {
+interface FormActionsProps {
   inline?: boolean
+  isValid: boolean
+  isDirty: boolean
   resetHandler: (
     values?: { coordinateInput: string },
     opts?: { keepDefaultValues: boolean | undefined }
@@ -14,7 +12,6 @@ interface FormActionsProps
 }
 
 export const FormActions = (props: FormActionsProps) => {
-  const { fieldMeta } = props
   return (
     <Group
       position={'absolute'}
@@ -22,7 +19,7 @@ export const FormActions = (props: FormActionsProps) => {
       bottom={props.inline ? 1.5 : 2}
       gap={1}
     >
-      {fieldMeta.coordinateInput?.isDirty && props.inline && (
+      {props.isDirty && props.inline && (
         <Button
           className='light'
           colorPalette={'blue'}
@@ -30,7 +27,7 @@ export const FormActions = (props: FormActionsProps) => {
           variant='subtle'
           borderRadius={'md'}
           size={'2xs'}
-          onClick={() => props.resetHandler}
+          onClick={() => props.resetHandler()}
         >
           <LuUndo2 />
         </Button>
