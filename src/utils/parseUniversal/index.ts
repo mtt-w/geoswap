@@ -104,7 +104,7 @@ function checkAmbiguity(val1: number, val2: number): boolean {
  */
 export function parseUniversal(
   input: string,
-  options?: PrecisionOptions
+  options?: PrecisionOptions & { overrideFormat?: CoordinateFormat }
 ): ParseResult {
   // Handle empty input
   if (!input || input.trim() === '') {
@@ -117,7 +117,7 @@ export function parseUniversal(
   }
 
   const normalized = normalizeInput(input)
-  const format = detectFormat(normalized)
+  const format = options?.overrideFormat || detectFormat(normalized)
 
   // Detect the original order before parsing
   let originalOrder: 'lat,lng' | 'lng,lat' | undefined

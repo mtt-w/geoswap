@@ -14,3 +14,16 @@ export const storeSubmitted = storage.defineItem<ParseResult | undefined>(
   'sync:submitted',
   { version: 2 }
 )
+
+export const storeFormatFallback = storage.defineItem<
+  | {
+      selectedFormat: string
+      detectedFormat: string
+    }
+  | undefined
+>('sync:formatFallback', { version: 1 })
+
+export const storeSelectedFormat = storage.defineItem<string>(
+  'sync:selectedFormat',
+  { fallback: 'Unknown', version: 1 }
+)
