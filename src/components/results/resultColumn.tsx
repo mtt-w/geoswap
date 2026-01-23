@@ -56,7 +56,12 @@ const ResultColumn = ({
         {getFormatLabel(detectedFormat, format)}
       </Text>
       <Group marginTop={-1} alignItems={'baseline'}>
-        <Text textStyle={'sm'} fontWeight={'bold'} color={`${color}.500`}>
+        <Text
+          textStyle={'sm'}
+          fontWeight={'bold'}
+          color={`${color}.500`}
+          truncate
+        >
           {getNormalizedValue(
             interpretation,
             detectedFormat,
@@ -282,13 +287,13 @@ const ResultColumn = ({
           top={70}
           direction='column'
           gap={2}
-          flex={1}
+          width={'50%'}
           alignSelf={'flex-start'}
         >
           {header}
           {map}
         </Stack>
-        <Stack direction='column' gap={2} flex={1}>
+        <Stack direction='column' gap={2} width={'50%'}>
           {cards}
         </Stack>
       </Stack>
@@ -296,11 +301,11 @@ const ResultColumn = ({
   }
 
   return (
-    <>
+    <Stack direction='column' gap={2}>
       {header}
       {map}
       {cards}
-    </>
+    </Stack>
   )
 }
 

@@ -76,8 +76,9 @@ export function parseDMS(
 
   // Standard DMS format: 40° 26' 46" N, 79° 58' 56" W or 40 26 46 N 79 58 56 W
   // More flexible pattern that accepts either lat,lng or lng,lat order
+  const coordPattern = `([NSEW])?\\s*(\\d+)\\s*(?:${degreePattern}|\\s+)\\s*(\\d+)\\s*(?:${minutePattern}|\\s+)\\s*(\\d+\\.?\\d*)\\s*${secondPattern}?\\s*([NSEW])?`
   const pattern = new RegExp(
-    `([NSEW])?\\s*${degreePattern}?\\s*(\\d+)\\s*${degreePattern}*\\s+(\\d+)\\s*${minutePattern}?\\s+(\\d+\\.?\\d*)\\s*${secondPattern}?\\s*([NSEW])?\\s*[,\\s]+\\s*([NSEW])?\\s*${degreePattern}?\\s*(\\d+)\\s*${degreePattern}*\\s+(\\d+)\\s*${minutePattern}?\\s+(\\d+\\.?\\d*)\\s*${secondPattern}?\\s*([NSEW])?`,
+    `${coordPattern}\\s*[,\\s]+\\s*${coordPattern}`,
     'i'
   )
 

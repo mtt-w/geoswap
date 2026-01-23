@@ -8,7 +8,7 @@ import {
   storeSubmitted,
   storeSubmittedValue
 } from '@/utils/storage'
-import { Box, Flex, Text } from '@chakra-ui/react'
+import { Flex, SimpleGrid, Text } from '@chakra-ui/react'
 
 export const Results = () => {
   const { value: submitted, isLoading: submittedLoading } =
@@ -16,7 +16,7 @@ export const Results = () => {
   const { value: inputValue } = useStorage(storeSubmittedValue)
   const { value: fallbackInfo } = useStorage(storeFormatFallback)
 
-  if (submittedLoading) {
+  if (submittedLoading || submitted === null) {
     return <Text>Loading...</Text>
   }
 
@@ -57,24 +57,21 @@ export const Results = () => {
     return (
       <Flex gap={4} direction='column'>
         {FallbackAlert}
-        <Flex gap={3}>
-          <Flex flex={1} direction={'column'} gap={2}>
-            <ResultColumn
-              inputValue={inputValue || ''}
-              interpretation={lngLatInterp}
-              format={'xy'}
-              color='blue'
-            />
-          </Flex>
-          <Flex flex={1} direction={'column'} gap={2}>
-            <ResultColumn
-              inputValue={inputValue || ''}
-              interpretation={latLngInterp}
-              format={'yx'}
-              color='lime'
-            />
-          </Flex>
-        </Flex>
+        <SimpleGrid columns={2} gap={4}>
+          <ResultColumn
+            inputValue={inputValue || ''}
+            interpretation={lngLatInterp}
+            format={'xy'}
+            color='blue'
+          />
+
+          <ResultColumn
+            inputValue={inputValue || ''}
+            interpretation={latLngInterp}
+            format={'yx'}
+            color='lime'
+          />
+        </SimpleGrid>
       </Flex>
     )
   }

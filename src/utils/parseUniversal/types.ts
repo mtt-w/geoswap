@@ -37,10 +37,18 @@ export interface ECEFCoordinate {
   z: number            // meters
 }
 
-export interface GeoJSONPoint {
+export interface GeoJSONPointGeometry {
   type: 'Point'
   coordinates: [number, number] | [number, number, number]  // [lng, lat] or [lng, lat, alt]
 }
+
+export interface GeoJSONPointFeature {
+  type: 'Feature'
+  geometry: GeoJSONPointGeometry
+  properties: Record<string, unknown> | null
+}
+
+export type GeoJSONPoint = GeoJSONPointGeometry | GeoJSONPointFeature
 
 export interface ConversionOutput {
   detectedFormat: CoordinateFormat  // Format that was detected from input

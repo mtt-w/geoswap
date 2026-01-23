@@ -21,7 +21,7 @@ export function parseDD(
   // Supports: 40.446, -79.982 | 40.446° N, 79.982° W | N40.446 W79.982 | 40.446N 79.982W
   // After normalization, all separators are spaces
   const pattern = new RegExp(
-    `([NS])?\\s*${degreePattern}*([+-]?\\d+\\.?\\d*)\\s*${degreePattern}*([NS])?\\s+([EW])?\\s*${degreePattern}*([+-]?\\d+\\.?\\d*)\\s*${degreePattern}*([EW])?(?:\\s+([+-]?\\d+\\.?\\d*)\\s*m?)?`,
+    `([NS])?\\s*${degreePattern}*([+-]?\\d+\\.?\\d*)\\s*${degreePattern}*\\s*([NS])?\\s+([EW])?\\s*${degreePattern}*([+-]?\\d+\\.?\\d*)\\s*${degreePattern}*\\s*([EW])?(?:\\s+([+-]?\\d+\\.?\\d*)\\s*m?)?`,
     'i'
   )
 

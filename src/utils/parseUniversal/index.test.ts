@@ -361,6 +361,17 @@ describe('parseUniversal', () => {
       }
     })
 
+    it('parses GeoJSON Feature Point', () => {
+      const result = parseUniversal(
+        '{"type":"Feature","geometry":{"type":"Point","coordinates":[-79.982,40.446]},"properties":{}}'
+      )
+      expect(result).not.toHaveProperty('error')
+      if (!('error' in result) && !('interpretations' in result)) {
+        expect(result.decimal.lat).toBeCloseTo(40.446, 3)
+        expect(result.decimal.lng).toBeCloseTo(-79.982, 3)
+      }
+    })
+
     it('rejects non-Point GeoJSON', () => {
       const result = parseUniversal('{"type":"LineString","coordinates":[[-79.982,40.446]]}')
       expect(result).toHaveProperty('error')

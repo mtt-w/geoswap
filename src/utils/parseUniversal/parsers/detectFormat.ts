@@ -13,7 +13,7 @@ export function detectFormat(input: string): CoordinateFormat {
   // This helps distinguish "36, 12, 33" (coordinates) from "361233" (geohash)
   const hadSeparators = /[,\s|/\\_]+/.test(input)
   
-  // 1. GeoJSON - Check for JSON structure with "type":"Point"
+  // 1. GeoJSON - Check for JSON structure with "type":"Point" or Feature<Point>
   // Very specific format, check early
   if (normalized.trim().startsWith('{')) {
     try {
@@ -21,6 +21,14 @@ export function detectFormat(input: string): CoordinateFormat {
       // If it's valid JSON with a type field, check if it's Point
       if (json.type) {
         if (json.type === 'Point' && Array.isArray(json.coordinates)) {
+          return 'GeoJSON'
+        }
+        if (
+          json.type === 'Feature' &&
+          json.geometry &&
+          json.geometry.type === 'Point' &&
+          Array.isArray(json.geometry.coordinates)
+        ) {
           return 'GeoJSON'
         }
         // If it's valid GeoJSON but not a Point, mark it as Unknown

@@ -1,16 +1,19 @@
 /**
- * Convert decimal degrees to GeoJSON Point
+ * Convert decimal degrees to GeoJSON Point Feature
  */
 
-import type { GeoJSONPoint } from '../types'
+import type { GeoJSONPointFeature, GeoJSONPointGeometry } from '../types'
 
-export function toGeoJSON(lat: number, lng: number, altitude?: number): GeoJSONPoint {
-  const coordinates: [number, number] | [number, number, number] = altitude !== undefined
-    ? [lng, lat, altitude]
-    : [lng, lat]
-  
+export function toGeoJSON(lat: number, lng: number, altitude?: number): GeoJSONPointFeature {
+  const coordinates: GeoJSONPointGeometry['coordinates'] =
+    altitude !== undefined ? [lng, lat, altitude] : [lng, lat]
+
   return {
-    type: 'Point',
-    coordinates
+    type: 'Feature',
+    geometry: {
+      type: 'Point',
+      coordinates
+    },
+    properties: {}
   }
 }
