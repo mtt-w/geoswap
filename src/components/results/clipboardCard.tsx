@@ -146,6 +146,7 @@ const ClipboardCard: React.FC<ClipboardCardProps> = ({
                   fontFamily={'mono'}
                   fontWeight={'bold'}
                   variant={'subtle'}
+                  size={'xs'}
                 >
                   {badge}
                 </Badge>
@@ -156,6 +157,7 @@ const ClipboardCard: React.FC<ClipboardCardProps> = ({
               fontWeight={'bold'}
               marginTop={-0.5}
               fontFamily={'mono'}
+              lineClamp={1}
             >
               {value.toString()}
             </Text>

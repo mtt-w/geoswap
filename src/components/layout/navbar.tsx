@@ -107,7 +107,6 @@ const Navbar = () => {
     <Flex
       alignItems={'center'}
       justifyContent={'space-between'}
-      minHeight={'40px'}
       position={'sticky'}
       top={0}
       zIndex={10}

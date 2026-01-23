@@ -23,8 +23,8 @@ export const system = createSystem(defaultConfig, {
       backgroundColor: 'bg.muted'
     },
     body: {
-      minHeight: 'unset',
       minWidth: 750,
+      minHeight: 600,
       backgroundColor: 'bg.muted',
       fontSize: '100% !important',
       fontFamily: 'unset !important'

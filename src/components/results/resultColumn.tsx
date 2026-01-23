@@ -2,7 +2,16 @@ import { useState } from 'react'
 import useIsProAccount from '@/hooks/useIsProAccount'
 import { getFormatLabel, getNormalizedValue } from '@/utils/formatDisplay'
 import type { ConversionOutput } from '@/utils/parseUniversal/types'
-import { Badge, Box, Button, Flex, Text } from '@chakra-ui/react'
+import {
+  Badge,
+  Box,
+  Button,
+  Flex,
+  Group,
+  SimpleGrid,
+  Stack,
+  Text
+} from '@chakra-ui/react'
 
 import { ClipboardCard, ClipboardCardPro } from './clipboardCard'
 import { ResultMap } from './resultMap'
@@ -12,13 +21,15 @@ type ResultColumnProps = {
   interpretation: ConversionOutput & { order?: string }
   format: 'yx' | 'xy'
   color: string
+  layout?: 'stacked' | 'split'
 }
 
 const ResultColumn = ({
   inputValue,
   interpretation,
   format,
-  color
+  color,
+  layout = 'stacked'
 }: ResultColumnProps) => {
   const isPro = useIsProAccount()
   const [isFlipped, setIsFlipped] = useState(false)
@@ -39,41 +50,48 @@ const ResultColumn = ({
     detectedFormat
   } = interpretation
 
-  return (
-    <>
-      <Box>
-        <Text textStyle={'lg'} fontWeight={'bold'}>
-          {getFormatLabel(detectedFormat, format)}
+  const header = (
+    <Stack gap={0}>
+      <Text textStyle={'lg'} fontWeight={'bold'}>
+        {getFormatLabel(detectedFormat, format)}
+      </Text>
+      <Group marginTop={-1} alignItems={'baseline'}>
+        <Text textStyle={'sm'} fontWeight={'bold'} color={`${color}.500`}>
+          {getNormalizedValue(
+            interpretation,
+            detectedFormat,
+            format,
+            inputValue
+          )}
         </Text>
-        <Flex marginTop={'-5px'}>
-          <Text textStyle={'sm'} fontWeight={'bold'} color={`${color}.500`}>
-            {getNormalizedValue(
-              interpretation,
-              detectedFormat,
-              format,
-              inputValue
-            )}
-          </Text>
-          <Badge
-            colorPalette={color}
-            textStyle={'md'}
-            paddingBlock={0}
-            marginLeft={'auto'}
-            fontFamily={'mono'}
-            fontWeight={'bold'}
-            size={'xs'}
-          >
-            {format === 'xy' ? 'X,Y' : 'Y,X'}
-          </Badge>
-        </Flex>
-      </Box>
-      <ResultMap
-        coordinates={{
-          latitude: decimal.lat,
-          longitude: decimal.lng
-        }}
-        markerColor={color}
-      />
+        <Badge
+          colorPalette={color}
+          textStyle={'sm'}
+          paddingBlock={0}
+          marginLeft={'auto'}
+          fontFamily={'mono'}
+          fontWeight={'bold'}
+          size={'xs'}
+        >
+          {format === 'xy' ? 'X,Y' : 'Y,X'}
+        </Badge>
+      </Group>
+    </Stack>
+  )
+
+  const map = (
+    <ResultMap
+      coordinates={{
+        latitude: decimal.lat,
+        longitude: decimal.lng
+      }}
+      markerColor={color}
+      height={layout === 'split' ? '460px' : undefined}
+    />
+  )
+
+  const cards = (
+    <>
       <Flex
         direction={'column'}
         border={'1px solid'}
@@ -253,6 +271,35 @@ const ResultColumn = ({
           borderTopRadius={0}
         />
       </Flex>
+    </>
+  )
+
+  if (layout === 'split') {
+    return (
+      <Stack direction='row' gap={2}>
+        <Stack
+          position={'sticky'}
+          top={70}
+          direction='column'
+          gap={2}
+          flex={1}
+          alignSelf={'flex-start'}
+        >
+          {header}
+          {map}
+        </Stack>
+        <Stack direction='column' gap={2} flex={1}>
+          {cards}
+        </Stack>
+      </Stack>
+    )
+  }
+
+  return (
+    <>
+      {header}
+      {map}
+      {cards}
     </>
   )
 }

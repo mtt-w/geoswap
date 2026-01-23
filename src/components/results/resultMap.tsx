@@ -15,10 +15,12 @@ import { MarkerPin } from './markerPin'
 
 const ResultMap = ({
   coordinates,
-  markerColor
+  markerColor,
+  height = '210px'
 }: {
   coordinates: Coordinates
   markerColor: string
+  height?: string | number
 }) => {
   const adjustedCoordinates = {
     latitude: coordinates.latitude === -90 ? -89.99 : coordinates.latitude,
@@ -73,13 +75,13 @@ const ResultMap = ({
 
   return (
     coordinates && (
-      <Flex flex={1} position='relative'>
+      <Flex height={height} position='relative'>
         <Map
           initialViewState={viewState}
           ref={mapRef}
           style={{
             width: '100%',
-            height: '210px',
+            height: '100%',
             borderRadius: 'var(--chakra-radii-2xl)'
           }}
           mapStyle='https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json'

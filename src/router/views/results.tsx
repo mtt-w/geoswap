@@ -39,7 +39,12 @@ export const Results = () => {
 
   // Helper to render fallback alert if applicable
   const FallbackAlert = fallbackInfo ? (
-    <Alert title='Successful fallback' status='info' variant='surface'>
+    <Alert
+      title='Successful fallback'
+      status='info'
+      variant='surface'
+      size='sm'
+    >
       Unable to parse as {fallbackInfo.selectedFormat}, but successfully parsed
       as {fallbackInfo.detectedFormat}.
     </Alert>
@@ -82,16 +87,13 @@ export const Results = () => {
   return (
     <Flex gap={4} direction='column'>
       {FallbackAlert}
-      <Flex justify='center'>
-        <Flex maxW='600px' flex={1} direction={'column'} gap={2}>
-          <ResultColumn
-            inputValue={inputValue || ''}
-            interpretation={submitted}
-            format={format}
-            color={color}
-          />
-        </Flex>
-      </Flex>
+      <ResultColumn
+        inputValue={inputValue || ''}
+        interpretation={submitted}
+        format={format}
+        color={color}
+        layout='split'
+      />
     </Flex>
   )
 }

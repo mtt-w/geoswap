@@ -1,22 +1,15 @@
 import React from 'react'
 import { Navbar } from '@/components/layout'
 import { Toaster } from '@/components/ui'
-import { Flex } from '@chakra-ui/react'
+import { Box, Flex } from '@chakra-ui/react'
 import { Outlet } from 'react-router'
 
 const AppWrapper = () => {
   return (
     <>
-      <Flex flexDirection={'column'} gap={4} minHeight={600}>
-        <Navbar />
-        <Flex
-          paddingInline={5}
-          paddingBottom={5}
-          flex={1}
-          flexDirection={'column'}
-        >
-          <Outlet />
-        </Flex>
+      <Navbar />
+      <Flex padding={4} flexDirection={'column'} gap={4}>
+        <Outlet />
       </Flex>
       <Toaster />
     </>
