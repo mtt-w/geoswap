@@ -1,23 +1,71 @@
-This is a [WXT extension](https://wxt.dev/) project bootstrapped with [`npx wxt@latest init`](https://www.npmjs.com/package/wxt/v/0.10.4o).
+# GeoSwap
 
-## Getting Started
+GeoSwap is a browser extension that validates and visualizes geographic
+coordinates. It parses many coordinate formats, shows both possible
+interpretations when the order is ambiguous, and converts results to other
+formats for easy reuse.
 
-First, run the development server:
+## Quick start
 
 ```bash
-pnpm dev
-# or
+npm install
 npm run dev
 ```
 
-## Making production build
-
-Run the following:
+For Firefox:
 
 ```bash
-pnpm build
-# or
+npm run dev:firefox
+```
+
+## Build
+
+```bash
 npm run build
 ```
 
-This should create a production bundle for your extension, ready to be zipped and published to the stores.
+For Firefox:
+
+```bash
+npm run build:firefox
+```
+
+## Tests and checks
+
+```bash
+npm run typecheck
+npm run test
+npm run format:check
+```
+
+## Environment
+
+Create a `.env` file if you need Supabase features:
+
+```bash
+WXT_SUPABASE_URL=<your-supabase-project-url>
+WXT_SUPABASE_KEY=<your-supabase-anon-key>
+```
+
+## Coordinate parsing
+
+Parsing and conversion lives in `src/utils/parseUniversal/`.
+The entry point is `src/utils/parseUniversal/index.ts`.
+GeoJSON input supports `Point` and `Feature<Point>` objects.
+
+## Project structure
+
+- `src/entrypoints/popup/` extension popup entry
+- `src/router/views/` main UI views
+- `src/components/` UI components
+- `src/utils/parseUniversal/` coordinate parsing and conversions
+- `src/utils/storage.ts` typed storage items
+
+## Useful scripts
+
+- `npm run dev` development (Brave)
+- `npm run dev:firefox` development (Firefox)
+- `npm run build` production build
+- `npm run build:firefox` production build (Firefox)
+- `npm run test` unit tests (Vitest)
+- `npm run typecheck` TypeScript checks
