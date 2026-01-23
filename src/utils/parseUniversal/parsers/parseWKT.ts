@@ -3,31 +3,35 @@
  * Supports: POINT(-79.982 40.446) | POINT Z (-79.982 40.446 250)
  */
 
+import { isValidCoordinate, normalizeInput } from '../normalize'
 import type { DecimalCoordinate, ParseError } from '../types'
-import { normalizeInput, isValidCoordinate } from '../normalize'
 
-export function parseWKT(input: string): DecimalCoordinate | { error: ParseError } {
+export function parseWKT(
+  input: string
+): DecimalCoordinate | { error: ParseError } {
   const normalized = normalizeInput(input).toUpperCase()
-  
+
   // Pattern for POINT or POINT Z with coordinates
-  const pattern = /^POINT\s*Z?\s*\(\s*(-?\d+\.?\d*)\s+(-?\d+\.?\d*)(?:\s+(-?\d+\.?\d*))?\s*\)$/i
-  
+  const pattern =
+    /^POINT\s*Z?\s*\(\s*(-?\d+\.?\d*)\s+(-?\d+\.?\d*)(?:\s+(-?\d+\.?\d*))?\s*\)$/i
+
   const match = normalized.match(pattern)
-  
+
   if (!match) {
     return {
       error: {
         code: 'INVALID_FORMAT',
-        message: 'Invalid WKT Point format. Expected: POINT(lng lat) or POINT Z(lng lat alt)'
+        message:
+          'Invalid WKT Point format. Expected: POINT(lng lat) or POINT Z(lng lat alt)'
       }
     }
   }
-  
+
   // WKT is always longitude, latitude, altitude
   const lng = parseFloat(match[1])
   const lat = parseFloat(match[2])
   const altitude = match[3] ? parseFloat(match[3]) : undefined
-  
+
   if (!isValidCoordinate(lat, lng)) {
     return {
       error: {
@@ -36,6 +40,6 @@ export function parseWKT(input: string): DecimalCoordinate | { error: ParseError
       }
     }
   }
-  
+
   return { lat, lng, altitude }
 }

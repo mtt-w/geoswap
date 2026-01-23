@@ -3,12 +3,12 @@
  */
 
 export type ErrorCode =
-  | 'EMPTY_INPUT'           // No input provided
-  | 'INVALID_FORMAT'        // Could not detect any valid format
-  | 'OUT_OF_RANGE'          // Values outside valid bounds
-  | 'AMBIGUOUS_FORMAT'      // Could match multiple formats (rare)
-  | 'ALTITUDE_NOT_ALLOWED'  // Altitude provided for UTM/MGRS/USNG
-  | 'POLAR_NOT_SUPPORTED'   // UPS regions not implemented
+  | 'EMPTY_INPUT' // No input provided
+  | 'INVALID_FORMAT' // Could not detect any valid format
+  | 'OUT_OF_RANGE' // Values outside valid bounds
+  | 'AMBIGUOUS_FORMAT' // Could match multiple formats (rare)
+  | 'ALTITUDE_NOT_ALLOWED' // Altitude provided for UTM/MGRS/USNG
+  | 'POLAR_NOT_SUPPORTED' // UPS regions not implemented
 
 export interface ParseError {
   code: ErrorCode
@@ -16,30 +16,30 @@ export interface ParseError {
 }
 
 export interface DecimalCoordinate {
-  lat: number          // -90 to 90
-  lng: number          // -180 to 180
-  altitude?: number    // meters above WGS84 ellipsoid
+  lat: number // -90 to 90
+  lng: number // -180 to 180
+  altitude?: number // meters above WGS84 ellipsoid
 }
 
 export interface DDMCoordinate {
-  lat: string          // "40° 26.760' N"
-  lng: string          // "79° 58.920' W"
+  lat: string // "40° 26.760' N"
+  lng: string // "79° 58.920' W"
 }
 
 export interface DMSCoordinate {
-  lat: string          // "40° 26' 45.60\" N"
-  lng: string          // "79° 58' 55.20\" W"
+  lat: string // "40° 26' 45.60\" N"
+  lng: string // "79° 58' 55.20\" W"
 }
 
 export interface ECEFCoordinate {
-  x: number            // meters
-  y: number            // meters
-  z: number            // meters
+  x: number // meters
+  y: number // meters
+  z: number // meters
 }
 
 export interface GeoJSONPointGeometry {
   type: 'Point'
-  coordinates: [number, number] | [number, number, number]  // [lng, lat] or [lng, lat, alt]
+  coordinates: [number, number] | [number, number, number] // [lng, lat] or [lng, lat, alt]
 }
 
 export interface GeoJSONPointFeature {
@@ -51,53 +51,56 @@ export interface GeoJSONPointFeature {
 export type GeoJSONPoint = GeoJSONPointGeometry | GeoJSONPointFeature
 
 export interface ConversionOutput {
-  detectedFormat: CoordinateFormat  // Format that was detected from input
-  order?: 'lat,lng' | 'lng,lat'     // Coordinate order (for DD/DDM/DMS formats)
+  detectedFormat: CoordinateFormat // Format that was detected from input
+  order?: 'lat,lng' | 'lng,lat' // Coordinate order (for DD/DDM/DMS formats)
   decimal: DecimalCoordinate
   ddm: DDMCoordinate
   dms: DMSCoordinate
-  utm: string           // "17 N 589138.14 4477813.19"
-  mgrs: string          // "17TNE8913847781" (compact)
-  usng: string          // "17T NE 89138 47781" (spaced)
-  maidenhead: string    // "FN00aa12bc" (10 chars)
+  utm: string // "17 N 589138.14 4477813.19"
+  mgrs: string // "17TNE8913847781" (compact)
+  usng: string // "17T NE 89138 47781" (spaced)
+  maidenhead: string // "FN00aa12bc" (10 chars)
   ecef: ECEFCoordinate
-  geohash: string       // "dr5ru7k28f" (10 chars)
-  gars: string          // "213LX17"
-  georef: string        // "PGAM16281221"
+  geohash: string // "dr5ru7k28f" (10 chars)
+  gars: string // "213LX17"
+  georef: string // "PGAM16281221"
   geojson: GeoJSONPoint
-  wkt: string           // "POINT(-79.982 40.446)" or "POINT Z (-79.982 40.446 250)"
+  wkt: string // "POINT(-79.982 40.446)" or "POINT Z (-79.982 40.446 250)"
 }
 
 export interface PrecisionOptions {
-  decimal?: number      // Decimal places for DD (default: 6)
-  utm?: number          // Decimal places for UTM easting/northing (default: 2)
-  geohash?: number      // Geohash length 1-12 (default: 10)
-  maidenhead?: number   // Maidenhead length 6|8|10 (default: 10)
-  dms?: number          // Decimal places for DMS seconds (default: 3)
+  decimal?: number // Decimal places for DD (default: 6)
+  utm?: number // Decimal places for UTM easting/northing (default: 2)
+  geohash?: number // Geohash length 1-12 (default: 10)
+  maidenhead?: number // Maidenhead length 6|8|10 (default: 10)
+  dms?: number // Decimal places for DMS seconds (default: 3)
 }
 
 export interface AmbiguousResult {
-  detectedFormat: CoordinateFormat  // Format that was detected from input
+  detectedFormat: CoordinateFormat // Format that was detected from input
   interpretations: [
     { order: 'lat,lng' } & ConversionOutput,
     { order: 'lng,lat' } & ConversionOutput
   ]
 }
 
-export type ParseResult = ConversionOutput | AmbiguousResult | { error: ParseError }
+export type ParseResult =
+  | ConversionOutput
+  | AmbiguousResult
+  | { error: ParseError }
 
 export type CoordinateFormat =
-  | 'DD'          // Decimal Degrees
-  | 'DDM'         // Degrees Decimal Minutes
-  | 'DMS'         // Degrees Minutes Seconds
-  | 'UTM'         // Universal Transverse Mercator
-  | 'MGRS'        // Military Grid Reference System
-  | 'USNG'        // U.S. National Grid
-  | 'Maidenhead'  // Maidenhead Locator
-  | 'ECEF'        // Earth-Centered, Earth-Fixed
-  | 'Geohash'     // Geohash
-  | 'GARS'        // Global Area Reference System
-  | 'GEOREF'      // World Geographic Reference System
-  | 'GeoJSON'     // GeoJSON Point
-  | 'WKT'         // Well-Known Text Point
+  | 'DD' // Decimal Degrees
+  | 'DDM' // Degrees Decimal Minutes
+  | 'DMS' // Degrees Minutes Seconds
+  | 'UTM' // Universal Transverse Mercator
+  | 'MGRS' // Military Grid Reference System
+  | 'USNG' // U.S. National Grid
+  | 'Maidenhead' // Maidenhead Locator
+  | 'ECEF' // Earth-Centered, Earth-Fixed
+  | 'Geohash' // Geohash
+  | 'GARS' // Global Area Reference System
+  | 'GEOREF' // World Geographic Reference System
+  | 'GeoJSON' // GeoJSON Point
+  | 'WKT' // Well-Known Text Point
   | 'Unknown'

@@ -4,7 +4,11 @@
 
 import type { GeoJSONPointFeature, GeoJSONPointGeometry } from '../types'
 
-export function toGeoJSON(lat: number, lng: number, altitude?: number): GeoJSONPointFeature {
+export function toGeoJSON(
+  lat: number,
+  lng: number,
+  altitude?: number
+): GeoJSONPointFeature {
   const coordinates: GeoJSONPointGeometry['coordinates'] =
     altitude !== undefined ? [lng, lat, altitude] : [lng, lat]
 

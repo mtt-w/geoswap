@@ -12,5 +12,5 @@ export async function clearStoredCoordinates() {
 
 // Make it available in console for debugging
 if (typeof window !== 'undefined') {
-  (window as any).clearStoredCoordinates = clearStoredCoordinates
+  ;(window as any).clearStoredCoordinates = clearStoredCoordinates
 }

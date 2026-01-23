@@ -7,8 +7,9 @@ export function getFormatLabel(
   detectedFormat: CoordinateFormat,
   format: 'yx' | 'xy'
 ): string {
-  const orderText = format === 'xy' ? 'Longitude, Latitude' : 'Latitude, Longitude'
-  
+  const orderText =
+    format === 'xy' ? 'Longitude, Latitude' : 'Latitude, Longitude'
+
   switch (detectedFormat) {
     case 'DD':
       return `DD: ${orderText}`
@@ -50,11 +51,25 @@ export function getNormalizedValue(
   format: 'yx' | 'xy',
   inputValue: string
 ): string {
-  const { decimal, ddm, dms, utm, mgrs, usng, maidenhead, ecef, geohash, gars, georef, geojson, wkt } = interpretation
-  
+  const {
+    decimal,
+    ddm,
+    dms,
+    utm,
+    mgrs,
+    usng,
+    maidenhead,
+    ecef,
+    geohash,
+    gars,
+    georef,
+    geojson,
+    wkt
+  } = interpretation
+
   switch (detectedFormat) {
     case 'DD':
-      return format === 'xy' 
+      return format === 'xy'
         ? `${decimal.lng}, ${decimal.lat}`
         : `${decimal.lat}, ${decimal.lng}`
     case 'DDM':

@@ -4,12 +4,19 @@
  */
 
 import { getCoord } from '@turf/invariant'
-import type { DecimalCoordinate, GeoJSONPointGeometry, ParseError } from '../types'
-import { normalizeInput, isValidCoordinate } from '../normalize'
 
-export function parseGeoJSON(input: string): DecimalCoordinate | { error: ParseError } {
+import { isValidCoordinate, normalizeInput } from '../normalize'
+import type {
+  DecimalCoordinate,
+  GeoJSONPointGeometry,
+  ParseError
+} from '../types'
+
+export function parseGeoJSON(
+  input: string
+): DecimalCoordinate | { error: ParseError } {
   const normalized = normalizeInput(input)
-  
+
   try {
     const json = JSON.parse(normalized)
 
@@ -35,13 +42,14 @@ export function parseGeoJSON(input: string): DecimalCoordinate | { error: ParseE
         }
       }
     }
-    
+
     // GeoJSON is always [longitude, latitude, altitude?]
     if (coords.length < 2 || coords.length > 3) {
       return {
         error: {
           code: 'INVALID_FORMAT',
-          message: 'GeoJSON Point coordinates must be [lng, lat] or [lng, lat, altitude]'
+          message:
+            'GeoJSON Point coordinates must be [lng, lat] or [lng, lat, altitude]'
         }
       }
     }
@@ -67,7 +75,7 @@ export function parseGeoJSON(input: string): DecimalCoordinate | { error: ParseE
         }
       }
     }
-    
+
     return { lat, lng, altitude: altitude !== undefined ? altitude : undefined }
   } catch (error) {
     return {

@@ -3,19 +3,25 @@
  * Supports: PGAM16281221 (full precision) | PGAM1628 (minute precision)
  */
 
+import {
+  isValidCoordinate,
+  normalizeInput,
+  removeWhitespace
+} from '../normalize'
 import type { DecimalCoordinate, ParseError } from '../types'
-import { normalizeInput, removeWhitespace, isValidCoordinate } from '../normalize'
 
-export function parseGEOREF(input: string): DecimalCoordinate | { error: ParseError } {
+export function parseGEOREF(
+  input: string
+): DecimalCoordinate | { error: ParseError } {
   const normalized = normalizeInput(input)
   const georef = removeWhitespace(normalized).toUpperCase()
-  
-  // GEOREF format: 4 letters (2 for 15° lng cell, 2 for 15° lat cell) + 
+
+  // GEOREF format: 4 letters (2 for 15° lng cell, 2 for 15° lat cell) +
   //                4 letters (2 for 1° lng subcell, 2 for 1° lat subcell) +
   //                optional digits for minutes
   const pattern = /^([A-Z]{4})(\d{4,8})$/
   const match = georef.match(pattern)
-  
+
   if (!match) {
     return {
       error: {
@@ -24,22 +30,27 @@ export function parseGEOREF(input: string): DecimalCoordinate | { error: ParseEr
       }
     }
   }
-  
+
   const [, letters, digits] = match
-  
+
   try {
     // Skip 'I' and 'O' in alphabet
     const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
-    
+
     // First two letters: 15° longitude cell (A-Z at equator, wrapping)
     const lngCell1 = alphabet.indexOf(letters[0])
     const latCell1 = alphabet.indexOf(letters[1])
-    
+
     // Next two letters: 1° subcell within the 15° cell
     const lngCell2 = alphabet.indexOf(letters[2])
     const latCell2 = alphabet.indexOf(letters[3])
-    
-    if (lngCell1 === -1 || latCell1 === -1 || lngCell2 === -1 || latCell2 === -1) {
+
+    if (
+      lngCell1 === -1 ||
+      latCell1 === -1 ||
+      lngCell2 === -1 ||
+      latCell2 === -1
+    ) {
       return {
         error: {
           code: 'INVALID_FORMAT',
@@ -47,11 +58,11 @@ export function parseGEOREF(input: string): DecimalCoordinate | { error: ParseEr
         }
       }
     }
-    
+
     // Calculate base longitude and latitude
-    let lng = -180 + (lngCell1 * 15) + lngCell2
-    let lat = -90 + (latCell1 * 15) + latCell2
-    
+    let lng = -180 + lngCell1 * 15 + lngCell2
+    let lat = -90 + latCell1 * 15 + latCell2
+
     // Parse minute digits
     const minuteDigits = digits.length
     if (minuteDigits >= 4) {
@@ -60,7 +71,7 @@ export function parseGEOREF(input: string): DecimalCoordinate | { error: ParseEr
       lng += lngMinutes / 60
       lat += latMinutes / 60
     }
-    
+
     // Optional decimal minutes (hundredths)
     if (minuteDigits >= 8) {
       const lngDecimals = parseInt(digits.substring(4, 6))
@@ -68,13 +79,13 @@ export function parseGEOREF(input: string): DecimalCoordinate | { error: ParseEr
       lng += lngDecimals / 6000
       lat += latDecimals / 6000
     }
-    
+
     // Return center of the cell if no decimal minutes
     if (minuteDigits === 4) {
-      lng += 0.5 / 60  // Center of minute cell
+      lng += 0.5 / 60 // Center of minute cell
       lat += 0.5 / 60
     }
-    
+
     if (!isValidCoordinate(lat, lng)) {
       return {
         error: {
@@ -83,7 +94,7 @@ export function parseGEOREF(input: string): DecimalCoordinate | { error: ParseEr
         }
       }
     }
-    
+
     return { lat, lng }
   } catch (error) {
     return {

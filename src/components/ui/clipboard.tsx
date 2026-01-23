@@ -1,3 +1,4 @@
+import { forwardRef } from 'react'
 import type { ButtonProps, InputProps } from '@chakra-ui/react'
 import {
   Button,
@@ -5,7 +6,6 @@ import {
   IconButton,
   Input
 } from '@chakra-ui/react'
-import { forwardRef } from 'react'
 import { LuCheck, LuClipboard, LuLink } from 'react-icons/lu'
 
 const ClipboardIcon = forwardRef<

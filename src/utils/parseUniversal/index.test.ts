@@ -2,9 +2,10 @@
  * Tests for the universal coordinate parser
  */
 
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
+
 import { parseUniversal } from './index'
-import type { ConversionOutput, AmbiguousResult } from './types'
+import type { AmbiguousResult, ConversionOutput } from './types'
 
 describe('parseUniversal', () => {
   describe('Empty input', () => {
@@ -64,7 +65,7 @@ describe('parseUniversal', () => {
     })
 
     it('returns error for out of range coordinates', () => {
-      const result = parseUniversal('200, 300')  // Both values invalid for lat, 200 also invalid for lng
+      const result = parseUniversal('200, 300') // Both values invalid for lat, 200 also invalid for lng
       expect(result).toHaveProperty('error')
       if ('error' in result) {
         expect(result.error.code).toBe('OUT_OF_RANGE')
@@ -260,7 +261,7 @@ describe('parseUniversal', () => {
     })
 
     it('rejects invalid geohash alphabet', () => {
-      const result = parseUniversal('ailo')  // Contains invalid chars
+      const result = parseUniversal('ailo') // Contains invalid chars
       expect(result).toHaveProperty('error')
     })
   })
@@ -345,7 +346,9 @@ describe('parseUniversal', () => {
 
   describe('GeoJSON format', () => {
     it('parses GeoJSON Point', () => {
-      const result = parseUniversal('{"type":"Point","coordinates":[-79.982,40.446]}')
+      const result = parseUniversal(
+        '{"type":"Point","coordinates":[-79.982,40.446]}'
+      )
       expect(result).not.toHaveProperty('error')
       if (!('error' in result) && !('interpretations' in result)) {
         expect(result.decimal.lat).toBeCloseTo(40.446, 3)
@@ -354,7 +357,9 @@ describe('parseUniversal', () => {
     })
 
     it('parses GeoJSON Point with altitude', () => {
-      const result = parseUniversal('{"type":"Point","coordinates":[-79.982,40.446,250]}')
+      const result = parseUniversal(
+        '{"type":"Point","coordinates":[-79.982,40.446,250]}'
+      )
       expect(result).not.toHaveProperty('error')
       if (!('error' in result) && !('interpretations' in result)) {
         expect(result.decimal.altitude).toBe(250)
@@ -373,7 +378,9 @@ describe('parseUniversal', () => {
     })
 
     it('rejects non-Point GeoJSON', () => {
-      const result = parseUniversal('{"type":"LineString","coordinates":[[-79.982,40.446]]}')
+      const result = parseUniversal(
+        '{"type":"LineString","coordinates":[[-79.982,40.446]]}'
+      )
       expect(result).toHaveProperty('error')
     })
   })
@@ -430,7 +437,7 @@ describe('parseUniversal', () => {
 
   describe('Unicode normalization', () => {
     it('handles Unicode degree symbols', () => {
-      const result = parseUniversal('40˚26′46″N 79˚58′56″W')  // Alternative Unicode symbols
+      const result = parseUniversal('40˚26′46″N 79˚58′56″W') // Alternative Unicode symbols
       expect(result).not.toHaveProperty('error')
     })
   })
@@ -441,7 +448,9 @@ describe('parseUniversal', () => {
       const result = parseUniversal(input)
       expect(result).not.toHaveProperty('error')
       if (!('error' in result) && !('interpretations' in result)) {
-        const roundTrip = parseUniversal(`${result.decimal.lat}, ${result.decimal.lng}`)
+        const roundTrip = parseUniversal(
+          `${result.decimal.lat}, ${result.decimal.lng}`
+        )
         expect(roundTrip).not.toHaveProperty('error')
         if (!('error' in roundTrip) && !('interpretations' in roundTrip)) {
           expect(roundTrip.decimal.lat).toBeCloseTo(40.446, 5)

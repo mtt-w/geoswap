@@ -3,30 +3,38 @@
  * Supports: 213LX17 (full precision) | 213LX (base cell)
  */
 
-import type { DecimalCoordinate, ParseError } from '../types'
-import { normalizeInput, removeWhitespace, isValidCoordinate } from '../normalize'
 import { garsToCenterLl } from 'gars-utils'
 
-export function parseGARS(input: string): DecimalCoordinate | { error: ParseError } {
+import {
+  isValidCoordinate,
+  normalizeInput,
+  removeWhitespace
+} from '../normalize'
+import type { DecimalCoordinate, ParseError } from '../types'
+
+export function parseGARS(
+  input: string
+): DecimalCoordinate | { error: ParseError } {
   const normalized = normalizeInput(input)
   const gars = removeWhitespace(normalized).toUpperCase()
-  
+
   // GARS format: zone(001-720) + latitude band(AA-QZ) + optional quadrant(1-4) + optional keypad(1-9)
   const pattern = /^(\d{3})([A-Z]{2})(\d{1,2})?$/
   const match = gars.match(pattern)
-  
+
   if (!match) {
     return {
       error: {
         code: 'INVALID_FORMAT',
-        message: 'Invalid GARS format. Expected: 001-720 + AA-QZ + optional 1-4 + optional 1-9'
+        message:
+          'Invalid GARS format. Expected: 001-720 + AA-QZ + optional 1-4 + optional 1-9'
       }
     }
   }
-  
+
   const [, zone] = match
   const zoneNum = parseInt(zone)
-  
+
   if (zoneNum < 1 || zoneNum > 720) {
     return {
       error: {
@@ -35,13 +43,13 @@ export function parseGARS(input: string): DecimalCoordinate | { error: ParseErro
       }
     }
   }
-  
+
   try {
     // Parse GARS using gars-utils
     const center = garsToCenterLl(gars)
     const lat = center.lat
     const lng = center.lng
-    
+
     if (!isValidCoordinate(lat, lng)) {
       return {
         error: {
@@ -50,7 +58,7 @@ export function parseGARS(input: string): DecimalCoordinate | { error: ParseErro
         }
       }
     }
-    
+
     return { lat, lng }
   } catch (error) {
     return {
