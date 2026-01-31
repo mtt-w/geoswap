@@ -4,6 +4,8 @@
 
 export * from './toDDM'
 export * from './toDMS'
+export * from './toPackedDDM'
+export * from './toPackedDMS'
 export * from './toUTM'
 export * from './toMGRS'
 export * from './toUSNG'

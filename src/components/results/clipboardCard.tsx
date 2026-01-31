@@ -19,9 +19,12 @@ import {
 type ClipboardCardProps = FlexProps & {
   label: string
   badge?: string
-  value: number | string
+  value: number | string | undefined | null
   color: string
 }
+
+const formatValue = (value: ClipboardCardProps['value']): string =>
+  value === null || value === undefined ? '—' : value.toString()
 
 const ClipboardCardPro: React.FC<ClipboardCardProps> = ({
   label,
@@ -51,11 +54,21 @@ const ClipboardCardPro: React.FC<ClipboardCardProps> = ({
     >
       <Group position='relative' zIndex={1}>
         <Text textStyle={'sm'}>{label}</Text>
-        {badge && <Badge colorPalette={color}>{badge}</Badge>}
+        {badge && (
+          <Badge
+            colorPalette={color}
+            fontFamily={'mono'}
+            fontWeight={'bold'}
+            variant={'subtle'}
+            size={'xs'}
+          >
+            {badge}
+          </Badge>
+        )}
       </Group>
       <Skeleton variant='none' background={'bg.emphasized'} marginY={1}>
         <Text textStyle={'2xs'} fontWeight={'bold'}>
-          {value.toString()}
+          {formatValue(value)}
         </Text>
       </Skeleton>
     </Flex>
@@ -119,11 +132,11 @@ const ClipboardCard: React.FC<ClipboardCardProps> = ({
     >
       <ClipboardRoot
         timeout={1500}
-        value={value.toString()}
+        value={value === null || value === undefined ? '' : value.toString()}
         onStatusChange={() =>
           toaster.create({
             title: `Copied to clipboard`,
-            description: `${value}`,
+            description: formatValue(value),
             meta: { closable: true }
           })
         }
@@ -159,7 +172,7 @@ const ClipboardCard: React.FC<ClipboardCardProps> = ({
               fontFamily={'mono'}
               lineClamp={1}
             >
-              {value.toString()}
+              {formatValue(value)}
             </Text>
             <Button
               css={{ '--color': `colors.${color}.700` }}

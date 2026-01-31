@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import useIsProAccount from '@/hooks/useIsProAccount'
 import { getFormatLabel, getNormalizedValue } from '@/utils/formatDisplay'
 import type { ConversionOutput } from '@/utils/parseUniversal/types'
@@ -32,11 +32,13 @@ const ResultColumn = ({
   layout = 'stacked'
 }: ResultColumnProps) => {
   const isPro = useIsProAccount()
-  const [isFlipped, setIsFlipped] = useState(false)
+  const [isFlipped, setIsFlipped] = useState(format === 'yx')
   const {
     decimal,
     ddm,
     dms,
+    packedDdm,
+    packedDms,
     utm,
     mgrs,
     usng,
@@ -49,6 +51,31 @@ const ResultColumn = ({
     wkt,
     detectedFormat
   } = interpretation
+
+  useEffect(() => {
+    setIsFlipped(format === 'yx')
+  }, [format])
+
+  const splitPacked = (value?: string | null) => {
+    if (!value) return null
+    const match = value.match(/^(.*?[NS])\s*(.*?[EW])$/i)
+    if (!match) return null
+    return { lat: match[1], lng: match[2] }
+  }
+
+  const packedDdmParts = splitPacked(packedDdm)
+  const packedDmsParts = splitPacked(packedDms)
+
+  const packedDdmValue = packedDdmParts
+    ? isFlipped
+      ? `${packedDdmParts.lat}${packedDdmParts.lng}`
+      : `${packedDdmParts.lng}${packedDdmParts.lat}`
+    : packedDdm
+  const packedDmsValue = packedDmsParts
+    ? isFlipped
+      ? `${packedDmsParts.lat}${packedDmsParts.lng}`
+      : `${packedDmsParts.lng}${packedDmsParts.lat}`
+    : packedDms
 
   const header = (
     <Stack gap={0}>
@@ -173,11 +200,25 @@ const ResultColumn = ({
           borderRadius={0}
         />
         <ClipboardCard
+          label={'Packed DDM'}
+          badge={isFlipped ? 'Y, X' : 'X, Y'}
+          value={packedDdmValue}
+          color={color}
+          borderRadius={0}
+        />
+        <ClipboardCard
           label={'DMS'}
           badge={isFlipped ? 'Y, X' : 'X, Y'}
           value={
             isFlipped ? `${dms.lat}, ${dms.lng}` : `${dms.lng}, ${dms.lat}`
           }
+          color={color}
+          borderRadius={0}
+        />
+        <ClipboardCard
+          label={'Packed DMS'}
+          badge={isFlipped ? 'Y, X' : 'X, Y'}
+          value={packedDmsValue}
           color={color}
           borderTopRadius={0}
         />

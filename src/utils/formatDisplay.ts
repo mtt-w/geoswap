@@ -17,6 +17,10 @@ export function getFormatLabel(
       return `DDM: ${orderText}`
     case 'DMS':
       return `DMS: ${orderText}`
+    case 'DDM_PACKED':
+      return 'Packed DDM'
+    case 'DMS_PACKED':
+      return 'Packed DMS'
     case 'UTM':
       return 'UTM'
     case 'MGRS':
@@ -55,6 +59,8 @@ export function getNormalizedValue(
     decimal,
     ddm,
     dms,
+    packedDdm,
+    packedDms,
     utm,
     mgrs,
     usng,
@@ -80,6 +86,10 @@ export function getNormalizedValue(
       return format === 'xy'
         ? `${dms.lng}, ${dms.lat}`
         : `${dms.lat}, ${dms.lng}`
+    case 'DDM_PACKED':
+      return packedDdm
+    case 'DMS_PACKED':
+      return packedDms
     case 'UTM':
       return utm
     case 'MGRS':

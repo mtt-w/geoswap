@@ -22,6 +22,8 @@ const formatOptions = createListCollection({
     { label: 'DD', value: 'DD' },
     { label: 'DDM', value: 'DDM' },
     { label: 'DMS', value: 'DMS' },
+    { label: 'Packed DDM', value: 'DDM_PACKED' },
+    { label: 'Packed DMS', value: 'DMS_PACKED' },
     { label: 'UTM', value: 'UTM' },
     { label: 'MGRS', value: 'MGRS' },
     { label: 'USNG', value: 'USNG' },

@@ -128,6 +128,7 @@ export function detectFormat(input: string): CoordinateFormat {
     const hasInvalidChars = /[ailo]/.test(noSpace.toLowerCase())
     const isPurelyNumeric = /^\d+$/.test(noSpace)
     const isShortNumeric = isPurelyNumeric && noSpace.length <= 5
+    const hasDirectionLetters = /[NSEW]/i.test(noSpace)
 
     // Only match as geohash if:
     // 1. Uses valid geohash alphabet
@@ -135,8 +136,10 @@ export function detectFormat(input: string): CoordinateFormat {
     // 3. Either has letters OR (is purely numeric AND didn't have separators)
     // Skip if it's a purely numeric string that originally had separators (likely coordinates)
     if (isGeohash && !hasInvalidChars && !isShortNumeric) {
-      // If purely numeric and had separators, it's probably coordinates not a geohash
-      if (isPurelyNumeric && hadSeparators) {
+      // If separators were present and direction letters are present, it's likely lat/lng
+      if (hadSeparators && hasDirectionLetters) {
+        // Skip geohash, continue to DD detection
+      } else if (isPurelyNumeric && hadSeparators) {
         // Skip geohash, continue to DD detection
       } else {
         return 'Geohash'
@@ -151,12 +154,61 @@ export function detectFormat(input: string): CoordinateFormat {
     /[NSEW]/i.test(normalized) ||
     /[-+]?\d+\.?\d*[,\s]+[-+]?\d+\.?\d*/.test(normalized)
   ) {
+    // Packed DDM/DMS formats without separators
+    // DDM: DDMM.mmmmN DDDMM.mmmmW (longitude may be 2 or 3 digits for degrees)
+    const packedDdmTrailingPattern =
+      /^(\d{4,5}(?:\.\d+)?)([NSEW])\s*(\d{4,5}(?:\.\d+)?)([NSEW])(?:\s+([+-]?\d+\.?\d*)(?:\s*m)?)?$/i
+    const packedDdmLeadingPattern =
+      /^([NSEW])(\d{4,5}(?:\.\d+)?)[\s]*([NSEW])(\d{4,5}(?:\.\d+)?)(?:\s+([+-]?\d+\.?\d*)(?:\s*m)?)?$/i
+    const ddmTrailingMatch = normalized.match(packedDdmTrailingPattern)
+    if (ddmTrailingMatch) {
+      const [, , dir1, , dir2] = ddmTrailingMatch
+      const isLat1 = /[NS]/i.test(dir1)
+      const isLat2 = /[NS]/i.test(dir2)
+      if (isLat1 !== isLat2) {
+        return 'DDM_PACKED'
+      }
+    }
+    const ddmLeadingMatch = normalized.match(packedDdmLeadingPattern)
+    if (ddmLeadingMatch) {
+      const [, dir1, , dir2] = ddmLeadingMatch
+      const isLat1 = /[NS]/i.test(dir1)
+      const isLat2 = /[NS]/i.test(dir2)
+      if (isLat1 !== isLat2) {
+        return 'DDM_PACKED'
+      }
+    }
+
+    // DMS: DDMMSS.sssN DDDMMSS.sssW (longitude may be 2 or 3 digits for degrees)
+    const packedDmsTrailingPattern =
+      /^(\d{6,8}(?:\.\d+)?)([NSEW])\s*(\d{6,8}(?:\.\d+)?)([NSEW])(?:\s+([+-]?\d+\.?\d*)(?:\s*m)?)?$/i
+    const packedDmsLeadingPattern =
+      /^([NSEW])(\d{6,8}(?:\.\d+)?)[\s]*([NSEW])(\d{6,8}(?:\.\d+)?)(?:\s+([+-]?\d+\.?\d*)(?:\s*m)?)?$/i
+    const dmsTrailingMatch = normalized.match(packedDmsTrailingPattern)
+    if (dmsTrailingMatch) {
+      const [, , dir1, , dir2] = dmsTrailingMatch
+      const isLat1 = /[NS]/i.test(dir1)
+      const isLat2 = /[NS]/i.test(dir2)
+      if (isLat1 !== isLat2) {
+        return 'DMS_PACKED'
+      }
+    }
+    const dmsLeadingMatch = normalized.match(packedDmsLeadingPattern)
+    if (dmsLeadingMatch) {
+      const [, dir1, , dir2] = dmsLeadingMatch
+      const isLat1 = /[NS]/i.test(dir1)
+      const isLat2 = /[NS]/i.test(dir2)
+      if (isLat1 !== isLat2) {
+        return 'DMS_PACKED'
+      }
+    }
+
     // Further distinguish between DD, DDM, DMS
     // Check for DMS: Has both ' and " or has 3 space-separated numbers per coordinate or packed format
     if (
       (normalized.includes("'") && normalized.includes('"')) ||
       /\d+[°\s]+\d+[′'\s]+\d+[″"\s]*[NSEW]/i.test(normalized) ||
-      /\d+\s+\d+\s+\d+\s*[NSEW]/i.test(normalized) ||
+      /\d+\s+\d+\s+\d+\.?\d*\s*[NSEW]/i.test(normalized) ||
       /\d{6,7}([NS])\s+\d{7,8}([EW])/i.test(normalized)
     ) {
       // Packed DMS: 402646N 0795856W
@@ -169,10 +221,18 @@ export function detectFormat(input: string): CoordinateFormat {
     ) {
       return 'DDM'
     }
-    // Otherwise it's DD
-    else {
-      return 'DD'
+    // Check for plain numeric DMS/DDM without direction letters
+    const numericTokens = normalized.match(/[+-]?\d+\.?\d*/g)
+    if (numericTokens) {
+      if (numericTokens.length === 6 || numericTokens.length === 7) {
+        return 'DMS'
+      }
+      if (numericTokens.length === 4 || numericTokens.length === 5) {
+        return 'DDM'
+      }
     }
+    // Otherwise it's DD
+    return 'DD'
   }
 
   return 'Unknown'

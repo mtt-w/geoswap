@@ -52,6 +52,8 @@ WXT_SUPABASE_KEY=<your-supabase-anon-key>
 Parsing and conversion lives in `src/utils/parseUniversal/`.
 The entry point is `src/utils/parseUniversal/index.ts`.
 GeoJSON input supports `Point` and `Feature<Point>` objects.
+Lat/lon format taxonomy and distinct packed formats are documented in
+`src/utils/parseUniversal/format-taxonomy.md`.
 
 ## Project structure
 

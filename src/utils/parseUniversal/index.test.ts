@@ -8,6 +8,23 @@ import { parseUniversal } from './index'
 import type { AmbiguousResult, ConversionOutput } from './types'
 
 describe('parseUniversal', () => {
+  const expectParsed = (input: string, lat: number, lng: number) => {
+    const result = parseUniversal(input)
+    expect(result).not.toHaveProperty('error')
+    if ('error' in result) return
+    if ('interpretations' in result) {
+      const matches = result.interpretations.some(
+        (interpretation) =>
+          Math.abs(interpretation.decimal.lat - lat) < 1e-6 &&
+          Math.abs(interpretation.decimal.lng - lng) < 1e-6
+      )
+      expect(matches).toBe(true)
+      return
+    }
+    expect(result.decimal.lat).toBeCloseTo(lat, 6)
+    expect(result.decimal.lng).toBeCloseTo(lng, 6)
+  }
+
   describe('Empty input', () => {
     it('returns error for empty string', () => {
       const result = parseUniversal('')
@@ -77,6 +94,137 @@ describe('parseUniversal', () => {
       expect(result).toHaveProperty('error')
       if ('error' in result) {
         expect(result.error.code).toBe('OUT_OF_RANGE')
+      }
+    })
+  })
+
+  describe('Coordinate-parser parity (lat/lon examples)', () => {
+    const baseLat = 40 + 7 / 60 + 22.8 / 3600
+    const baseLng = -(74 + 7 / 60 + 22.8 / 3600)
+    const baseLat23 = 40 + 7 / 60 + 23 / 3600
+    const baseLng23 = -(74 + 7 / 60 + 23 / 3600)
+    const dmLat = 40 + 7.38 / 60
+    const dmLng = -(74 + 7.38 / 60)
+    const packedLat = 40 + 25.0999 / 60
+    const packedLng = -(74 + 38.4668 / 60)
+
+    it('parses DD variants', () => {
+      expectParsed('40.123, -74.123', 40.123, -74.123)
+      expectParsed('40.123° N 74.123° W', 40.123, -74.123)
+      expectParsed('40.123 -74.123', 40.123, -74.123)
+      expectParsed('40.123°,-74.123°', 40.123, -74.123)
+      expectParsed('40.123N74.123W', 40.123, -74.123)
+      expectParsed('40.123N 74.123W', 40.123, -74.123)
+    })
+
+    it('parses DDM variant: symbols with sign', () => {
+      expectParsed('40° 7.38’ , -74° 7.38’', dmLat, dmLng)
+    })
+
+    it('parses DDM variant: no minute symbol', () => {
+      expectParsed('40° 7.38, -74° 7.38', dmLat, dmLng)
+    })
+
+    it('parses DDM variant: leading directions', () => {
+      expectParsed('N 40 7.38 W 74 7.38', dmLat, dmLng)
+    })
+
+    it('parses DDM variant with altitude', () => {
+      const result = parseUniversal('40° 7.38, -74° 7.38, 250m')
+      expect(result).not.toHaveProperty('error')
+      if (!('error' in result) && !('interpretations' in result)) {
+        expect(result.decimal.altitude).toBe(250)
+      }
+    })
+
+    it('parses DDM variant: packed', () => {
+      expectParsed('4007.38N7407.38W', dmLat, dmLng)
+    })
+
+    it('parses DMS variant: symbols with direction', () => {
+      expectParsed('40° 7´ 22.8" N 74° 7´ 22.8" W', baseLat, baseLng)
+    })
+
+    it('parses DMS variant: leading directions', () => {
+      expectParsed('N40°7’22.8, W74°7’22.8"', baseLat, baseLng)
+    })
+
+    it('parses DMS variant: trailing directions', () => {
+      expectParsed('40°7’22.8"N, 74°7’22.8"W', baseLat, baseLng)
+    })
+
+    it('parses DMS variant: signed without symbols', () => {
+      expectParsed('40 7 22.8, -74 7 22.8', baseLat, baseLng)
+    })
+
+    it('parses DMS variant: colon separated', () => {
+      expectParsed('40:7:22.8N 74:7:22.8W', baseLat, baseLng)
+    })
+
+    it('parses DMS variant: colon seconds', () => {
+      expectParsed('40:7:23N,74:7:23W', baseLat23, baseLng23)
+    })
+
+    it('parses DMS variant: symbols no comma', () => {
+      expectParsed('40°7’23"N 74°7’23"W', baseLat23, baseLng23)
+    })
+
+    it('parses DMS variant: signed longitude', () => {
+      expectParsed('40°7’23" -74°7’23"', baseLat23, baseLng23)
+    })
+
+    it('parses DMS variant: degree letter', () => {
+      expectParsed('40d 7’ 23" N 74d 7’ 23" W', baseLat23, baseLng23)
+    })
+
+    it('parses DMS variant with altitude', () => {
+      const result = parseUniversal('40°7’22.8"N, 74°7’22.8"W 250m')
+      expect(result).not.toHaveProperty('error')
+      if (!('error' in result) && !('interpretations' in result)) {
+        expect(result.decimal.altitude).toBe(250)
+      }
+    })
+
+    it('parses DMS variant: packed', () => {
+      const result = parseUniversal('400722.8N740722.8W', {
+        overrideFormat: 'DMS'
+      })
+      expect(result).toHaveProperty('error')
+    })
+
+    it('parses packed DDM', () => {
+      expectParsed('4025.0999N7438.4668W', packedLat, packedLng)
+    })
+
+    it('parses packed DDM with longitude first', () => {
+      expectParsed('07438.4668W4025.0999N', packedLat, packedLng)
+    })
+
+    it('parses packed DDM with altitude', () => {
+      const result = parseUniversal('4025.0999N7438.4668W 250m')
+      expect(result).not.toHaveProperty('error')
+      if (!('error' in result) && !('interpretations' in result)) {
+        expect(result.decimal.altitude).toBe(250)
+      }
+    })
+
+    it('parses packed DMS', () => {
+      expectParsed('402505.994N743828.008W', packedLat, packedLng)
+    })
+
+    it('parses packed DMS with longitude first', () => {
+      expectParsed(
+        '0402505.995E743828.007S',
+        -74.64111305555556,
+        40.41833194444444
+      )
+    })
+
+    it('parses packed DMS with altitude', () => {
+      const result = parseUniversal('402505.994N743828.008W 250m')
+      expect(result).not.toHaveProperty('error')
+      if (!('error' in result) && !('interpretations' in result)) {
+        expect(result.decimal.altitude).toBe(250)
       }
     })
   })
@@ -420,6 +568,8 @@ describe('parseUniversal', () => {
         expect(result).toHaveProperty('decimal')
         expect(result).toHaveProperty('ddm')
         expect(result).toHaveProperty('dms')
+        expect(result).toHaveProperty('packedDdm')
+        expect(result).toHaveProperty('packedDms')
         expect(result).toHaveProperty('utm')
         expect(result).toHaveProperty('mgrs')
         expect(result).toHaveProperty('usng')

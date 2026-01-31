@@ -6,14 +6,14 @@
  * Unicode variants for degree, minute, and second symbols
  */
 const DEGREE_SYMBOLS = ['°', '˚', 'ᵒ', 'º', '^', '~', '*']
-const MINUTE_SYMBOLS = ["'", '′', '\u2019', 'ʹ']
+const MINUTE_SYMBOLS = ["'", '′', '\u2019', 'ʹ', '´']
 const SECOND_SYMBOLS = ['"', '″', 'ʺ', '¨']
 
 /**
  * Common coordinate separators that should be normalized to a standard separator
  * Includes: comma, pipe, slash, backslash, underscore, and multiple spaces
  */
-const COORDINATE_SEPARATORS = /[,|/\\_]+|\s{2,}/g
+const COORDINATE_SEPARATORS = /[,|/\\_:]+|\s{2,}/g
 
 /**
  * Normalize coordinate separators to a standard format
@@ -59,6 +59,10 @@ export function normalizeInput(input: string): string {
 
   // Apply NFKC normalization to handle copy-paste artifacts
   normalized = normalized.normalize('NFKC')
+
+  // Normalize "deg"/"d" degree markers to the degree symbol
+  normalized = normalized.replace(/(\d)\s*deg\b/gi, '$1°')
+  normalized = normalized.replace(/(\d)\s*d\b/gi, '$1°')
 
   // Skip separator normalization for structured formats (JSON, WKT)
   // These formats have their own delimiters that shouldn't be modified

@@ -13,6 +13,8 @@ import {
   toGEOREF,
   toMaidenhead,
   toMGRS,
+  toPackedDDM,
+  toPackedDMS,
   toUSNG,
   toUTM,
   toWKT
@@ -34,6 +36,8 @@ import {
   parseGEOREF,
   parseMaidenhead,
   parseMGRS,
+  parsePackedDDM,
+  parsePackedDMS,
   parseUSNG,
   parseUTM,
   parseWKT
@@ -79,6 +83,8 @@ function convertToAllFormats(
       },
       ddm: toDDM(lat, lng),
       dms: toDMS(lat, lng, options),
+      packedDdm: toPackedDDM(lat, lng, options),
+      packedDms: toPackedDMS(lat, lng, options),
       utm: withinUtmLimits ? toUTM(lat, lng, options) : UTM_UNSUPPORTED_VALUE,
       mgrs: withinUtmLimits ? toMGRS(lat, lng) : UTM_UNSUPPORTED_VALUE,
       usng: withinUtmLimits ? toUSNG(lat, lng) : UTM_UNSUPPORTED_VALUE,
@@ -101,7 +107,6 @@ function convertToAllFormats(
  * Check if coordinate order is ambiguous (both lat,lng and lng,lat are valid)
  */
 function checkAmbiguity(val1: number, val2: number): boolean {
-  // Both interpretations must be geometrically valid
   const latLngValid = isValidCoordinate(val1, val2)
   const lngLatValid = isValidCoordinate(val2, val1)
 
@@ -169,7 +174,12 @@ export function parseUniversal(
         // If both valid, originalOrder stays undefined and we show ambiguous results
       }
     }
-  } else if (format === 'DDM' || format === 'DMS') {
+  } else if (
+    format === 'DDM' ||
+    format === 'DMS' ||
+    format === 'DDM_PACKED' ||
+    format === 'DMS_PACKED'
+  ) {
     // For DDM/DMS, detect order based on direction letters
     // Check which direction letter appears first in the input
     const firstNS = normalized.search(/[NS]/i)
@@ -206,6 +216,12 @@ export function parseUniversal(
       break
     case 'DMS':
       parseResult = parseDMS(normalized)
+      break
+    case 'DDM_PACKED':
+      parseResult = parsePackedDDM(normalized)
+      break
+    case 'DMS_PACKED':
+      parseResult = parsePackedDMS(normalized)
       break
     case 'UTM':
       parseResult = parseUTM(normalized)
@@ -255,11 +271,10 @@ export function parseUniversal(
 
   // Check for ambiguity (only for DD format with simple two or three numbers)
   if (format === 'DD' && originalOrder === undefined) {
-    // Try to detect if this was a simple two or three-number input (with optional altitude)
-    // Pattern accounts for optional degree symbols after numbers using the degree symbol pattern
     const simplePattern = new RegExp(
       `^([+-]?\\d+\\.?\\d*)\\s*${degreePattern}?\\s+([+-]?\\d+\\.?\\d*)\\s*${degreePattern}?(?:\\s+([+-]?\\d+\\.?\\d*)(?:\\s*m)?)?$`
     )
+
     const match = normalized.match(simplePattern)
 
     if (match) {
@@ -267,11 +282,9 @@ export function parseUniversal(
       const val2 = parseFloat(match[2])
       const altitude = match[3] ? parseFloat(match[3]) : undefined
 
-      // Check if no direction letters were present (making it ambiguous)
       const hasDirection = /[NSEW]/i.test(normalized)
 
       if (!hasDirection && checkAmbiguity(val1, val2)) {
-        // Return both interpretations
         try {
           const latLngOutput = convertToAllFormats(
             { lat: val1, lng: val2, altitude },

@@ -56,6 +56,8 @@ export interface ConversionOutput {
   decimal: DecimalCoordinate
   ddm: DDMCoordinate
   dms: DMSCoordinate
+  packedDdm: string // "DDMM.mmmNDDDMM.mmmW"
+  packedDms: string // "DDMMSS.sssNDDDMMSS.sssW"
   utm: string // "17 N 589138.14 4477813.19"
   mgrs: string // "17TNE8913847781" (compact)
   usng: string // "17T NE 89138 47781" (spaced)
@@ -93,6 +95,8 @@ export type CoordinateFormat =
   | 'DD' // Decimal Degrees
   | 'DDM' // Degrees Decimal Minutes
   | 'DMS' // Degrees Minutes Seconds
+  | 'DDM_PACKED' // Packed Degrees Decimal Minutes
+  | 'DMS_PACKED' // Packed Degrees Minutes Seconds
   | 'UTM' // Universal Transverse Mercator
   | 'MGRS' // Military Grid Reference System
   | 'USNG' // U.S. National Grid

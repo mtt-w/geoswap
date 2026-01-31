@@ -204,18 +204,31 @@ N40 26.767 W79 58.933
 ```
 40° 26' 46" N, 79° 58' 56" W
 40 26 46 N 79 58 56 W
-271800.00N 0870000.00W          # Packed DMS format
 84°17'14.0363"N, 042°14'52.4473"E
 ```
 
-### 4. UTM (Universal Transverse Mercator)
+### 4. Packed DDM (Packed Degrees Decimal Minutes)
+```
+4007.38N7407.38W
+4025.0999N7438.4668W
+07438.4668W4025.0999N
+```
+
+### 5. Packed DMS (Packed Degrees Minutes Seconds)
+```
+400722.8N740722.8W
+402505.994N743828.008W
+0402505.995E743828.007S
+```
+
+### 6. UTM (Universal Transverse Mercator)
 ```
 17 N 589138.14 4477813.19       # zone hemisphere easting northing
 17 N 589138 4477813
 554577,4183342,10S              # easting,northing,zone
 ```
 
-### 5. MGRS (Military Grid Reference System)
+### 7. MGRS (Military Grid Reference System)
 ```
 33TWN0000410000                 # Compact
 33T WN 00004 10000              # Spaced
@@ -224,54 +237,54 @@ N40 26.767 W79 58.933
 15SWC808512                     # 100-meter precision
 ```
 
-### 6. USNG (U.S. National Grid)
+### 8. USNG (U.S. National Grid)
 ```
 17T NE 89138 47781              # Same as MGRS but always spaced
 11S MT 82464 75207
 ```
 
-### 7. Maidenhead Locator
+### 9. Maidenhead Locator
 ```
 FN00aa                          # 6 chars (~5 km precision)
 FN00aa12bc                      # 10 chars (~3.5 m precision)
 ```
 
-### 8. ECEF (Earth-Centered, Earth-Fixed)
+### 10. ECEF (Earth-Centered, Earth-Fixed)
 ```
 1113194.91 -4841695.21 4078625.30
 1113194.91, -4841695.21, 4078625.30
 ```
 Detection: All three values typically > 1,000,000 meters
 
-### 9. Geohash
+### 11. Geohash
 ```
 dr5ru7k28f                      # 10 chars
 u4pruydq                        # 8 chars
 ```
 Alphabet: `0123456789bcdefghjkmnpqrstuvwxyz` (no 'a', 'i', 'l', 'o')
 
-### 10. GARS (Global Area Reference System)
+### 12. GARS (Global Area Reference System)
 ```
 213LX17                         # Full precision
 213LX                           # Base cell only
 391JL41
 ```
 
-### 11. GEOREF (World Geographic Reference System)
+### 13. GEOREF (World Geographic Reference System)
 ```
 PGAM16281221                    # Full precision (0.01 minutes)
 PGAM1628                        # Minute precision
 ```
 Based on 15°×15° cells subdivided into 1°×1° cells, then 60×60 minutes.
 
-### 12. GeoJSON Point
+### 14. GeoJSON Point
 ```json
 {"type":"Point","coordinates":[-79.982,40.446]}
 {"type":"Point","coordinates":[-79.982,40.446,250]}
 ```
 Only `Point` type supported. Order is always `[longitude, latitude]`.
 
-### 13. WKT Point (Well-Known Text)
+### 15. WKT Point (Well-Known Text)
 ```
 POINT(-79.982 40.446)
 POINT Z (-79.982 40.446 250)
@@ -296,6 +309,8 @@ interface ConversionOutput {
   decimal: { lat: number, lng: number, altitude?: number }
   ddm: { lat: string, lng: string }
   dms: { lat: string, lng: string }
+  packedDdm: string      // "DDMM.mmmNDDDMM.mmmW"
+  packedDms: string      // "DDMMSS.sssNDDDMMSS.sssW"
   utm: string           // "17 N 589138.14 4477813.19"
   mgrs: string          // "17TNE8913847781"
   usng: string          // "17T NE 89138 47781"

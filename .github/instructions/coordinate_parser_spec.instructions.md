@@ -6,7 +6,7 @@ applyTo: '**'
 
 ## IMPLEMENTATION STATUS
 
-✅ **COMPLETE** - All 13 coordinate formats implemented and tested (46/46 tests passing)
+✅ **COMPLETE** - All 15 coordinate formats implemented and tested (71/71 tests passing)
 
 **Location**: `src/utils/parseUniversal/`
 
@@ -46,12 +46,22 @@ Build a **universal coordinate parser and converter** that accepts coordinates i
 - `40 26 46 N 79 58 56 W`
 - `84°17'14.0363"N, 042°14'52.4473"E` (with decimal seconds)
 
+#### Packed Degrees Decimal Minutes (Packed DDM)
+- `4007.38N7407.38W`
+- `4025.0999N7438.4668W`
+- `07438.4668W4025.0999N`
+
+#### Packed Degrees Minutes Seconds (Packed DMS)
+- `400722.8N740722.8W`
+- `402505.994N743828.008W`
+- `0402505.995E743828.007S`
+
 #### Triple-number with optional altitude
 - `23, 55, 122` → ambiguous (both `lat,lon,altitude` and `lon,lat,altitude` valid)
 - `40.446, -79.982, 250` → lat, lon, altitude in meters
 
 #### altitude handling
-- altitude is **optional** for lat/lon formats
+- altitude is **optional** for lat/lon formats (DD/DDM/DMS/Packed DDM/Packed DMS)
 - Can be appended as a third number or with `m` suffix (e.g., `250m`)
 - altitude is **not allowed** for UTM/MGRS (they're 2D grid systems)
 
@@ -262,6 +272,8 @@ For **any input**, produce an object with the following structure:
     lat: string,          // "40° 26' 45.60\" N"
     lon: string           // "79° 58' 55.20\" W"
   },
+  packedDdm: string,      // "DDMM.mmmNDDDMM.mmmW"
+  packedDms: string,      // "DDMMSS.sssNDDDMMSS.sssW"
   utm: string,            // "17 N 589138.14 4477813.19"
   mgrs: string,           // "17TNE8913847781" (compact)
   usng: string,           // "17T NE 89138 47781" (spaced)
@@ -398,13 +410,13 @@ Precision is **configurable** via `PrecisionOptions`. Default values:
 
 ### Completed Features ✅
 
-1. **All 13 Input Formats Supported**
-   - DD, DDM, DMS (including packed DMS)
+1. **All 15 Input Formats Supported**
+   - DD, DDM, DMS, Packed DDM, Packed DMS
    - UTM, MGRS, USNG
    - Maidenhead, Geohash, GARS, GEOREF
    - ECEF, GeoJSON Point, WKT Point
 
-2. **All 13 Output Formats Generated**
+2. **All 15 Output Formats Generated**
    - Each parsed coordinate converts to all supported formats
    - Configurable precision via `PrecisionOptions`
 
