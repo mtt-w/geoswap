@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Field } from '@/components/ui'
 import { useStorage } from '@/hooks/useStorage'
 import { parseUniversal } from '@/utils/parseUniversal'
@@ -36,10 +36,6 @@ const CoordinateForm = ({ inline }: { inline?: boolean }) => {
   const [detectedFormat, setDetectedFormat] =
     useState<CoordinateFormat>('Unknown')
   const [parseError, setParseError] = useState<{ message: string } | null>(null)
-
-  useEffect(() => {
-    console.log(submitted, fallback)
-  }, [submitted, fallback])
 
   const form = useForm({
     defaultValues: {

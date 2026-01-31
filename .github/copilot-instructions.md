@@ -29,8 +29,9 @@ User Input → parseUniversal() → storage.sync → Results view
 - `src/router/views/` - Page components (Home, Results, Pro, Settings)
 - `src/components/coordinateForm/` - Input form with TanStack Form
 - `src/components/results/` - Result display: maps, cards, clipboard
-- `src/utils/validateCoordinates.ts` - **Core parsing logic** (NEEDS REWRITE - see spec below)
-- `src/utils/conversions/` - Format converters (DMS, etc.)
+- `src/utils/parseUniversal/` - **Core parsing logic** (current universal parser + converters)
+- `src/utils/validateCoordinates.ts` - Legacy parser (do not extend)
+- `src/utils/conversions/` - Legacy converters (superseded by parseUniversal)
 - `src/hooks/useStorage.ts` - Reactive wrapper for WXT storage
 
 ## Development Commands
@@ -164,7 +165,7 @@ Custom components wrap Chakra primitives. The `Provider` component in `src/compo
 
 # Universal Coordinate Parser Implementation Guide
 
-**STATUS**: The current `validateCoordinates.ts` is outdated and only handles basic decimal degrees. It needs a complete rewrite following this specification.
+**STATUS**: `parseUniversal` in `src/utils/parseUniversal/` is the active parser. `validateCoordinates.ts` is legacy and should not be extended.
 
 ## Goal
 
@@ -190,6 +191,8 @@ Build a **universal coordinate parser** that:
 N40.446 W79.982
 +27.00 -087.00
 27N -87
+40.446, -79.982, 250
+40.446 -79.982 250m
 ```
 
 ### 2. Degrees Decimal Minutes (DDM)
@@ -198,6 +201,7 @@ N40.446 W79.982
 40 26.767 N 79 58.933 W
 N40 26.767 W79 58.933
 27 54.00N 087 59.00W
+40° 26.767' N, 79° 58.933' W 250m
 ```
 
 ### 3. Degrees Minutes Seconds (DMS)
@@ -205,6 +209,7 @@ N40 26.767 W79 58.933
 40° 26' 46" N, 79° 58' 56" W
 40 26 46 N 79 58 56 W
 84°17'14.0363"N, 042°14'52.4473"E
+40° 26' 46" N, 79° 58' 56" W 250m
 ```
 
 ### 4. Packed DDM (Packed Degrees Decimal Minutes)
@@ -212,6 +217,7 @@ N40 26.767 W79 58.933
 4007.38N7407.38W
 4025.0999N7438.4668W
 07438.4668W4025.0999N
+4025.0999N7438.4668W 250m
 ```
 
 ### 5. Packed DMS (Packed Degrees Minutes Seconds)
@@ -219,6 +225,7 @@ N40 26.767 W79 58.933
 400722.8N740722.8W
 402505.994N743828.008W
 0402505.995E743828.007S
+402505.994N743828.008W 250m
 ```
 
 ### 6. UTM (Universal Transverse Mercator)
@@ -296,6 +303,7 @@ Only `Point` type supported.
 ```typescript
 interface ParseResult {
   // For ambiguous inputs (both lat,lng and lng,lat valid)
+  detectedFormat?: CoordinateFormat
   interpretations?: [
     { order: 'lat,lng', ...ConversionOutput },
     { order: 'lng,lat', ...ConversionOutput }
@@ -306,6 +314,8 @@ interface ParseResult {
 }
 
 interface ConversionOutput {
+  detectedFormat: CoordinateFormat
+  order?: 'lat,lng' | 'lng,lat'
   decimal: { lat: number, lng: number, altitude?: number }
   ddm: { lat: string, lng: string }
   dms: { lat: string, lng: string }
@@ -376,7 +386,7 @@ Try formats in this order to avoid false positives:
 7. **ECEF** - Three large numbers (all > 1,000,000)
 8. **Geohash** - 1-12 base32 chars (specific alphabet)
 9. **GARS** - Numeric zone (001-720) + letter band
-10. **Lat/Lng** - DD/DDM/DMS with optional direction letters
+10. **Lat/Lng** - DD/DDM/DMS/Packed DDM/Packed DMS with optional direction letters
 
 ## Unicode Normalization
 
@@ -403,28 +413,32 @@ Formats that are **never ambiguous**:
 
 ## Altitude Handling
 
-- **Allowed for**: DD, DDM, DMS, GeoJSON, WKT
+- **Allowed for**: DD, DDM, DMS, Packed DDM, Packed DMS, GeoJSON, WKT
 - **Not allowed for**: UTM, MGRS, USNG (return `ALTITUDE_NOT_ALLOWED` error)
-- Can be appended as third number or with suffix: `250m`, `250ft`
+- Can be appended as third number or with suffix: `250m`
 
 ## Recommended Dependencies
 
 Keep bundle small. These are vetted for size/functionality:
 - **`geodesy`** (~271 KB) - UTM ↔ Lat/Lng, MGRS ↔ Lat/Lng
-- **`@ngageoint/gars-js`** (~50 KB) - GARS ↔ Lat/Lng
+- **`gars-utils`** (~60 KB) - GARS ↔ Lat/Lng
 - **`ngeohash`** (~20 KB) - Geohash ↔ Lat/Lng
 
 ## Implementation Architecture
 
 ```
-src/utils/
-├── parseUniversal.ts          # Main entry point
+src/utils/parseUniversal/
+├── index.ts                   # Main entry point
+├── types.ts                   # Core types
+├── normalize.ts               # Unicode normalization + cleanup
 ├── parsers/
 │   ├── index.ts               # Barrel export
 │   ├── detectFormat.ts        # Format detection logic
 │   ├── parseDD.ts             # Decimal degrees
 │   ├── parseDDM.ts            # Degrees decimal minutes
 │   ├── parseDMS.ts            # Degrees minutes seconds
+│   ├── parsePackedDDM.ts      # Packed DDM
+│   ├── parsePackedDMS.ts      # Packed DMS
 │   ├── parseUTM.ts            # UTM
 │   ├── parseMGRS.ts           # MGRS
 │   ├── parseUSNG.ts           # USNG
@@ -435,22 +449,22 @@ src/utils/
 │   ├── parseGEOREF.ts         # GEOREF
 │   ├── parseGeoJSON.ts        # GeoJSON
 │   └── parseWKT.ts            # WKT
-├── converters/
-│   ├── index.ts               # Barrel export
-│   ├── toDD.ts
-│   ├── toDDM.ts
-│   ├── toDMS.ts
-│   ├── toUTM.ts
-│   ├── toMGRS.ts
-│   ├── toUSNG.ts
-│   ├── toMaidenhead.ts
-│   ├── toECEF.ts
-│   ├── toGeohash.ts
-│   ├── toGARS.ts
-│   ├── toGEOREF.ts
-│   ├── toGeoJSON.ts
-│   └── toWKT.ts
-└── normalize.ts               # Unicode normalization + cleanup
+└── converters/
+    ├── index.ts               # Barrel export
+    ├── toDDM.ts
+    ├── toDMS.ts
+    ├── toPackedDDM.ts
+    ├── toPackedDMS.ts
+    ├── toUTM.ts
+    ├── toMGRS.ts
+    ├── toUSNG.ts
+    ├── toMaidenhead.ts
+    ├── toECEF.ts
+    ├── toGeohash.ts
+    ├── toGARS.ts
+    ├── toGEOREF.ts
+    ├── toGeoJSON.ts
+    └── toWKT.ts
 ```
 
 ## Known Limitations

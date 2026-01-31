@@ -19,13 +19,11 @@ export type ValidationResult = {
 }
 
 export const validateCoordinates = (input: string): ValidationResult => {
-  console.log({ input })
   if (input === undefined || !input.trim()) {
     return { isValid: false, message: 'Input is empty', coordinates: {} }
   }
 
   // removes degrees symbol
-  console.log(11)
   const sanitizedInput = input.replace(/\u00B0/g, '')
 
   const parts = sanitizedInput
