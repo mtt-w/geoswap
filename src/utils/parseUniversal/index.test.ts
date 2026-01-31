@@ -56,6 +56,14 @@ describe('parseUniversal', () => {
       }
     })
 
+    it('handles ambiguous coordinates near polar UTM limits', () => {
+      const result = parseUniversal('48.96252065, -83.05272009')
+      expect(result).toHaveProperty('interpretations')
+      if ('interpretations' in result) {
+        expect(result.interpretations).toHaveLength(2)
+      }
+    })
+
     it('parses with altitude', () => {
       const result = parseUniversal('40.446, -79.982, 250')
       expect(result).not.toHaveProperty('error')

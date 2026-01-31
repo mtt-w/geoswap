@@ -47,6 +47,14 @@ import type {
   PrecisionOptions
 } from './types'
 
+const UTM_MIN_LAT = -80
+const UTM_MAX_LAT = 84
+const UTM_UNSUPPORTED_VALUE = 'Not supported (outside UTM limits)'
+
+function isWithinUtmLimits(lat: number): boolean {
+  return lat >= UTM_MIN_LAT && lat <= UTM_MAX_LAT
+}
+
 /**
  * Convert a DecimalCoordinate to all output formats
  */
@@ -58,6 +66,7 @@ function convertToAllFormats(
 ): ConversionOutput {
   const { lat, lng, altitude } = coord
   const precision = options?.decimal ?? 6
+  const withinUtmLimits = isWithinUtmLimits(lat)
 
   try {
     return {
@@ -70,9 +79,9 @@ function convertToAllFormats(
       },
       ddm: toDDM(lat, lng),
       dms: toDMS(lat, lng, options),
-      utm: toUTM(lat, lng, options),
-      mgrs: toMGRS(lat, lng),
-      usng: toUSNG(lat, lng),
+      utm: withinUtmLimits ? toUTM(lat, lng, options) : UTM_UNSUPPORTED_VALUE,
+      mgrs: withinUtmLimits ? toMGRS(lat, lng) : UTM_UNSUPPORTED_VALUE,
+      usng: withinUtmLimits ? toUSNG(lat, lng) : UTM_UNSUPPORTED_VALUE,
       maidenhead: toMaidenhead(lat, lng, options),
       ecef: toECEF(lat, lng, altitude),
       geohash: toGeohash(lat, lng, options),
