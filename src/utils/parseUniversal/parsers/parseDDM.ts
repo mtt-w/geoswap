@@ -23,7 +23,7 @@ export function parseDDM(
   // More flexible pattern that accepts either lat,lng or lng,lat order
   // Matches: degrees minutes with direction letters (N/S/E/W)
   const pattern = new RegExp(
-    `^([NSEW])?\\s*${degreePattern}?\\s*([+-]?\\d+)\\s*${degreePattern}*\\s+(\\d+\\.?\\d*)\\s*${minutePattern}?\\s*([NSEW])?\\s*[,\\s]+\\s*([NSEW])?\\s*${degreePattern}?\\s*([+-]?\\d+)\\s*${degreePattern}*\\s+(\\d+\\.?\\d*)\\s*${minutePattern}?\\s*([NSEW])?(?:\\s+([+-]?\\d+\\.?\\d*)(?:\\s*m)?)?$`,
+    `^([NSEW])?\\s*${degreePattern}?\\s*([+-]?\\d+)\\s*${degreePattern}*\\s*(\\d+\\.?\\d*)\\s*${minutePattern}?\\s*([NSEW])?\\s*[,\\s]+\\s*([NSEW])?\\s*${degreePattern}?\\s*([+-]?\\d+)\\s*${degreePattern}*\\s*(\\d+\\.?\\d*)\\s*${minutePattern}?\\s*([NSEW])?(?:\\s+([+-]?\\d+\\.?\\d*)(?:\\s*m)?)?$`,
     'i'
   )
 

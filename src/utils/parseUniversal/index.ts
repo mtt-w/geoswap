@@ -32,6 +32,7 @@ import {
   parseECEF,
   parseGARS,
   parseGeohash,
+  parseLatLonTokenized,
   parseGeoJSON,
   parseGEOREF,
   parseMaidenhead,
@@ -118,7 +119,10 @@ function checkAmbiguity(val1: number, val2: number): boolean {
  */
 export function parseUniversal(
   input: string,
-  options?: PrecisionOptions & { overrideFormat?: CoordinateFormat }
+  options?: PrecisionOptions & {
+    overrideFormat?: CoordinateFormat
+    useTokenParser?: boolean
+  }
 ): ParseResult {
   // Handle empty input
   if (!input || input.trim() === '') {
@@ -209,19 +213,69 @@ export function parseUniversal(
   // Parse based on detected format
   switch (format) {
     case 'DD':
-      parseResult = parseDD(normalized)
+      if (options?.useTokenParser) {
+        parseResult = parseLatLonTokenized(normalized, {
+          format: 'DD',
+          originalOrder
+        })
+        if ('error' in parseResult && parseResult.error.code === 'INVALID_FORMAT') {
+          parseResult = parseDD(normalized)
+        }
+      } else {
+        parseResult = parseDD(normalized)
+      }
       break
     case 'DDM':
-      parseResult = parseDDM(normalized)
+      if (options?.useTokenParser) {
+        parseResult = parseLatLonTokenized(normalized, {
+          format: 'DDM',
+          originalOrder
+        })
+        if ('error' in parseResult && parseResult.error.code === 'INVALID_FORMAT') {
+          parseResult = parseDDM(normalized)
+        }
+      } else {
+        parseResult = parseDDM(normalized)
+      }
       break
     case 'DMS':
-      parseResult = parseDMS(normalized)
+      if (options?.useTokenParser) {
+        parseResult = parseLatLonTokenized(normalized, {
+          format: 'DMS',
+          originalOrder
+        })
+        if ('error' in parseResult && parseResult.error.code === 'INVALID_FORMAT') {
+          parseResult = parseDMS(normalized)
+        }
+      } else {
+        parseResult = parseDMS(normalized)
+      }
       break
     case 'DDM_PACKED':
-      parseResult = parsePackedDDM(normalized)
+      if (options?.useTokenParser) {
+        parseResult = parseLatLonTokenized(normalized, {
+          format: 'DDM_PACKED',
+          originalOrder
+        })
+        if ('error' in parseResult && parseResult.error.code === 'INVALID_FORMAT') {
+          parseResult = parsePackedDDM(normalized)
+        }
+      } else {
+        parseResult = parsePackedDDM(normalized)
+      }
       break
     case 'DMS_PACKED':
-      parseResult = parsePackedDMS(normalized)
+      if (options?.useTokenParser) {
+        parseResult = parseLatLonTokenized(normalized, {
+          format: 'DMS_PACKED',
+          originalOrder
+        })
+        if ('error' in parseResult && parseResult.error.code === 'INVALID_FORMAT') {
+          parseResult = parsePackedDMS(normalized)
+        }
+      } else {
+        parseResult = parsePackedDMS(normalized)
+      }
       break
     case 'UTM':
       parseResult = parseUTM(normalized)

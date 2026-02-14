@@ -25,6 +25,87 @@ describe('parseUniversal', () => {
     expect(result.decimal.lng).toBeCloseTo(lng, 6)
   }
 
+  const expectParsedWithTokens = (input: string, lat: number, lng: number) => {
+    const result = parseUniversal(input, { useTokenParser: true })
+    expect(result).not.toHaveProperty('error')
+    if ('error' in result) return
+    if ('interpretations' in result) {
+      const matches = result.interpretations.some(
+        (interpretation) =>
+          Math.abs(interpretation.decimal.lat - lat) < 1e-6 &&
+          Math.abs(interpretation.decimal.lng - lng) < 1e-6
+      )
+      expect(matches).toBe(true)
+      return
+    }
+    expect(result.decimal.lat).toBeCloseTo(lat, 6)
+    expect(result.decimal.lng).toBeCloseTo(lng, 6)
+  }
+
+  const toComparable = (result: ReturnType<typeof parseUniversal>) => {
+    if ('error' in result) {
+      return { type: 'error' as const, code: result.error.code }
+    }
+    if ('interpretations' in result) {
+      return {
+        type: 'ambiguous' as const,
+        interpretations: result.interpretations.map((interpretation) => ({
+          lat: interpretation.decimal.lat,
+          lng: interpretation.decimal.lng,
+          altitude: interpretation.decimal.altitude
+        }))
+      }
+    }
+    return {
+      type: 'single' as const,
+      lat: result.decimal.lat,
+      lng: result.decimal.lng,
+      altitude: result.decimal.altitude
+    }
+  }
+
+  const expectEquivalent = (
+    tokenized: ReturnType<typeof parseUniversal>,
+    regex: ReturnType<typeof parseUniversal>
+  ) => {
+    const tokenizedComparable = toComparable(tokenized)
+    const regexComparable = toComparable(regex)
+
+    expect(tokenizedComparable.type).toBe(regexComparable.type)
+
+    if (tokenizedComparable.type === 'error') {
+      expect(tokenizedComparable.code).toBe(regexComparable.code)
+      return
+    }
+
+    if (tokenizedComparable.type === 'single') {
+      expect(tokenizedComparable.lat).toBeCloseTo(
+        (regexComparable as typeof tokenizedComparable).lat,
+        6
+      )
+      expect(tokenizedComparable.lng).toBeCloseTo(
+        (regexComparable as typeof tokenizedComparable).lng,
+        6
+      )
+      expect(tokenizedComparable.altitude).toBe(
+        (regexComparable as typeof tokenizedComparable).altitude
+      )
+      return
+    }
+
+    const tokenizedInterpretations = tokenizedComparable.interpretations
+    const regexInterpretations = (regexComparable as typeof tokenizedComparable)
+      .interpretations
+
+    expect(tokenizedInterpretations).toHaveLength(regexInterpretations.length)
+    tokenizedInterpretations.forEach((interpretation, index) => {
+      const match = regexInterpretations[index]
+      expect(interpretation.lat).toBeCloseTo(match.lat, 6)
+      expect(interpretation.lng).toBeCloseTo(match.lng, 6)
+      expect(interpretation.altitude).toBe(match.altitude)
+    })
+  }
+
   describe('Empty input', () => {
     it('returns error for empty string', () => {
       const result = parseUniversal('')
@@ -226,6 +307,109 @@ describe('parseUniversal', () => {
       if (!('error' in result) && !('interpretations' in result)) {
         expect(result.decimal.altitude).toBe(250)
       }
+    })
+  })
+
+  describe('Tokenized parser (flagged)', () => {
+    it('parses DD with token parser', () => {
+      expectParsedWithTokens('40.123, -74.123', 40.123, -74.123)
+    })
+
+    it('handles direction-first swapped DD inputs (known divergence)', () => {
+      expectParsedWithTokens('W74.123 N40.123', 40.123, -74.123)
+      expectParsedWithTokens('E74.123 S40.123', -40.123, 74.123)
+    })
+
+    it('parses DDM with token parser', () => {
+      const dmLat = 40 + 7.38 / 60
+      const dmLng = -(74 + 7.38 / 60)
+      expectParsedWithTokens('40° 7.38, -74° 7.38', dmLat, dmLng)
+    })
+
+    it('parses DMS with token parser', () => {
+      const baseLat = 40 + 7 / 60 + 22.8 / 3600
+      const baseLng = -(74 + 7 / 60 + 22.8 / 3600)
+      expectParsedWithTokens('40 7 22.8, -74 7 22.8', baseLat, baseLng)
+    })
+
+    it('parses packed DMS with token parser', () => {
+      const packedLat = 40 + 25.0999 / 60
+      const packedLng = -(74 + 38.4668 / 60)
+      expectParsedWithTokens('402505.994N743828.008W', packedLat, packedLng)
+    })
+  })
+
+  describe('A/B parity: tokenized vs regex', () => {
+    const parityInputs = [
+      '40.123, -74.123',
+      '40.123° N 74.123° W',
+      '40.123 -74.123',
+      '40.123°,-74.123°',
+      '40.123N74.123W',
+      '40.123N 74.123W',
+      'N40.123 W74.123',
+      '+40.123 -074.123',
+      '40.123, -74.123 250m',
+      '40.123 -74.123 250',
+      '40.123 | -74.123',
+      '40.123 / -74.123',
+      '40.123_-74.123',
+      '40.123    -74.123',
+      '   40.123, -74.123   ',
+      '25.22, 45.23',
+      '45.23 25.22',
+      '23, 55, 122',
+      '90, 0',
+      '-90, 0',
+      '0, 180',
+      '0, -180',
+      '0 0',
+      '40° 7.38’ , -74° 7.38’',
+      '40° 7.38, -74° 7.38',
+      'N 40 7.38 W 74 7.38',
+      '40 7.38 N 74 7.38 W',
+      'N40 7.38 W74 7.38',
+      'S40.123 E74.123',
+      '40°7.38\'N 74°7.38\'W',
+      '40°7’22.8"N, 74°7’22.8"W',
+      '40°7’22.8"N 74°7’22.8"W',
+      '40 7 22.8, -74 7 22.8',
+      '40 7 22.8 N 74 7 22.8 W',
+      'N40°7’22.8" W74°7’22.8"',
+      '40:7:22.8N 74:7:22.8W',
+      '40:7:23N,74:7:23W',
+      '40°7’23" -74°7’23"',
+      '40d 7’ 23" N 74d 7’ 23" W',
+      '40°7’23"N 74°7’23"W',
+      '40˚26′46″N 79˚58′56″W',
+      '4007.38N7407.38W',
+      'N4007.38W7407.38',
+      '07438.4668W4025.0999N',
+      '402505.994N743828.008W',
+      '0402505.995E743828.007S',
+      '40.123, -74.123, 250',
+      '40° 7.38, -74° 7.38, 250',
+      '40°7’22.8"N, 74°7’22.8"W 250m',
+      '4025.0999N7438.4668W 250m',
+      '402505.994N743828.008W 250m',
+      '27.00N 087.00W',
+      '27.00n 087.00w',
+      '27.00N 087W',
+      '+27.00 087W',
+      '27N -87',
+      'N27.00 W087',
+      '27.00N/87W',
+      '27.00n/87w',
+      '27.00°N 087.00°W',
+      '111, 111'
+    ]
+
+    parityInputs.forEach((input) => {
+      it(`matches for "${input}"`, () => {
+        const regex = parseUniversal(input)
+        const tokenized = parseUniversal(input, { useTokenParser: true })
+        expectEquivalent(tokenized, regex)
+      })
     })
   })
 
