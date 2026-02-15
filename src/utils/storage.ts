@@ -27,3 +27,8 @@ export const storeSelectedFormat = storage.defineItem<string>(
   'sync:selectedFormat',
   { fallback: 'Unknown', version: 1 }
 )
+
+export const storeUseTokenParser = storage.defineItem<boolean>(
+  'sync:useTokenParser',
+  { fallback: false, version: 1 }
+)

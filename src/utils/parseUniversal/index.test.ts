@@ -42,6 +42,26 @@ describe('parseUniversal', () => {
     expect(result.decimal.lng).toBeCloseTo(lng, 6)
   }
 
+  const expectRegexDoesNotMatch = (input: string, lat: number, lng: number) => {
+    const result = parseUniversal(input)
+    if ('error' in result) return
+
+    if ('interpretations' in result) {
+      const hasMatch = result.interpretations.some(
+        (interpretation) =>
+          Math.abs(interpretation.decimal.lat - lat) < 1e-6 &&
+          Math.abs(interpretation.decimal.lng - lng) < 1e-6
+      )
+      expect(hasMatch).toBe(false)
+      return
+    }
+
+    const hasMatch =
+      Math.abs(result.decimal.lat - lat) < 1e-6 &&
+      Math.abs(result.decimal.lng - lng) < 1e-6
+    expect(hasMatch).toBe(false)
+  }
+
   const toComparable = (result: ReturnType<typeof parseUniversal>) => {
     if ('error' in result) {
       return { type: 'error' as const, code: result.error.code }
@@ -337,6 +357,69 @@ describe('parseUniversal', () => {
       const packedLng = -(74 + 38.4668 / 60)
       expectParsedWithTokens('402505.994N743828.008W', packedLat, packedLng)
     })
+
+    describe('Token-only improvements (not parity-locked)', () => {
+      it('parses direction-first swapped DD variants', () => {
+        expectParsedWithTokens('W74.123 N40.123', 40.123, -74.123)
+        expectParsedWithTokens('W74.123, N40.123', 40.123, -74.123)
+        expectParsedWithTokens('W74.123N40.123', 40.123, -74.123)
+        expectParsedWithTokens('E74.123, S40.123', -40.123, 74.123)
+        expectParsedWithTokens('E74.123S40.123', -40.123, 74.123)
+      })
+
+      it('parses direction-first swapped DD with altitude', () => {
+        const result = parseUniversal('W74.123 N40.123 250m', {
+          useTokenParser: true
+        })
+        expect(result).not.toHaveProperty('error')
+        if (!('error' in result) && !('interpretations' in result)) {
+          expect(result.decimal.lat).toBeCloseTo(40.123, 6)
+          expect(result.decimal.lng).toBeCloseTo(-74.123, 6)
+          expect(result.decimal.altitude).toBe(250)
+        }
+      })
+
+      it('parses direction-first swapped packed DDM', () => {
+        const packedLat = 40 + 25.0999 / 60
+        const packedLng = -(74 + 38.4668 / 60)
+        expectParsedWithTokens('W7438.4668N4025.0999', packedLat, packedLng)
+      })
+
+      it('parses direction-first swapped packed DDM with altitude', () => {
+        const result = parseUniversal('E7438.4668S4025.0999 125m', {
+          useTokenParser: true
+        })
+        expect(result).not.toHaveProperty('error')
+        if (!('error' in result) && !('interpretations' in result)) {
+          expect(result.decimal.lat).toBeCloseTo(-(40 + 25.0999 / 60), 6)
+          expect(result.decimal.lng).toBeCloseTo(74 + 38.4668 / 60, 6)
+          expect(result.decimal.altitude).toBe(125)
+        }
+      })
+
+      it('parses direction-first swapped packed DMS', () => {
+        const packedLat = 40 + 25.0999 / 60
+        const packedLng = -(74 + 38.4668 / 60)
+        expectParsedWithTokens('W743828.008N402505.994', packedLat, packedLng)
+      })
+
+      it('parses direction-first swapped packed DMS with altitude', () => {
+        const result = parseUniversal('E743828.008S402505.994 99m', {
+          useTokenParser: true
+        })
+        expect(result).not.toHaveProperty('error')
+        if (!('error' in result) && !('interpretations' in result)) {
+          expect(result.decimal.lat).toBeCloseTo(-(40 + 25.0999 / 60), 6)
+          expect(result.decimal.lng).toBeCloseTo(74 + 38.4668 / 60, 6)
+          expect(result.decimal.altitude).toBe(99)
+        }
+      })
+
+      it('documents divergence from regex parser for swapped DD', () => {
+        expectRegexDoesNotMatch('W74.123 N40.123', 40.123, -74.123)
+        expectRegexDoesNotMatch('E74.123 S40.123', -40.123, 74.123)
+      })
+    })
   })
 
   describe('A/B parity: tokenized vs regex', () => {
@@ -370,7 +453,7 @@ describe('parseUniversal', () => {
       '40 7.38 N 74 7.38 W',
       'N40 7.38 W74 7.38',
       'S40.123 E74.123',
-      '40°7.38\'N 74°7.38\'W',
+      "40°7.38'N 74°7.38'W",
       '40°7’22.8"N, 74°7’22.8"W',
       '40°7’22.8"N 74°7’22.8"W',
       '40 7 22.8, -74 7 22.8',
