@@ -1,6 +1,5 @@
 /**
  * Tokenizer-based parser for lat/lon formats (DD/DDM/DMS + packed variants).
- * Intended for experimentation behind a feature flag.
  *
  * Known divergences/improvements vs regex parser:
  * - Accepts direction-first DD inputs with swapped order like "W74.123 N40.123"

@@ -3,12 +3,7 @@
  */
 
 export * from './detectFormat'
-export * from './parseDD'
-export * from './parseDDM'
-export * from './parseDMS'
 export * from './parseLatLonTokenized'
-export * from './parsePackedDDM'
-export * from './parsePackedDMS'
 export * from './parseUTM'
 export * from './parseMGRS'
 export * from './parseUSNG'

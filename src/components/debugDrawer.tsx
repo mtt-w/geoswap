@@ -14,10 +14,9 @@ import {
   storeFormatFallback,
   storeSelectedFormat,
   storeSubmitted,
-  storeSubmittedValue,
-  storeUseTokenParser
+  storeSubmittedValue
 } from '@/utils/storage'
-import { Button, Code, HStack, Table, Text } from '@chakra-ui/react'
+import { Button, Code, Table, Text } from '@chakra-ui/react'
 import { browser } from 'wxt/browser'
 
 const formatStorageValue = (value: unknown): string => {
@@ -47,7 +46,6 @@ const DebugDrawer = () => {
   const submittedState = useStorage(storeSubmitted)
   const selectedFormatState = useStorage(storeSelectedFormat)
   const formatFallbackState = useStorage(storeFormatFallback)
-  const tokenParserState = useStorage(storeUseTokenParser)
 
   const storageRows = useMemo(
     () => [
@@ -70,11 +68,6 @@ const DebugDrawer = () => {
         key: storeFormatFallback.key,
         value: formatFallbackState.value,
         isLoading: formatFallbackState.isLoading
-      },
-      {
-        key: storeUseTokenParser.key,
-        value: tokenParserState.value,
-        isLoading: tokenParserState.isLoading
       }
     ],
     [
@@ -85,9 +78,7 @@ const DebugDrawer = () => {
       selectedFormatState.value,
       selectedFormatState.isLoading,
       formatFallbackState.value,
-      formatFallbackState.isLoading,
-      tokenParserState.value,
-      tokenParserState.isLoading
+      formatFallbackState.isLoading
     ]
   )
 
@@ -126,18 +117,6 @@ const DebugDrawer = () => {
             <DrawerTitle>Storage Keys</DrawerTitle>
           </DrawerHeader>
           <DrawerBody>
-            <HStack mb={4} justify='space-between'>
-              <Text fontSize='sm'>Tokenized parser</Text>
-              <Button
-                size='xs'
-                variant='outline'
-                onClick={() =>
-                  tokenParserState.setValue(!Boolean(tokenParserState.value))
-                }
-              >
-                {Boolean(tokenParserState.value) ? 'Enabled' : 'Disabled'}
-              </Button>
-            </HStack>
             <Table.Root size='sm'>
               <Table.Header>
                 <Table.Row>

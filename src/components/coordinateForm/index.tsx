@@ -8,8 +8,7 @@ import {
   storeFormatFallback,
   storeSelectedFormat,
   storeSubmitted,
-  storeSubmittedValue,
-  storeUseTokenParser
+  storeSubmittedValue
 } from '@/utils/storage'
 import { Box, Input, Text } from '@chakra-ui/react'
 import { useForm } from '@tanstack/react-form'
@@ -33,7 +32,6 @@ const CoordinateForm = ({ inline }: { inline?: boolean }) => {
 
   const { value: selectedFormat, setValue: setSelectedFormat } =
     useStorage(storeSelectedFormat)
-  const { value: useTokenParser } = useStorage(storeUseTokenParser)
 
   const [detectedFormat, setDetectedFormat] =
     useState<CoordinateFormat>('Unknown')
@@ -59,8 +57,7 @@ const CoordinateForm = ({ inline }: { inline?: boolean }) => {
         overrideFormat:
           selectedFormat !== 'Unknown' && selectedFormat
             ? (selectedFormat as CoordinateFormat)
-            : undefined,
-        useTokenParser: Boolean(useTokenParser)
+            : undefined
       })
 
       let didFallback = false
@@ -73,9 +70,7 @@ const CoordinateForm = ({ inline }: { inline?: boolean }) => {
         console.log(
           `Selected format "${selectedFormat}" failed, falling back to auto-detection`
         )
-        const autoDetectResult = parseUniversal(input, {
-          useTokenParser: Boolean(useTokenParser)
-        })
+        const autoDetectResult = parseUniversal(input)
 
         // If auto-detection succeeded, track the fallback and navigate
         if (!('error' in autoDetectResult)) {
