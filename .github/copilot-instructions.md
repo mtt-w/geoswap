@@ -91,6 +91,14 @@ Pro accounts (via Supabase auth) unlock:
 - **Reverse geocoding** - Location name from coordinates
 - **Additional output formats** - Extended conversion options
 - **History** - Saved coordinate lookups
+- **Bulk conversion** - Upload CSV, geojon, and output csv of converted coordinates
+- **Interactive map mode** - Click map to get coordinates
+
+## User Defined Settings
+
+Settings accessible via `src/router/views/settings.tsx` 
+- **Precision override** - Allow defining precision for coordinates
+- **Hide/show coordinate formats** - Toggle which coordinates to show in results
 
 The `useIsProAccount` hook in `src/hooks/useIsProAccount.ts` controls feature gating. Currently defaults to `true` for development.
 
