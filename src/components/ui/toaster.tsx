@@ -13,26 +13,44 @@ export const toaster = createToaster({
   placement: 'bottom',
   pauseOnPageIdle: true,
   overlap: true,
-  max: 7,
+  max: 8,
   duration: 1500
 })
 
 export const Toaster = () => {
   return (
     <Portal>
-      <ChakraToaster
-        toaster={toaster}
-        margin={'auto'}
-        textAlign={'center'}
-        width={300}
-      >
+      <ChakraToaster toaster={toaster}>
         {(toast) => (
           <Toast.Root
-            background='bg.inverted/60'
-            color='fg.inverted'
-            backdropFilter={'blur(5px)'}
+            bg='bg.panel/80'
+            css={{
+              '&[data-type=info]': {
+                bg: 'gray.muted/80',
+                color: 'gray.fg'
+              },
+              '&[data-type=success]': {
+                bg: 'green.solid/80',
+                color: 'green.contrast'
+              },
+              '&[data-type=warning]': {
+                bg: 'orange.solid/80',
+                color: 'orange.contrast'
+              },
+              '&[data-type=error]': {
+                bg: 'red.solid/80',
+                color: 'red.contrast'
+              }
+            }}
+            backdropFilter={'blur(2px)'}
             padding={'2'}
+            width='xs'
           >
+            {toast.type === 'loading' ? (
+              <Spinner size='sm' color='blue.solid' />
+            ) : (
+              <Toast.Indicator />
+            )}
             <Stack gap='0' flex='1' maxWidth='100%'>
               {toast.title && <Toast.Title>{toast.title}</Toast.Title>}
               {toast.description && (
@@ -42,9 +60,8 @@ export const Toaster = () => {
             {toast.action && (
               <Toast.ActionTrigger>{toast.action.label}</Toast.ActionTrigger>
             )}
-            {toast.meta?.closable && (
-              <Toast.CloseTrigger padding={0} width={'18px'} />
-            )}
+
+            {toast.closable && <Toast.CloseTrigger />}
           </Toast.Root>
         )}
       </ChakraToaster>

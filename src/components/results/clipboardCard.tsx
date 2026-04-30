@@ -137,7 +137,8 @@ const ClipboardCard: React.FC<ClipboardCardProps> = ({
           toaster.create({
             title: `Copied to clipboard`,
             description: formatValue(value),
-            meta: { closable: true }
+            closable: true,
+            type: 'info'
           })
         }
       >

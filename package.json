@@ -23,7 +23,7 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "@chakra-ui/react": "^3.31.0",
+    "@chakra-ui/react": "^3.34.0",
     "@emotion/react": "^11.14.0",
     "@supabase/supabase-js": "^2.45.6",
     "@tanstack/react-form": "^1.9.0",
@@ -43,20 +43,22 @@
   },
   "devDependencies": {
     "@ianvs/prettier-plugin-sort-imports": "4.4.1",
+    "@rolldown/plugin-babel": "^0.2.1",
     "@types/chrome": "~0.0.280",
     "@types/firefox-webext-browser": "^120.0.4",
     "@types/geodesy": "^2.2.8",
     "@types/ngeohash": "^0.6.8",
-    "@types/node": "20.11.5",
+    "@types/node": "^20.19.0",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^6.0.1",
     "@vitest/coverage-v8": "^4.0.16",
     "@wxt-dev/auto-icons": "^1.1.1",
     "@wxt-dev/module-react": "^1.1.3",
-    "babel-plugin-react-compiler": "^19.1.0-rc.1",
+    "babel-plugin-react-compiler": "^1.0.0",
     "prettier": "^3.2.4",
     "typescript": "^5.6.3",
     "vitest": "^4.0.16",
-    "wxt": "^0.20.13"
+    "wxt": "^0.20.20"
   }
 }

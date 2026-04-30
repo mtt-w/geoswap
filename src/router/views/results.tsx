@@ -1,5 +1,6 @@
 import 'maplibre-gl/dist/maplibre-gl.css'
 
+import { PageWrapper } from '@/components/layout'
 import { ResultColumn } from '@/components/results'
 import { Alert } from '@/components/ui'
 import { useStorage } from '@/hooks/useStorage'
@@ -8,7 +9,7 @@ import {
   storeSubmitted,
   storeSubmittedValue
 } from '@/utils/storage'
-import { Flex, SimpleGrid, Text } from '@chakra-ui/react'
+import { SimpleGrid, Text } from '@chakra-ui/react'
 
 export const Results = () => {
   const { value: submitted, isLoading: submittedLoading } =
@@ -55,7 +56,7 @@ export const Results = () => {
     const [latLngInterp, lngLatInterp] = submitted.interpretations
 
     return (
-      <Flex gap={4} direction='column'>
+      <PageWrapper>
         {FallbackAlert}
         <SimpleGrid columns={2} gap={4}>
           <ResultColumn
@@ -72,7 +73,7 @@ export const Results = () => {
             color='lime'
           />
         </SimpleGrid>
-      </Flex>
+      </PageWrapper>
     )
   }
 
@@ -82,7 +83,7 @@ export const Results = () => {
   const color = format === 'xy' ? 'blue' : 'lime'
 
   return (
-    <Flex gap={4} direction='column'>
+    <PageWrapper>
       {FallbackAlert}
       <ResultColumn
         inputValue={inputValue || ''}
@@ -91,6 +92,6 @@ export const Results = () => {
         color={color}
         layout='split'
       />
-    </Flex>
+    </PageWrapper>
   )
 }

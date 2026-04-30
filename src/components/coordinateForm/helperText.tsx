@@ -3,7 +3,8 @@ import { Kbd } from '@chakra-ui/react'
 export const HelperText = () => {
   return (
     <>
-      <Kbd>,</Kbd> <Kbd>|</Kbd> <Kbd>space</Kbd> separated
+      Separators <Kbd>,</Kbd> <Kbd>|</Kbd> <Kbd>/</Kbd> <Kbd>\</Kbd>{' '}
+      <Kbd>_</Kbd> <Kbd>:</Kbd> <Kbd>space</Kbd>
     </>
   )
 }

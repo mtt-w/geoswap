@@ -28,6 +28,9 @@ export const system = createSystem(defaultConfig, {
       backgroundColor: 'bg.muted',
       fontSize: '100% !important',
       fontFamily: 'unset !important'
+    },
+    '#root': {
+      minHeight: '100svh'
     }
   },
   theme: {
