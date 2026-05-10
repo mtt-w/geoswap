@@ -401,40 +401,81 @@ export const Settings = () => {
               </Switch.Label>
               <Switch.Control />
             </Switch.Root>
-
-            <Switch.Root
-              alignItems={'center'}
-              colorPalette='blue'
-              display={'flex'}
-              gap={3}
-              justifyContent={'space-between'}
-              checked={settings.showDebugTools}
-              onCheckedChange={(event) =>
-                updateSettings({
-                  showDebugTools: event.checked === true
-                })
-              }
-            >
-              <Switch.HiddenInput />
-              <Switch.Label cursor={'pointer'} flex={1}>
-                <Box as='span' display={'block'}>
-                  <Text as='span' display={'block'} fontWeight={'medium'}>
-                    Show dev/debugger tools
-                  </Text>
-                  <Text
-                    as='span'
-                    color={'fg.muted'}
-                    display={'block'}
-                    textStyle={'sm'}
-                  >
-                    Controls debug drawer visibility in debug builds.
-                  </Text>
-                </Box>
-              </Switch.Label>
-              <Switch.Control />
-            </Switch.Root>
           </Stack>
         </SettingsSection>
+
+        {import.meta.env.DEV && (
+          <SettingsSection
+            title='Dev mode'
+            description='Development-only controls for local builds.'
+          >
+            <Stack gap={2}>
+              <Switch.Root
+                alignItems={'center'}
+                colorPalette='blue'
+                display={'flex'}
+                gap={3}
+                justifyContent={'space-between'}
+                checked={settings.enableProMode}
+                onCheckedChange={(event) =>
+                  updateSettings({
+                    enableProMode: event.checked === true
+                  })
+                }
+              >
+                <Switch.HiddenInput />
+                <Switch.Label cursor={'pointer'} flex={1}>
+                  <Box as='span' display={'block'}>
+                    <Text as='span' display={'block'} fontWeight={'medium'}>
+                      Enable pro mode
+                    </Text>
+                    <Text
+                      as='span'
+                      color={'fg.muted'}
+                      display={'block'}
+                      textStyle={'sm'}
+                    >
+                      Shows pro-gated UI while developing.
+                    </Text>
+                  </Box>
+                </Switch.Label>
+                <Switch.Control />
+              </Switch.Root>
+
+              <Switch.Root
+                alignItems={'center'}
+                colorPalette='blue'
+                display={'flex'}
+                gap={3}
+                justifyContent={'space-between'}
+                checked={settings.showDebugTools}
+                onCheckedChange={(event) =>
+                  updateSettings({
+                    showDebugTools: event.checked === true
+                  })
+                }
+              >
+                <Switch.HiddenInput />
+                <Switch.Label cursor={'pointer'} flex={1}>
+                  <Box as='span' display={'block'}>
+                    <Text as='span' display={'block'} fontWeight={'medium'}>
+                      Show dev/debugger tools
+                    </Text>
+                    <Text
+                      as='span'
+                      color={'fg.muted'}
+                      display={'block'}
+                      textStyle={'sm'}
+                    >
+                      Controls debug drawer visibility in debug builds.
+                    </Text>
+                  </Box>
+                </Switch.Label>
+                <Switch.Control />
+              </Switch.Root>
+            </Stack>
+          </SettingsSection>
+        )}
       </Stack>
     </PageWrapper>
   )

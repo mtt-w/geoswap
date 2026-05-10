@@ -42,6 +42,7 @@ export interface UserSettings {
   padDecimals: boolean
   preserveAltitude: boolean
   showDebugTools: boolean
+  enableProMode: boolean
 }
 
 type UserSettingsInput = Partial<
@@ -76,7 +77,8 @@ export const defaultUserSettings: UserSettings = {
   },
   padDecimals: false,
   preserveAltitude: true,
-  showDebugTools: true
+  showDebugTools: true,
+  enableProMode: true
 }
 
 export const basicPrecisionPresets: Record<
@@ -263,7 +265,11 @@ export const normalizeUserSettings = (
     showDebugTools:
       typeof settings?.showDebugTools === 'boolean'
         ? settings.showDebugTools
-        : defaultUserSettings.showDebugTools
+        : defaultUserSettings.showDebugTools,
+    enableProMode:
+      typeof settings?.enableProMode === 'boolean'
+        ? settings.enableProMode
+        : defaultUserSettings.enableProMode
   }
 }
 

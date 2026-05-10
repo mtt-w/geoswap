@@ -9,10 +9,8 @@ import {
   MenuTrigger,
   useColorMode
 } from '@/components/ui'
-import useIsProAccount from '@/hooks/useIsProAccount'
 import { useStorage } from '@/hooks/useStorage'
 import { storeSubmitted } from '@/utils/storage'
-import type { ValidationResult } from '@/utils/validateCoordinates'
 import { Flex, Group, IconButton, Image } from '@chakra-ui/react'
 import { LuChevronDown, LuHouse } from 'react-icons/lu'
 import { useLocation, useNavigate } from 'react-router'
@@ -30,10 +28,8 @@ const Navbar = () => {
     navigation('/')
   }
 
-  const isPro = useIsProAccount()
-
   const AppMenu = () => {
-    return isPro ? (
+    return (
       <MenuRoot positioning={{ placement: 'bottom-end' }}>
         <MenuTrigger asChild>
           <Flex
@@ -88,18 +84,6 @@ const Navbar = () => {
           </Group>
         </MenuContent>
       </MenuRoot>
-    ) : (
-      <Flex
-        marginTop={!isHomePath ? -1 : undefined}
-        cursor={'pointer'}
-        marginY={'auto'}
-        height={'36px'}
-      >
-        <Logo
-          variant={isHomePath ? 'logo' : 'mark'}
-          width={isHomePath ? 180 : 45}
-        />
-      </Flex>
     )
   }
 
