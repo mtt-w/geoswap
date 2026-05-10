@@ -29,9 +29,11 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
         {startElement || <ChakraAlert.Indicator>{icon}</ChakraAlert.Indicator>}
         {children ? (
           <ChakraAlert.Content>
-            <ChakraAlert.Title textTransform={'capitalize'}>
-              {title}
-            </ChakraAlert.Title>
+            {title && (
+              <ChakraAlert.Title textTransform={'capitalize'}>
+                {title}
+              </ChakraAlert.Title>
+            )}
             <ChakraAlert.Description>{children}</ChakraAlert.Description>
           </ChakraAlert.Content>
         ) : (

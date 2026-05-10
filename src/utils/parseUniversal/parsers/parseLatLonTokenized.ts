@@ -286,7 +286,7 @@ export function parseLatLonTokenized(
     return {
       error: {
         code: 'INVALID_FORMAT',
-        message: 'Could not parse as tokenized lat/lon format'
+        message: 'Could not parse as a lat/lon format'
       }
     }
   }

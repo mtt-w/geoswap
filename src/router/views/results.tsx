@@ -24,34 +24,42 @@ export const Results = () => {
   const displayResult = submitted
 
   if (submittedLoading || displayResult === null) {
-    return <Text>Loading...</Text>
+    return (
+      <PageWrapper>
+        <Text>Loading...</Text>
+      </PageWrapper>
+    )
   }
 
   if (!displayResult) {
     return (
-      <Alert title='No coordinates submitted' status='info'>
-        Please enter coordinates to see results.
-      </Alert>
+      <PageWrapper>
+        <Alert title='No coordinates submitted' status='info' maxW={'500px'}>
+          Please enter coordinates to see results.
+        </Alert>
+      </PageWrapper>
     )
   }
 
   // Handle complete error case (no fallback)
   if ('error' in displayResult) {
     return (
-      <Alert title='' status='info' variant='surface' colorPalette='orange'>
-        {displayResult.error.message}
-      </Alert>
+      <PageWrapper>
+        <Alert
+          maxW={'500px'}
+          status='warning'
+          variant='surface'
+          colorPalette='orange'
+        >
+          {displayResult.error.message}
+        </Alert>
+      </PageWrapper>
     )
   }
 
   // Helper to render fallback alert if applicable
   const FallbackAlert = fallbackInfo ? (
-    <Alert
-      title='Successful fallback'
-      status='info'
-      variant='surface'
-      size='sm'
-    >
+    <Alert title='Successful fallback' status='info' variant='surface'>
       Unable to parse as {fallbackInfo.selectedFormat}, but successfully parsed
       as {fallbackInfo.detectedFormat}.
     </Alert>
@@ -64,7 +72,7 @@ export const Results = () => {
     return (
       <PageWrapper>
         {FallbackAlert}
-        <SimpleGrid columns={2} gap={4}>
+        <SimpleGrid columns={2} gap={4} width={'full'}>
           <ResultColumn
             inputValue={inputValue || ''}
             interpretation={lngLatInterp}

@@ -383,7 +383,7 @@ const ResultColumn = ({
 
   if (layout === 'split') {
     return (
-      <Stack direction='row' gap={2}>
+      <Stack direction='row' gap={2} width={'full'}>
         <Stack
           position={'sticky'}
           top={70}
