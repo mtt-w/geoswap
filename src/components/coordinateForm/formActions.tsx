@@ -11,8 +11,6 @@ import {
 interface FormActionsProps {
   inline?: boolean
   isValid: boolean
-  coordinateValue: string
-  detectedFormat: CoordinateFormat
   selectedFormat: CoordinateFormat
   onFormatChange: (format: CoordinateFormat) => void
 }
