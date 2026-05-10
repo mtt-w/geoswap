@@ -23,7 +23,7 @@ This repo has additional instructions in:
 
 3. Don’t guess:
 
-   - If a requirement is unclear, inspect relevant code and state assumptions.
+   - If a requirement is unclear, inspect relevant code and state assumptions. If a direction is not perfectly clear, defer to prompting.
    - Prefer reading existing utilities/types over inventing new ones.
 
 4. Safety + privacy:
@@ -39,6 +39,7 @@ This repo has additional instructions in:
 
 6. Testing/validation is required:
    - Don’t claim “fixed” unless you ran the appropriate commands below (or explicitly say you could not).
+   - Treat tests as first class citizens. Always add/create tests with feature development.
 
 ## Project commands (use these exactly)
 

@@ -119,7 +119,9 @@ const CoordinateForm = ({ inline }: { inline?: boolean }) => {
           {(field) => (
             <Field
               label={!inline && 'Coordinates'}
-              helperText={!inline && <HelperText />}
+              helperText={
+                !inline && <HelperText format={selectedFormat || 'Unknown'} />
+              }
               gap={1}
             >
               <Input
