@@ -64,7 +64,9 @@ function convertToAllFormats(
   order?: 'lat,lng' | 'lng,lat',
   options?: PrecisionOptions
 ): ConversionOutput {
-  const { lat, lng, altitude } = coord
+  const { lat, lng } = coord
+  const altitude =
+    options?.preserveAltitude === false ? undefined : coord.altitude
   const precision = options?.decimal ?? 6
   const withinUtmLimits = isWithinUtmLimits(lat)
 
@@ -77,13 +79,13 @@ function convertToAllFormats(
         lng: parseFloat(lng.toFixed(precision)),
         altitude
       },
-      ddm: toDDM(lat, lng),
+      ddm: toDDM(lat, lng, options),
       dms: toDMS(lat, lng, options),
       packedDdm: toPackedDDM(lat, lng, options),
       packedDms: toPackedDMS(lat, lng, options),
       utm: withinUtmLimits ? toUTM(lat, lng, options) : UTM_UNSUPPORTED_VALUE,
-      mgrs: withinUtmLimits ? toMGRS(lat, lng) : UTM_UNSUPPORTED_VALUE,
-      usng: withinUtmLimits ? toUSNG(lat, lng) : UTM_UNSUPPORTED_VALUE,
+      mgrs: withinUtmLimits ? toMGRS(lat, lng, options) : UTM_UNSUPPORTED_VALUE,
+      usng: withinUtmLimits ? toUSNG(lat, lng, options) : UTM_UNSUPPORTED_VALUE,
       maidenhead: toMaidenhead(lat, lng, options),
       ecef: toECEF(lat, lng, altitude),
       geohash: toGeohash(lat, lng, options),

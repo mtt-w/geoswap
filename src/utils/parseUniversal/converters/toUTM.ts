@@ -4,6 +4,7 @@
 
 import { LatLon } from 'geodesy/utm.js'
 
+import { formatNumberPrecision } from '../../formatNumber'
 import type { PrecisionOptions } from '../types'
 
 export function toUTM(
@@ -17,8 +18,16 @@ export function toUTM(
     const latLon = new LatLon(lat, lng)
     const utm = latLon.toUtm()
 
-    const easting = utm.easting.toFixed(precision)
-    const northing = utm.northing.toFixed(precision)
+    const easting = formatNumberPrecision(
+      utm.easting,
+      precision,
+      options?.padDecimals === true
+    )
+    const northing = formatNumberPrecision(
+      utm.northing,
+      precision,
+      options?.padDecimals === true
+    )
 
     return `${utm.zone}${utm.hemisphere} ${easting} ${northing}`
   } catch (error) {

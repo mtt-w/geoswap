@@ -2,29 +2,25 @@ import React from 'react'
 
 interface MarkerPinProps {
   color: string
+  strokeColor: string
 }
 
-const MarkerPin: React.FC<MarkerPinProps> = ({ color }) => {
+const MarkerPin: React.FC<MarkerPinProps> = ({ color, strokeColor }) => {
   return (
     <svg
-      width='23'
-      height='30'
-      viewBox='0 0 55 71'
+      width='16'
+      height='16'
+      viewBox='0 0 16 16'
       fill='none'
       xmlns='http://www.w3.org/2000/svg'
     >
-      <path
-        d='M54.5 27C54.5 38.15 41 54 30 69c-1.467 2-3.533 2-5 0C14 54 .5 38.445.5 27c0-14.912 12.088-27 27-27s27 12.088 27 27Z'
+      <circle
+        cx='8'
+        cy='8'
+        r='7'
         fill={color}
-      />
-      <path
-        opacity='.4'
-        d='M27.5 0C12.588 0 .5 12.088.5 27 .5 38.445 14 54 25 69c1.5 2.046 3.533 2 5 0 11-15 24.5-30.85 24.5-42 0-14.912-12.088-27-27-27Zm0 2c13.83 0 25 11.17 25 25 0 4.797-3.009 11.363-7.559 18.477-4.55 7.113-11.03 14.807-16.554 22.34-.4.545-.662.829-.887 1.066a9.867 9.867 0 0 1-.887-1.067c-5.544-7.56-11.283-15.188-16.082-22.27C5.733 38.467 2.5 31.908 2.5 27c0-13.83 11.17-25 25-25Z'
-        fill='#000'
-      />
-      <path
-        d='M27.5 38c6.075 0 11-4.925 11-11s-4.925-11-11-11-11 4.925-11 11 4.925 11 11 11Z'
-        fill='#fff'
+        stroke={strokeColor}
+        strokeWidth='2'
       />
     </svg>
   )

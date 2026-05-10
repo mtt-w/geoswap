@@ -72,10 +72,15 @@ export interface ConversionOutput {
 
 export interface PrecisionOptions {
   decimal?: number // Decimal places for DD (default: 6)
+  ddm?: number // Decimal places for DDM minutes (default: 3)
   utm?: number // Decimal places for UTM easting/northing (default: 2)
-  geohash?: number // Geohash length 1-12 (default: 10)
-  maidenhead?: number // Maidenhead length 6|8|10 (default: 10)
+  mgrs?: number // Grid precision digits for MGRS/USNG (2|4|6|8|10, default: 10)
+  geohash?: number // Geohash length 1-15 (default: 10)
+  maidenhead?: number // Maidenhead length 4|6|8|10|12 (default: 10)
   dms?: number // Decimal places for DMS seconds (default: 3)
+  ecef?: number // Decimal places for displaying ECEF X/Y/Z (default: 2)
+  padDecimals?: boolean // Preserve trailing zeroes in formatted decimal values (default: false)
+  preserveAltitude?: boolean // Preserve altitude/elevation in altitude-aware outputs (default: true)
 }
 
 export interface AmbiguousResult {

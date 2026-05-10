@@ -22,12 +22,12 @@ export function parseGeohash(
   const geohashAlphabet = '0123456789bcdefghjkmnpqrstuvwxyz'
   const isValid = hash.split('').every((char) => geohashAlphabet.includes(char))
 
-  if (!isValid || hash.length < 1 || hash.length > 12) {
+  if (!isValid || hash.length < 1 || hash.length > 15) {
     return {
       error: {
         code: 'INVALID_FORMAT',
         message:
-          'Invalid geohash format. Must be 1-12 characters using alphabet: 0-9, b-h, j-k, m-n, p-z'
+          'Invalid geohash format. Must be 1-15 characters using alphabet: 0-9, b-h, j-k, m-n, p-z'
       }
     }
   }

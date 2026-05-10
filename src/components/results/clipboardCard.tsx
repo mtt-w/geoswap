@@ -90,7 +90,6 @@ const ClipboardCard: React.FC<ClipboardCardProps> = ({
       flexDirection={'column'}
       flex={1}
       background={'bg.muted'}
-      borderRadius={'xl'}
       border={'1px solid'}
       borderColor={'border'}
       transition={''}
@@ -128,6 +127,12 @@ const ClipboardCard: React.FC<ClipboardCardProps> = ({
         borderRadius: 'inherit',
         opacity: 0,
         transition: 'ease-in opacity 200ms'
+      }}
+      _first={{
+        borderTopRadius: 'xl'
+      }}
+      _last={{
+        borderBottomRadius: 'xl'
       }}
     >
       <ClipboardRoot

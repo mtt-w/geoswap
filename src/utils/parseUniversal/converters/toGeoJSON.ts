@@ -18,6 +18,8 @@ export function toGeoJSON(
       type: 'Point',
       coordinates
     },
-    properties: {}
+    properties: {
+      source: 'https://geoswap.io'
+    }
   }
 }

@@ -25,6 +25,11 @@ describe('parseUniversal', () => {
     expect(result.decimal.lng).toBeCloseTo(lng, 6)
   }
 
+  const getGeoJSONCoordinates = (result: ConversionOutput) =>
+    result.geojson.type === 'Feature'
+      ? result.geojson.geometry.coordinates
+      : result.geojson.coordinates
+
   describe('Empty input', () => {
     it('returns error for empty string', () => {
       const result = parseUniversal('')
@@ -483,6 +488,11 @@ describe('parseUniversal', () => {
       const result = parseUniversal('FN00aa12bc')
       expect(result).not.toHaveProperty('error')
     })
+
+    it('parses 12-character Maidenhead', () => {
+      const result = parseUniversal('FN00aa12bc34')
+      expect(result).not.toHaveProperty('error')
+    })
   })
 
   describe('Geohash format', () => {
@@ -495,6 +505,11 @@ describe('parseUniversal', () => {
         expect(result.decimal.lng).toBeGreaterThan(-180)
         expect(result.decimal.lng).toBeLessThan(180)
       }
+    })
+
+    it('parses 15-character geohash', () => {
+      const result = parseUniversal('dr5ru7k28f9znnx')
+      expect(result).not.toHaveProperty('error')
     })
 
     it('rejects invalid geohash alphabet', () => {
@@ -665,11 +680,127 @@ describe('parseUniversal', () => {
     })
 
     it('respects precision options', () => {
-      const result = parseUniversal('40.446123, -79.982456', { decimal: 3 })
+      const result = parseUniversal('40.446123, -79.982456', {
+        decimal: 3,
+        ddm: 1,
+        dms: 0,
+        geohash: 15,
+        maidenhead: 12,
+        mgrs: 8,
+        utm: 1
+      })
       expect(result).not.toHaveProperty('error')
       if (!('error' in result) && !('interpretations' in result)) {
         expect(result.decimal.lat).toBe(40.446)
         expect(result.decimal.lng).toBe(-79.982)
+        expect(result.ddm.lat).toMatch(/\d+\.\d' N$/)
+        expect(result.dms.lat).toMatch(/\d+" N$/)
+        expect(result.geohash).toHaveLength(15)
+        expect(result.maidenhead).toHaveLength(12)
+        expect(result.mgrs.replace(/^\d{1,2}[C-X][A-Z]{2}/, '')).toHaveLength(8)
+        expect(result.utm).toMatch(/\.\d /)
+      }
+    })
+
+    it('supports 4-character Maidenhead output precision', () => {
+      const result = parseUniversal('40.446123, -79.982456', {
+        maidenhead: 4
+      })
+
+      expect(result).not.toHaveProperty('error')
+      if (!('error' in result) && !('interpretations' in result)) {
+        expect(result.maidenhead).toHaveLength(4)
+      }
+    })
+
+    it('trims or pads formatted decimal values based on padDecimals', () => {
+      const trimmed = parseUniversal('40.5, -79.25', {
+        ddm: 3,
+        dms: 3,
+        padDecimals: false,
+        utm: 1
+      })
+      const padded = parseUniversal('40.5, -79.25', {
+        ddm: 3,
+        dms: 3,
+        padDecimals: true,
+        utm: 1
+      })
+
+      expect(trimmed).not.toHaveProperty('error')
+      expect(padded).not.toHaveProperty('error')
+      if (
+        !('error' in trimmed) &&
+        !('interpretations' in trimmed) &&
+        !('error' in padded) &&
+        !('interpretations' in padded)
+      ) {
+        expect(trimmed.ddm.lat).toContain("30' N")
+        expect(padded.ddm.lat).toContain("30.000' N")
+        expect(trimmed.dms.lat).toContain('0" N')
+        expect(padded.dms.lat).toContain('0.000" N')
+      }
+    })
+
+    it('strips DD altitude from altitude-aware outputs when disabled', () => {
+      const result = parseUniversal('40.446, -79.982, 250', {
+        preserveAltitude: false
+      })
+      const zeroAltitudeResult = parseUniversal('40.446, -79.982')
+
+      expect(result).not.toHaveProperty('error')
+      expect(zeroAltitudeResult).not.toHaveProperty('error')
+      if (
+        !('error' in result) &&
+        !('interpretations' in result) &&
+        !('error' in zeroAltitudeResult) &&
+        !('interpretations' in zeroAltitudeResult)
+      ) {
+        expect(result.decimal.altitude).toBeUndefined()
+        expect(result.wkt).toBe('POINT (-79.982 40.446)')
+        expect(getGeoJSONCoordinates(result)).toHaveLength(2)
+        expect(result.ecef.x).toBeCloseTo(zeroAltitudeResult.ecef.x, 6)
+        expect(result.ecef.y).toBeCloseTo(zeroAltitudeResult.ecef.y, 6)
+        expect(result.ecef.z).toBeCloseTo(zeroAltitudeResult.ecef.z, 6)
+      }
+    })
+
+    it('strips ambiguous DD altitude when disabled', () => {
+      const result = parseUniversal('23, 55, 122', {
+        preserveAltitude: false
+      })
+
+      expect(result).toHaveProperty('interpretations')
+      if ('interpretations' in result) {
+        result.interpretations.forEach((interpretation) => {
+          expect(interpretation.decimal.altitude).toBeUndefined()
+          expect(interpretation.wkt).not.toContain('POINT Z')
+        })
+      }
+    })
+
+    it('strips GeoJSON altitude when disabled', () => {
+      const result = parseUniversal(
+        '{"type":"Point","coordinates":[-79.982,40.446,250]}',
+        { preserveAltitude: false }
+      )
+
+      expect(result).not.toHaveProperty('error')
+      if (!('error' in result) && !('interpretations' in result)) {
+        expect(result.decimal.altitude).toBeUndefined()
+        expect(getGeoJSONCoordinates(result)).toHaveLength(2)
+      }
+    })
+
+    it('strips WKT altitude when disabled', () => {
+      const result = parseUniversal('POINT Z (-79.982 40.446 250)', {
+        preserveAltitude: false
+      })
+
+      expect(result).not.toHaveProperty('error')
+      if (!('error' in result) && !('interpretations' in result)) {
+        expect(result.decimal.altitude).toBeUndefined()
+        expect(result.wkt).toBe('POINT (-79.982 40.446)')
       }
     })
   })

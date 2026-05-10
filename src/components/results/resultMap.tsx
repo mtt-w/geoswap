@@ -95,14 +95,27 @@ const ResultMap = ({
             ref={markerRef}
             longitude={adjustedCoordinates.longitude}
             latitude={adjustedCoordinates.latitude}
-            color={`var(--chakra-colors-${markerColor}-500)`}
             offset={[0, -15]}
           >
-            <MarkerPin color={`var(--chakra-colors-${markerColor}-500)`} />
+            <MarkerPin
+              color={`var(--chakra-colors-${markerColor}-500)`}
+              strokeColor={`var(--chakra-colors-${markerColor}-900)`}
+            />
           </Marker>
         </Map>
         {showIndicator && indicatorPosition && (
-          <MarkerIndicator color={markerColor} position={indicatorPosition} />
+          <MarkerIndicator
+            color={markerColor}
+            position={indicatorPosition}
+            onClick={() =>
+              mapRef.current?.jumpTo({
+                center: [
+                  adjustedCoordinates.longitude,
+                  adjustedCoordinates.latitude
+                ]
+              })
+            }
+          />
         )}
       </Flex>
     )

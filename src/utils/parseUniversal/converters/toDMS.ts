@@ -2,6 +2,7 @@
  * Convert decimal degrees to Degrees Minutes Seconds (DMS) format
  */
 
+import { formatNumberPrecision } from '../../formatNumber'
 import type { DMSCoordinate, PrecisionOptions } from '../types'
 
 export function toDMS(
@@ -28,7 +29,7 @@ export function toDMS(
   const lngSec = (lngMinDecimal - lngMin) * 60
 
   return {
-    lat: `${latDeg}° ${latMin}' ${latSec.toFixed(precision)}" ${latDir}`,
-    lng: `${lngDeg}° ${lngMin}' ${lngSec.toFixed(precision)}" ${lngDir}`
+    lat: `${latDeg}° ${latMin}' ${formatNumberPrecision(latSec, precision, options?.padDecimals === true)}" ${latDir}`,
+    lng: `${lngDeg}° ${lngMin}' ${formatNumberPrecision(lngSec, precision, options?.padDecimals === true)}" ${lngDir}`
   }
 }

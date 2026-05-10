@@ -1,13 +1,19 @@
 import 'maplibre-gl/dist/maplibre-gl.css'
 
+import { useMemo } from 'react'
 import { PageWrapper } from '@/components/layout'
 import { ResultColumn } from '@/components/results'
 import { Alert } from '@/components/ui'
 import { useStorage } from '@/hooks/useStorage'
+import { parseUniversal } from '@/utils/parseUniversal'
+import type { CoordinateFormat } from '@/utils/parseUniversal/types'
+import { getEffectivePrecision, normalizeUserSettings } from '@/utils/settings'
 import {
   storeFormatFallback,
+  storeSelectedFormat,
   storeSubmitted,
-  storeSubmittedValue
+  storeSubmittedValue,
+  storeUserSettings
 } from '@/utils/storage'
 import { SimpleGrid, Text } from '@chakra-ui/react'
 
@@ -16,12 +22,70 @@ export const Results = () => {
     useStorage(storeSubmitted)
   const { value: inputValue } = useStorage(storeSubmittedValue)
   const { value: fallbackInfo } = useStorage(storeFormatFallback)
+  const { value: selectedFormat } = useStorage(storeSelectedFormat)
+  const { value: storedSettings } = useStorage(storeUserSettings)
+  const settings = normalizeUserSettings(storedSettings)
+  const precision = getEffectivePrecision(settings)
 
-  if (submittedLoading || submitted === null) {
+  const displayResult = useMemo(() => {
+    if (!submitted || 'error' in submitted || !inputValue) {
+      return submitted
+    }
+
+    const options = {
+      decimal: precision.decimal,
+      ddm: precision.ddm,
+      dms: precision.dms,
+      geohash: precision.geohash,
+      maidenhead: precision.maidenhead,
+      mgrs: precision.mgrs,
+      padDecimals: settings.padDecimals,
+      preserveAltitude: settings.preserveAltitude,
+      utm: precision.utm,
+      overrideFormat:
+        selectedFormat && selectedFormat !== 'Unknown'
+          ? (selectedFormat as CoordinateFormat)
+          : undefined
+    }
+
+    const parseResult = parseUniversal(inputValue, options)
+    if (!('error' in parseResult)) {
+      return parseResult
+    }
+
+    const autoDetectResult = parseUniversal(inputValue, {
+      decimal: precision.decimal,
+      ddm: precision.ddm,
+      dms: precision.dms,
+      geohash: precision.geohash,
+      maidenhead: precision.maidenhead,
+      mgrs: precision.mgrs,
+      padDecimals: settings.padDecimals,
+      preserveAltitude: settings.preserveAltitude,
+      utm: precision.utm
+    })
+
+    return 'error' in autoDetectResult ? submitted : autoDetectResult
+  }, [
+    inputValue,
+    precision.ddm,
+    precision.decimal,
+    precision.dms,
+    precision.geohash,
+    precision.maidenhead,
+    precision.mgrs,
+    precision.utm,
+    selectedFormat,
+    settings.padDecimals,
+    settings.preserveAltitude,
+    submitted
+  ])
+
+  if (submittedLoading || displayResult === null) {
     return <Text>Loading...</Text>
   }
 
-  if (!submitted) {
+  if (!displayResult) {
     return (
       <Alert title='No coordinates submitted' status='info'>
         Please enter coordinates to see results.
@@ -30,10 +94,10 @@ export const Results = () => {
   }
 
   // Handle complete error case (no fallback)
-  if ('error' in submitted) {
+  if ('error' in displayResult) {
     return (
       <Alert title='' status='info' variant='surface' colorPalette='orange'>
-        {submitted.error.message}
+        {displayResult.error.message}
       </Alert>
     )
   }
@@ -52,8 +116,8 @@ export const Results = () => {
   ) : null
 
   // Handle ambiguous coordinates (both interpretations)
-  if ('interpretations' in submitted) {
-    const [latLngInterp, lngLatInterp] = submitted.interpretations
+  if ('interpretations' in displayResult) {
+    const [latLngInterp, lngLatInterp] = displayResult.interpretations
 
     return (
       <PageWrapper>
@@ -64,6 +128,11 @@ export const Results = () => {
             interpretation={lngLatInterp}
             format={'xy'}
             color='blue'
+            outputFormats={settings.outputFormats}
+            preferredCoordinateOrder={settings.coordinateOrder}
+            ecefPrecision={precision.ecef}
+            padDecimals={settings.padDecimals}
+            decimalPrecision={precision.decimal}
           />
 
           <ResultColumn
@@ -71,6 +140,11 @@ export const Results = () => {
             interpretation={latLngInterp}
             format={'yx'}
             color='lime'
+            outputFormats={settings.outputFormats}
+            preferredCoordinateOrder={settings.coordinateOrder}
+            ecefPrecision={precision.ecef}
+            padDecimals={settings.padDecimals}
+            decimalPrecision={precision.decimal}
           />
         </SimpleGrid>
       </PageWrapper>
@@ -79,7 +153,7 @@ export const Results = () => {
 
   // Handle single unambiguous result - show only one column
   // Use the order from the parsed result to determine format and color
-  const format = submitted.order === 'lng,lat' ? 'xy' : 'yx'
+  const format = displayResult.order === 'lng,lat' ? 'xy' : 'yx'
   const color = format === 'xy' ? 'blue' : 'lime'
 
   return (
@@ -87,9 +161,14 @@ export const Results = () => {
       {FallbackAlert}
       <ResultColumn
         inputValue={inputValue || ''}
-        interpretation={submitted}
+        interpretation={displayResult}
         format={format}
         color={color}
+        outputFormats={settings.outputFormats}
+        preferredCoordinateOrder={settings.coordinateOrder}
+        ecefPrecision={precision.ecef}
+        padDecimals={settings.padDecimals}
+        decimalPrecision={precision.decimal}
         layout='split'
       />
     </PageWrapper>

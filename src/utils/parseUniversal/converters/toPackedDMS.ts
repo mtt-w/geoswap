@@ -2,13 +2,18 @@
  * Convert decimal degrees to packed DMS format (DDMMSS.sssNDDDMMSS.sssW)
  */
 
+import { formatNumberPrecision } from '../../formatNumber'
 import type { PrecisionOptions } from '../types'
 
 const padLeft = (value: number, length: number): string =>
   value.toString().padStart(length, '0')
 
-const formatSeconds = (seconds: number, precision: number): string => {
-  const fixed = seconds.toFixed(precision)
+const formatSeconds = (
+  seconds: number,
+  precision: number,
+  padDecimals: boolean
+): string => {
+  const fixed = formatNumberPrecision(seconds, precision, padDecimals)
   const [intPart, fraction] = fixed.split('.')
   const paddedInt = intPart.padStart(2, '0')
   return fraction ? `${paddedInt}.${fraction}` : paddedInt
@@ -41,8 +46,16 @@ export function toPackedDMS(
   const lngDegStr = padLeft(lngDeg, 3)
   const latMinStr = padLeft(latMin, 2)
   const lngMinStr = padLeft(lngMin, 2)
-  const latSecStr = formatSeconds(latSec, precision)
-  const lngSecStr = formatSeconds(lngSec, precision)
+  const latSecStr = formatSeconds(
+    latSec,
+    precision,
+    options?.padDecimals === true
+  )
+  const lngSecStr = formatSeconds(
+    lngSec,
+    precision,
+    options?.padDecimals === true
+  )
 
   return `${latDegStr}${latMinStr}${latSecStr}${latDir}${lngDegStr}${lngMinStr}${lngSecStr}${lngDir}`
 }

@@ -4,11 +4,13 @@ import { useStorage } from '@/hooks/useStorage'
 import { parseUniversal } from '@/utils/parseUniversal'
 import { detectFormat } from '@/utils/parseUniversal/parsers/detectFormat'
 import type { CoordinateFormat } from '@/utils/parseUniversal/types'
+import { getEffectivePrecision, normalizeUserSettings } from '@/utils/settings'
 import {
   storeFormatFallback,
   storeSelectedFormat,
   storeSubmitted,
-  storeSubmittedValue
+  storeSubmittedValue,
+  storeUserSettings
 } from '@/utils/storage'
 import { Box, Input } from '@chakra-ui/react'
 import { useForm } from '@tanstack/react-form'
@@ -33,6 +35,9 @@ const CoordinateForm = ({ inline }: { inline?: boolean }) => {
 
   const { value: selectedFormat, setValue: setSelectedFormat } =
     useStorage(storeSelectedFormat)
+  const { value: storedSettings } = useStorage(storeUserSettings)
+  const settings = normalizeUserSettings(storedSettings)
+  const precision = getEffectivePrecision(settings)
 
   const [detectedFormat, setDetectedFormat] =
     useState<CoordinateFormat>('Unknown')
@@ -55,6 +60,15 @@ const CoordinateForm = ({ inline }: { inline?: boolean }) => {
 
       // Parse coordinates with parseUniversal, using selected format if not Unknown
       let parseResult = parseUniversal(input, {
+        decimal: precision.decimal,
+        ddm: precision.ddm,
+        dms: precision.dms,
+        geohash: precision.geohash,
+        maidenhead: precision.maidenhead,
+        mgrs: precision.mgrs,
+        padDecimals: settings.padDecimals,
+        preserveAltitude: settings.preserveAltitude,
+        utm: precision.utm,
         overrideFormat:
           selectedFormat !== 'Unknown' && selectedFormat
             ? (selectedFormat as CoordinateFormat)
@@ -71,7 +85,17 @@ const CoordinateForm = ({ inline }: { inline?: boolean }) => {
         console.log(
           `Selected format "${selectedFormat}" failed, falling back to auto-detection`
         )
-        const autoDetectResult = parseUniversal(input)
+        const autoDetectResult = parseUniversal(input, {
+          decimal: precision.decimal,
+          ddm: precision.ddm,
+          dms: precision.dms,
+          geohash: precision.geohash,
+          maidenhead: precision.maidenhead,
+          mgrs: precision.mgrs,
+          padDecimals: settings.padDecimals,
+          preserveAltitude: settings.preserveAltitude,
+          utm: precision.utm
+        })
 
         // If auto-detection succeeded, track the fallback and navigate
         if (!('error' in autoDetectResult)) {

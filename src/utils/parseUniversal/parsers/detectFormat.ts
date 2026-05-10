@@ -70,12 +70,17 @@ export function detectFormat(input: string): CoordinateFormat {
     return 'USNG'
   }
 
-  // 6. Maidenhead - 6-10 letter+number alternating pairs
-  // Format: FN00aa12bc (2 letters, 2 numbers, 2 letters, optional 2 numbers + 2 letters)
+  // 6. Maidenhead - 4-12 letter+number alternating pairs
+  // Format: FN00aa12bc34 (2 letters, 2 numbers, then alternating letter/number pairs)
   // Check before DD since it has a specific pattern
   const maidenheadPattern =
-    /^[A-R]{2}[0-9]{2}([a-x]{2}([0-9]{2}([a-x]{2})?)?)?$/i
-  if (maidenheadPattern.test(noSpace)) {
+    /^[A-R]{2}[0-9]{2}([a-x]{2}[0-9]{2}){0,2}([a-x]{2})?$/i
+  if (
+    noSpace.length >= 4 &&
+    noSpace.length <= 12 &&
+    noSpace.length % 2 === 0 &&
+    maidenheadPattern.test(noSpace)
+  ) {
     return 'Maidenhead'
   }
 
@@ -116,11 +121,11 @@ export function detectFormat(input: string): CoordinateFormat {
     }
   }
 
-  // 10. Geohash - 1-12 base32 chars (specific alphabet, no 'a', 'i', 'l', 'o')
+  // 10. Geohash - 1-15 base32 chars (specific alphabet, no 'a', 'i', 'l', 'o')
   // Check before DD but after other structured formats
   // Be careful: avoid matching simple numeric coordinate pairs like "1222" (which is "12 22")
   const geohashAlphabet = '0123456789bcdefghjkmnpqrstuvwxyz'
-  if (noSpace.length >= 1 && noSpace.length <= 12) {
+  if (noSpace.length >= 1 && noSpace.length <= 15) {
     const isGeohash = noSpace
       .toLowerCase()
       .split('')

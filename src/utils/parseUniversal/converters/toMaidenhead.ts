@@ -9,56 +9,40 @@ export function toMaidenhead(
   lng: number,
   options?: PrecisionOptions
 ): string {
-  const length = options?.maidenhead ?? 10
+  const requestedLength =
+    typeof options?.maidenhead === 'number' &&
+    Number.isFinite(options.maidenhead)
+      ? options.maidenhead
+      : 10
+  const length = Math.min(12, Math.max(4, Math.round(requestedLength / 2) * 2))
 
-  // Adjust coordinates to start from 0,0 at SW corner
   let adjustedLng = lng + 180
   let adjustedLat = lat + 90
-
+  let cellLng = 360
+  let cellLat = 180
   let locator = ''
 
-  // Field (first 2 letters): 20° longitude × 10° latitude
-  const field1 = Math.floor(adjustedLng / 20)
-  const field2 = Math.floor(adjustedLat / 10)
-  locator += String.fromCharCode('A'.charCodeAt(0) + field1)
-  locator += String.fromCharCode('A'.charCodeAt(0) + field2)
-  adjustedLng -= field1 * 20
-  adjustedLat -= field2 * 10
+  for (let pairIndex = 0; pairIndex < length / 2; pairIndex += 1) {
+    const base = pairIndex === 0 ? 18 : pairIndex % 2 === 1 ? 10 : 24
+    cellLng /= base
+    cellLat /= base
 
-  // Square (next 2 numbers): 2° longitude × 1° latitude
-  const square1 = Math.floor(adjustedLng / 2)
-  const square2 = Math.floor(adjustedLat / 1)
-  locator += square1.toString()
-  locator += square2.toString()
-  adjustedLng -= square1 * 2
-  adjustedLat -= square2 * 1
+    const lngIndex = Math.min(base - 1, Math.floor(adjustedLng / cellLng))
+    const latIndex = Math.min(base - 1, Math.floor(adjustedLat / cellLat))
 
-  if (length >= 6) {
-    // Subsquare (next 2 letters): 5' longitude × 2.5' latitude
-    const subsquare1 = Math.floor(adjustedLng / (2 / 24))
-    const subsquare2 = Math.floor(adjustedLat / (1 / 24))
-    locator += String.fromCharCode('a'.charCodeAt(0) + subsquare1)
-    locator += String.fromCharCode('a'.charCodeAt(0) + subsquare2)
-    adjustedLng -= subsquare1 * (2 / 24)
-    adjustedLat -= subsquare2 * (1 / 24)
-  }
+    if (pairIndex === 0) {
+      locator += String.fromCharCode('A'.charCodeAt(0) + lngIndex)
+      locator += String.fromCharCode('A'.charCodeAt(0) + latIndex)
+    } else if (pairIndex % 2 === 1) {
+      locator += lngIndex.toString()
+      locator += latIndex.toString()
+    } else {
+      locator += String.fromCharCode('a'.charCodeAt(0) + lngIndex)
+      locator += String.fromCharCode('a'.charCodeAt(0) + latIndex)
+    }
 
-  if (length >= 8) {
-    // Extended square (next 2 numbers): 30" longitude × 15" latitude
-    const ext1 = Math.floor(adjustedLng / (2 / 24 / 10))
-    const ext2 = Math.floor(adjustedLat / (1 / 24 / 10))
-    locator += ext1.toString()
-    locator += ext2.toString()
-    adjustedLng -= ext1 * (2 / 24 / 10)
-    adjustedLat -= ext2 * (1 / 24 / 10)
-  }
-
-  if (length >= 10) {
-    // Extended subsquare (next 2 letters): 1.25" longitude × 0.625" latitude
-    const extsub1 = Math.floor(adjustedLng / (2 / 24 / 10 / 24))
-    const extsub2 = Math.floor(adjustedLat / (1 / 24 / 10 / 24))
-    locator += String.fromCharCode('a'.charCodeAt(0) + extsub1)
-    locator += String.fromCharCode('a'.charCodeAt(0) + extsub2)
+    adjustedLng -= lngIndex * cellLng
+    adjustedLat -= latIndex * cellLat
   }
 
   return locator

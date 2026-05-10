@@ -2,6 +2,7 @@ import { storage } from '#imports'
 import { browser } from 'wxt/browser'
 
 import type { ParseResult } from './parseUniversal/types'
+import { defaultUserSettings, type UserSettings } from './settings'
 
 const debugFlag = import.meta.env.DEV && import.meta.env.WXT_DEBUG_STORAGE
 
@@ -26,4 +27,9 @@ export const storeFormatFallback = storage.defineItem<
 export const storeSelectedFormat = storage.defineItem<string>(
   'sync:selectedFormat',
   { fallback: 'Unknown', version: 1 }
+)
+
+export const storeUserSettings = storage.defineItem<UserSettings>(
+  'sync:userSettings',
+  { fallback: defaultUserSettings, version: 1 }
 )

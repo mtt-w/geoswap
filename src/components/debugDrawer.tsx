@@ -10,11 +10,13 @@ import {
   DrawerTrigger
 } from '@/components/ui/drawer'
 import { useStorage } from '@/hooks/useStorage'
+import { normalizeUserSettings } from '@/utils/settings'
 import {
   storeFormatFallback,
   storeSelectedFormat,
   storeSubmitted,
-  storeSubmittedValue
+  storeSubmittedValue,
+  storeUserSettings
 } from '@/utils/storage'
 import { Button, Code, Table, Text } from '@chakra-ui/react'
 import { browser } from 'wxt/browser'
@@ -46,6 +48,8 @@ const DebugDrawer = () => {
   const submittedState = useStorage(storeSubmitted)
   const selectedFormatState = useStorage(storeSelectedFormat)
   const formatFallbackState = useStorage(storeFormatFallback)
+  const userSettingsState = useStorage(storeUserSettings)
+  const settings = normalizeUserSettings(userSettingsState.value)
 
   const storageRows = useMemo(
     () => [
@@ -68,6 +72,11 @@ const DebugDrawer = () => {
         key: storeFormatFallback.key,
         value: formatFallbackState.value,
         isLoading: formatFallbackState.isLoading
+      },
+      {
+        key: storeUserSettings.key,
+        value: userSettingsState.value,
+        isLoading: userSettingsState.isLoading
       }
     ],
     [
@@ -78,11 +87,13 @@ const DebugDrawer = () => {
       selectedFormatState.value,
       selectedFormatState.isLoading,
       formatFallbackState.value,
-      formatFallbackState.isLoading
+      formatFallbackState.isLoading,
+      userSettingsState.value,
+      userSettingsState.isLoading
     ]
   )
 
-  if (!debug) return null
+  if (!debug || !settings.showDebugTools) return null
 
   return (
     <>

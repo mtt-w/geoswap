@@ -2,9 +2,15 @@
  * Convert decimal degrees to Degrees Decimal Minutes (DDM) format
  */
 
-import type { DDMCoordinate } from '../types'
+import { formatNumberPrecision } from '../../formatNumber'
+import type { DDMCoordinate, PrecisionOptions } from '../types'
 
-export function toDDM(lat: number, lng: number): DDMCoordinate {
+export function toDDM(
+  lat: number,
+  lng: number,
+  options?: PrecisionOptions
+): DDMCoordinate {
+  const precision = options?.ddm ?? 3
   const latDir = lat >= 0 ? 'N' : 'S'
   const lngDir = lng >= 0 ? 'E' : 'W'
 
@@ -18,7 +24,7 @@ export function toDDM(lat: number, lng: number): DDMCoordinate {
   const lngMin = (absLng - lngDeg) * 60
 
   return {
-    lat: `${latDeg}° ${latMin.toFixed(3)}' ${latDir}`,
-    lng: `${lngDeg}° ${lngMin.toFixed(3)}' ${lngDir}`
+    lat: `${latDeg}° ${formatNumberPrecision(latMin, precision, options?.padDecimals === true)}' ${latDir}`,
+    lng: `${lngDeg}° ${formatNumberPrecision(lngMin, precision, options?.padDecimals === true)}' ${lngDir}`
   }
 }
