@@ -55,10 +55,15 @@ type UserSettingsInput = Partial<
 
 const outputFormatKeys = outputFormatOptions.map(({ key }) => key)
 
-export const defaultOutputFormats = outputFormatKeys.reduce(
-  (formats, key) => ({ ...formats, [key]: true }),
-  {} as OutputFormatSettings
-)
+export const createOutputFormatSettings = (
+  enabled: boolean
+): OutputFormatSettings =>
+  outputFormatKeys.reduce(
+    (formats, key) => ({ ...formats, [key]: enabled }),
+    {} as OutputFormatSettings
+  )
+
+export const defaultOutputFormats = createOutputFormatSettings(true)
 
 export const defaultUserSettings: UserSettings = {
   coordinateOrder: 'yx',

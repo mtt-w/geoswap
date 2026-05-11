@@ -70,7 +70,7 @@ export const Results = () => {
     const [latLngInterp, lngLatInterp] = displayResult.interpretations
 
     return (
-      <PageWrapper>
+      <PageWrapper justifyContent={'start'}>
         {FallbackAlert}
         <SimpleGrid columns={2} gap={4} width={'full'}>
           <ResultColumn
@@ -107,7 +107,7 @@ export const Results = () => {
   const color = format === 'xy' ? 'blue' : 'lime'
 
   return (
-    <PageWrapper>
+    <PageWrapper justifyContent={'start'}>
       {FallbackAlert}
       <ResultColumn
         inputValue={inputValue || ''}

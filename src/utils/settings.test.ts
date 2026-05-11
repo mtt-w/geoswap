@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  createOutputFormatSettings,
   defaultUserSettings,
   getEffectivePrecision,
   normalizeUserSettings,
@@ -48,6 +49,15 @@ describe('settings', () => {
       showDebugTools: defaultUserSettings.showDebugTools,
       enableProMode: defaultUserSettings.enableProMode
     })
+  })
+
+  it('creates output format settings for every supported format', () => {
+    expect(createOutputFormatSettings(false)).toEqual(
+      Object.fromEntries(outputFormatOptions.map(({ key }) => [key, false]))
+    )
+    expect(createOutputFormatSettings(true)).toEqual(
+      Object.fromEntries(outputFormatOptions.map(({ key }) => [key, true]))
+    )
   })
 
   it('clamps advanced precision values to their supported ranges', () => {

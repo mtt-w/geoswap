@@ -3,6 +3,7 @@ import { PageWrapper } from '@/components/layout'
 import { useStorage } from '@/hooks/useStorage'
 import {
   advancedPrecisionOptions,
+  createOutputFormatSettings,
   defaultUserSettings,
   normalizeUserSettings,
   outputFormatOptions,
@@ -107,6 +108,12 @@ export const Settings = () => {
     })
   }
 
+  const updateAllOutputFormats = (enabled: boolean) => {
+    updateSettings({
+      outputFormats: createOutputFormatSettings(enabled)
+    })
+  }
+
   const updateAdvancedPrecision = (
     key: keyof AdvancedPrecisionSettings,
     value: number
@@ -123,6 +130,13 @@ export const Settings = () => {
     setStoredSettings(defaultUserSettings)
     setIsResetPopoverOpen(false)
   }
+
+  const areAllOutputFormatsSelected = outputFormatOptions.every(
+    (format) => settings.outputFormats[format.key]
+  )
+  const areNoOutputFormatsSelected = outputFormatOptions.every(
+    (format) => !settings.outputFormats[format.key]
+  )
 
   return (
     <PageWrapper alignItems={'stretch'} justifyContent={'flex-start'}>
@@ -214,7 +228,7 @@ export const Settings = () => {
           action={
             <SegmentGroup.Root
               flex={'none'}
-              size={'sm'}
+              size={'xs'}
               value={settings.precisionMode}
               onValueChange={(event) =>
                 updateSettings({
@@ -307,6 +321,26 @@ export const Settings = () => {
         <SettingsSection
           title='Preferred output formats'
           description='Choose which conversion rows appear on the results page.'
+          action={
+            <Flex flex={'none'} gap={2}>
+              <Button
+                size={'xs'}
+                variant={'subtle'}
+                onClick={() => updateAllOutputFormats(true)}
+                disabled={areAllOutputFormatsSelected}
+              >
+                Select all
+              </Button>
+              <Button
+                size={'xs'}
+                variant={'subtle'}
+                onClick={() => updateAllOutputFormats(false)}
+                disabled={areNoOutputFormatsSelected}
+              >
+                Deselect all
+              </Button>
+            </Flex>
+          }
         >
           <SimpleGrid columns={{ base: 1, sm: 2 }} gap={2}>
             {outputFormatOptions.map((format) => (
