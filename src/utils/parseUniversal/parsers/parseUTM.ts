@@ -1,6 +1,6 @@
 /**
  * Parse UTM (Universal Transverse Mercator) format
- * Supports: 17 N 589138.14 4477813.19 | 17 N 589138 4477813
+ * Supports: 17 N 589138.14 4477813.19 | 17N 589138 4477813 | 31U 452483 5411728
  */
 
 import Utm from 'geodesy/utm.js'
@@ -8,30 +8,54 @@ import Utm from 'geodesy/utm.js'
 import { isValidCoordinate, normalizeInput } from '../normalize'
 import type { DecimalCoordinate, ParseError } from '../types'
 
+const UTM_BANDS = 'CDEFGHJKLMNPQRSTUVWX'
+const UTM_PATTERN = /^(\d{1,2})\s*([C-HJ-NP-X])\s+(\d+\.?\d*)\s+(\d+\.?\d*)$/i
+
+function latitudeBandToHemisphere(band: string): 'N' | 'S' {
+  return band.toUpperCase() < 'N' ? 'S' : 'N'
+}
+
+function latitudeBandBounds(band: string): [number, number] {
+  const index = UTM_BANDS.indexOf(band.toUpperCase())
+  const min = -80 + index * 8
+  const max = band.toUpperCase() === 'X' ? 84 : min + 8
+
+  return [min, max]
+}
+
+function isLatitudeInBand(lat: number, band: string): boolean {
+  const [min, max] = latitudeBandBounds(band)
+
+  return lat >= min && (band.toUpperCase() === 'X' ? lat <= max : lat < max)
+}
+
 export function parseUTM(
   input: string
 ): DecimalCoordinate | { error: ParseError } {
   const normalized = normalizeInput(input)
 
-  // Pattern: zone hemisphere easting northing
-  const pattern = /^(\d{1,2})\s*([NS])\s+(\d+\.?\d*)\s+(\d+\.?\d*)$/i
-
-  const match = normalized.match(pattern)
+  // Pattern: zone, hemisphere or latitude band, easting, northing
+  const match = normalized.match(UTM_PATTERN)
 
   if (!match) {
     return {
       error: {
         code: 'INVALID_FORMAT',
         message:
-          'Could not parse as UTM format. Expected: zone hemisphere easting northing'
+          'Could not parse as UTM format. Expected: zone hemisphere/band easting northing'
       }
     }
   }
 
-  const [, zone, hemisphere, easting, northing] = match
+  const [, zone, designator, easting, northing] = match
 
   const zoneNum = parseInt(zone)
-  const hem = hemisphere.toUpperCase() as 'N' | 'S'
+  const upperDesignator = designator.toUpperCase()
+  const isNorthSouth = upperDesignator === 'N' || upperDesignator === 'S'
+  const usesLatitudeBand = !isNorthSouth
+  const hem = usesLatitudeBand
+    ? latitudeBandToHemisphere(upperDesignator)
+    : (upperDesignator as 'N' | 'S')
   const east = parseFloat(easting)
   const north = parseFloat(northing)
 
@@ -55,6 +79,15 @@ export function parseUTM(
 
     const lat = latLng.lat
     const lng = latLng.lon
+
+    if (usesLatitudeBand && !isLatitudeInBand(lat, upperDesignator)) {
+      return {
+        error: {
+          code: 'OUT_OF_RANGE',
+          message: `UTM latitude band ${upperDesignator} does not match converted latitude: ${lat}`
+        }
+      }
+    }
 
     // Validate the result
     if (!isValidCoordinate(lat, lng)) {

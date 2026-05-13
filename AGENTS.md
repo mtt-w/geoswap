@@ -53,6 +53,16 @@ This repo has additional instructions in:
 - Format check: `npm run format:check`
 - Format (write): `npm run format`
 
+### Codex sandbox Node/npm path
+
+This repo pins Node via `mise.toml`. If the Codex sandbox shell does not have
+`node` or `npm` on `PATH`, do not skip validation or claim the toolchain is
+unavailable. Run the same project commands through `mise exec --`, for example:
+
+- `mise exec -- npm test`
+- `mise exec -- npm run typecheck`
+- `mise exec -- npm run format:check`
+
 ## Expectations for changes
 
 - TypeScript:

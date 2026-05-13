@@ -443,6 +443,33 @@ describe('parseUniversal', () => {
       const result = parseUniversal('18 N 584419 4511486')
       expect(result).not.toHaveProperty('error')
     })
+
+    it('parses UTM with a latitude band copied from GeoHack', () => {
+      const result = parseUniversal('31U 452483 5411728')
+      expect(result).not.toHaveProperty('error')
+      if (!('error' in result) && !('interpretations' in result)) {
+        expect(result.detectedFormat).toBe('UTM')
+        expect(result.decimal.lat).toBeCloseTo(48.8567, 3)
+        expect(result.decimal.lng).toBeCloseTo(2.3522, 3)
+      }
+    })
+
+    it('keeps compact southern hemisphere UTM distinct from latitude band S', () => {
+      const result = parseUniversal('56S 334368 6250948')
+      expect(result).not.toHaveProperty('error')
+      if (!('error' in result) && !('interpretations' in result)) {
+        expect(result.detectedFormat).toBe('UTM')
+        expect(result.decimal.lat).toBeLessThan(0)
+      }
+    })
+
+    it('rejects UTM latitude bands that do not match the converted latitude', () => {
+      const result = parseUniversal('31C 452483 5411728')
+      expect(result).toHaveProperty('error')
+      if ('error' in result) {
+        expect(result.error.code).toBe('OUT_OF_RANGE')
+      }
+    })
   })
 
   describe('MGRS format', () => {

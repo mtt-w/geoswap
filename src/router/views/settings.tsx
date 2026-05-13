@@ -48,7 +48,7 @@ const SettingsSection = ({
     border={'1px solid'}
     borderColor={'bg.emphasized'}
     borderRadius={'xl'}
-    background={'bg'}
+    background={'bg.subtle'}
     padding={4}
   >
     <Flex align={'flex-start'} gap={3} justify={'space-between'}>

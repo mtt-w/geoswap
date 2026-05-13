@@ -36,6 +36,16 @@ const CoordinateForm = ({ inline }: { inline?: boolean }) => {
     setSelectedFormat((storedSelectedFormat as CoordinateFormat) || 'Unknown')
   }, [storedSelectedFormat])
 
+  const updateSelectedFormatFromInput = (input: string) => {
+    if (!input.trim()) {
+      setSelectedFormat('Unknown')
+      return
+    }
+
+    const format = detectFormat(input)
+    setSelectedFormat(format === 'Unknown' ? 'DD' : format)
+  }
+
   const form = useForm({
     defaultValues: {
       coordinateInput: submitted || ''
@@ -92,13 +102,7 @@ const CoordinateForm = ({ inline }: { inline?: boolean }) => {
       >
         <form.Field name='coordinateInput'>
           {(field) => (
-            <Field
-              label={!inline && 'Coordinates'}
-              helperText={
-                !inline && <HelperText format={selectedFormat || 'Unknown'} />
-              }
-              gap={1}
-            >
+            <Field label={!inline && 'Coordinates'} gap={1}>
               <Input
                 placeholder={inline ? 'Coordinates' : undefined}
                 borderRadius={'lg'}
@@ -112,14 +116,7 @@ const CoordinateForm = ({ inline }: { inline?: boolean }) => {
                 onChange={(e) => {
                   const newValue = e.target.value
                   field.handleChange(newValue)
-
-                  // Auto-detect format as user types
-                  if (newValue.trim()) {
-                    const format = detectFormat(newValue)
-                    setSelectedFormat(format)
-                  } else {
-                    setSelectedFormat('Unknown')
-                  }
+                  updateSelectedFormatFromInput(newValue)
                 }}
               />
             </Field>
@@ -141,6 +138,15 @@ const CoordinateForm = ({ inline }: { inline?: boolean }) => {
             )
           }}
         </form.Subscribe>
+      </Box>
+      <Box
+        hidden={inline}
+        minWidth={inline ? '400px' : '500px'}
+        position={'relative'}
+        zIndex={1}
+        fontSize={'xs'}
+      >
+        <HelperText format={selectedFormat || 'Unknown'} />
       </Box>
     </>
   )

@@ -46,10 +46,10 @@ export function detectFormat(input: string): CoordinateFormat {
     return 'WKT'
   }
 
-  // 3. UTM - zone number + hemisphere + easting + northing
-  // Format: 17 N 589138.14 4477813.19
+  // 3. UTM - zone number + hemisphere/band + easting + northing
+  // Format: 17 N 589138.14 4477813.19 or 31U 452483 5411728
   // Check before DD to avoid false positives
-  const utmPattern = /^(\d{1,2})\s*([NS])\s+(\d+\.?\d*)\s+(\d+\.?\d*)$/i
+  const utmPattern = /^(\d{1,2})\s*([C-HJ-NP-X])\s+(\d+\.?\d*)\s+(\d+\.?\d*)$/i
   if (utmPattern.test(normalized)) {
     return 'UTM'
   }

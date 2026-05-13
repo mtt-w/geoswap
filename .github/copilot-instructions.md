@@ -18,11 +18,17 @@ GeoSwap is a **browser extension** (WXT-based, targeting Brave/Firefox) that val
 
 ### Key Data Flow
 ```
-User Input → parseUniversal() → storage.sync → Results view
-                                     ↓
-                         Two columns: latLng + lngLat interpretations
-                         Each with: Map + Coordinate cards + Conversions
+User types coordinates → detectFormat() updates the local format selector
+Submit button → parseSubmittedCoordinates() → parseUniversal() → storage.sync
+                                                             ↓
+                                                  Results view renders stored ParseResult
+                                                  without reparsing on render
 ```
+
+Parsing is submit-driven. Typing may update the selected format hint, but it
+must not update result data. Keep `parseUniversal()` calls behind
+`parseSubmittedCoordinates()` unless you are working on parser internals or
+tests.
 
 ### Directory Structure
 - `src/entrypoints/popup/` - Extension popup entry point
@@ -37,10 +43,25 @@ User Input → parseUniversal() → storage.sync → Results view
 ## Development Commands
 
 ```bash
+npm install          # Install dependencies
 npm run dev          # Dev server (Brave)
 npm run dev:firefox  # Dev server (Firefox)
 npm run build        # Production build
+npm run build:firefox # Firefox production build
+npm run typecheck    # TypeScript validation
+npm test             # Vitest unit tests
+npm run format:check # Prettier check
+npm run format       # Prettier write
 npm run chakra:add   # Add Chakra UI snippets
+```
+
+The repo pins Node through `mise.toml`. If `node` or `npm` is missing from the
+Codex sandbox PATH, run the same commands through `mise exec --`, for example:
+
+```bash
+mise exec -- npm test
+mise exec -- npm run typecheck
+mise exec -- npm run format:check
 ```
 
 ## Environment Variables
@@ -57,11 +78,34 @@ WXT_SUPABASE_KEY=<your-supabase-anon-key>
 Use WXT's typed storage items defined in `src/utils/storage.ts`:
 ```typescript
 // Define typed storage item
-export const storeSubmittedValue = storage.defineItem<string>('sync:submittedValue', { fallback: '' })
+export const storeSubmittedValue = storage.defineItem<string>(
+  'sync:submittedValue',
+  { fallback: '', version: 2 }
+)
 
 // Use in components via hook
 const { value, setValue, isLoading } = useStorage(storeSubmittedValue)
 ```
+
+Recent result state is split intentionally:
+- `storeSubmittedValue` stores the raw submitted input string.
+- `storeSelectedFormat` stores the last submitted/selected format.
+- `storeSubmitted` stores the `ParseResult` produced on submit.
+- `storeFormatFallback` stores fallback metadata when a selected format fails
+  but auto-detection succeeds.
+
+Do not make the Results view reparse from storage. It should render
+`storeSubmitted` and apply display-only settings such as preferred output
+formats and precision.
+
+### Settings Pattern
+User settings live in `src/utils/settings.ts` and are persisted with
+`storeUserSettings`. Add settings through `UserSettings`,
+`defaultUserSettings`, and `normalizeUserSettings()` so older stored settings
+remain compatible.
+
+Use `outputFormatOptions` as the source of truth for result-format lists and
+bulk actions. Do not duplicate format keys in Settings UI.
 
 ### Component Exports
 Use barrel exports (`index.ts`) for component folders:
@@ -90,65 +134,46 @@ colorPalette={color}
 Pro accounts (via Supabase auth) unlock:
 - **Reverse geocoding** - Location name from coordinates
 - **Additional output formats** - Extended conversion options
-- **History** - Saved coordinate lookups
-- **Bulk conversion** - Upload CSV, geojon, and output csv of converted coordinates
+- **History** - List of coordinate lookups
+- **Bulk conversion** - Upload CSV/GeoJSON and output CSV of converted coordinates
 - **Interactive map mode** - Click map to get coordinates
+- **Alternate map projections** - PROJ4JS implementation, select projection results to display
 
 ## User Defined Settings
 
-Settings accessible via `src/router/views/settings.tsx` 
-- **Precision override** - Allow defining precision for coordinates
-- **Hide/show coordinate formats** - Toggle which coordinates to show in results
+Settings accessible via `src/router/views/settings.tsx`:
+- **Coordinate order preference** - Preferred display ordering for ambiguous results.
+- **Precision controls** - Basic presets plus advanced per-format precision.
+- **Preferred output formats** - Toggle result formats; derive bulk select/deselect from `outputFormatOptions`.
+- **Formatting options** - Decimal padding and altitude preservation.
+- **Dev mode settings** - Development-only toggles such as debug tools and pro-mode override.
 
-The `useIsProAccount` hook in `src/hooks/useIsProAccount.ts` controls feature gating. Currently defaults to `true` for development.
+The `useIsProAccount` hook in `src/hooks/useIsProAccount.ts` controls feature
+gating. It returns `user.isPro` when auth provides a boolean. Otherwise, it uses
+`settings.enableProMode` only in development builds and returns `false` in
+production. Keep pro-mode overrides development-only unless explicitly asked to
+change production behavior.
+
+## Route Placeholders
+
+If a route or feature is not implemented yet, add an explicit lightweight
+"coming soon" placeholder instead of leaving a bare heading or blank screen.
 
 ## Testing
 
-Use Vitest for unit testing. Focus test coverage on:
+Use Vitest for unit testing. Tests are already configured in `package.json`.
+Focus test coverage on:
 - **Coordinate parser** - All input format variations and edge cases
+- **Submit-time parsing flow** - `parseSubmittedCoordinates()` should own
+  selected-format parsing and fallback behavior
+- **Settings normalization** - Stored partial/invalid settings should normalize
+  without losing defaults
 - **Conversion functions** - Round-trip accuracy
 - **Ambiguity resolution** - Both interpretations returned correctly
 
-### Vitest Setup
-
-Install dependencies:
-```bash
-npm install -D vitest @vitest/coverage-v8
-```
-
-Add to `package.json` scripts:
-```json
-{
-  "scripts": {
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
-  }
-}
-```
-
-Create `vitest.config.ts`:
-```typescript
-import { defineConfig } from 'vitest/config'
-import path from 'path'
-
-export default defineConfig({
-  test: {
-    globals: true,
-    environment: 'node',
-    include: ['src/**/*.test.ts'],
-  },
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
-    },
-  },
-})
-```
-
 Run tests:
 ```bash
-npm run test         # Run once
+npm test             # Run once
 npm run test:watch   # Watch mode
 npm run test:coverage # With coverage report
 ```

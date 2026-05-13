@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import {
   DrawerBackdrop,
   DrawerBody,
@@ -10,6 +10,7 @@ import {
   DrawerTrigger
 } from '@/components/ui/drawer'
 import { useStorage } from '@/hooks/useStorage'
+import { clearStoredCoordinates } from '@/utils/clearStorage'
 import { normalizeUserSettings } from '@/utils/settings'
 import {
   storeFormatFallback,
@@ -18,7 +19,7 @@ import {
   storeSubmittedValue,
   storeUserSettings
 } from '@/utils/storage'
-import { Button, Code, Table, Text } from '@chakra-ui/react'
+import { Button, Code, DrawerFooter, Table, Text } from '@chakra-ui/react'
 import { browser } from 'wxt/browser'
 
 const formatStorageValue = (value: unknown): string => {
@@ -37,11 +38,23 @@ const DebugDrawer = () => {
   const debug = Boolean(
     import.meta.env.DEV && import.meta.env.WXT_DEBUG_STORAGE
   )
+  const [isClearingStorage, setIsClearingStorage] = useState(false)
+
   const openTab = () => {
     browser.tabs.create({
       active: true,
       url: browser.runtime.getURL('/popup.html')
     })
+  }
+
+  const clearStorage = async () => {
+    setIsClearingStorage(true)
+
+    try {
+      await clearStoredCoordinates()
+    } finally {
+      setIsClearingStorage(false)
+    }
   }
 
   const submittedValueState = useStorage(storeSubmittedValue)
@@ -128,7 +141,7 @@ const DebugDrawer = () => {
             <DrawerTitle>Storage Keys</DrawerTitle>
           </DrawerHeader>
           <DrawerBody>
-            <Table.Root size='sm'>
+            <Table.Root size='sm' variant='outline'>
               <Table.Header>
                 <Table.Row>
                   <Table.ColumnHeader>Key</Table.ColumnHeader>
@@ -138,7 +151,7 @@ const DebugDrawer = () => {
               <Table.Body>
                 {storageRows.map((item) => (
                   <Table.Row key={item.key}>
-                    <Table.Cell>{item.key}</Table.Cell>
+                    <Table.Cell verticalAlign={'top'}>{item.key}</Table.Cell>
                     <Table.Cell>
                       {item.isLoading ? (
                         <Text color='fg.muted'>Loading...</Text>
@@ -153,6 +166,18 @@ const DebugDrawer = () => {
               </Table.Body>
             </Table.Root>
           </DrawerBody>
+          <DrawerFooter>
+            <Button
+              size='xs'
+              variant='subtle'
+              colorPalette='red'
+              marginLeft='auto'
+              disabled={isClearingStorage}
+              onClick={clearStorage}
+            >
+              {isClearingStorage ? 'Clearing...' : 'Clear coordinates'}
+            </Button>
+          </DrawerFooter>
         </DrawerContent>
       </DrawerRoot>
     </>
