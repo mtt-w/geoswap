@@ -1,26 +1,17 @@
+import React from 'react'
 import { Navbar } from '@/components/layout'
 import { Toaster } from '@/components/ui'
-import { Flex } from '@chakra-ui/react'
-import React from 'react'
-import { Outlet } from 'react-router-dom'
+import { Box, Flex } from '@chakra-ui/react'
+import { Outlet } from 'react-router'
 
-const AppWrapper = React.memo(() => {
+const AppWrapper = () => {
   return (
-    <>
-      <Flex flexDirection={'column'} gap={4} minHeight={600}>
-        <Navbar />
-        <Flex
-          paddingInline={5}
-          paddingBottom={5}
-          flex={1}
-          flexDirection={'column'}
-        >
-          <Outlet />
-        </Flex>
-      </Flex>
+    <Flex minHeight={'100svh'} flexDirection={'column'}>
+      <Navbar />
+      <Outlet />
       <Toaster />
-    </>
+    </Flex>
   )
-})
+}
 
 export { AppWrapper }

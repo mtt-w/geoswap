@@ -1,7 +1,7 @@
 'use client'
 
-import { AbsoluteCenter, Menu as ChakraMenu, Portal } from '@chakra-ui/react'
 import { forwardRef } from 'react'
+import { AbsoluteCenter, Menu as ChakraMenu, Portal } from '@chakra-ui/react'
 import { LuCheck, LuChevronRight } from 'react-icons/lu'
 
 interface MenuContentProps extends ChakraMenu.ContentProps {

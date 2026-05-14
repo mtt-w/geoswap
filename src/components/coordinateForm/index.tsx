@@ -1,98 +1,156 @@
+import { useEffect, useState } from 'react'
 import { Field } from '@/components/ui'
+import { useStorage } from '@/hooks/useStorage'
+import { detectFormat } from '@/utils/parseUniversal/parsers/detectFormat'
+import type { CoordinateFormat } from '@/utils/parseUniversal/types'
+import { normalizeUserSettings } from '@/utils/settings'
 import {
-  validateCoordinates,
-  type ValidationResult
-} from '@/utils/validateCoordinates'
+  storeFormatFallback,
+  storeSelectedFormat,
+  storeSubmitted,
+  storeSubmittedValue,
+  storeUserSettings
+} from '@/utils/storage'
 import { Box, Input } from '@chakra-ui/react'
-import React from 'react'
-import { useForm } from 'react-hook-form'
-import { useNavigate } from 'react-router-dom'
-
-import { useStorage } from '@plasmohq/storage/hook'
+import { useForm } from '@tanstack/react-form'
+import { useNavigate } from 'react-router'
 
 import { FormActions } from './formActions'
-import { FormAlert } from './formAlert'
 import { HelperText } from './helperText'
+import { parseSubmittedCoordinates } from './parseSubmittedCoordinates'
 
-interface FormValues {
-  coordinateInput: string
-}
-
-const CoordinateForm = React.memo(({ inline }: { inline?: boolean }) => {
+const CoordinateForm = ({ inline }: { inline?: boolean }) => {
   const navigation = useNavigate()
-  const [submitted, setSubmitted, { isLoading: submittedLoading }] =
-    useStorage<ValidationResult>('submitted')
+  const { value: submitted, setValue: setSubmitted } =
+    useStorage(storeSubmittedValue)
 
-  const {
-    register,
-    handleSubmit,
-    watch,
-    reset,
-    formState: { isDirty }
-  } = useForm<FormValues>({
-    values: {
-      coordinateInput:
-        !submittedLoading && submitted ? submitted.submittedRaw : ''
+  const { value: storedSelectedFormat, setValue: setStoredSelectedFormat } =
+    useStorage(storeSelectedFormat)
+  const { value: storedSettings } = useStorage(storeUserSettings)
+  const settings = normalizeUserSettings(storedSettings)
+
+  const [selectedFormat, setSelectedFormat] =
+    useState<CoordinateFormat>('Unknown')
+
+  useEffect(() => {
+    setSelectedFormat((storedSelectedFormat as CoordinateFormat) || 'Unknown')
+  }, [storedSelectedFormat])
+
+  const updateSelectedFormatFromInput = (input: string) => {
+    if (!input.trim()) {
+      setSelectedFormat('Unknown')
+      return
     }
-  })
-  const watchInput = watch('coordinateInput')
-  const validation = validateCoordinates(watchInput)
 
-  const isValid = !isDirty || validation.isValid
-
-  const onSubmit = (data: { coordinateInput: string }) => {
-    setSubmitted(validation)
-    navigation('/results')
+    const format = detectFormat(input)
+    setSelectedFormat(format === 'Unknown' ? 'DD' : format)
   }
 
+  const form = useForm({
+    defaultValues: {
+      coordinateInput: submitted || ''
+    },
+    onSubmit: async ({ value }) => {
+      const input = value.coordinateInput.trim()
+
+      // Clear any old results, errors, and fallback info first
+      await storeSubmitted.setValue(undefined as any)
+      await storeFormatFallback.setValue(undefined)
+
+      // Store the new input
+      setSubmitted(input)
+
+      const { parseResult, fallbackInfo } = parseSubmittedCoordinates(
+        input,
+        selectedFormat,
+        settings
+      )
+
+      await setStoredSelectedFormat(selectedFormat)
+
+      if (fallbackInfo) {
+        await storeFormatFallback.setValue(fallbackInfo)
+      }
+
+      // Check if parsing resulted in an error
+      if ('error' in parseResult) {
+        // Store the error result so Results page can show it
+        await storeSubmitted.setValue(parseResult)
+        return // Don't navigate if there's an error and no fallback
+      }
+
+      await storeSubmitted.setValue(parseResult)
+
+      console.log('Parsed result:', parseResult)
+
+      // Navigate to results (including when we successfully fell back)
+      navigation('/results')
+    }
+  })
+
   return (
-    <Box
-      position={'relative'}
-      background={!isValid && inline && 'orange.100'}
-      borderTopRadius={'xl'}
-      width={'100%'}
-      maxWidth={500}
-      top={!inline && -4}
-      margin={inline ? 'unset' : 'auto'}
-    >
+    <>
       <Box
         as='form'
-        minWidth={'350px'}
+        minWidth={inline ? '400px' : '500px'}
         position={'relative'}
         zIndex={1}
-        onSubmit={handleSubmit(onSubmit)}
+        onSubmit={(e) => {
+          e.preventDefault()
+          form.handleSubmit()
+        }}
       >
-        <Field
-          label={!inline && 'Coordinates'}
-          helperText={!inline && <HelperText />}
-          gap={1}
-        >
-          <Input
-            {...register('coordinateInput')}
-            placeholder={inline && 'Coordinates'}
-            borderRadius={'lg'}
-            borderBottomRadius={!inline && 0}
-            color={'fg'}
-            background={'bg'}
-            borderBottom={!inline && 'none'}
-            paddingRight={20}
-            size={inline ? 'sm' : 'md'}
-            className='light'
-            focusRingColor={'blue.500/50'}
-          />
-        </Field>
-        <FormActions
-          inline={inline}
-          isDirty={isDirty}
-          isValid={isValid}
-          reset={reset}
-          coordinateInputValue={watchInput}
-        />
+        <form.Field name='coordinateInput'>
+          {(field) => (
+            <Field label={!inline && 'Coordinates'} gap={1}>
+              <Input
+                placeholder={inline ? 'Coordinates' : undefined}
+                borderRadius={'lg'}
+                color={'fg'}
+                background={'bg'}
+                size={inline ? 'sm' : 'md'}
+                className='light'
+                focusRingColor={'blue.500/50'}
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={(e) => {
+                  const newValue = e.target.value
+                  field.handleChange(newValue)
+                  updateSelectedFormatFromInput(newValue)
+                }}
+              />
+            </Field>
+          )}
+        </form.Field>
+        <form.Subscribe selector={(state) => state}>
+          {(state) => {
+            return (
+              <>
+                <FormActions
+                  inline={inline}
+                  isValid={state.isValid}
+                  selectedFormat={
+                    (selectedFormat as CoordinateFormat) || 'Unknown'
+                  }
+                  onFormatChange={(format) => setSelectedFormat(format)}
+                />
+              </>
+            )
+          }}
+        </form.Subscribe>
       </Box>
-      <FormAlert validation={{ ...validation, isValid }} inline={inline} />
-    </Box>
+      <Box
+        hidden={inline}
+        minWidth={inline ? '400px' : '500px'}
+        position={'relative'}
+        zIndex={1}
+        fontSize={'xs'}
+      >
+        <HelperText format={selectedFormat || 'Unknown'} />
+      </Box>
+    </>
   )
-})
+}
 
 CoordinateForm.displayName = 'CoordinateForm'
 

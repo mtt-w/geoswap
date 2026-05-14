@@ -1,0 +1,50 @@
+import { defaultUserSettings } from '@/utils/settings'
+import { describe, expect, it } from 'vitest'
+
+import { parseSubmittedCoordinates } from './parseSubmittedCoordinates'
+
+describe('parseSubmittedCoordinates', () => {
+  it('uses the selected format override on submit when valid', () => {
+    const { parseResult, fallbackInfo } = parseSubmittedCoordinates(
+      '5903.750N05037.500W',
+      'DDM_PACKED',
+      defaultUserSettings
+    )
+
+    expect('error' in parseResult).toBe(false)
+    expect(fallbackInfo).toBeUndefined()
+
+    if (!('error' in parseResult)) {
+      expect(parseResult.detectedFormat).toBe('DDM_PACKED')
+    }
+  })
+
+  it('falls back to auto-detect when the selected format fails', () => {
+    const { parseResult, fallbackInfo } = parseSubmittedCoordinates(
+      '5903.750N05037.500W',
+      'DD',
+      defaultUserSettings
+    )
+
+    expect('error' in parseResult).toBe(false)
+    expect(fallbackInfo).toEqual({
+      selectedFormat: 'DD',
+      detectedFormat: 'DDM_PACKED'
+    })
+  })
+
+  it('uses auto-detect when no explicit format is selected', () => {
+    const { parseResult, fallbackInfo } = parseSubmittedCoordinates(
+      '5903.750N05037.500W',
+      'Unknown',
+      defaultUserSettings
+    )
+
+    expect('error' in parseResult).toBe(false)
+    expect(fallbackInfo).toBeUndefined()
+
+    if (!('error' in parseResult)) {
+      expect(parseResult.detectedFormat).toBe('DDM_PACKED')
+    }
+  })
+})

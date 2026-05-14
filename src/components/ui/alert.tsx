@@ -1,5 +1,5 @@
-import { Alert as ChakraAlert } from '@chakra-ui/react'
 import { forwardRef } from 'react'
+import { Alert as ChakraAlert } from '@chakra-ui/react'
 
 import { CloseButton } from './close-button'
 
@@ -29,7 +29,11 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
         {startElement || <ChakraAlert.Indicator>{icon}</ChakraAlert.Indicator>}
         {children ? (
           <ChakraAlert.Content>
-            <ChakraAlert.Title>{title}</ChakraAlert.Title>
+            {title && (
+              <ChakraAlert.Title textTransform={'capitalize'}>
+                {title}
+              </ChakraAlert.Title>
+            )}
             <ChakraAlert.Description>{children}</ChakraAlert.Description>
           </ChakraAlert.Content>
         ) : (

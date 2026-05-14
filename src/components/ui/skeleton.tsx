@@ -1,9 +1,9 @@
+import { forwardRef } from 'react'
 import type {
   SkeletonProps as ChakraSkeletonProps,
   CircleProps
 } from '@chakra-ui/react'
 import { Skeleton as ChakraSkeleton, Circle, Stack } from '@chakra-ui/react'
-import { forwardRef } from 'react'
 
 export interface SkeletonCircleProps extends ChakraSkeletonProps {
   size?: CircleProps['size']

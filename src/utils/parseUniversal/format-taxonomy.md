@@ -1,0 +1,135 @@
+# Coordinate Format Taxonomy (All Supported Formats)
+
+This document groups lat/lon input variants into their base formats. Most items
+are notation differences (spacing, symbols, hemisphere placement) and **do not**
+require unique parsers. Only the formats called out as "distinct" require their
+own parser/formatter.
+
+## Decimal Degrees (DD)
+
+Notation variants only:
+
+- `40.123, -74.123`
+- `40.123 -74.123`
+- `40.123°,-74.123°`
+- `40.123° N 74.123° W`
+- `40.123N74.123W`
+- `40.123N 74.123W`
+- `40.123, -74.123, 250`
+- `40.123 -74.123 250m`
+
+## Degrees Decimal Minutes (DDM)
+
+Notation variants only:
+
+- `40° 7.38’ , -74° 7.38’`
+- `40° 7.38, -74° 7.38`
+- `N 40 7.38 W 74 7.38`
+- `40° 7.38, -74° 7.38, 250`
+
+## Degrees Minutes Seconds (DMS)
+
+Notation variants only:
+
+- `40° 7´ 22.8" N 74° 7´ 22.8" W`
+- `N40°7’22.8, W74°7’22.8"`
+- `40°7’22.8"N, 74°7’22.8"W`
+- `40 7 22.8, -74 7 22.8`
+- `40:7:23N,74:7:23W`
+- `40:7:22.8N 74:7:22.8W`
+- `40°7’23"N 74°7’23"W`
+- `40°7’23" -74°7’23"`
+- `40d 7’ 23" N 74d 7’ 23" W`
+- `40°7’22.8"N, 74°7’22.8"W 250m`
+
+## Distinct formats (own parsers/formatters)
+
+### Packed DDM
+
+No separators; DDMM.mmmm + hemisphere concatenation.
+
+- `4007.38N7407.38W`
+- `4025.0999N7438.4668W`
+- `07438.4668W4025.0999N`
+
+### Packed DMS
+
+No separators; DDMMSS.sss + hemisphere concatenation.
+
+- `400722.8N740722.8W`
+- `402505.994N743828.008W`
+- `0402505.995E743828.007S`
+
+## UTM (Universal Transverse Mercator)
+
+Zone + hemisphere + easting + northing.
+
+- `17 N 589138.14 4477813.19`
+- `17 N 589138 4477813`
+- `18 S 584419 4511486`
+
+## MGRS (Military Grid Reference System)
+
+Compact or spaced grid reference.
+
+- `33TWN0000410000`
+- `33T WN 00004 10000`
+- `17TNE8913847781`
+
+## USNG (U.S. National Grid)
+
+Spaced MGRS variant.
+
+- `17T NE 89138 47781`
+- `11S MT 82464 75207`
+
+## Maidenhead Locator
+
+Alternating letters/numbers, 6–10 chars.
+
+- `FN00aa`
+- `FN00aa12bc`
+
+## ECEF (Earth-Centered, Earth-Fixed)
+
+Three large numbers (X, Y, Z in meters).
+
+- `1113194.91 -4841695.21 4078625.30`
+- `1113194.91, -4841695.21, 4078625.30`
+
+## Geohash
+
+Base32 geohash string (1–12 chars).
+
+- `dr5ru7k28f`
+- `u4pruydq`
+
+## GARS (Global Area Reference System)
+
+Zone + latitude band + optional quadrant/keypad.
+
+- `213LX17`
+- `213LX`
+
+## GEOREF (World Geographic Reference System)
+
+15° cells subdivided to minutes.
+
+- `PGAM16281221`
+- `PGAM1628`
+
+## GeoJSON Point
+
+JSON Point (lng, lat) with optional altitude.
+
+- `{"type":"Point","coordinates":[-79.982,40.446]}`
+- `{"type":"Point","coordinates":[-79.982,40.446,250]}`
+- `{"geometry":{"coordinates":[-79.982,40.446,250],"type":"Point"},"properties":{},"type":"Feature"}`
+- `{"geometry":{"coordinates":[-79.982,40.446],"type":"Point"},"properties":{},"type":"Feature"}`
+
+## WKT Point
+
+WKT Point (lng lat) with optional altitude.
+
+- `POINT(-79.982 40.446)`
+- `POINT Z (-79.982 40.446 250)`

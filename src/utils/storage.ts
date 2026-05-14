@@ -1,27 +1,35 @@
-import { type Storage as StorageType } from '@plasmohq/storage'
+import { storage } from '#imports'
+import { browser } from 'wxt/browser'
 
-const extRuntime = chrome || browser
-const debugFlag =
-  process.env.PLASMO_TAG !== 'prod' && process.env.PLASMO_PUBLIC_DEBUG_STORAGE
+import type { ParseResult } from './parseUniversal/types'
+import { defaultUserSettings, type UserSettings } from './settings'
 
-export const watchKeyChanges = (
-  storageInstance: StorageType,
-  keys: string[]
-) => {
-  if (!debugFlag) return
-  const watchers = keys.reduce((acc, key) => {
-    acc[key] = (change) => {
-      console.table(key, change)
+const debugFlag = import.meta.env.DEV && import.meta.env.WXT_DEBUG_STORAGE
+
+export const storeSubmittedValue = storage.defineItem<string>(
+  'sync:submittedValue',
+  { fallback: '', version: 2 }
+)
+
+export const storeSubmitted = storage.defineItem<ParseResult | undefined>(
+  'sync:submitted',
+  { version: 2 }
+)
+
+export const storeFormatFallback = storage.defineItem<
+  | {
+      selectedFormat: string
+      detectedFormat: string
     }
-    return acc
-  }, {})
+  | undefined
+>('sync:formatFallback', { version: 1 })
 
-  storageInstance.watch(watchers)
-}
+export const storeSelectedFormat = storage.defineItem<string>(
+  'sync:selectedFormat',
+  { fallback: 'Unknown', version: 1 }
+)
 
-export const watchStorageChanges = () => {
-  if (!debugFlag) return
-  extRuntime.storage.onChanged.addListener((changes, areaName) => {
-    console.log(`Changes in ${areaName} to:`, changes)
-  })
-}
+export const storeUserSettings = storage.defineItem<UserSettings>(
+  'sync:userSettings',
+  { fallback: defaultUserSettings, version: 1 }
+)

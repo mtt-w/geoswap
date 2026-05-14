@@ -5,5 +5,6 @@
   "editor.formatOnSave": true,
   "[typescriptreact]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
-  }
+  },
+  "chatgpt.openOnStartup": true
 }

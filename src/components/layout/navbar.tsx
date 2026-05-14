@@ -1,4 +1,5 @@
-import { CoordinateForm } from '@/components/coordinateForm'
+import React, { useEffect } from 'react'
+import { CoordinateForm, Logo } from '@/components'
 import {
   ColorModeIcon,
   MenuContent,
@@ -8,43 +9,39 @@ import {
   MenuTrigger,
   useColorMode
 } from '@/components/ui'
-import useIsProAccount from '@/hooks/useIsProAccount'
-import type { ValidationResult } from '@/utils/validateCoordinates'
-import { Flex, Group, IconButton } from '@chakra-ui/react'
-import React, { useEffect, useMemo } from 'react'
-import { LuChevronDown, LuHome } from 'react-icons/lu'
-import { useLocation, useNavigate } from 'react-router-dom'
-import Logo from 'react:@/assets/geoswap-logo.svg'
-import LogoMark from 'react:@/assets/geoswap-mark.svg'
+import { useStorage } from '@/hooks/useStorage'
+import { storeSubmitted } from '@/utils/storage'
+import { Flex, Group, IconButton, Image } from '@chakra-ui/react'
+import { LuChevronDown, LuHouse } from 'react-icons/lu'
+import { useLocation, useNavigate } from 'react-router'
 
-import { useStorage } from '@plasmohq/storage/hook'
-
-const Navbar = React.memo(() => {
+const Navbar = () => {
   const { toggleColorMode } = useColorMode()
   const navigation = useNavigate()
   let { pathname } = useLocation()
   const isHomePath = pathname === '/'
 
-  const [_submitted, setSubmitted] = useStorage<ValidationResult>('submitted')
+  const { setValue: setSubmitted } = useStorage(storeSubmitted)
 
   const handleNavHome = () => {
-    setSubmitted(null)
+    setSubmitted(undefined)
     navigation('/')
   }
 
-  const isPro = useIsProAccount()
-
-  const AppMenu = useMemo(() => {
-    return isPro ? (
+  const AppMenu = () => {
+    return (
       <MenuRoot positioning={{ placement: 'bottom-end' }}>
         <MenuTrigger asChild>
           <Flex
-            marginTop={!isHomePath && -1}
+            marginTop={!isHomePath ? -1 : undefined}
             cursor={'pointer'}
             marginY={'auto'}
             gap={1}
           >
-            {isHomePath ? <Logo width={180} /> : <LogoMark width={45} />}
+            <Logo
+              variant={isHomePath ? 'logo' : 'mark'}
+              width={isHomePath ? 180 : 45}
+            />
             <IconButton
               variant='ghost'
               size='sm'
@@ -72,7 +69,7 @@ const Navbar = React.memo(() => {
               flexDirection='column'
               justifyContent='center'
             >
-              <LuHome />
+              <LuHouse />
             </MenuItem>
             <MenuItem
               value='sheesh'
@@ -87,27 +84,13 @@ const Navbar = React.memo(() => {
           </Group>
         </MenuContent>
       </MenuRoot>
-    ) : (
-      <Flex
-        marginTop={!isHomePath && -1}
-        cursor={'pointer'}
-        marginY={'auto'}
-        height={'36px'}
-      >
-        {isHomePath ? (
-          <Logo width={180} onClick={() => handleNavHome()} />
-        ) : (
-          <LogoMark width={45} onClick={() => handleNavHome()} />
-        )}
-      </Flex>
     )
-  }, [isPro, isHomePath, navigation, toggleColorMode])
+  }
 
   return (
     <Flex
       alignItems={'center'}
       justifyContent={'space-between'}
-      minHeight={'40px'}
       position={'sticky'}
       top={0}
       zIndex={10}
@@ -118,11 +101,11 @@ const Navbar = React.memo(() => {
       paddingInline={5}
       paddingBlock={2}
     >
-      {AppMenu}
+      <AppMenu />
       {!isHomePath && <CoordinateForm inline />}
     </Flex>
   )
-})
+}
 
 Navbar.displayName = 'Navbar'
 

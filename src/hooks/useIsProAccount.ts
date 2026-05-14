@@ -1,4 +1,7 @@
-import { useEffect, useState } from 'react'
+import { normalizeUserSettings } from '@/utils/settings'
+import { storeUserSettings } from '@/utils/storage'
+
+import { useStorage } from './useStorage'
 
 // Define the User type (you can modify this based on your data structure)
 interface User {
@@ -7,17 +10,14 @@ interface User {
 }
 
 const useIsProAccount = (user?: User | null): boolean => {
-  const [isPro, setIsPro] = useState<boolean>(false)
+  const { value: storedSettings } = useStorage(storeUserSettings)
+  const settings = normalizeUserSettings(storedSettings)
 
-  useEffect(() => {
-    if (user && typeof user.isPro === 'boolean') {
-      setIsPro(user.isPro)
-    } else {
-      setIsPro(true) // Default to non-pro if user is null or invalid
-    }
-  }, [user])
+  if (user && typeof user.isPro === 'boolean') {
+    return user.isPro
+  }
 
-  return isPro
+  return import.meta.env.DEV ? settings.enableProMode : false
 }
 
 export default useIsProAccount

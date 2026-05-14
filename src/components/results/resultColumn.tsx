@@ -1,86 +1,223 @@
-import { ClipboardCard, ClipboardCardPro } from '@/components/clipboardCard'
+import { useEffect, useState } from 'react'
 import useIsProAccount from '@/hooks/useIsProAccount'
-import { degreesToDMS } from '@/utils/conversions'
-import type { Coordinates } from '@/utils/validateCoordinates'
-import { Badge, Box, Flex, Text } from '@chakra-ui/react'
-import React from 'react'
+import { getFormatLabel, getNormalizedValue } from '@/utils/formatDisplay'
+import { formatNumberPrecision } from '@/utils/formatNumber'
+import type { ConversionOutput } from '@/utils/parseUniversal/types'
+import {
+  defaultOutputFormats,
+  type CoordinateOrderPreference,
+  type OutputFormatSettings
+} from '@/utils/settings'
+import {
+  Badge,
+  Box,
+  Button,
+  Flex,
+  Group,
+  SimpleGrid,
+  Stack,
+  Text
+} from '@chakra-ui/react'
 
+import { ClipboardCard, ClipboardCardPro } from './clipboardCard'
 import { ResultMap } from './resultMap'
 
 type ResultColumnProps = {
-  trimValue: string
-  coordinates: Coordinates
+  inputValue: string
+  interpretation: ConversionOutput & { order?: string }
   format: 'yx' | 'xy'
   color: string
+  layout?: 'stacked' | 'split'
+  outputFormats?: OutputFormatSettings
+  preferredCoordinateOrder?: CoordinateOrderPreference
+  ecefPrecision?: number
+  padDecimals?: boolean
+  decimalPrecision?: number
 }
 
-const ResultColumn = React.memo(
-  ({ trimValue, coordinates, format, color }: ResultColumnProps) => {
-    const isPro = useIsProAccount()
+const ResultColumn = ({
+  inputValue,
+  interpretation,
+  format,
+  color,
+  layout = 'stacked',
+  outputFormats = defaultOutputFormats,
+  preferredCoordinateOrder = 'yx',
+  ecefPrecision = 2,
+  padDecimals = false,
+  decimalPrecision = 6
+}: ResultColumnProps) => {
+  const isPro = useIsProAccount()
+  const [isFlipped, setIsFlipped] = useState(preferredCoordinateOrder === 'yx')
+  const {
+    decimal,
+    ddm,
+    dms,
+    packedDdm,
+    packedDms,
+    utm,
+    mgrs,
+    usng,
+    maidenhead,
+    ecef,
+    geohash,
+    gars,
+    georef,
+    geojson,
+    wkt,
+    detectedFormat
+  } = interpretation
 
-    return (
-      <>
-        <Box>
-          <Text textStyle={'sm'} fontWeight={'bold'} color={`${color}.500`}>
-            {trimValue}
-          </Text>
-          <Flex marginTop={'-5px'}>
-            <Text textStyle={'lg'} fontWeight={'bold'}>
-              as{' '}
-              {format === 'xy' ? 'Longitude, Latitude' : 'Latitude, Longitude'}
-            </Text>
-            <Badge
-              colorPalette={color}
-              textStyle={'md'}
-              paddingBlock={0}
-              marginLeft={'auto'}
-              fontFamily={'mono'}
-              fontWeight={'bold'}
-            >
-              {format === 'xy' ? 'X,Y' : 'Y,X'}
-            </Badge>
-          </Flex>
-        </Box>
-        <ResultMap coordinates={coordinates} markerColor={color} />
-        <Flex
-          direction={'column'}
-          border={'1px solid'}
-          borderColor={'bg.emphasized'}
-          background={'bg'}
-          borderRadius={'2xl'}
-          padding={1.5}
-          overflow='hidden'
-          gap={1}
+  useEffect(() => {
+    setIsFlipped(preferredCoordinateOrder === 'yx')
+  }, [preferredCoordinateOrder])
+
+  const splitPacked = (value?: string | null) => {
+    if (!value) return null
+    const match = value.match(/^(.*?[NS])\s*(.*?[EW])$/i)
+    if (!match) return null
+    return { lat: match[1], lng: match[2] }
+  }
+
+  const packedDdmParts = splitPacked(packedDdm)
+  const packedDmsParts = splitPacked(packedDms)
+
+  const packedDdmValue = packedDdmParts
+    ? isFlipped
+      ? `${packedDdmParts.lat}${packedDdmParts.lng}`
+      : `${packedDdmParts.lng}${packedDdmParts.lat}`
+    : packedDdm
+  const packedDmsValue = packedDmsParts
+    ? isFlipped
+      ? `${packedDmsParts.lat}${packedDmsParts.lng}`
+      : `${packedDmsParts.lng}${packedDmsParts.lat}`
+    : packedDms
+
+  const showLatLonFormats =
+    outputFormats.decimalDegrees ||
+    outputFormats.ddm ||
+    outputFormats.packedDdm ||
+    outputFormats.dms ||
+    outputFormats.packedDms
+  const showGridFormats =
+    outputFormats.utm || outputFormats.mgrs || outputFormats.usng
+  const showLocatorFormats =
+    outputFormats.maidenhead ||
+    outputFormats.geohash ||
+    outputFormats.gars ||
+    outputFormats.georef
+  const showStructuredFormats =
+    outputFormats.ecef || outputFormats.geojson || outputFormats.wkt
+  const formattedLatitude = formatNumberPrecision(
+    decimal.lat,
+    decimalPrecision,
+    padDecimals
+  )
+  const formattedLongitude = formatNumberPrecision(
+    decimal.lng,
+    decimalPrecision,
+    padDecimals
+  )
+  const formattedAltitude =
+    decimal.altitude === undefined ? undefined : decimal.altitude.toString()
+  const appendAltitude = (value: string) =>
+    formattedAltitude === undefined ? value : `${value}, ${formattedAltitude}`
+
+  const header = (
+    <Stack gap={0}>
+      <Text textStyle={'lg'} fontWeight={'bold'}>
+        {getFormatLabel(detectedFormat, format)}
+      </Text>
+      <Group marginTop={-1} alignItems={'baseline'}>
+        <Text
+          textStyle={'sm'}
+          fontWeight={'bold'}
+          color={`${color}.500`}
+          truncate
         >
-          {isPro && (
-            <ClipboardCardPro
-              label={'Location'}
-              value={'Reverse geocoders are expensive :('}
-              badge={'Pro'}
-              color={'yellow'}
+          {getNormalizedValue(
+            interpretation,
+            detectedFormat,
+            format,
+            inputValue
+          )}
+        </Text>
+        <Badge
+          colorPalette={color}
+          textStyle={'sm'}
+          paddingBlock={0}
+          marginLeft={'auto'}
+          fontFamily={'mono'}
+          fontWeight={'bold'}
+          size={'xs'}
+        >
+          {format === 'xy' ? 'X,Y' : 'Y,X'}
+        </Badge>
+      </Group>
+    </Stack>
+  )
+
+  const map = (
+    <ResultMap
+      coordinates={{
+        latitude: decimal.lat,
+        longitude: decimal.lng
+      }}
+      markerColor={color}
+      height={layout === 'split' ? '460px' : undefined}
+    />
+  )
+
+  const cards = (
+    <>
+      <Flex
+        direction={'column'}
+        border={'1px solid'}
+        borderColor={'bg.emphasized'}
+        background={'bg'}
+        borderRadius={'2xl'}
+        padding={1.5}
+        overflow='hidden'
+        gap={1}
+      >
+        {isPro && (
+          <ClipboardCardPro
+            label={'Location'}
+            value={'Reverse geocoders are expensive :('}
+            badge={'Pro'}
+            color={'yellow'}
+          />
+        )}
+        <Flex gap={1}>
+          <ClipboardCard
+            label={'Longitude'}
+            badge={'X'}
+            value={formattedLongitude}
+            color={color}
+            borderLeftRadius={'xl !important'}
+            borderRightRadius={'0 !important'}
+          />
+          <ClipboardCard
+            label={'Latitude'}
+            badge={'Y'}
+            value={formattedLatitude}
+            color={color}
+            borderLeftRadius={formattedAltitude ? 0 : '0 !important'}
+            borderRightRadius={formattedAltitude ? 0 : 'xl !important'}
+          />
+          {formattedAltitude !== undefined && (
+            <ClipboardCard
+              label={'Altitude'}
+              badge={'Z'}
+              value={formattedAltitude}
+              color={color}
+              borderLeftRadius={'0 !important'}
+              borderRightRadius={'xl'}
             />
           )}
-          <Flex gap={1}>
-            <ClipboardCard
-              label={format === 'xy' ? 'Longitude' : 'Latitude'}
-              badge={format === 'xy' ? 'X' : 'Y'}
-              value={
-                format === 'xy' ? coordinates.longitude : coordinates.latitude
-              }
-              color={color}
-              borderEndRadius={0}
-            />
-            <ClipboardCard
-              label={format === 'xy' ? 'Latitude' : 'Longitude'}
-              badge={format === 'xy' ? 'Y' : 'X'}
-              value={
-                format === 'xy' ? coordinates.latitude : coordinates.longitude
-              }
-              color={color}
-              borderStartRadius={0}
-            />
-          </Flex>
         </Flex>
+      </Flex>
+      {showLatLonFormats && (
         <Flex
           flexDirection='column'
           border={'1px solid'}
@@ -91,31 +228,187 @@ const ResultColumn = React.memo(
           overflow='hidden'
           gap={1}
         >
-          <ClipboardCard
-            label={'Longitude, Latitude'}
-            badge={'X, Y'}
-            value={`${coordinates.longitude}, ${coordinates.latitude}`}
-            color={color}
-            borderBottomRadius={0}
-          />
-          <ClipboardCard
-            label={'Latitude, Longitude'}
-            badge={'Y, X'}
-            value={`${coordinates.latitude}, ${coordinates.longitude}`}
-            color={color}
-            borderRadius={0}
-          />
-          <ClipboardCard
-            label={'DMS'}
-            badge={'Y, X'}
-            value={`${degreesToDMS(coordinates.latitude, 'lat')}, ${degreesToDMS(coordinates.longitude, 'lng')}`}
-            color={color}
-            borderTopRadius={0}
-          />
+          <Button
+            colorPalette={color}
+            size='xs'
+            paddingY={1}
+            height={'auto'}
+            borderRadius={'full'}
+            onClick={() => setIsFlipped(!isFlipped)}
+          >
+            Flip Coordinates
+          </Button>
+          {outputFormats.decimalDegrees && (
+            <ClipboardCard
+              label={isFlipped ? 'Latitude, Longitude' : 'Longitude, Latitude'}
+              badge={isFlipped ? 'Y, X' : 'X, Y'}
+              value={
+                isFlipped
+                  ? appendAltitude(
+                      `${formattedLatitude}, ${formattedLongitude}`
+                    )
+                  : appendAltitude(
+                      `${formattedLongitude}, ${formattedLatitude}`
+                    )
+              }
+              color={color}
+            />
+          )}
+          {outputFormats.ddm && (
+            <ClipboardCard
+              label={'DDM'}
+              badge={isFlipped ? 'Y, X' : 'X, Y'}
+              value={
+                isFlipped
+                  ? appendAltitude(`${ddm.lat}, ${ddm.lng}`)
+                  : appendAltitude(`${ddm.lng}, ${ddm.lat}`)
+              }
+              color={color}
+            />
+          )}
+          {outputFormats.packedDdm && (
+            <ClipboardCard
+              label={'Packed DDM'}
+              badge={isFlipped ? 'Y, X' : 'X, Y'}
+              value={packedDdmValue}
+              color={color}
+            />
+          )}
+          {outputFormats.dms && (
+            <ClipboardCard
+              label={'DMS'}
+              badge={isFlipped ? 'Y, X' : 'X, Y'}
+              value={
+                isFlipped
+                  ? appendAltitude(`${dms.lat}, ${dms.lng}`)
+                  : appendAltitude(`${dms.lng}, ${dms.lat}`)
+              }
+              color={color}
+            />
+          )}
+          {outputFormats.packedDms && (
+            <ClipboardCard
+              label={'Packed DMS'}
+              badge={isFlipped ? 'Y, X' : 'X, Y'}
+              value={packedDmsValue}
+              color={color}
+            />
+          )}
         </Flex>
-      </>
+      )}
+      {showGridFormats && (
+        <Flex
+          flexDirection='column'
+          border={'1px solid'}
+          borderColor={'bg.emphasized'}
+          background={'bg'}
+          borderRadius={'2xl'}
+          padding={1.5}
+          overflow='hidden'
+          gap={1}
+        >
+          {outputFormats.utm && (
+            <ClipboardCard label={'UTM'} value={utm} color={color} />
+          )}
+          {outputFormats.mgrs && (
+            <ClipboardCard label={'MGRS'} value={mgrs} color={color} />
+          )}
+          {outputFormats.usng && (
+            <ClipboardCard label={'USNG'} value={usng} color={color} />
+          )}
+        </Flex>
+      )}
+      {showLocatorFormats && (
+        <Flex
+          flexDirection='column'
+          border={'1px solid'}
+          borderColor={'bg.emphasized'}
+          background={'bg'}
+          borderRadius={'2xl'}
+          padding={1.5}
+          overflow='hidden'
+          gap={1}
+        >
+          {outputFormats.maidenhead && (
+            <ClipboardCard
+              label={'Maidenhead'}
+              value={maidenhead}
+              color={color}
+            />
+          )}
+          {outputFormats.geohash && (
+            <ClipboardCard label={'Geohash'} value={geohash} color={color} />
+          )}
+          {outputFormats.gars && (
+            <ClipboardCard label={'GARS'} value={gars} color={color} />
+          )}
+          {outputFormats.georef && (
+            <ClipboardCard label={'GEOREF'} value={georef} color={color} />
+          )}
+        </Flex>
+      )}
+      {showStructuredFormats && (
+        <Flex
+          flexDirection='column'
+          border={'1px solid'}
+          borderColor={'bg.emphasized'}
+          background={'bg'}
+          borderRadius={'2xl'}
+          padding={1.5}
+          overflow='hidden'
+          gap={1}
+        >
+          {outputFormats.ecef && (
+            <ClipboardCard
+              label={'ECEF'}
+              badge={'X, Y, Z'}
+              value={`${formatNumberPrecision(ecef.x, ecefPrecision, padDecimals)}, ${formatNumberPrecision(ecef.y, ecefPrecision, padDecimals)}, ${formatNumberPrecision(ecef.z, ecefPrecision, padDecimals)}`}
+              color={color}
+            />
+          )}
+          {outputFormats.geojson && (
+            <ClipboardCard
+              label={'GeoJSON'}
+              value={JSON.stringify(geojson)}
+              color={color}
+            />
+          )}
+          {outputFormats.wkt && (
+            <ClipboardCard label={'WKT'} value={wkt} color={color} />
+          )}
+        </Flex>
+      )}
+    </>
+  )
+
+  if (layout === 'split') {
+    return (
+      <Stack direction='row' gap={2} width={'full'}>
+        <Stack
+          position={'sticky'}
+          top={70}
+          direction='column'
+          gap={2}
+          width={'50%'}
+          alignSelf={'flex-start'}
+        >
+          {header}
+          {map}
+        </Stack>
+        <Stack direction='column' gap={2} width={'50%'}>
+          {cards}
+        </Stack>
+      </Stack>
     )
   }
-)
+
+  return (
+    <Stack direction='column' gap={2}>
+      {header}
+      {map}
+      {cards}
+    </Stack>
+  )
+}
 
 export { ResultColumn }

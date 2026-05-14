@@ -1,4 +1,21 @@
-import { createSystem, defaultConfig } from '@chakra-ui/react'
+import { createSystem, defaultConfig, defineSlotRecipe } from '@chakra-ui/react'
+
+const selectSlotRecipe = defineSlotRecipe({
+  slots: ['trigger', 'content', 'item'],
+  variants: {
+    size: {
+      '2xs': {
+        trigger: {
+          h: '6',
+          minW: '6',
+          px: '2',
+          fontSize: 'sm',
+          fontWeight: 'medium'
+        }
+      }
+    }
+  }
+})
 
 export const system = createSystem(defaultConfig, {
   globalCss: {
@@ -6,11 +23,14 @@ export const system = createSystem(defaultConfig, {
       backgroundColor: 'bg.muted'
     },
     body: {
-      minHeight: 'unset',
       minWidth: 750,
+      minHeight: 600,
       backgroundColor: 'bg.muted',
       fontSize: '100% !important',
       fontFamily: 'unset !important'
+    },
+    '#root': {
+      minHeight: '100svh'
     }
   },
   theme: {
@@ -80,6 +100,9 @@ export const system = createSystem(defaultConfig, {
           }
         }
       }
+    },
+    slotRecipes: {
+      select: selectSlotRecipe
     }
   }
 })
