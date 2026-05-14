@@ -1,4 +1,4 @@
-import type { ConversionOutput, CoordinateFormat } from './parseUniversal/types'
+import type { ConversionOutput, CoordinateFormat } from '@geoswap/core'
 
 /**
  * Get format display label with coordinate order when applicable

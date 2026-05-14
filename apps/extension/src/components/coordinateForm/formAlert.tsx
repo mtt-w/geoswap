@@ -1,5 +1,10 @@
-import type { ValidationResult } from '@/utils/validateCoordinates'
 import { Box, Text } from '@chakra-ui/react'
+
+interface ValidationResult {
+  isValid: boolean
+  message?: string
+  elevation?: string
+}
 
 const InlineAlert = ({ validation }: { validation: ValidationResult }) => {
   return (

@@ -1,10 +1,7 @@
 import { storage } from '#imports'
-import { browser } from 'wxt/browser'
 
-import type { ParseResult } from './parseUniversal/types'
+import type { ParseResult } from '@geoswap/core'
 import { defaultUserSettings, type UserSettings } from './settings'
-
-const debugFlag = import.meta.env.DEV && import.meta.env.WXT_DEBUG_STORAGE
 
 export const storeSubmittedValue = storage.defineItem<string>(
   'sync:submittedValue',

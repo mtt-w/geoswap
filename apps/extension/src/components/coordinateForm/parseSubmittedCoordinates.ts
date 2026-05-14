@@ -1,8 +1,8 @@
-import { parseUniversal } from '@/utils/parseUniversal'
+import { parseUniversal } from '@geoswap/core'
 import type {
   CoordinateFormat,
   ParseResult
-} from '@/utils/parseUniversal/types'
+} from '@geoswap/core'
 import { getEffectivePrecision, type UserSettings } from '@/utils/settings'
 
 interface SubmittedFormatFallback {

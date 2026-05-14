@@ -44,10 +44,10 @@ This repo has additional instructions in:
 ## Project commands (use these exactly)
 
 - Install: `npm install`
-- Dev (Brave): `npm run dev`
-- Dev (Firefox): `npm run dev:firefox`
-- Build: `npm run build`
-- Build (Firefox): `npm run build:firefox`
+- Dev (Brave): `npm run dev:extension`
+- Dev (Firefox): `npm run dev:extension:firefox`
+- Build: `npm run build:extension`
+- Build (Firefox): `npm run build:extension:firefox`
 - Typecheck: `npm run typecheck`
 - Test: `npm test`
 - Format check: `npm run format:check`

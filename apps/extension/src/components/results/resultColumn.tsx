@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import useIsProAccount from '@/hooks/useIsProAccount'
 import { getFormatLabel, getNormalizedValue } from '@/utils/formatDisplay'
-import { formatNumberPrecision } from '@/utils/formatNumber'
-import type { ConversionOutput } from '@/utils/parseUniversal/types'
+import { formatNumberPrecision } from '@geoswap/core'
+import type { ConversionOutput } from '@geoswap/core'
 import {
   defaultOutputFormats,
   type CoordinateOrderPreference,

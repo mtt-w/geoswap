@@ -8,7 +8,7 @@ applyTo: '**'
 
 ✅ **COMPLETE** - All 15 coordinate formats implemented and tested (71/71 tests passing)
 
-**Location**: `src/utils/parseUniversal/`
+**Location**: `packages/core/src/parseUniversal/`
 
 **Last Updated**: January 18, 2026
 
@@ -446,7 +446,7 @@ Precision is **configurable** via `PrecisionOptions`. Default values:
 ### Architecture
 
 ```
-src/utils/parseUniversal/
+packages/core/src/parseUniversal/
 ├── index.ts              # Main entry point
 ├── types.ts              # TypeScript definitions
 ├── normalize.ts          # Unicode normalization

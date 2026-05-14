@@ -35,9 +35,7 @@ const formatStorageValue = (value: unknown): string => {
 }
 
 const DebugDrawer = () => {
-  const debug = Boolean(
-    import.meta.env.DEV && import.meta.env.WXT_DEBUG_STORAGE
-  )
+  const debug = import.meta.env.DEV
   const [isClearingStorage, setIsClearingStorage] = useState(false)
 
   const openTab = () => {

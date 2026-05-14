@@ -1,5 +1,5 @@
 import { LightMode } from '@/components/ui'
-import type { CoordinateFormat } from '@/utils/parseUniversal/types'
+import type { CoordinateFormat } from '@geoswap/core'
 import {
   Button,
   createListCollection,

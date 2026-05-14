@@ -1,4 +1,4 @@
-import type { CoordinateFormat } from '@/utils/parseUniversal/types'
+import type { CoordinateFormat } from '@geoswap/core'
 import { Kbd, Text } from '@chakra-ui/react'
 
 const formatsWithSeparators = new Set<CoordinateFormat>(['DD', 'DDM', 'DMS'])

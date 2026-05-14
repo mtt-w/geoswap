@@ -1,0 +1,29 @@
+{
+  "name": "@geoswap/core",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./formatNumber": "./src/formatNumber.ts",
+    "./parseUniversal": "./src/parseUniversal/index.ts",
+    "./parseUniversal/types": "./src/parseUniversal/types.ts",
+    "./parseUniversal/parsers/detectFormat": "./src/parseUniversal/parsers/detectFormat.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@turf/invariant": "^7.3.2",
+    "gars-utils": "^0.0.1",
+    "geodesy": "^2.4.0",
+    "ngeohash": "^0.6.3"
+  },
+  "devDependencies": {
+    "@types/geodesy": "^2.2.8",
+    "@types/ngeohash": "^0.6.8"
+  }
+}

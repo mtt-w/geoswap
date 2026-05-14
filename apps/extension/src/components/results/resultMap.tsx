@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Coordinates } from '@/utils/validateCoordinates'
 import { Flex } from '@chakra-ui/react'
 import Map, {
   AttributionControl,
@@ -12,6 +11,11 @@ import Map, {
 
 import { MarkerIndicator, type Position } from './markerIndicator'
 import { MarkerPin } from './markerPin'
+
+interface Coordinates {
+  latitude: number
+  longitude: number
+}
 
 const ResultMap = ({
   coordinates,

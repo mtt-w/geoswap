@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Field } from '@/components/ui'
 import { useStorage } from '@/hooks/useStorage'
-import { detectFormat } from '@/utils/parseUniversal/parsers/detectFormat'
-import type { CoordinateFormat } from '@/utils/parseUniversal/types'
+import { detectFormat } from '@geoswap/core'
+import type { CoordinateFormat } from '@geoswap/core'
 import { normalizeUserSettings } from '@/utils/settings'
 import {
   storeFormatFallback,

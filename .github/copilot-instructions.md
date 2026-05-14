@@ -9,12 +9,13 @@ GeoSwap is a **browser extension** (WXT-based, targeting Brave/Firefox) that val
 ## Architecture
 
 ### Tech Stack
+- **Repo shape**: npm workspaces with the extension in `apps/extension` and shared parser code in `packages/core`
 - **Framework**: [WXT](https://wxt.dev/) with React 19 + React Compiler
-- **UI**: Chakra UI v3 with custom theme (`src/theme/index.ts`)
+- **UI**: Chakra UI v3 with custom theme (`apps/extension/src/theme/index.ts`)
 - **Routing**: React Router with `MemoryRouter` (extension context, no URL bar)
 - **Maps**: MapLibre GL via `react-map-gl/maplibre` with CARTO basemaps
 - **Storage**: WXT's typed storage API synced to browser (`storage.defineItem`)
-- **Backend**: Supabase for auth/pro accounts
+- **Backend**: Better Auth/Postgres planned, not implemented yet
 
 ### Key Data Flow
 ```
@@ -31,23 +32,21 @@ must not update result data. Keep `parseUniversal()` calls behind
 tests.
 
 ### Directory Structure
-- `src/entrypoints/popup/` - Extension popup entry point
-- `src/router/views/` - Page components (Home, Results, Pro, Settings)
-- `src/components/coordinateForm/` - Input form with TanStack Form
-- `src/components/results/` - Result display: maps, cards, clipboard
-- `src/utils/parseUniversal/` - **Core parsing logic** (current universal parser + converters)
-- `src/utils/validateCoordinates.ts` - Legacy parser (do not extend)
-- `src/utils/conversions/` - Legacy converters (superseded by parseUniversal)
-- `src/hooks/useStorage.ts` - Reactive wrapper for WXT storage
+- `apps/extension/src/entrypoints/popup/` - Extension popup entry point
+- `apps/extension/src/router/views/` - Page components (Home, Results, Pro, Settings)
+- `apps/extension/src/components/coordinateForm/` - Input form with TanStack Form
+- `apps/extension/src/components/results/` - Result display: maps, cards, clipboard
+- `apps/extension/src/hooks/useStorage.ts` - Reactive wrapper for WXT storage
+- `packages/core/src/parseUniversal/` - **Core parsing logic** (current universal parser + converters)
 
 ## Development Commands
 
 ```bash
 npm install          # Install dependencies
-npm run dev          # Dev server (Brave)
-npm run dev:firefox  # Dev server (Firefox)
-npm run build        # Production build
-npm run build:firefox # Firefox production build
+npm run dev:extension # Dev server (Brave)
+npm run dev:extension:firefox # Dev server (Firefox)
+npm run build:extension # Production build
+npm run build:extension:firefox # Firefox production build
 npm run typecheck    # TypeScript validation
 npm test             # Vitest unit tests
 npm run format:check # Prettier check
@@ -66,16 +65,12 @@ mise exec -- npm run format:check
 
 ## Environment Variables
 
-Create a `.env` file with:
-```bash
-WXT_SUPABASE_URL=<your-supabase-project-url>
-WXT_SUPABASE_KEY=<your-supabase-anon-key>
-```
+No extension environment variables are required right now.
 
 ## Code Patterns
 
 ### Storage Pattern
-Use WXT's typed storage items defined in `src/utils/storage.ts`:
+Use WXT's typed storage items defined in `apps/extension/src/utils/storage.ts`:
 ```typescript
 // Define typed storage item
 export const storeSubmittedValue = storage.defineItem<string>(
@@ -99,7 +94,7 @@ Do not make the Results view reparse from storage. It should render
 formats and precision.
 
 ### Settings Pattern
-User settings live in `src/utils/settings.ts` and are persisted with
+User settings live in `apps/extension/src/utils/settings.ts` and are persisted with
 `storeUserSettings`. Add settings through `UserSettings`,
 `defaultUserSettings`, and `normalizeUserSettings()` so older stored settings
 remain compatible.
@@ -110,7 +105,7 @@ bulk actions. Do not duplicate format keys in Settings UI.
 ### Component Exports
 Use barrel exports (`index.ts`) for component folders:
 ```typescript
-// src/components/results/index.ts
+// apps/extension/src/components/results/index.ts
 export * from './clipboardCard'
 export * from './resultColumn'
 ```
@@ -131,7 +126,7 @@ colorPalette={color}
 
 ## Pro Account Features
 
-Pro accounts (via Supabase auth) unlock:
+Pro accounts unlock:
 - **Reverse geocoding** - Location name from coordinates
 - **Additional output formats** - Extended conversion options
 - **History** - List of coordinate lookups
@@ -141,14 +136,14 @@ Pro accounts (via Supabase auth) unlock:
 
 ## User Defined Settings
 
-Settings accessible via `src/router/views/settings.tsx`:
+Settings accessible via `apps/extension/src/router/views/settings.tsx`:
 - **Coordinate order preference** - Preferred display ordering for ambiguous results.
 - **Precision controls** - Basic presets plus advanced per-format precision.
 - **Preferred output formats** - Toggle result formats; derive bulk select/deselect from `outputFormatOptions`.
 - **Formatting options** - Decimal padding and altitude preservation.
 - **Dev mode settings** - Development-only toggles such as debug tools and pro-mode override.
 
-The `useIsProAccount` hook in `src/hooks/useIsProAccount.ts` controls feature
+The `useIsProAccount` hook in `apps/extension/src/hooks/useIsProAccount.ts` controls feature
 gating. It returns `user.isPro` when auth provides a boolean. Otherwise, it uses
 `settings.enableProMode` only in development builds and returns `false` in
 production. Keep pro-mode overrides development-only unless explicitly asked to
@@ -183,22 +178,22 @@ npm run test:coverage # With coverage report
 - **Bundle size matters** - This runs in browser extensions and Lambda
 - **No server-side rendering** - Pure client-side React
 - **Storage sync** - Use `sync:` prefix for cross-device sync, `local:` for device-only
-- **Permissions** - Only `storage` permission currently declared in `wxt.config.ts`
+- **Permissions** - Only `storage` permission currently declared in `apps/extension/wxt.config.ts`
 
 ## UI Components
 
-Chakra UI v3 snippets live in `src/components/ui/`. Add new ones with:
+Chakra UI v3 snippets live in `apps/extension/src/components/ui/`. Add new ones with:
 ```bash
 npm run chakra:add
 ```
 
-Custom components wrap Chakra primitives. The `Provider` component in `src/components/ui/provider.tsx` sets up theming and color mode.
+Custom components wrap Chakra primitives. The `Provider` component in `apps/extension/src/components/ui/provider.tsx` sets up theming and color mode.
 
 ---
 
 # Universal Coordinate Parser Implementation Guide
 
-**STATUS**: `parseUniversal` in `src/utils/parseUniversal/` is the active parser. `validateCoordinates.ts` is legacy and should not be extended.
+**STATUS**: `parseUniversal` in `packages/core/src/parseUniversal/` is the active parser.
 
 ## Goal
 
@@ -460,7 +455,7 @@ Keep bundle small. These are vetted for size/functionality:
 ## Implementation Architecture
 
 ```
-src/utils/parseUniversal/
+packages/core/src/parseUniversal/
 ├── index.ts                   # Main entry point
 ├── types.ts                   # Core types
 ├── normalize.ts               # Unicode normalization + cleanup
