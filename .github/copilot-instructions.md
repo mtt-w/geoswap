@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-GeoSwap is a **browser extension** (WXT-based, targeting Brave/Firefox) that validates and visualizes geographic coordinates. Users input coordinates in various formats, and the extension shows both possible interpretations (lat,lng vs lng,lat) with maps and conversion outputs.
+GeoSwap is a coordinate toolkit with a **browser extension** (WXT-based, targeting Brave/Firefox) and a Cloudflare-targeted React Router web app shell. Users input coordinates in various formats, and the extension shows both possible interpretations (lat,lng vs lng,lat) with maps and conversion outputs.
 
 **Core value prop**: Instantly resolve the ambiguity of coordinate order (Y,X vs X,Y) with visual confirmation.
 
@@ -10,7 +10,8 @@ GeoSwap is a **browser extension** (WXT-based, targeting Brave/Firefox) that val
 
 ### Tech Stack
 - **Repo shape**: npm workspaces with the extension in `apps/extension` and shared parser code in `packages/core`
-- **Framework**: [WXT](https://wxt.dev/) with React 19 + React Compiler
+- **Extension framework**: [WXT](https://wxt.dev/) with React 19 + React Compiler
+- **Web framework**: React Router framework mode targeting Cloudflare Workers
 - **UI**: Chakra UI v3 with custom theme (`apps/extension/src/theme/index.ts`)
 - **Routing**: React Router with `MemoryRouter` (extension context, no URL bar)
 - **Maps**: MapLibre GL via `react-map-gl/maplibre` with CARTO basemaps
@@ -37,6 +38,9 @@ tests.
 - `apps/extension/src/components/coordinateForm/` - Input form with TanStack Form
 - `apps/extension/src/components/results/` - Result display: maps, cards, clipboard
 - `apps/extension/src/hooks/useStorage.ts` - Reactive wrapper for WXT storage
+- `apps/web/app/views/` - Web app page views
+- `apps/web/app/api/` - Web app resource routes
+- `apps/web/app/components/` - Web app UI and layout components
 - `packages/core/src/parseUniversal/` - **Core parsing logic** (current universal parser + converters)
 
 ## Development Commands
@@ -45,8 +49,10 @@ tests.
 npm install          # Install dependencies
 npm run dev:extension # Dev server (Brave)
 npm run dev:extension:firefox # Dev server (Firefox)
+npm run dev:web      # Web app dev server
 npm run build:extension # Production build
 npm run build:extension:firefox # Firefox production build
+npm run build:web    # Web app production build
 npm run typecheck    # TypeScript validation
 npm test             # Vitest unit tests
 npm run format:check # Prettier check

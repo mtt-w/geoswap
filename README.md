@@ -12,6 +12,12 @@ npm install
 npm run dev:extension
 ```
 
+For the web app:
+
+```bash
+npm run dev:web
+```
+
 For Firefox:
 
 ```bash
@@ -22,6 +28,12 @@ npm run dev:extension:firefox
 
 ```bash
 npm run build:extension
+```
+
+For the web app:
+
+```bash
+npm run build:web
 ```
 
 For Firefox:
@@ -56,13 +68,18 @@ Lat/lon format taxonomy and distinct packed formats are documented in
 - `apps/extension/src/router/views/` main UI views
 - `apps/extension/src/components/` UI components
 - `apps/extension/src/utils/storage.ts` typed storage items
+- `apps/web/app/views/` web app page views
+- `apps/web/app/api/` web app resource routes
+- `apps/web/app/components/` web app UI and layout components
 - `packages/core/src/parseUniversal/` coordinate parsing and conversions
 
 ## Useful scripts
 
 - `npm run dev:extension` development (Brave)
 - `npm run dev:extension:firefox` development (Firefox)
+- `npm run dev:web` web app development
 - `npm run build:extension` production build
 - `npm run build:extension:firefox` production build (Firefox)
+- `npm run build:web` web app production build
 - `npm run test` unit tests (Vitest)
 - `npm run typecheck` TypeScript checks

@@ -26,10 +26,18 @@ yarn-error.log*
 out/
 build/
 dist/
+**/build/
+**/dist/
 
 # wxt
 .wxt
 .output
+**/.wxt/
+**/.output/
+
+# react router / cloudflare
+**/.react-router/
+**/.wrangler/
 
 # typescript
 .tsbuildinfo

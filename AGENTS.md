@@ -46,8 +46,10 @@ This repo has additional instructions in:
 - Install: `npm install`
 - Dev (Brave): `npm run dev:extension`
 - Dev (Firefox): `npm run dev:extension:firefox`
+- Dev (Web): `npm run dev:web`
 - Build: `npm run build:extension`
 - Build (Firefox): `npm run build:extension:firefox`
+- Build (Web): `npm run build:web`
 - Typecheck: `npm run typecheck`
 - Test: `npm test`
 - Format check: `npm run format:check`

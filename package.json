@@ -11,8 +11,11 @@
   "scripts": {
     "dev:extension": "npm --workspace @geoswap/extension run dev",
     "dev:extension:firefox": "npm --workspace @geoswap/extension run dev:firefox",
+    "dev:web": "npm --workspace @geoswap/web run dev",
     "build:extension": "npm --workspace @geoswap/extension run build",
     "build:extension:firefox": "npm --workspace @geoswap/extension run build:firefox",
+    "build:web": "npm --workspace @geoswap/web run build",
+    "deploy:web": "npm --workspace @geoswap/web run deploy",
     "zip:extension": "npm --workspace @geoswap/extension run zip",
     "zip:extension:firefox": "npm --workspace @geoswap/extension run zip:firefox",
     "postinstall": "npm --workspace @geoswap/extension run prepare:wxt",
