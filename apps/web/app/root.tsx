@@ -1,3 +1,6 @@
+import { AppWrapper } from '@/components/layout'
+import { Provider as ThemeProvider } from '@/components/ui'
+import { Box, Heading, Text } from '@chakra-ui/react'
 import {
   isRouteErrorResponse,
   Links,
@@ -6,9 +9,6 @@ import {
   Scripts,
   ScrollRestoration
 } from 'react-router'
-import { AppWrapper } from '@/components/layout'
-import { Provider as ThemeProvider } from '@/components/ui'
-import { Box, Heading, Text } from '@chakra-ui/react'
 
 import type { Route } from './+types/root'
 

@@ -14,7 +14,7 @@ export function toMaidenhead(
     Number.isFinite(options.maidenhead)
       ? options.maidenhead
       : 10
-  const length = Math.min(12, Math.max(4, Math.round(requestedLength / 2) * 2))
+  const length = Math.min(14, Math.max(4, Math.round(requestedLength / 2) * 2))
 
   let adjustedLng = lng + 180
   let adjustedLat = lat + 90

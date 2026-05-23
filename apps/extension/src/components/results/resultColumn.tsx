@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
 import useIsProAccount from '@/hooks/useIsProAccount'
 import { getFormatLabel, getNormalizedValue } from '@/utils/formatDisplay'
-import { formatNumberPrecision } from '@geoswap/core'
-import type { ConversionOutput } from '@geoswap/core'
 import {
   defaultOutputFormats,
   type CoordinateOrderPreference,
@@ -18,6 +16,8 @@ import {
   Stack,
   Text
 } from '@chakra-ui/react'
+import { formatNumberPrecision } from '@geoswap/core'
+import type { ConversionOutput } from '@geoswap/core'
 
 import { ClipboardCard, ClipboardCardPro } from './clipboardCard'
 import { ResultMap } from './resultMap'
@@ -61,6 +61,7 @@ const ResultColumn = ({
     maidenhead,
     ecef,
     geohash,
+    plusCode,
     gars,
     georef,
     geojson,
@@ -104,6 +105,7 @@ const ResultColumn = ({
   const showLocatorFormats =
     outputFormats.maidenhead ||
     outputFormats.geohash ||
+    outputFormats.plusCode ||
     outputFormats.gars ||
     outputFormats.georef
   const showStructuredFormats =
@@ -338,6 +340,9 @@ const ResultColumn = ({
           )}
           {outputFormats.geohash && (
             <ClipboardCard label={'Geohash'} value={geohash} color={color} />
+          )}
+          {outputFormats.plusCode && (
+            <ClipboardCard label={'Plus Code'} value={plusCode} color={color} />
           )}
           {outputFormats.gars && (
             <ClipboardCard label={'GARS'} value={gars} color={color} />

@@ -1,3 +1,38 @@
+# Ignore everything by default
 *
-!src/
-!src/**
+
+# Allow traversal into folders
+!*/
+
+# Source files
+!*.js
+!*.jsx
+!*.ts
+!*.tsx
+!*.mjs
+!*.cjs
+
+# Config/data files
+!*.json
+!*.jsonc
+!*.yml
+!*.yaml
+
+# Docs/styles/templates
+!*.md
+!*.mdx
+!*.css
+!*.scss
+!*.html
+
+# Ignore generated/dependency output
+node_modules/
+dist/
+build/
+coverage/
+.react-router/
+.wrangler/
+.wxt/
+.output/
+.agents/skills/
+.claude/skills/

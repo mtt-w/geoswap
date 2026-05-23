@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  basicPrecisionPresets,
   createOutputFormatSettings,
   defaultUserSettings,
   getEffectivePrecision,
@@ -66,6 +67,7 @@ describe('settings', () => {
         advancedPrecision: {
           decimal: -2,
           geohash: 18,
+          plusCode: 9,
           maidenhead: 13,
           mgrs: 9
         }
@@ -73,7 +75,8 @@ describe('settings', () => {
     ).toMatchObject({
       decimal: 0,
       geohash: 15,
-      maidenhead: 12,
+      plusCode: 10,
+      maidenhead: 14,
       mgrs: 10
     })
 
@@ -95,6 +98,42 @@ describe('settings', () => {
 
     expect(getEffectivePrecision(settings).decimal).toBe(7)
     expect(getEffectivePrecision(settings).utm).toBe(2)
+  })
+
+  it('keeps basic precision presets roughly aligned by distance', () => {
+    expect(basicPrecisionPresets.low).toEqual({
+      decimal: 3,
+      dms: 0,
+      ddm: 1,
+      utm: 0,
+      mgrs: 6,
+      maidenhead: 8,
+      geohash: 7,
+      plusCode: 8,
+      ecef: 0
+    })
+    expect(basicPrecisionPresets.medium).toEqual({
+      decimal: 5,
+      dms: 1,
+      ddm: 3,
+      utm: 0,
+      mgrs: 10,
+      maidenhead: 12,
+      geohash: 10,
+      plusCode: 12,
+      ecef: 0
+    })
+    expect(basicPrecisionPresets.high).toEqual({
+      decimal: 7,
+      dms: 3,
+      ddm: 5,
+      utm: 2,
+      mgrs: 10,
+      maidenhead: 14,
+      geohash: 12,
+      plusCode: 15,
+      ecef: 2
+    })
   })
 
   it('uses advanced precision values when advanced mode is selected', () => {

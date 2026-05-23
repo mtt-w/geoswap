@@ -5,7 +5,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { parseUniversal } from './index'
-import type { AmbiguousResult, ConversionOutput } from './types'
+import { detectFormat } from './parsers/detectFormat'
+import type { ConversionOutput } from './types'
 
 describe('parseUniversal', () => {
   const expectParsed = (input: string, lat: number, lng: number) => {
@@ -520,6 +521,11 @@ describe('parseUniversal', () => {
       const result = parseUniversal('FN00aa12bc34')
       expect(result).not.toHaveProperty('error')
     })
+
+    it('parses 14-character Maidenhead', () => {
+      const result = parseUniversal('FN00aa12bc34de')
+      expect(result).not.toHaveProperty('error')
+    })
   })
 
   describe('Geohash format', () => {
@@ -542,6 +548,61 @@ describe('parseUniversal', () => {
     it('rejects invalid geohash alphabet', () => {
       const result = parseUniversal('ailo') // Contains invalid chars
       expect(result).toHaveProperty('error')
+    })
+  })
+
+  describe('Plus Code format', () => {
+    it('parses full Open Location Code / Plus Code', () => {
+      const result = parseUniversal('7FG49QCJ+2V')
+
+      expect(result).not.toHaveProperty('error')
+      if (!('error' in result) && !('interpretations' in result)) {
+        expect(result.detectedFormat).toBe('PlusCode')
+        expect(result.decimal.lat).toBeCloseTo(20.3700625, 6)
+        expect(result.decimal.lng).toBeCloseTo(2.7821875, 5)
+      }
+    })
+
+    it('generates standard Plus Code output', () => {
+      const result = parseUniversal('20.3700625N 2.7821875E')
+
+      expect(result).not.toHaveProperty('error')
+      if (!('error' in result) && !('interpretations' in result)) {
+        expect(result.plusCode).toBe('7FG49QCJ+2V')
+      }
+    })
+
+    it('supports extra Plus Code output precision', () => {
+      const result = parseUniversal('20.3701125N 2.782234375E', {
+        plusCode: 11
+      })
+
+      expect(result).not.toHaveProperty('error')
+      if (!('error' in result) && !('interpretations' in result)) {
+        expect(result.plusCode).toBe('7FG49QCJ+2VX')
+      }
+    })
+
+    it('rejects short Plus Codes without a reference location', () => {
+      const result = parseUniversal('9QCJ+2V', {
+        overrideFormat: 'PlusCode'
+      })
+
+      expect(result).toHaveProperty('error')
+      if ('error' in result) {
+        expect(result.error.message).toContain('reference location')
+      }
+    })
+
+    it('detects short Plus Codes while keeping parse-time reference validation', () => {
+      expect(detectFormat('9QCJ+2V')).toBe('PlusCode')
+
+      const result = parseUniversal('9QCJ+2V')
+
+      expect(result).toHaveProperty('error')
+      if ('error' in result) {
+        expect(result.error.message).toContain('reference location')
+      }
     })
   })
 
@@ -699,6 +760,7 @@ describe('parseUniversal', () => {
         expect(result).toHaveProperty('maidenhead')
         expect(result).toHaveProperty('ecef')
         expect(result).toHaveProperty('geohash')
+        expect(result).toHaveProperty('plusCode')
         expect(result).toHaveProperty('gars')
         expect(result).toHaveProperty('georef')
         expect(result).toHaveProperty('geojson')
@@ -712,7 +774,8 @@ describe('parseUniversal', () => {
         ddm: 1,
         dms: 0,
         geohash: 15,
-        maidenhead: 12,
+        plusCode: 11,
+        maidenhead: 14,
         mgrs: 8,
         utm: 1
       })
@@ -723,7 +786,8 @@ describe('parseUniversal', () => {
         expect(result.ddm.lat).toMatch(/\d+\.\d' N$/)
         expect(result.dms.lat).toMatch(/\d+" N$/)
         expect(result.geohash).toHaveLength(15)
-        expect(result.maidenhead).toHaveLength(12)
+        expect(result.plusCode.replace('+', '')).toHaveLength(11)
+        expect(result.maidenhead).toHaveLength(14)
         expect(result.mgrs.replace(/^\d{1,2}[C-X][A-Z]{2}/, '')).toHaveLength(8)
         expect(result.utm).toMatch(/\.\d /)
       }
@@ -737,6 +801,17 @@ describe('parseUniversal', () => {
       expect(result).not.toHaveProperty('error')
       if (!('error' in result) && !('interpretations' in result)) {
         expect(result.maidenhead).toHaveLength(4)
+      }
+    })
+
+    it('supports 14-character Maidenhead output precision', () => {
+      const result = parseUniversal('40.446123, -79.982456', {
+        maidenhead: 14
+      })
+
+      expect(result).not.toHaveProperty('error')
+      if (!('error' in result) && !('interpretations' in result)) {
+        expect(result.maidenhead).toHaveLength(14)
       }
     })
 

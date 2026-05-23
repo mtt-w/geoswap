@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Field } from '@/components/ui'
 import { useStorage } from '@/hooks/useStorage'
-import { detectFormat } from '@geoswap/core'
-import type { CoordinateFormat } from '@geoswap/core'
 import { normalizeUserSettings } from '@/utils/settings'
 import {
   storeFormatFallback,
@@ -12,6 +10,8 @@ import {
   storeUserSettings
 } from '@/utils/storage'
 import { Box, Input } from '@chakra-ui/react'
+import { detectFormat } from '@geoswap/core'
+import type { CoordinateFormat } from '@geoswap/core'
 import { useForm } from '@tanstack/react-form'
 import { useNavigate } from 'react-router'
 

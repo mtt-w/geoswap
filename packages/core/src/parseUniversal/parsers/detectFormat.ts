@@ -3,6 +3,7 @@
  */
 
 import { normalizeInput, removeWhitespace } from '../normalize'
+import { isValidOpenLocationCode } from '../openLocationCode'
 import type { CoordinateFormat } from '../types'
 
 export function detectFormat(input: string): CoordinateFormat {
@@ -70,14 +71,14 @@ export function detectFormat(input: string): CoordinateFormat {
     return 'USNG'
   }
 
-  // 6. Maidenhead - 4-12 letter+number alternating pairs
-  // Format: FN00aa12bc34 (2 letters, 2 numbers, then alternating letter/number pairs)
+  // 6. Maidenhead - 4-14 letter+number alternating pairs
+  // Format: FN00aa12bc34de (2 letters, 2 numbers, then alternating letter/number pairs)
   // Check before DD since it has a specific pattern
   const maidenheadPattern =
     /^[A-R]{2}[0-9]{2}([a-x]{2}[0-9]{2}){0,2}([a-x]{2})?$/i
   if (
     noSpace.length >= 4 &&
-    noSpace.length <= 12 &&
+    noSpace.length <= 14 &&
     noSpace.length % 2 === 0 &&
     maidenheadPattern.test(noSpace)
   ) {
@@ -121,7 +122,13 @@ export function detectFormat(input: string): CoordinateFormat {
     }
   }
 
-  // 10. Geohash - 1-15 base32 chars (specific alphabet, no 'a', 'i', 'l', 'o')
+  // 10. Plus Code / Open Location Code - full and short codes contain a + separator
+  // Format: 8FVC9G8F+6X, 849VCWC8+Q48, or short codes like 9QCJ+2V
+  if (normalized.includes('+') && isValidOpenLocationCode(normalized)) {
+    return 'PlusCode'
+  }
+
+  // 11. Geohash - 1-15 base32 chars (specific alphabet, no 'a', 'i', 'l', 'o')
   // Check before DD but after other structured formats
   // Be careful: avoid matching simple numeric coordinate pairs like "1222" (which is "12 22")
   const geohashAlphabet = '0123456789bcdefghjkmnpqrstuvwxyz'
@@ -152,7 +159,7 @@ export function detectFormat(input: string): CoordinateFormat {
     }
   }
 
-  // 11. Lat/Lon formats (DD/DDM/DMS) - MOST COMMON, but check last to avoid false positives
+  // 12. Lat/Lon formats (DD/DDM/DMS) - MOST COMMON, but check last to avoid false positives
   // Look for degree symbols, direction letters (N/S/E/W), or coordinate patterns
   if (
     normalized.includes('°') ||

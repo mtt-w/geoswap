@@ -1,9 +1,6 @@
-import { parseUniversal } from '@geoswap/core'
-import type {
-  CoordinateFormat,
-  ParseResult
-} from '@geoswap/core'
 import { getEffectivePrecision, type UserSettings } from '@/utils/settings'
+import { parseUniversal } from '@geoswap/core'
+import type { CoordinateFormat, ParseResult } from '@geoswap/core'
 
 interface SubmittedFormatFallback {
   selectedFormat: CoordinateFormat
@@ -26,6 +23,7 @@ const buildParseOptions = (
     ddm: precision.ddm,
     dms: precision.dms,
     geohash: precision.geohash,
+    plusCode: precision.plusCode,
     maidenhead: precision.maidenhead,
     mgrs: precision.mgrs,
     padDecimals: settings.padDecimals,

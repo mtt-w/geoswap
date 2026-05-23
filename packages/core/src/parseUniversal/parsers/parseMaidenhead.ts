@@ -1,6 +1,6 @@
 /**
  * Parse Maidenhead Locator format
- * Supports: FN00aa (6 chars) | FN00aa12bc34 (12 chars)
+ * Supports: FN00aa (6 chars) | FN00aa12bc34de (14 chars)
  */
 
 import {
@@ -20,7 +20,7 @@ export function parseMaidenhead(
 
   if (
     locator.length < 4 ||
-    locator.length > 12 ||
+    locator.length > 14 ||
     locator.length % 2 !== 0 ||
     !pattern.test(locator)
   ) {

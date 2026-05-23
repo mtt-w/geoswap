@@ -12,28 +12,23 @@ This repo has additional instructions in:
 ## Must-follow rules (non-negotiable)
 
 1. Follow existing patterns first:
-
    - Match the repo’s TypeScript/React conventions, file structure, and naming.
    - Don’t introduce new frameworks/libraries unless explicitly requested.
 
 2. Keep diffs tight:
-
    - Make the smallest change that solves the problem.
    - No drive-by refactors, renames, reformatting, or dependency churn.
 
 3. Don’t guess:
-
    - If a requirement is unclear, inspect relevant code and state assumptions. If a direction is not perfectly clear, defer to prompting.
    - Prefer reading existing utilities/types over inventing new ones.
 
 4. Safety + privacy:
-
    - Never add or log secrets/tokens.
    - Don’t add tracking/analytics.
    - Treat user inputs as untrusted; validate/guard accordingly.
 
 5. Maintain compatibility:
-
    - Don’t break exported APIs/extension behavior without calling it out explicitly.
    - Avoid breaking changes to storage formats, query params, or URL schemas unless requested.
 

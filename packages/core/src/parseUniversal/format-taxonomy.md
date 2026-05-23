@@ -85,10 +85,11 @@ Spaced MGRS variant.
 
 ## Maidenhead Locator
 
-Alternating letters/numbers, 6–10 chars.
+Alternating letters/numbers, 4–14 chars.
 
 - `FN00aa`
 - `FN00aa12bc`
+- `FN00aa12bc34de`
 
 ## ECEF (Earth-Centered, Earth-Fixed)
 
@@ -103,6 +104,14 @@ Base32 geohash string (1–12 chars).
 
 - `dr5ru7k28f`
 - `u4pruydq`
+
+## Open Location Code / Plus Code
+
+Full Open Location Code with a `+` separator. Short Plus Codes need a nearby
+reference location and are not parsed by `parseUniversal`.
+
+- `7FG49QCJ+2V`
+- `849VCWC8+Q48`
 
 ## GARS (Global Area Reference System)
 

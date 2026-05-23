@@ -9,6 +9,7 @@ export const outputFormatOptions = [
   { key: 'usng', label: 'USNG' },
   { key: 'maidenhead', label: 'Maidenhead' },
   { key: 'geohash', label: 'Geohash' },
+  { key: 'plusCode', label: 'Plus Code' },
   { key: 'gars', label: 'GARS' },
   { key: 'georef', label: 'GEOREF' },
   { key: 'ecef', label: 'ECEF' },
@@ -30,6 +31,7 @@ export interface AdvancedPrecisionSettings {
   mgrs: number
   maidenhead: number
   geohash: number
+  plusCode: number
   ecef: number
 }
 
@@ -76,8 +78,9 @@ export const defaultUserSettings: UserSettings = {
     ddm: 3,
     utm: 0,
     mgrs: 10,
-    maidenhead: 10,
+    maidenhead: 12,
     geohash: 10,
+    plusCode: 12,
     ecef: 0
   },
   padDecimals: false,
@@ -91,13 +94,14 @@ export const basicPrecisionPresets: Record<
   AdvancedPrecisionSettings
 > = {
   low: {
-    decimal: 4,
+    decimal: 3,
     dms: 0,
-    ddm: 2,
+    ddm: 1,
     utm: 0,
-    mgrs: 8,
+    mgrs: 6,
     maidenhead: 8,
-    geohash: 8,
+    geohash: 7,
+    plusCode: 8,
     ecef: 0
   },
   medium: defaultUserSettings.advancedPrecision,
@@ -107,8 +111,9 @@ export const basicPrecisionPresets: Record<
     ddm: 5,
     utm: 2,
     mgrs: 10,
-    maidenhead: 12,
-    geohash: 15,
+    maidenhead: 14,
+    geohash: 12,
+    plusCode: 15,
     ecef: 2
   }
 }
@@ -163,11 +168,19 @@ export const advancedPrecisionOptions = [
     step: 1
   },
   {
+    key: 'plusCode',
+    label: 'Plus Code',
+    valueLabel: 'Code length',
+    min: 2,
+    max: 15,
+    step: 1
+  },
+  {
     key: 'maidenhead',
     label: 'Maidenhead',
     valueLabel: 'Character length',
     min: 4,
-    max: 12,
+    max: 14,
     step: 2
   },
   {
@@ -212,15 +225,24 @@ const normalizeAdvancedPrecision = (
         ? (settings?.advancedPrecision?.decimal ?? settings?.decimalPrecision)
         : settings?.advancedPrecision?.[option.key]
 
+    const normalizedValue = clampNumber(
+      storedValue,
+      defaultUserSettings.advancedPrecision[option.key],
+      option.min,
+      option.max,
+      option.step
+    )
+
     return {
       ...precision,
-      [option.key]: clampNumber(
-        storedValue,
-        defaultUserSettings.advancedPrecision[option.key],
-        option.min,
-        option.max,
-        option.step
-      )
+      [option.key]:
+        option.key === 'plusCode' &&
+        normalizedValue < 10 &&
+        normalizedValue % 2 === 1
+          ? normalizedValue === 9
+            ? 10
+            : normalizedValue + 1
+          : normalizedValue
     }
   }, {} as AdvancedPrecisionSettings)
 }

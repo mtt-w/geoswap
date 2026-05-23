@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { PageWrapper } from '@/components/layout'
 import { useStorage } from '@/hooks/useStorage'
 import {
@@ -18,6 +18,7 @@ import {
   Button,
   createListCollection,
   Flex,
+  Group,
   Heading,
   Popover,
   Portal,
@@ -27,7 +28,8 @@ import {
   Slider,
   Stack,
   Switch,
-  Text
+  Text,
+  useSlider
 } from '@chakra-ui/react'
 
 type SettingsSectionProps = {
@@ -75,11 +77,51 @@ const coordinateOrderOptions = createListCollection({
 
 const basicPrecisionOptions = createListCollection({
   items: [
-    { value: 'low', label: 'Low (~10m)' },
+    { value: 'low', label: 'Low (~100m)' },
     { value: 'medium', label: 'Medium (~1m)' },
     { value: 'high', label: 'High (~1cm)' }
   ]
 })
+
+type AdvancedPrecisionOption = (typeof advancedPrecisionOptions)[number]
+
+type PrecisionSliderProps = {
+  option: AdvancedPrecisionOption
+  value: number
+  onCommit: (key: keyof AdvancedPrecisionSettings, value: number) => void
+}
+
+const PrecisionSlider = ({ option, value, onCommit }: PrecisionSliderProps) => {
+  const slider = useSlider({
+    min: option.min,
+    max: option.max,
+    step: option.step,
+    defaultValue: [value],
+    onValueChangeEnd: (event) => {
+      onCommit(option.key, event.value[0] ?? value)
+    }
+  })
+
+  return (
+    <Slider.RootProvider colorPalette='blue' value={slider}>
+      <Flex justify={'space-between'} align={'center'} gap={3}>
+        <Slider.Label>{option.label}</Slider.Label>
+        <Group align='baseline'>
+          <Text color={'fg.muted'} textStyle={'xs'}>
+            {option.valueLabel}
+          </Text>
+          <Slider.ValueText fontFamily={'mono'} />
+        </Group>
+      </Flex>
+      <Slider.Control>
+        <Slider.Track>
+          <Slider.Range />
+        </Slider.Track>
+        <Slider.Thumbs />
+      </Slider.Control>
+    </Slider.RootProvider>
+  )
+}
 
 export const Settings = () => {
   const [isResetPopoverOpen, setIsResetPopoverOpen] = useState(false)
@@ -88,7 +130,10 @@ export const Settings = () => {
     setValue: setStoredSettings,
     isLoading
   } = useStorage(storeUserSettings)
-  const settings = normalizeUserSettings(storedSettings)
+  const settings = useMemo(
+    () => normalizeUserSettings(storedSettings),
+    [storedSettings]
+  )
 
   const updateSettings = (nextSettings: Partial<UserSettings>) => {
     setStoredSettings(
@@ -247,11 +292,11 @@ export const Settings = () => {
             </SegmentGroup.Root>
           }
         >
-          <Stack gap={4}>
-            {settings.precisionMode === 'basic' ? (
+          {settings.precisionMode === 'basic' ? (
+            <Stack gap={1}>
               <Select.Root
                 collection={basicPrecisionOptions}
-                maxW={'260px'}
+                maxW={'calc(50% - var(--chakra-spacing-2))'}
                 size={'sm'}
                 value={[settings.basicPrecision]}
                 onValueChange={(event) =>
@@ -260,13 +305,19 @@ export const Settings = () => {
                       'medium') as BasicPrecisionLevel
                   })
                 }
+                colorPalette='gray'
               >
                 <Select.Control>
-                  <Select.Trigger borderRadius={'md'} bg={'bg'}>
+                  <Select.Trigger
+                    borderRadius={'md'}
+                    borderColor='colorPalette.muted'
+                    bg='colorPalette.subtle'
+                    color='colorPalette.fg'
+                  >
                     <Select.ValueText />
                   </Select.Trigger>
                   <Select.IndicatorGroup>
-                    <Select.Indicator />
+                    <Select.Indicator color='colorPalette.fg' />
                   </Select.IndicatorGroup>
                 </Select.Control>
                 <Portal>
@@ -282,40 +333,26 @@ export const Settings = () => {
                   </Select.Positioner>
                 </Portal>
               </Select.Root>
-            ) : (
-              <Stack gap={4}>
-                {advancedPrecisionOptions.map((option) => (
-                  <Slider.Root
-                    key={option.key}
-                    colorPalette='blue'
-                    min={option.min}
-                    max={option.max}
-                    step={option.step}
-                    value={[settings.advancedPrecision[option.key]]}
-                    onValueChange={(event) =>
-                      updateAdvancedPrecision(option.key, event.value[0])
-                    }
-                  >
-                    <Flex justify={'space-between'} align={'center'} gap={3}>
-                      <Box>
-                        <Slider.Label>{option.label}</Slider.Label>
-                        <Text color={'fg.muted'} textStyle={'xs'}>
-                          {option.valueLabel}
-                        </Text>
-                      </Box>
-                      <Slider.ValueText fontFamily={'mono'} />
-                    </Flex>
-                    <Slider.Control>
-                      <Slider.Track>
-                        <Slider.Range />
-                      </Slider.Track>
-                      <Slider.Thumbs />
-                    </Slider.Control>
-                  </Slider.Root>
-                ))}
-              </Stack>
-            )}
-          </Stack>
+              <Text color={'fg.muted'} textStyle={'xs'}>
+                Some formats may not change at every precision level.
+              </Text>
+            </Stack>
+          ) : (
+            <Stack gap={4}>
+              {advancedPrecisionOptions.map((option) => {
+                const value = settings.advancedPrecision[option.key]
+
+                return (
+                  <PrecisionSlider
+                    key={`${option.key}-${value}`}
+                    option={option}
+                    value={value}
+                    onCommit={updateAdvancedPrecision}
+                  />
+                )
+              })}
+            </Stack>
+          )}
         </SettingsSection>
 
         <SettingsSection

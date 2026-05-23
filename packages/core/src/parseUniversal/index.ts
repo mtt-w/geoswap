@@ -15,6 +15,7 @@ import {
   toMGRS,
   toPackedDDM,
   toPackedDMS,
+  toPlusCode,
   toUSNG,
   toUTM,
   toWKT
@@ -34,6 +35,7 @@ import {
   parseLatLonTokenized,
   parseMaidenhead,
   parseMGRS,
+  parsePlusCode,
   parseUSNG,
   parseUTM,
   parseWKT
@@ -89,6 +91,7 @@ function convertToAllFormats(
       maidenhead: toMaidenhead(lat, lng, options),
       ecef: toECEF(lat, lng, altitude),
       geohash: toGeohash(lat, lng, options),
+      plusCode: toPlusCode(lat, lng, options),
       gars: toGARS(lat, lng),
       georef: toGEOREF(lat, lng),
       geojson: toGeoJSON(lat, lng, altitude),
@@ -253,6 +256,9 @@ export function parseUniversal(
       break
     case 'Geohash':
       parseResult = parseGeohash(normalized)
+      break
+    case 'PlusCode':
+      parseResult = parsePlusCode(normalized)
       break
     case 'GARS':
       parseResult = parseGARS(normalized)

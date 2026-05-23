@@ -1,6 +1,6 @@
+import type { ParseResult } from '@geoswap/core'
 import { storage } from '#imports'
 
-import type { ParseResult } from '@geoswap/core'
 import { defaultUserSettings, type UserSettings } from './settings'
 
 export const storeSubmittedValue = storage.defineItem<string>(

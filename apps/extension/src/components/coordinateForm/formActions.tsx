@@ -1,5 +1,4 @@
 import { LightMode } from '@/components/ui'
-import type { CoordinateFormat } from '@geoswap/core'
 import {
   Button,
   createListCollection,
@@ -7,6 +6,7 @@ import {
   Portal,
   Select
 } from '@chakra-ui/react'
+import type { CoordinateFormat } from '@geoswap/core'
 
 interface FormActionsProps {
   inline?: boolean
@@ -28,6 +28,7 @@ const formatOptions = createListCollection({
     { label: 'Maidenhead', value: 'Maidenhead' },
     { label: 'ECEF', value: 'ECEF' },
     { label: 'Geohash', value: 'Geohash' },
+    { label: 'Plus Code', value: 'PlusCode' },
     { label: 'GARS', value: 'GARS' },
     { label: 'GEOREF', value: 'GEOREF' },
     { label: 'GeoJSON', value: 'GeoJSON' },

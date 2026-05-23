@@ -31,6 +31,8 @@ export function getFormatLabel(
       return 'Maidenhead'
     case 'Geohash':
       return 'Geohash'
+    case 'PlusCode':
+      return 'Plus Code'
     case 'GARS':
       return 'GARS'
     case 'GEOREF':
@@ -67,6 +69,7 @@ export function getNormalizedValue(
     maidenhead,
     ecef,
     geohash,
+    plusCode,
     gars,
     georef,
     geojson,
@@ -100,6 +103,8 @@ export function getNormalizedValue(
       return maidenhead
     case 'Geohash':
       return geohash
+    case 'PlusCode':
+      return plusCode
     case 'GARS':
       return gars
     case 'GEOREF':

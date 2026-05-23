@@ -61,9 +61,10 @@ export interface ConversionOutput {
   utm: string // "17 N 589138.14 4477813.19"
   mgrs: string // "17TNE8913847781" (compact)
   usng: string // "17T NE 89138 47781" (spaced)
-  maidenhead: string // "FN00aa12bc" (10 chars)
+  maidenhead: string // "FN00aa12bc34de" (14 chars)
   ecef: ECEFCoordinate
   geohash: string // "dr5ru7k28f" (10 chars)
+  plusCode: string // "8FVC9G8F+6X" (Open Location Code / Plus Code)
   gars: string // "213LX17"
   georef: string // "PGAM16281221"
   geojson: GeoJSONPoint
@@ -76,7 +77,8 @@ export interface PrecisionOptions {
   utm?: number // Decimal places for UTM easting/northing (default: 2)
   mgrs?: number // Grid precision digits for MGRS/USNG (2|4|6|8|10, default: 10)
   geohash?: number // Geohash length 1-15 (default: 10)
-  maidenhead?: number // Maidenhead length 4|6|8|10|12 (default: 10)
+  plusCode?: number // Plus Code length 2|4|6|8|10-15 (default: 10)
+  maidenhead?: number // Maidenhead length 4|6|8|10|12|14 (default: 10)
   dms?: number // Decimal places for DMS seconds (default: 3)
   ecef?: number // Decimal places for displaying ECEF X/Y/Z (default: 2)
   padDecimals?: boolean // Preserve trailing zeroes in formatted decimal values (default: false)
@@ -108,6 +110,7 @@ export type CoordinateFormat =
   | 'Maidenhead' // Maidenhead Locator
   | 'ECEF' // Earth-Centered, Earth-Fixed
   | 'Geohash' // Geohash
+  | 'PlusCode' // Open Location Code / Plus Code
   | 'GARS' // Global Area Reference System
   | 'GEOREF' // World Geographic Reference System
   | 'GeoJSON' // GeoJSON Point

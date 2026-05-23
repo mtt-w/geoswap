@@ -6,19 +6,20 @@ applyTo: '**'
 
 ## IMPLEMENTATION STATUS
 
-✅ **COMPLETE** - All 15 coordinate formats implemented and tested (71/71 tests passing)
+✅ **COMPLETE** - All 16 coordinate formats implemented and tested
 
 **Location**: `packages/core/src/parseUniversal/`
 
-**Last Updated**: January 18, 2026
+**Last Updated**: May 20, 2026
 
-**Recent Updates**: Enhanced separator handling (pipes, slashes, underscores, multiple spaces)
+**Recent Updates**: Added Open Location Code / Plus Code parsing and output
 
 ---
 
 ## PROJECT OVERVIEW
 
 Build a **universal coordinate parser and converter** that accepts coordinates in **any common format** and converts them to **all other supported formats**. The parser should be:
+
 - **Lightweight** (targeting browser extensions and AWS Lambda)
 - **Globally aware** (support poles when possible)
 - **Robust** (handle Unicode variants, ambiguity, and edge cases)
@@ -31,36 +32,43 @@ Build a **universal coordinate parser and converter** that accepts coordinates i
 ### 1. Latitude/Longitude (Decimal Degrees, DDM, DMS)
 
 #### Decimal Degrees (DD)
+
 - `40.446, -79.982`
 - `40.446° N, 79.982° W`
 - `40.446N 79.982W`
 - `N40.446 W79.982`
 
 #### Degrees Decimal Minutes (DDM)
+
 - `40° 26.767' N, 79° 58.933' W`
 - `40 26.767 N 79 58.933 W`
 - `N40 26.767 W79 58.933`
 
 #### Degrees Minutes Seconds (DMS)
+
 - `40° 26' 46" N, 79° 58' 56" W`
 - `40 26 46 N 79 58 56 W`
 - `84°17'14.0363"N, 042°14'52.4473"E` (with decimal seconds)
 
 #### Packed Degrees Decimal Minutes (Packed DDM)
+
 - `4007.38N7407.38W`
 - `4025.0999N7438.4668W`
 - `07438.4668W4025.0999N`
 
 #### Packed Degrees Minutes Seconds (Packed DMS)
+
 - `400722.8N740722.8W`
 - `402505.994N743828.008W`
 - `0402505.995E743828.007S`
 
 #### Triple-number with optional altitude
+
 - `23, 55, 122` → ambiguous (both `lat,lon,altitude` and `lon,lat,altitude` valid)
 - `40.446, -79.982, 250` → lat, lon, altitude in meters
 
 #### altitude handling
+
 - altitude is **optional** for lat/lon formats (DD/DDM/DMS/Packed DDM/Packed DMS)
 - Can be appended as a third number or with `m` suffix (e.g., `250m`)
 - altitude is **not allowed** for UTM/MGRS (they're 2D grid systems)
@@ -72,11 +80,13 @@ Build a **universal coordinate parser and converter** that accepts coordinates i
 **Format**: `zone hemisphere easting northing`
 
 **Examples**:
+
 - `17 N 589138.14 4477813.19` (NGA style with decimals)
 - `17 N 589138 4477813` (geodesy style, integers)
 - `18 N 584419 4511486`
 
 **Rules**:
+
 - Zone: 1–60
 - Hemisphere: N or S
 - Easting/Northing: meters (can include decimals)
@@ -90,11 +100,13 @@ Build a **universal coordinate parser and converter** that accepts coordinates i
 **Format**: `zone letter 100km-square easting northing`
 
 **Examples**:
+
 - `33TWN0000410000` (compact, no spaces)
 - `33T WN 00004 10000` (spaced)
 - `17TNE8913847781`
 
 **Rules**:
+
 - Zone: 1–60
 - Latitude band letter: C–X (skipping I and O)
 - 100km square: 2 letters (A–Z, skipping I and O)
@@ -109,10 +121,12 @@ Build a **universal coordinate parser and converter** that accepts coordinates i
 **Format**: Same as MGRS but with spaces
 
 **Examples**:
+
 - `17T NE 89138 47781`
 - `33T WN 00004 10000`
 
 **Rules**:
+
 - Functionally identical to MGRS
 - Just a spaced-out representation
 - Parse by converting to compact MGRS
@@ -126,10 +140,12 @@ Build a **universal coordinate parser and converter** that accepts coordinates i
 **Zone letters**: A, B (south), Y, Z (north)
 
 **Examples**:
+
 - `ZGC2677330125` (North Pole region)
 - `Z2426773E1530125N` (with explicit E/N indicators)
 
 **Rules**:
+
 - Zone letter instead of numeric zone
 - Same 100km grid square + easting/northing format as MGRS
 - Uses **polar stereographic projection** (different math than UTM)
@@ -139,13 +155,16 @@ Build a **universal coordinate parser and converter** that accepts coordinates i
 
 ### 6. Maidenhead Locator
 
-**Format**: Alternating letters and numbers, typically 6–10 characters
+**Format**: Alternating letters and numbers, 4–14 characters
 
 **Examples**:
+
 - `FN00aa` (6 chars, ~5 km precision)
 - `FN00aa12bc` (10 chars, ~3.5 m precision)
+- `FN00aa12bc34de` (14 chars, sub-meter precision)
 
 **Rules**:
+
 - First two chars: field letters (A–R)
 - Next two chars: square numbers (0–9)
 - Next two chars: subsquare letters (a–x)
@@ -159,10 +178,12 @@ Build a **universal coordinate parser and converter** that accepts coordinates i
 **Format**: Three space-separated numbers representing X, Y, Z in meters
 
 **Examples**:
+
 - `1113194.91 -4841695.21 4078625.30`
 - `1113194.91, -4841695.21, 4078625.30`
 
 **Rules**:
+
 - X, Y, Z coordinates from Earth's center in meters
 - Based on WGS84 ellipsoid
 - Can optionally include altitude in the conversion process
@@ -175,10 +196,12 @@ Build a **universal coordinate parser and converter** that accepts coordinates i
 **Format**: Base32 alphanumeric string, 1–12 characters
 
 **Examples**:
+
 - `dr5ru7k28f` (9 chars, ~19 m precision)
 - `u4pruydq` (8 chars, ~38 m precision)
 
 **Rules**:
+
 - Alphabet: `0123456789bcdefghjkmnpqrstuvwxyz` (no 'a', 'i', 'l', 'o')
 - Encodes lat/lon into a single hierarchical string
 - Longer = more precise
@@ -186,15 +209,35 @@ Build a **universal coordinate parser and converter** that accepts coordinates i
 
 ---
 
-### 9. GARS (Global Area Reference System)
+### 9. Open Location Code / Plus Code
+
+**Format**: Full Open Location Code with a `+` separator
+
+**Examples**:
+
+- `7FG49QCJ+2V` (standard 10-digit full code)
+- `849VCWC8+Q48` (extra precision)
+
+**Rules**:
+
+- Alphabet: `23456789CFGHJMPQRVWX`
+- Full codes can be decoded offline with no geocoder or data tables
+- Short Plus Codes require a nearby reference location and are not supported by `parseUniversal`
+- Plus Codes represent an area; GeoSwap uses the decoded area center as the decimal coordinate
+
+---
+
+### 10. GARS (Global Area Reference System)
 
 **Format**: Zone number (1–720), latitude band (AA–QZ), optional quadrant (1–4), optional keypad (1–9)
 
 **Examples**:
+
 - `213LX17` (full precision)
 - `213LX` (base cell only)
 
 **Rules**:
+
 - Longitude band: 001–720 (each = 0.5° longitude)
 - Latitude band: AA–QZ (each = 0.5° latitude)
 - Quadrant (optional): 1–4 for 15-minute subdivisions
@@ -203,15 +246,17 @@ Build a **universal coordinate parser and converter** that accepts coordinates i
 
 ---
 
-### 10. GEOREF (World Geographic Reference System)
+### 11. GEOREF (World Geographic Reference System)
 
 **Format**: 15°×15° cells subdivided into 1°×1° cells, then minutes
 
 **Examples**:
+
 - `PGAM16281221` (full precision, 0.01 minutes)
 - `PGAM1628` (minute precision)
 
 **Rules**:
+
 - First two chars: 15°×15° longitude cell (A-Z, excluding I and O)
 - Next two chars: 15°×15° latitude cell (A-Z, excluding I and O)
 - Next two chars: 1°×1° longitude subcell (A-Z, excluding I and O)
@@ -221,15 +266,17 @@ Build a **universal coordinate parser and converter** that accepts coordinates i
 
 ---
 
-### 11. GeoJSON Point
+### 12. GeoJSON Point
 
 **Format**: JSON object with type and coordinates array
 
 **Examples**:
+
 - `{"type":"Point","coordinates":[-79.982,40.446]}`
 - `{"type":"Point","coordinates":[-79.982,40.446,250]}` (with altitude)
 
 **Rules**:
+
 - Must be `"type": "Point"` only (no LineString, Polygon, etc.)
 - Coordinates: `[longitude, latitude]` or `[longitude, latitude, altitude]`
 - WGS84 (lat/lon) in decimal degrees
@@ -237,15 +284,17 @@ Build a **universal coordinate parser and converter** that accepts coordinates i
 
 ---
 
-### 12. WKT Point (Well-Known Text)
+### 13. WKT Point (Well-Known Text)
 
 **Format**: Text representation of a point geometry
 
 **Examples**:
+
 - `POINT(-79.982 40.446)`
 - `POINT Z (-79.982 40.446 250)` (with altitude)
 
 **Rules**:
+
 - Format: `POINT(longitude latitude)` or `POINT Z(longitude latitude altitude)`
 - `Z` keyword required if altitude is present
 - WGS84 in decimal degrees
@@ -259,7 +308,7 @@ For **any input**, produce an object with the following structure:
 
 ```javascript
 {
-  decimal: { 
+  decimal: {
     lat: number,          // -90 to 90
     lon: number,          // -180 to 180
     altitude: number        // meters above WGS84 ellipsoid
@@ -277,13 +326,14 @@ For **any input**, produce an object with the following structure:
   utm: string,            // "17 N 589138.14 4477813.19"
   mgrs: string,           // "17TNE8913847781" (compact)
   usng: string,           // "17T NE 89138 47781" (spaced)
-  maidenhead: string,     // "FN00aa12bc" (10 chars)
+  maidenhead: string,     // "FN00aa12bc34de" (14 chars)
   ecef: {
     x: number,            // meters
     y: number,            // meters
     z: number             // meters
   },
   geohash: string,        // "dr5ru7k28f" (10 chars)
+  plusCode: string,       // "8FVC9G8F+6X"
   gars: string,           // "213LX17"
   georef: string,         // "PGAM16281221"
   geojson: {
@@ -301,7 +351,8 @@ interface PrecisionOptions {
   decimal?: number      // Decimal places for DD (default: 6)
   utm?: number          // Decimal places for UTM easting/northing (default: 2)
   geohash?: number      // Geohash length 1-12 (default: 10)
-  maidenhead?: number   // Maidenhead length 6|8|10 (default: 10)
+  plusCode?: number     // Plus Code length 2|4|6|8|10-15 (default: 10)
+  maidenhead?: number   // Maidenhead length 4|6|8|10|12|14 (default: 10)
   dms?: number          // Decimal places for DMS seconds (default: 3)
 }
 ```
@@ -313,12 +364,14 @@ interface PrecisionOptions {
 ### 1. Ambiguity Resolution
 
 When **two numbers** could be interpreted as either **lat, lon** or **lon, lat** (e.g., `25.22, 45.23`):
+
 - Check if both orderings are **geometrically valid** (within lat/lon bounds).
 - If **both valid**, return an object with `interpretations` array showing **both possibilities**.
 - If **one valid**, use that interpretation.
 - If **neither valid**, return an error object (see Error Handling below).
 
 Example:
+
 ```javascript
 {
   interpretations: [
@@ -334,7 +387,7 @@ Use **graceful error handling** - never throw exceptions that could break the ap
 
 ```javascript
 // Error codes for common issues
-type ErrorCode = 
+type ErrorCode =
   | 'EMPTY_INPUT'           // No input provided
   | 'INVALID_FORMAT'        // Could not detect any valid format
   | 'OUT_OF_RANGE'          // Values outside valid bounds
@@ -369,24 +422,28 @@ type ErrorCode =
 ### 5. Format Detection Order
 
 Try to detect in this order (to avoid false positives):
+
 1. GeoJSON (JSON structure)
 2. WKT (starts with `POINT(`)
 3. MGRS (UTM zones 1–60 + letters)
 4. UTM (zone number + hemisphere letter + easting + northing)
 5. USNG (formatted MGRS with spaces)
-6. Maidenhead (6–10 letter+number pairs)
+6. Maidenhead (4–14 letter+number pairs)
 7. ECEF (three large numbers > 1,000,000)
-8. Geohash (1–12 base32 chars)
-9. GARS (numeric zone + letter band)
-10. Lat/Lon (DD/DDM/DMS with direction letters or as pure numbers)
+8. Plus Code / Open Location Code (full codes with `+`)
+9. Geohash (1–12 base32 chars)
+10. GARS (numeric zone + letter band)
+11. Lat/Lon (DD/DDM/DMS with direction letters or as pure numbers)
 
 ### 6. Precision Handling
 
 Precision is **configurable** via `PrecisionOptions`. Default values:
+
 - **UTM output**: `.toFixed(2)` for sub-meter precision (e.g., `589138.14`)
-- **Maidenhead output**: 10 characters (6-character base + 4-character refinement)
+- **Maidenhead output**: 10 characters by default; configurable up to 14 characters
 - **GARS output**: Include both quadrant and keypad digits
 - **Geohash output**: 10 characters (good balance of precision vs length)
+- **Plus Code output**: 10 digits by default; extra precision uses 11-15 digits
 - **DMS seconds**: 3 decimal places
 
 ---
@@ -401,6 +458,8 @@ Precision is **configurable** via `PrecisionOptions`. Default values:
   - Replaced `@ngageoint/gars-js` due to bundling issues
 - **`ngeohash`** (~20 KB)
   - For Geohash ↔ Lat/Lon conversions
+- **Open Location Code / Plus Code**
+  - Implemented locally from Google's Apache-2.0 reference algorithm to avoid adding a runtime dependency
 - **`@turf/helpers`** + **`@turf/invariant`**
   - For GeoJSON Point validation
 
@@ -410,13 +469,13 @@ Precision is **configurable** via `PrecisionOptions`. Default values:
 
 ### Completed Features ✅
 
-1. **All 15 Input Formats Supported**
+1. **All 16 Input Formats Supported**
    - DD, DDM, DMS, Packed DDM, Packed DMS
    - UTM, MGRS, USNG
-   - Maidenhead, Geohash, GARS, GEOREF
+   - Maidenhead, Geohash, Plus Code, GARS, GEOREF
    - ECEF, GeoJSON Point, WKT Point
 
-2. **All 15 Output Formats Generated**
+2. **All 16 Output Formats Generated**
    - Each parsed coordinate converts to all supported formats
    - Configurable precision via `PrecisionOptions`
 
@@ -478,6 +537,7 @@ packages/core/src/parseUniversal/
 3. **No geodesic math**: No distance, bearing, or rhumb line calculations
 4. **MGRS/UTM limited to non-polar regions**: `geodesy` doesn't support UPS
 5. **GARS precision**: Currently outputs 5-minute precision only
+6. **No short Plus Code recovery**: Short Open Location Codes require a nearby reference location or geocoder; `parseUniversal` only accepts full Plus Codes
 
 ### Known Issues
 
@@ -494,28 +554,29 @@ packages/core/src/parseUniversal/
    - Format detection indicator
    - Better error messaging with examples
 6. **Input detection improvements**: Use regex patterns to better differentiate similar formats (e.g., DDM vs DMS)
+
 ---
 
 ## EXAMPLE USAGE
 
 ```javascript
 // Input any format, get all outputs
-const result = parseUniversal("40° 26' 46\" N, 79° 58' 56\" W 250");
-console.log(result);
+const result = parseUniversal('40° 26\' 46" N, 79° 58\' 56" W 250')
+console.log(result)
 // Output: { decimal: {...}, ddm: {...}, utm: "17 N 589138.14 4477813.19", ... }
 
 // Ambiguous input
-const result = parseUniversal("25.22, 45.23");
-console.log(result);
+const result = parseUniversal('25.22, 45.23')
+console.log(result)
 // Output: { interpretations: [{order: "lat, lon", ...}, {order: "lon, lat", ...}] }
 
 // Any supported format
-parseUniversal("17TNE8913847781");                    // MGRS
-parseUniversal("17 N 589138 4477813");               // UTM
-parseUniversal("FN00aa12bc");                        // Maidenhead
-parseUniversal("213LX17");                           // GARS
-parseUniversal('{"type":"Point","coordinates":[-79.982,40.446]}');  // GeoJSON
-parseUniversal("POINT(-79.982 40.446 250)");         // WKT with altitude
+parseUniversal('17TNE8913847781') // MGRS
+parseUniversal('17 N 589138 4477813') // UTM
+parseUniversal('FN00aa12bc') // Maidenhead
+parseUniversal('213LX17') // GARS
+parseUniversal('{"type":"Point","coordinates":[-79.982,40.446]}') // GeoJSON
+parseUniversal('POINT(-79.982 40.446 250)') // WKT with altitude
 ```
 
 ---
