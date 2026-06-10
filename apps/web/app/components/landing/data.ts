@@ -1,0 +1,416 @@
+import type { IconType } from 'react-icons'
+import {
+  LuBug,
+  LuFlaskConical,
+  LuLandmark,
+  LuLayers,
+  LuMap,
+  LuMapPin,
+  LuRadio,
+  LuRepeat,
+  LuSatellite,
+  LuScanSearch,
+  LuShieldCheck
+} from 'react-icons/lu'
+
+// Pre-canned (but accurate) conversions + all homepage copy. All hero/demo
+// presets resolve to the SAME point in Philadelphia, expressed in different
+// notations — except the flipped one, which is the ambiguity showcase.
+
+export interface ConversionRow {
+  label: string
+  abbr: string
+  value: string
+}
+
+export interface DemoPoint {
+  lat: number
+  lng: number
+  place: string
+  rows: ConversionRow[]
+}
+
+export interface DemoPreset {
+  tab: string
+  raw: string
+  detected: string
+  valid: boolean
+  ambiguous: boolean
+  primary: DemoPoint
+  alternate?: DemoPoint
+  note: string
+}
+
+// Full conversion set for 39.9526, -75.1652 (Philadelphia City Hall area).
+export const philly: DemoPoint = {
+  lat: 39.9526,
+  lng: -75.1652,
+  place: 'Philadelphia, PA, United States',
+  rows: [
+    { label: 'Decimal Degrees', abbr: 'DD', value: '39.952600, -75.165200' },
+    { label: 'Deg Min Sec', abbr: 'DMS', value: '39°57′09.4″N, 75°09′54.7″W' },
+    { label: 'Deg Dec Min', abbr: 'DDM', value: '39°57.156′N, 75°09.912′W' },
+    { label: 'UTM', abbr: 'UTM', value: '18N 487184 4422502' },
+    { label: 'MGRS', abbr: 'MGRS', value: '18S UJ 23394 23671' },
+    { label: 'USNG', abbr: 'USNG', value: '18S UJ 2339 2367' },
+    { label: 'Plus Code', abbr: 'PLUS', value: '87F6XCMM+CV' },
+    { label: 'ECEF', abbr: 'ECEF', value: '1254852, -4732797, 4073738' },
+    { label: 'Maidenhead', abbr: 'GRID', value: 'FM29jw' },
+    { label: 'Geohash', abbr: 'GEO', value: 'dr4e2u' }
+  ]
+}
+
+// The flipped reading: -75.1652 as latitude, 39.9526 as longitude → open ocean.
+export const southernOcean: DemoPoint = {
+  lat: -75.1652,
+  lng: 39.9526,
+  place: 'Southern Ocean — no populated place nearby',
+  rows: [
+    { label: 'Decimal Degrees', abbr: 'DD', value: '-75.165200, 39.952600' },
+    { label: 'Deg Min Sec', abbr: 'DMS', value: '75°09′54.7″S, 39°57′09.4″E' },
+    { label: 'Deg Dec Min', abbr: 'DDM', value: '75°09.912′S, 39°57.156′E' },
+    { label: 'UTM', abbr: 'UTM', value: '37D 414672 1659430' },
+    { label: 'MGRS', abbr: 'MGRS', value: '37D EM 14672 59430' }
+  ]
+}
+
+// Hero demo tabs. Order matches the tab strip: Decimal / DMS / MGRS / Ambiguous.
+export const demoPresets: DemoPreset[] = [
+  {
+    tab: 'Decimal',
+    raw: '39.9526, -75.1652',
+    detected: 'Decimal Degrees',
+    valid: true,
+    ambiguous: false,
+    primary: philly,
+    note: 'Read as Latitude, Longitude. Both values in range — unambiguous.'
+  },
+  {
+    tab: 'DMS',
+    raw: `39°57'09"N 75°09'55"W`,
+    detected: 'Deg Min Sec',
+    valid: true,
+    ambiguous: false,
+    primary: philly,
+    note: 'Hemisphere glyphs fix the order — no ambiguity possible.'
+  },
+  {
+    tab: 'MGRS',
+    raw: '18S UJ 23394 23671',
+    detected: 'MGRS',
+    valid: true,
+    ambiguous: false,
+    primary: philly,
+    note: 'Grid reference — single unambiguous cell.'
+  },
+  {
+    tab: 'Ambiguous',
+    raw: '-75.1652, 39.9526',
+    detected: 'Decimal Degrees',
+    valid: true,
+    ambiguous: true,
+    primary: southernOcean,
+    alternate: philly,
+    note: 'Both orderings are in range. GeoSwap shows both so you choose.'
+  }
+]
+
+export const heroStats: [string, string][] = [
+  ['15+', 'Coordinate formats'],
+  ['100%', 'runs on device'],
+  ['$0', 'free to start, no account']
+]
+
+// Each notation paired with a real example of the SAME point (Philadelphia).
+export const formatExamples: { name: string; abbr: string; value: string }[] = [
+  { name: 'Decimal Degrees', abbr: 'DD', value: '39.952600, -75.165200' },
+  { name: 'Deg Dec Min', abbr: 'DDM', value: '39°57.156′N, 75°09.912′W' },
+  { name: 'Deg Min Sec', abbr: 'DMS', value: '39°57′09.4″N, 75°09′54.7″W' },
+  { name: 'Packed DMS', abbr: 'DMS', value: '395709.4N 0750954.7W' },
+  { name: 'UTM', abbr: 'UTM', value: '18N 487184 4422502' },
+  { name: 'MGRS', abbr: 'MGRS', value: '18S UJ 23394 23671' },
+  { name: 'USNG', abbr: 'USNG', value: '18S UJ 2339 2367' },
+  { name: 'ECEF', abbr: 'ECEF', value: '1254852, -4732797, 4073738' },
+  { name: 'Plus Code', abbr: 'PLUS', value: '87F6XCMM+CV' },
+  { name: 'Maidenhead', abbr: 'GRID', value: 'FM29jw' },
+  { name: 'Geohash', abbr: 'GEO', value: 'dr4e2u' },
+  { name: 'GeoJSON', abbr: 'JSON', value: '[-75.1652, 39.9526]' },
+  { name: 'WKT', abbr: 'WKT', value: 'POINT(-75.1652 39.9526)' }
+]
+
+export interface BentoFeature {
+  icon: IconType
+  tier?: 'free' | 'pro'
+  title: string
+  description: string
+}
+
+export const bentoFeatures: BentoFeature[] = [
+  {
+    icon: LuScanSearch,
+    tier: 'free',
+    title: 'Format detection',
+    description: 'Paste anything. The notation is identified as you type.'
+  },
+  {
+    icon: LuShieldCheck,
+    tier: 'free',
+    title: 'Range validation',
+    description:
+      "Every axis range-checked, with the reason when a value can't be valid."
+  },
+  {
+    icon: LuRepeat,
+    title: 'Every output system',
+    description:
+      'DD, DDM, DMS, UTM, MGRS, USNG, ECEF, Plus Code, Maidenhead, Geohash — one click to copy.'
+  },
+  {
+    icon: LuMap,
+    title: 'Map preview',
+    description:
+      'A marker on a real map confirms the point is where you expect before you ship it.'
+  },
+  {
+    icon: LuMapPin,
+    tier: 'pro',
+    title: 'Reverse geocoding',
+    description:
+      'Turns numbers into a readable nearby place — so the coordinate means something.'
+  }
+]
+
+export interface UseCase {
+  icon: IconType
+  who: string
+  description: string
+}
+
+export const useCases: UseCase[] = [
+  {
+    icon: LuLayers,
+    who: 'GIS analysts',
+    description:
+      'Clean a messy coordinate column to one consistent format before it touches the basemap.'
+  },
+  {
+    icon: LuBug,
+    who: 'Developers',
+    description:
+      'Sanity-check a location payload — is that lng,lat or lat,lng? — without writing a script.'
+  },
+  {
+    icon: LuLandmark,
+    who: 'Government teams',
+    description:
+      'Convert between standard systems: MGRS for the field, DD for the database, UTM for the survey.'
+  },
+  {
+    icon: LuRadio,
+    who: 'Field operations',
+    description:
+      'Validate a coordinate reads to the right place before anyone acts on it.'
+  },
+  {
+    icon: LuSatellite,
+    who: 'Imagery & tasking',
+    description:
+      'Confirm a collection or tasking location across grid and geodetic systems at a glance.'
+  },
+  {
+    icon: LuFlaskConical,
+    who: 'Researchers',
+    description:
+      'Normalise sample coordinates from field notes into something a mapping tool will accept.'
+  }
+]
+
+export interface PricingTier {
+  name: string
+  price: string
+  unit: string
+  cta: string
+  highlight: boolean
+  blurb: string
+  features: string[]
+}
+
+export const pricingTiers: PricingTier[] = [
+  {
+    name: 'Free',
+    price: '$0',
+    unit: 'forever',
+    cta: 'Create free account',
+    highlight: false,
+    blurb: 'Everything for the everyday conversion.',
+    features: [
+      'Single coordinate conversion',
+      'Format detection',
+      'Basic validation',
+      'Map preview',
+      'Custom precision settings',
+      'Preferred output formats',
+      'Decimal padding & altitude',
+      'Browser extension'
+    ]
+  },
+  {
+    name: 'Pro',
+    price: '$8',
+    unit: '/ month',
+    cta: 'Start Pro trial',
+    highlight: true,
+    blurb: 'For people who do this all day.',
+    features: [
+      'Everything in Free',
+      'Reverse geocoding',
+      'Saved & synced history',
+      'Bulk CSV / GeoJSON conversion',
+      'Interactive map mode',
+      'On-webpage coordinate popover',
+      'Alternate projections (PROJ4JS)',
+      'Advanced coordinate formats'
+    ]
+  },
+  {
+    name: 'Team',
+    price: '$20',
+    unit: '/ user · mo',
+    cta: 'Talk to us',
+    highlight: false,
+    blurb: 'Shared settings for a whole desk.',
+    features: [
+      'Everything in Pro',
+      'Shared workspace',
+      'Team settings',
+      'Centralised billing',
+      'API access',
+      'Admin controls',
+      'Priority support'
+    ]
+  }
+]
+
+export interface TrustItem {
+  title: string
+  description: string
+}
+
+export const trustItems: TrustItem[] = [
+  {
+    title: 'Clear validation',
+    description:
+      'Every result says valid or invalid, and exactly why — no green light without a reason.'
+  },
+  {
+    title: 'Transparent assumptions',
+    description:
+      'The detected format and the axis order it used are always shown on the result.'
+  },
+  {
+    title: 'No silent guessing',
+    description:
+      'When a coordinate can be read two ways, you see both. GeoSwap never picks for you.'
+  },
+  {
+    title: 'Built for real workflows',
+    description:
+      'Grid, geodetic and geocentric systems that field, GIS and orbital work actually use.'
+  }
+]
+
+export interface LiveFeedItem {
+  lat: number
+  lng: number
+  to: string
+  out: string
+  place: string
+}
+
+// Live feed of conversions for the footer globe.
+export const liveFeed: LiveFeedItem[] = [
+  {
+    lat: 39.9526,
+    lng: -75.1652,
+    to: 'MGRS',
+    out: '18S UJ 23394 23671',
+    place: 'Philadelphia, US'
+  },
+  {
+    lat: 51.5074,
+    lng: -0.1278,
+    to: 'DD',
+    out: '51.50740, -0.12780',
+    place: 'London, UK'
+  },
+  {
+    lat: 35.6762,
+    lng: 139.6503,
+    to: 'UTM',
+    out: '54S 388500 3949000',
+    place: 'Tokyo, JP'
+  },
+  {
+    lat: -33.8688,
+    lng: 151.2093,
+    to: 'DMS',
+    out: '33°52′08″S 151°12′33″E',
+    place: 'Sydney, AU'
+  },
+  {
+    lat: 48.8566,
+    lng: 2.3522,
+    to: 'DD',
+    out: '48.85660, 2.35220',
+    place: 'Paris, FR'
+  },
+  {
+    lat: 37.7749,
+    lng: -122.4194,
+    to: 'Plus',
+    out: '849VQHF8+QV',
+    place: 'San Francisco, US'
+  },
+  {
+    lat: 55.7558,
+    lng: 37.6173,
+    to: 'MGRS',
+    out: '37U DB 12000 47000',
+    place: 'Moscow, RU'
+  },
+  {
+    lat: -22.9068,
+    lng: -43.1729,
+    to: 'DD',
+    out: '-22.90680, -43.17290',
+    place: 'Rio de Janeiro, BR'
+  },
+  {
+    lat: 1.3521,
+    lng: 103.8198,
+    to: 'ECEF',
+    out: '-1521000 6196000 149000',
+    place: 'Singapore, SG'
+  },
+  {
+    lat: 19.4326,
+    lng: -99.1332,
+    to: 'USNG',
+    out: '14Q MG 4500 5000',
+    place: 'Mexico City, MX'
+  },
+  {
+    lat: 30.0444,
+    lng: 31.2357,
+    to: 'DDM',
+    out: '30°02.664′N 31°14.142′E',
+    place: 'Cairo, EG'
+  },
+  {
+    lat: 28.6139,
+    lng: 77.209,
+    to: 'DD',
+    out: '28.61390, 77.20900',
+    place: 'New Delhi, IN'
+  }
+]

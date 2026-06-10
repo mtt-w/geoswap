@@ -8,6 +8,9 @@ export default defineConfig({
   srcDir: 'src',
   manifest: { permissions: ['storage'] },
   modules: ['@wxt-dev/module-react', '@wxt-dev/auto-icons'],
+  webExt: {
+    disabled: true
+  },
   react: {
     vitePluginsBefore: [babel({ presets: [reactCompilerPreset()] })]
   }

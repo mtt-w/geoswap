@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest'
+
+import {
+  demoPresets,
+  formatExamples,
+  liveFeed,
+  philly,
+  pricingTiers,
+  southernOcean,
+  trustItems,
+  useCases
+} from './data'
+
+const inRange = (lat: number, lng: number) =>
+  lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180
+
+describe('landing demo presets', () => {
+  it('has unique tab labels', () => {
+    const tabs = demoPresets.map((p) => p.tab)
+    expect(new Set(tabs).size).toBe(tabs.length)
+  })
+
+  it('keeps every demo point inside valid coordinate ranges', () => {
+    for (const preset of demoPresets) {
+      expect(inRange(preset.primary.lat, preset.primary.lng)).toBe(true)
+      if (preset.alternate) {
+        expect(inRange(preset.alternate.lat, preset.alternate.lng)).toBe(true)
+      }
+    }
+  })
+
+  it('provides an alternate reading exactly when ambiguous', () => {
+    for (const preset of demoPresets) {
+      expect(Boolean(preset.alternate)).toBe(preset.ambiguous)
+    }
+  })
+
+  it('shows the flipped ordering as the ambiguity showcase', () => {
+    const ambiguous = demoPresets.find((p) => p.ambiguous)
+    expect(ambiguous?.primary).toBe(southernOcean)
+    expect(ambiguous?.alternate).toBe(philly)
+  })
+
+  it('exposes unique conversion rows per point', () => {
+    for (const point of [philly, southernOcean]) {
+      const labels = point.rows.map((row) => row.label)
+      expect(new Set(labels).size).toBe(labels.length)
+    }
+  })
+})
+
+describe('landing marketing content', () => {
+  it('lists the format marquee examples once each', () => {
+    const names = formatExamples.map((f) => f.name)
+    expect(new Set(names).size).toBe(names.length)
+    expect(names.length).toBeGreaterThanOrEqual(13)
+  })
+
+  it('highlights exactly one pricing tier (Pro)', () => {
+    const highlighted = pricingTiers.filter((tier) => tier.highlight)
+    expect(highlighted).toHaveLength(1)
+    expect(highlighted[0].name).toBe('Pro')
+  })
+
+  it('keeps the live feed inside valid coordinate ranges', () => {
+    for (const item of liveFeed) {
+      expect(inRange(item.lat, item.lng)).toBe(true)
+    }
+  })
+
+  it('has six use cases and four trust items', () => {
+    expect(useCases).toHaveLength(6)
+    expect(trustItems).toHaveLength(4)
+  })
+})
