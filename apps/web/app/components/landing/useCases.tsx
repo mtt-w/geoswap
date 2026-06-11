@@ -8,7 +8,7 @@ const UseCases = () => (
   <Section id='usecases'>
     <SectionHead
       tag='Who uses it'
-      lead='Wherever coordinates change hands between tools, GeoSwap is the layer that makes the handoff safe.'
+      lead='Wherever coordinates move between tools, GeoSwap helps keep the format, order, and location clear.'
       marginBottom={12}
     >
       Built for real geospatial work

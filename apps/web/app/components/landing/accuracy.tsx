@@ -37,7 +37,7 @@ const Accuracy = () => (
           lineHeight='1.02'
           fontSize={{ base: '32px', md: '44px', lg: '52px' }}
         >
-          It tells you what it found, <GradientText>and why</GradientText>
+          Clear format and <GradientText>coordinate-order details</GradientText>
         </Heading>
         <Text
           marginTop={4}
@@ -45,8 +45,9 @@ const Accuracy = () => (
           lineHeight='1.55'
           color='fg.muted'
         >
-          GeoSwap doesn&rsquo;t just convert coordinates. It tells you what it
-          found, what might be ambiguous, and why the result is valid.
+          GeoSwap shows the detected format, the coordinate order used, and any
+          ambiguity. When a coordinate is invalid, the error explains what needs
+          attention.
         </Text>
         <Flex
           display='inline-flex'

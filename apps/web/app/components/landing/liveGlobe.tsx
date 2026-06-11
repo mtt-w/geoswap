@@ -194,7 +194,7 @@ const LiveGlobe = () => {
             textTransform='uppercase'
             color='whiteAlpha.700'
           >
-            Converting now
+            Example conversions
           </Text>
         </Flex>
         <Flex flexDirection='column' gap={1.5}>

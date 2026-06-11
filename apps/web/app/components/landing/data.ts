@@ -138,9 +138,27 @@ export const demoPresets: DemoPreset[] = [
 
 export const heroStats: [string, string][] = [
   ['15+', 'Coordinate formats'],
-  ['100%', 'runs on device'],
+  ['Local', 'coordinate parsing'],
   ['$0', 'free to start, no account']
 ]
+
+export const ambiguityExample = {
+  input: '-75.1652, 39.9526',
+  readings: [
+    {
+      axis: 'xy' as const,
+      color: 'blue' as const,
+      point: philly,
+      place: 'first value as longitude → Philadelphia, PA'
+    },
+    {
+      axis: 'yx' as const,
+      color: 'lime' as const,
+      point: southernOcean,
+      place: 'first value as latitude → Southern Ocean'
+    }
+  ]
+}
 
 // Each notation paired with a real example of the SAME point (Philadelphia).
 export const formatExamples: { name: string; abbr: string; value: string }[] = [
@@ -179,33 +197,34 @@ export const bentoFeatures: BentoFeature[] = [
     icon: LuScanSearch,
     tier: 'free',
     title: 'Format detection',
-    description: 'Paste anything. The notation is identified as you type.'
+    description:
+      'Paste a supported coordinate. GeoSwap identifies the notation as you type.'
   },
   {
     icon: LuShieldCheck,
     tier: 'free',
     title: 'Range validation',
     description:
-      "Every axis range-checked, with the reason when a value can't be valid."
+      'Checks latitude and longitude ranges and explains invalid values.'
   },
   {
     icon: LuRepeat,
-    title: 'Every output system',
+    title: 'Supported output formats',
     description:
-      'DD, DDM, DMS, UTM, MGRS, USNG, ECEF, Plus Code, Maidenhead, Geohash — one click to copy.'
+      'DD, DDM, packed DDM, DMS, packed DMS, UTM, MGRS, USNG, Maidenhead, Geohash, Plus Code, GARS, GEOREF, ECEF, GeoJSON, and WKT.'
   },
   {
     icon: LuMap,
     title: 'Map preview',
     description:
-      'A marker on a real map confirms the point is where you expect before you ship it.'
+      'A map marker helps confirm the interpreted location before you use or share the result.'
   },
   {
     icon: LuMapPin,
     tier: 'pro',
     title: 'Reverse geocoding',
     description:
-      'Turns numbers into a readable nearby place — so the coordinate means something.'
+      'Adds a nearby place name to help confirm the coordinate location.'
   }
 ]
 
@@ -269,9 +288,9 @@ export const pricingTiers: PricingTier[] = [
     name: 'Free',
     price: '$0',
     unit: 'forever',
-    cta: 'Create free account',
+    cta: 'Use GeoSwap free',
     highlight: false,
-    blurb: 'Everything for the everyday conversion.',
+    blurb: 'Core tools for individual coordinate checks.',
     features: [
       'Single coordinate conversion',
       'Format detection',
@@ -289,7 +308,7 @@ export const pricingTiers: PricingTier[] = [
     unit: '/ month',
     cta: 'Start Pro trial',
     highlight: true,
-    blurb: 'For people who do this all day.',
+    blurb: 'For frequent coordinate work.',
     features: [
       'Everything in Free',
       'Reverse geocoding',
@@ -307,7 +326,7 @@ export const pricingTiers: PricingTier[] = [
     unit: '/ user · mo',
     cta: 'Talk to us',
     highlight: false,
-    blurb: 'Shared settings for a whole desk.',
+    blurb: 'For teams that need shared settings and administration.',
     features: [
       'Everything in Pro',
       'Shared workspace',
@@ -329,7 +348,7 @@ export const trustItems: TrustItem[] = [
   {
     title: 'Clear validation',
     description:
-      'Every result says valid or invalid, and exactly why — no green light without a reason.'
+      'Results are labeled valid or invalid. Invalid coordinates include a specific error message.'
   },
   {
     title: 'Transparent assumptions',
@@ -337,9 +356,9 @@ export const trustItems: TrustItem[] = [
       'The detected format and the axis order it used are always shown on the result.'
   },
   {
-    title: 'No silent guessing',
+    title: 'Ambiguity shown clearly',
     description:
-      'When a coordinate can be read two ways, you see both. GeoSwap never picks for you.'
+      'When both coordinate orders are valid, GeoSwap shows both interpretations for comparison.'
   },
   {
     title: 'Built for real workflows',

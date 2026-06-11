@@ -12,7 +12,7 @@ import type { IconType } from 'react-icons'
 import { LuCornerDownRight, LuGitCompareArrows, LuMap } from 'react-icons/lu'
 
 import { readingIcons } from './converterPanel'
-import { bentoFeatures, type BentoFeature } from './data'
+import { ambiguityExample, bentoFeatures, type BentoFeature } from './data'
 import { MapPanel } from './mapPanel'
 import { AxisChip, GradientText, nestedColor, raisedColor } from './primitives'
 import { Section, SectionHead } from './section'
@@ -95,14 +95,16 @@ const CardDesc = ({ children }: { children: string }) => (
 
 const MiniReading = ({
   axis,
+  color,
   value,
   place
 }: {
   axis: 'xy' | 'yx'
+  color: 'blue' | 'lime'
   value: string
   place: string
 }) => {
-  const lime = axis === 'yx'
+  const isYx = axis === 'yx'
   return (
     <Flex
       alignItems='center'
@@ -119,14 +121,14 @@ const MiniReading = ({
         <Text fontFamily='mono' fontSize='xs' fontWeight='bold' truncate>
           {value}
         </Text>
-        <Text fontSize='2xs' color={lime ? 'lime.fg' : 'blue.fg'} truncate>
+        <Text fontSize='2xs' color={`${color}.fg`} truncate>
           {place}
         </Text>
       </Box>
       <Icon
-        as={lime ? readingIcons.ocean : readingIcons.land}
+        as={isYx ? readingIcons.ocean : readingIcons.land}
         boxSize={3.5}
-        color={lime ? 'lime.solid' : 'blue.solid'}
+        color={`${color}.solid`}
       />
     </Flex>
   )
@@ -136,7 +138,7 @@ const Features = () => (
   <Section id='features'>
     <SectionHead
       tag='Capabilities'
-      lead='Coordinates look simple until they come from five tools, three formats, and one spreadsheet with longitude first. GeoSwap is the checkpoint in between — detect, validate, convert, plot.'
+      lead='Coordinates move between tools, formats, and spreadsheets with different order conventions. GeoSwap detects the format, validates ranges, converts supported notations, and shows the interpreted location on a map.'
       marginBottom={12}
     >
       Convert coordinates the way each tool needs them
@@ -164,29 +166,27 @@ const Features = () => (
               fontWeight='bold'
               textTransform='uppercase'
             >
-              Signature
+              Core feature
             </Badge>
           </Flex>
-          <CardTitle>Two readings, never a silent guess</CardTitle>
+          <CardTitle>See both coordinate order possibilities</CardTitle>
           <CardDesc>
-            When the first value is valid as both latitude and longitude,
-            GeoSwap refuses to choose. It plots both interpretations side by
-            side so you pick the right one.
+            When the first value could be either longitude or latitude, GeoSwap
+            shows both interpretations side by side instead of guessing.
           </CardDesc>
           <Flex flexDirection='column' gap={2} marginTop='auto' paddingTop={5}>
             <Text fontFamily='mono' fontSize='xs' color='fg.subtle'>
-              input · <Span color='fg'>-75.1652, 39.9526</Span>
+              input · <Span color='fg'>{ambiguityExample.input}</Span>
             </Text>
-            <MiniReading
-              axis='xy'
-              value='39.9526, -75.1652'
-              place='first value as longitude → Philadelphia, PA'
-            />
-            <MiniReading
-              axis='yx'
-              value='-75.1652, 39.9526'
-              place='first value as latitude → Southern Ocean'
-            />
+            {ambiguityExample.readings.map((reading) => (
+              <MiniReading
+                key={reading.axis}
+                axis={reading.axis}
+                color={reading.color}
+                value={ambiguityExample.input}
+                place={reading.place}
+              />
+            ))}
           </Flex>
         </FeatureCard>
       </GridItem>

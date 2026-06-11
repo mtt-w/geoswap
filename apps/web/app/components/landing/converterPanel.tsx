@@ -77,7 +77,7 @@ const formatOptions = createListCollection({
     .map((format) => ({ label: formatLabels[format], value: format }))
 })
 
-// Every output notation as copyable rows, ordered like the marketing copy.
+// Supported output notations as copyable rows, ordered like the marketing copy.
 const buildRows = (output: ConversionOutput) => {
   const lat = formatNumberPrecision(output.decimal.lat, 6, false)
   const lng = formatNumberPrecision(output.decimal.lng, 6, false)
@@ -265,7 +265,7 @@ const StatusStrip = ({ submission }: { submission: Submission }) => {
         ? 'Read as Latitude, Longitude.'
         : result.order === 'lng,lat'
           ? 'Read as Longitude, Latitude.'
-          : 'Single unambiguous reference — no axis order to confuse.'
+          : 'Single grid reference; latitude/longitude order does not apply.'
   return (
     <Flex alignItems='center' gap={2.5} flexWrap='wrap' fontSize='xs'>
       <Flex

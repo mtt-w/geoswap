@@ -18,7 +18,7 @@ const Pricing = () => (
   <Section id='pricing'>
     <SectionHead
       tag='Pricing'
-      lead='Nothing leaves your machine on Free. Pro and Team add bulk, exports and shared settings.'
+      lead='Core parsing and conversion run in your browser. Pro and Team add bulk tools, exports, and shared settings.'
       marginX='auto'
       maxWidth='640px'
       marginBottom={12}

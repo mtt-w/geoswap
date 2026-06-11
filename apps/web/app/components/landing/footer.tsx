@@ -135,8 +135,9 @@ const Footer = () => (
             maxWidth='460px'
             marginTop={5}
           >
-            Paste it, see every format, confirm it on the map. No account needed
-            — nothing leaves your machine.
+            Paste a coordinate, convert it to supported formats, and confirm the
+            interpretation on a map. No account needed; parsing runs in your
+            browser.
           </Text>
           <Flex gap={3} marginTop={7} flexWrap='wrap'>
             <Button
@@ -187,8 +188,7 @@ const Footer = () => (
             maxWidth='250px'
             lineHeight='1.5'
           >
-            Parse, validate and convert geospatial coordinates — locally, in
-            your browser.
+            Parse, validate, and convert geospatial coordinates in your browser.
           </Text>
           <Flex gap={3.5} marginTop={4} flexWrap='wrap'>
             {badges.map(([icon, label]) => (

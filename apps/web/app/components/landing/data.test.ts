@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  ambiguityExample,
+  bentoFeatures,
   demoPresets,
   formatExamples,
   liveFeed,
@@ -41,6 +43,26 @@ describe('landing demo presets', () => {
     expect(ambiguous?.alternate).toBe(philly)
   })
 
+  it('keeps the submitted coordinate unchanged across ambiguity readings', () => {
+    expect(ambiguityExample.readings).toEqual([
+      expect.objectContaining({
+        axis: 'xy',
+        color: 'blue',
+        point: philly
+      }),
+      expect.objectContaining({
+        axis: 'yx',
+        color: 'lime',
+        point: southernOcean
+      })
+    ])
+
+    for (const reading of ambiguityExample.readings) {
+      expect(ambiguityExample.input).toBe('-75.1652, 39.9526')
+      expect(reading.place).toMatch(/first value as (longitude|latitude)/)
+    }
+  })
+
   it('exposes unique conversion rows per point', () => {
     for (const point of [philly, southernOcean]) {
       const labels = point.rows.map((row) => row.label)
@@ -71,5 +93,16 @@ describe('landing marketing content', () => {
   it('has six use cases and four trust items', () => {
     expect(useCases).toHaveLength(6)
     expect(trustItems).toHaveLength(4)
+  })
+
+  it('describes supported formats without claiming every system', () => {
+    const copy = [
+      ...bentoFeatures.map(
+        ({ title, description }) => `${title} ${description}`
+      ),
+      ...trustItems.map(({ title, description }) => `${title} ${description}`)
+    ].join(' ')
+
+    expect(copy).not.toMatch(/every (output|format|notation|system)/i)
   })
 })
