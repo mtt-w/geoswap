@@ -1,12 +1,15 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { useColorMode } from '@/components/ui'
-import { Box, ClientOnly, Text } from '@chakra-ui/react'
+import { Box, ClientOnly, Skeleton, Text } from '@chakra-ui/react'
 
+import { getMapAttribution } from './mapStyle'
 import { sunkenColor } from './primitives'
 
 // maplibre touches browser APIs, so the real map is lazy-loaded client-side;
-// the stylized fallback renders during SSR and while the chunk loads.
+// the skeleton fallback renders during SSR and while the chunk loads.
 const MapView = lazy(() => import('./mapView'))
+
+const ssrMapAttribution = getMapAttribution('light')
 
 const Graticule = ({ color }: { color: 'blue' | 'lime' }) => {
   const c = `var(--chakra-colors-${color}-500)`
@@ -68,58 +71,18 @@ const Graticule = ({ color }: { color: 'blue' | 'lime' }) => {
   )
 }
 
-// Offline / SSR fallback — abstract landmass shapes with a positioned marker.
-const StylizedMap = ({
-  lat,
-  lng,
-  color
-}: {
-  lat: number
-  lng: number
-  color: 'blue' | 'lime'
-}) => (
-  <Box position='absolute' inset={0} background={sunkenColor}>
-    <Box
-      asChild
-      position='absolute'
-      inset={0}
-      width='full'
-      height='full'
-      opacity={0.3}
-      color={{ base: 'gray.300', _dark: 'gray.700' }}
-    >
-      <svg viewBox='0 0 360 180' preserveAspectRatio='none'>
-        <path
-          d='M 60 50 Q 80 40 120 55 L 130 80 Q 110 90 95 85 L 75 75 Z'
-          fill='currentColor'
-        />
-        <path
-          d='M 180 40 Q 240 30 280 55 L 290 85 Q 250 95 200 80 L 175 60 Z'
-          fill='currentColor'
-        />
-        <path
-          d='M 90 100 Q 110 105 115 130 L 105 155 Q 90 145 85 125 Z'
-          fill='currentColor'
-        />
-        <path
-          d='M 230 105 Q 260 110 270 135 L 255 160 Q 235 150 225 130 Z'
-          fill='currentColor'
-        />
-      </svg>
-    </Box>
-    <Box
-      position='absolute'
-      left={`${((lng + 180) / 360) * 100}%`}
-      top={`${((90 - lat) / 180) * 100}%`}
-      transform='translate(-50%,-50%)'
-      width='14px'
-      height='14px'
-      rounded='full'
-      background={`${color}.500`}
-      border='2px solid'
-      borderColor='gray.950'
-    />
-  </Box>
+const MapAttribution = ({ children }: { children: ReactNode }) => (
+  <Text
+    position='absolute'
+    bottom={1.5}
+    right={2}
+    zIndex={3}
+    fontFamily='mono'
+    fontSize='2xs'
+    color='fg'
+  >
+    {children}
+  </Text>
 )
 
 export interface MapPanelProps {
@@ -138,7 +101,7 @@ const MapPanel = ({
   zoom = 10
 }: MapPanelProps) => {
   const { colorMode } = useColorMode()
-  const fallback = <StylizedMap lat={lat} lng={lng} color={color} />
+  const fallback = <Skeleton position='absolute' inset={0} />
   return (
     <Box
       position='relative'
@@ -180,17 +143,11 @@ const MapPanel = ({
       >
         {lat.toFixed(4)}, {lng.toFixed(4)}
       </Text>
-      <Text
-        position='absolute'
-        bottom={1.5}
-        right={2}
-        zIndex={3}
-        fontFamily='mono'
-        fontSize='9px'
-        color='fg.subtle'
+      <ClientOnly
+        fallback={<MapAttribution>{ssrMapAttribution}</MapAttribution>}
       >
-        © OSM · CARTO
-      </Text>
+        <MapAttribution>{getMapAttribution(colorMode)}</MapAttribution>
+      </ClientOnly>
     </Box>
   )
 }

@@ -42,21 +42,34 @@ export interface DemoPreset {
 }
 
 // Full conversion set for 39.9526, -75.1652 (Philadelphia City Hall area).
+// Values are real @geoswap/core outputs for this point.
 export const philly: DemoPoint = {
   lat: 39.9526,
   lng: -75.1652,
   place: 'Philadelphia, PA, United States',
   rows: [
-    { label: 'Decimal Degrees', abbr: 'DD', value: '39.952600, -75.165200' },
-    { label: 'Deg Min Sec', abbr: 'DMS', value: '39°57′09.4″N, 75°09′54.7″W' },
-    { label: 'Deg Dec Min', abbr: 'DDM', value: '39°57.156′N, 75°09.912′W' },
-    { label: 'UTM', abbr: 'UTM', value: '18N 487184 4422502' },
-    { label: 'MGRS', abbr: 'MGRS', value: '18S UJ 23394 23671' },
-    { label: 'USNG', abbr: 'USNG', value: '18S UJ 2339 2367' },
-    { label: 'Plus Code', abbr: 'PLUS', value: '87F6XCMM+CV' },
-    { label: 'ECEF', abbr: 'ECEF', value: '1254852, -4732797, 4073738' },
-    { label: 'Maidenhead', abbr: 'GRID', value: 'FM29jw' },
-    { label: 'Geohash', abbr: 'GEO', value: 'dr4e2u' }
+    { label: 'Decimal Degrees', abbr: 'DD', value: '39.9526, -75.1652' },
+    {
+      label: 'Deg Min Sec',
+      abbr: 'DMS',
+      value: `39° 57' 9.36" N, 75° 9' 54.72" W`
+    },
+    {
+      label: 'Deg Dec Min',
+      abbr: 'DDM',
+      value: `39° 57.156' N, 75° 9.912' W`
+    },
+    { label: 'UTM', abbr: 'UTM', value: '18N 485888.83 4422509.37' },
+    { label: 'MGRS', abbr: 'MGRS', value: '18S VK 85888 22509' },
+    { label: 'USNG', abbr: 'USNG', value: '18S VK 85888 22509' },
+    { label: 'Plus Code', abbr: 'PLUS', value: '87F6XR3M+2W' },
+    {
+      label: 'ECEF',
+      abbr: 'ECEF',
+      value: '1253560.02, -4732892.79, 4073952.47'
+    },
+    { label: 'Maidenhead', abbr: 'GRID', value: 'FM29kw08eo' },
+    { label: 'Geohash', abbr: 'GEO', value: 'dr4e394kgb' }
   ]
 }
 
@@ -66,11 +79,19 @@ export const southernOcean: DemoPoint = {
   lng: 39.9526,
   place: 'Southern Ocean — no populated place nearby',
   rows: [
-    { label: 'Decimal Degrees', abbr: 'DD', value: '-75.165200, 39.952600' },
-    { label: 'Deg Min Sec', abbr: 'DMS', value: '75°09′54.7″S, 39°57′09.4″E' },
-    { label: 'Deg Dec Min', abbr: 'DDM', value: '75°09.912′S, 39°57.156′E' },
-    { label: 'UTM', abbr: 'UTM', value: '37D 414672 1659430' },
-    { label: 'MGRS', abbr: 'MGRS', value: '37D EM 14672 59430' }
+    { label: 'Decimal Degrees', abbr: 'DD', value: '-75.1652, 39.9526' },
+    {
+      label: 'Deg Min Sec',
+      abbr: 'DMS',
+      value: `75° 9' 54.72" S, 39° 57' 9.36" E`
+    },
+    {
+      label: 'Deg Dec Min',
+      abbr: 'DDM',
+      value: `75° 9.912' S, 39° 57.156' E`
+    },
+    { label: 'UTM', abbr: 'UTM', value: '37S 527223.82 1657742.3' },
+    { label: 'MGRS', abbr: 'MGRS', value: '37C ES 27223 57742' }
   ]
 }
 
@@ -78,12 +99,12 @@ export const southernOcean: DemoPoint = {
 export const demoPresets: DemoPreset[] = [
   {
     tab: 'Decimal',
-    raw: '39.9526, -75.1652',
+    raw: '39.9526 N, 75.1652 W',
     detected: 'Decimal Degrees',
     valid: true,
     ambiguous: false,
     primary: philly,
-    note: 'Read as Latitude, Longitude. Both values in range — unambiguous.'
+    note: 'Hemisphere letters pin the order — read as Latitude, Longitude.'
   },
   {
     tab: 'DMS',
@@ -96,7 +117,7 @@ export const demoPresets: DemoPreset[] = [
   },
   {
     tab: 'MGRS',
-    raw: '18S UJ 23394 23671',
+    raw: '18S VK 85888 22509',
     detected: 'MGRS',
     valid: true,
     ambiguous: false,
@@ -123,19 +144,27 @@ export const heroStats: [string, string][] = [
 
 // Each notation paired with a real example of the SAME point (Philadelphia).
 export const formatExamples: { name: string; abbr: string; value: string }[] = [
-  { name: 'Decimal Degrees', abbr: 'DD', value: '39.952600, -75.165200' },
-  { name: 'Deg Dec Min', abbr: 'DDM', value: '39°57.156′N, 75°09.912′W' },
-  { name: 'Deg Min Sec', abbr: 'DMS', value: '39°57′09.4″N, 75°09′54.7″W' },
-  { name: 'Packed DMS', abbr: 'DMS', value: '395709.4N 0750954.7W' },
-  { name: 'UTM', abbr: 'UTM', value: '18N 487184 4422502' },
-  { name: 'MGRS', abbr: 'MGRS', value: '18S UJ 23394 23671' },
-  { name: 'USNG', abbr: 'USNG', value: '18S UJ 2339 2367' },
-  { name: 'ECEF', abbr: 'ECEF', value: '1254852, -4732797, 4073738' },
-  { name: 'Plus Code', abbr: 'PLUS', value: '87F6XCMM+CV' },
-  { name: 'Maidenhead', abbr: 'GRID', value: 'FM29jw' },
-  { name: 'Geohash', abbr: 'GEO', value: 'dr4e2u' },
+  { name: 'Decimal Degrees', abbr: 'DD', value: '39.9526, -75.1652' },
+  { name: 'Deg Dec Min', abbr: 'DDM', value: `39° 57.156' N, 75° 9.912' W` },
+  {
+    name: 'Deg Min Sec',
+    abbr: 'DMS',
+    value: `39° 57' 9.36" N, 75° 9' 54.72" W`
+  },
+  { name: 'Packed DMS', abbr: 'DMS', value: '395709.36N0750954.72W' },
+  { name: 'UTM', abbr: 'UTM', value: '18N 485888.83 4422509.37' },
+  { name: 'MGRS', abbr: 'MGRS', value: '18S VK 85888 22509' },
+  { name: 'USNG', abbr: 'USNG', value: '18S VK 85888 22509' },
+  {
+    name: 'ECEF',
+    abbr: 'ECEF',
+    value: '1253560.02, -4732892.79, 4073952.47'
+  },
+  { name: 'Plus Code', abbr: 'PLUS', value: '87F6XR3M+2W' },
+  { name: 'Maidenhead', abbr: 'GRID', value: 'FM29kw08eo' },
+  { name: 'Geohash', abbr: 'GEO', value: 'dr4e394kgb' },
   { name: 'GeoJSON', abbr: 'JSON', value: '[-75.1652, 39.9526]' },
-  { name: 'WKT', abbr: 'WKT', value: 'POINT(-75.1652 39.9526)' }
+  { name: 'WKT', abbr: 'WKT', value: 'POINT (-75.1652 39.9526)' }
 ]
 
 export interface BentoFeature {

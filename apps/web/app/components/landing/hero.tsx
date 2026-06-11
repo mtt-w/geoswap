@@ -198,12 +198,10 @@ const Hero = () => {
           as='h1'
           marginX='auto'
           fontWeight='bold'
-          letterSpacing='-0.045em'
           lineHeight='0.98'
-          fontSize={{ base: '44px', md: '60px', lg: '70px' }}
+          fontSize={{ base: '44px', md: '60px' }}
         >
-          A smarter <GradientText>coordinate converter</GradientText> for maps,
-          GIS &amp; location workflows
+          A smarter coordinate converter for maps, GIS &amp; location workflows
         </Heading>
         <Text
           marginX='auto'

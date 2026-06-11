@@ -1,34 +1,33 @@
 import type { ColorMode } from '@/components/ui'
-import type { StyleSpecification } from 'maplibre-gl'
 import Map, { Marker } from 'react-map-gl/maplibre'
 
-const makeStyle = (colorMode: ColorMode): StyleSpecification => {
-  const variant = colorMode === 'dark' ? 'dark_all' : 'light_all'
-  return {
-    version: 8,
-    sources: {
-      carto: {
-        type: 'raster',
-        tiles: ['a', 'b', 'c'].map(
-          (s) =>
-            `https://${s}.basemaps.cartocdn.com/${variant}/{z}/{x}/{y}{r}.png`
-        ),
-        tileSize: 256,
-        attribution: '© OpenStreetMap © CARTO'
-      }
-    },
-    layers: [
-      {
-        id: 'bg',
-        type: 'background',
-        paint: {
-          'background-color': colorMode === 'dark' ? '#0d1f33' : '#e6ebf2'
-        }
-      },
-      { id: 'carto', type: 'raster', source: 'carto' }
-    ]
-  }
-}
+import { getMapStyle } from './mapStyle'
+
+// The extension's MarkerPin: a filled circle with a dark outline.
+const MarkerPin = ({
+  color,
+  strokeColor
+}: {
+  color: string
+  strokeColor: string
+}) => (
+  <svg
+    width='16'
+    height='16'
+    viewBox='0 0 16 16'
+    fill='none'
+    xmlns='http://www.w3.org/2000/svg'
+  >
+    <circle
+      cx='8'
+      cy='8'
+      r='7'
+      fill={color}
+      stroke={strokeColor}
+      strokeWidth='2'
+    />
+  </svg>
+)
 
 export interface MapViewProps {
   lat: number
@@ -43,29 +42,16 @@ export interface MapViewProps {
 const MapView = ({ lat, lng, zoom, color, colorMode }: MapViewProps) => (
   <Map
     initialViewState={{ latitude: lat, longitude: lng, zoom }}
-    mapStyle={makeStyle(colorMode)}
+    mapStyle={getMapStyle(colorMode)}
     attributionControl={false}
     interactive={false}
     style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
   >
     <Marker longitude={lng} latitude={lat}>
-      <svg width='22' height='22' viewBox='0 0 22 22'>
-        <circle
-          cx='11'
-          cy='11'
-          r='10'
-          fill={`var(--chakra-colors-${color}-500)`}
-          opacity='0.22'
-        />
-        <circle
-          cx='11'
-          cy='11'
-          r='6'
-          fill={`var(--chakra-colors-${color}-500)`}
-          stroke='var(--chakra-colors-gray-950)'
-          strokeWidth='2'
-        />
-      </svg>
+      <MarkerPin
+        color={`var(--chakra-colors-${color}-500)`}
+        strokeColor={`var(--chakra-colors-${color}-900)`}
+      />
     </Marker>
   </Map>
 )
