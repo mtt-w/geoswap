@@ -23,7 +23,7 @@
   "dependencies": {
     "@chakra-ui/react": "^3.34.0",
     "@emotion/react": "^11.14.0",
-    "@geoswap/core": "file:../../packages/core",
+    "@geoswap/core": "0.0.1",
     "@tanstack/react-form": "^1.9.0",
     "maplibre-gl": "^5.4.0",
     "next-themes": "^0.4.0",

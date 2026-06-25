@@ -11,66 +11,6 @@ const MapView = lazy(() => import('./mapView'))
 
 const ssrMapAttribution = getMapAttribution('light')
 
-const Graticule = ({ color }: { color: 'blue' | 'lime' }) => {
-  const c = `var(--chakra-colors-${color}-500)`
-  return (
-    <Box
-      asChild
-      position='absolute'
-      inset={0}
-      width='full'
-      height='full'
-      pointerEvents='none'
-      zIndex={2}
-    >
-      <svg>
-        <defs>
-          <pattern
-            id={`grat-${color}`}
-            width='38'
-            height='38'
-            patternUnits='userSpaceOnUse'
-          >
-            <path
-              d='M 38 0 L 0 0 0 38'
-              fill='none'
-              stroke='currentColor'
-              strokeOpacity='0.08'
-              strokeWidth='1'
-            />
-          </pattern>
-          <radialGradient id={`mglow-${color}`} cx='50%' cy='50%' r='50%'>
-            <stop offset='0%' stopColor={c} stopOpacity='0.16' />
-            <stop offset='60%' stopColor={c} stopOpacity='0' />
-          </radialGradient>
-        </defs>
-        <rect width='100%' height='100%' fill={`url(#grat-${color})`} />
-        <rect width='100%' height='100%' fill={`url(#mglow-${color})`} />
-        <line
-          x1='50%'
-          y1='0'
-          x2='50%'
-          y2='100%'
-          stroke={c}
-          strokeWidth='1'
-          strokeDasharray='2 5'
-          opacity='0.5'
-        />
-        <line
-          x1='0'
-          y1='50%'
-          x2='100%'
-          y2='50%'
-          stroke={c}
-          strokeWidth='1'
-          strokeDasharray='2 5'
-          opacity='0.5'
-        />
-      </svg>
-    </Box>
-  )
-}
-
 const MapAttribution = ({ children }: { children: ReactNode }) => (
   <Text
     position='absolute'
@@ -124,7 +64,6 @@ const MapPanel = ({
           />
         </Suspense>
       </ClientOnly>
-      <Graticule color={color} />
       <Text
         position='absolute'
         bottom={1.5}

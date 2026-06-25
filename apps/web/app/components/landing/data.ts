@@ -13,9 +13,9 @@ import {
   LuShieldCheck
 } from 'react-icons/lu'
 
-// Pre-canned (but accurate) conversions + all homepage copy. All hero/demo
-// presets resolve to the SAME point in Philadelphia, expressed in different
-// notations — except the flipped one, which is the ambiguity showcase.
+// Pre-canned (but accurate) conversions + all homepage copy. All demo samples
+// resolve to the SAME point in Philadelphia, expressed in different notations
+// except the flipped one, which is the ambiguity showcase.
 
 export interface ConversionRow {
   label: string
@@ -95,7 +95,7 @@ export const southernOcean: DemoPoint = {
   ]
 }
 
-// Hero demo tabs. Order matches the tab strip: Decimal / DMS / MGRS / Ambiguous.
+// Demo samples used by tests and ambiguity copy.
 export const demoPresets: DemoPreset[] = [
   {
     tab: 'Decimal',
@@ -132,7 +132,7 @@ export const demoPresets: DemoPreset[] = [
     ambiguous: true,
     primary: southernOcean,
     alternate: philly,
-    note: 'Both orderings are in range. GeoSwap shows both so you choose.'
+    note: 'Both orderings are in range.'
   }
 ]
 
@@ -160,8 +160,18 @@ export const ambiguityExample = {
   ]
 }
 
+export interface FormatExample {
+  name: string
+  abbr: string
+  value: string
+  inputValue?: string
+}
+
+export const geoJsonFeatureExample =
+  '{"geometry":{"coordinates":[-75.1651875,39.952562500000006],"type":"Point"},"properties":{"source":"https://geoswap.io"},"type":"Feature"}'
+
 // Each notation paired with a real example of the SAME point (Philadelphia).
-export const formatExamples: { name: string; abbr: string; value: string }[] = [
+export const formatExamples: FormatExample[] = [
   { name: 'Decimal Degrees', abbr: 'DD', value: '39.9526, -75.1652' },
   { name: 'Deg Dec Min', abbr: 'DDM', value: `39° 57.156' N, 75° 9.912' W` },
   {
@@ -181,7 +191,12 @@ export const formatExamples: { name: string; abbr: string; value: string }[] = [
   { name: 'Plus Code', abbr: 'PLUS', value: '87F6XR3M+2W' },
   { name: 'Maidenhead', abbr: 'GRID', value: 'FM29kw08eo' },
   { name: 'Geohash', abbr: 'GEO', value: 'dr4e394kgb' },
-  { name: 'GeoJSON', abbr: 'JSON', value: '[-75.1652, 39.9526]' },
+  {
+    name: 'GeoJSON',
+    abbr: 'JSON',
+    value: '[-75.1652, 39.9526]',
+    inputValue: geoJsonFeatureExample
+  },
   { name: 'WKT', abbr: 'WKT', value: 'POINT (-75.1652 39.9526)' }
 ]
 

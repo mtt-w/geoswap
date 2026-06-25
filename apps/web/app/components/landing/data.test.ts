@@ -1,3 +1,4 @@
+import { parseUniversal } from '@geoswap/core'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -5,6 +6,7 @@ import {
   bentoFeatures,
   demoPresets,
   formatExamples,
+  geoJsonFeatureExample,
   liveFeed,
   philly,
   pricingTiers,
@@ -76,6 +78,26 @@ describe('landing marketing content', () => {
     const names = formatExamples.map((f) => f.name)
     expect(new Set(names).size).toBe(names.length)
     expect(names.length).toBeGreaterThanOrEqual(13)
+  })
+
+  it('uses a full GeoJSON feature when filling the converter form', () => {
+    const geojson = formatExamples.find((f) => f.name === 'GeoJSON')
+    expect(geojson?.value).toBe('[-75.1652, 39.9526]')
+    expect(geojson?.inputValue).toBe(geoJsonFeatureExample)
+    expect(JSON.parse(geoJsonFeatureExample)).toEqual({
+      geometry: {
+        coordinates: [-75.1651875, 39.952562500000006],
+        type: 'Point'
+      },
+      properties: { source: 'https://geoswap.io' },
+      type: 'Feature'
+    })
+
+    const result = parseUniversal(geoJsonFeatureExample)
+    expect('error' in result).toBe(false)
+    if (!('error' in result) && !('interpretations' in result)) {
+      expect(result.detectedFormat).toBe('GeoJSON')
+    }
   })
 
   it('highlights exactly one pricing tier (Pro)', () => {

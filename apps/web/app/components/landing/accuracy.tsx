@@ -32,8 +32,7 @@ const Accuracy = () => (
         <Heading
           as='h2'
           marginTop={4}
-          fontWeight='extrabold'
-          letterSpacing='-0.03em'
+          fontWeight='bold'
           lineHeight='1.02'
           fontSize={{ base: '32px', md: '44px', lg: '52px' }}
         >
@@ -61,7 +60,9 @@ const Accuracy = () => (
           border='1px dashed'
           borderColor={lineStrongColor}
         >
-          <Icon as={LuSparkles} color='blue.solid' boxSize={4} />
+          <Icon color='blue.solid' boxSize={4}>
+            <LuSparkles />
+          </Icon>
           <Text fontSize='sm' color='fg.muted'>
             <Span fontFamily='mono' fontWeight='bold' fontSize='xs' color='fg'>
               NULL ISLAND
@@ -81,7 +82,9 @@ const Accuracy = () => (
             rounded='lg'
             boxShadow='xs'
           >
-            <Icon as={LuShieldCheck} color='blue.solid' boxSize={5} />
+            <Icon color='blue.solid' boxSize={5}>
+              <LuShieldCheck />
+            </Icon>
             <Text fontWeight='bold' fontSize='md' marginTop={3}>
               {item.title}
             </Text>

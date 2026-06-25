@@ -58,7 +58,10 @@ const LandingNav = () => (
       <ColorModeButton rounded='md' />
       <Button asChild variant='outline' size='sm' rounded='md' hideBelow='md'>
         <a href='#cta'>
-          <Icon as={LuChrome} /> Install
+          <Icon>
+            <LuChrome />
+          </Icon>{' '}
+          Install
         </a>
       </Button>
       <Button asChild colorPalette='gray' size='sm' rounded='md'>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
+  Alert,
   Box,
   Button,
   createListCollection,
@@ -36,7 +37,7 @@ import {
   LuWaves
 } from 'react-icons/lu'
 
-import { demoPresets, philly, southernOcean, type DemoPreset } from './data'
+import { philly, southernOcean } from './data'
 import { MapPanel } from './mapPanel'
 import {
   AxisChip,
@@ -47,9 +48,6 @@ import {
   sunkenColor,
   ValueGroup
 } from './primitives'
-
-const normalize = (value: string) =>
-  value.toLowerCase().replace(/[\s'"°′″,]/g, '')
 
 const formatLabels: Record<CoordinateFormat, string> = {
   DD: 'Decimal Degrees',
@@ -189,13 +187,17 @@ const InputBar = ({
     <InputGroup
       flex={1}
       minWidth={0}
-      startElement={<Icon as={LuLocate} color='fg.subtle' boxSize={4} />}
+      startElement={
+        <Icon color='fg.subtle' boxSize={4}>
+          <LuLocate />
+        </Icon>
+      }
       startElementProps={{ color: 'fg.subtle' }}
       endElement={
         <Select.Root
           collection={formatOptions}
           size='xs'
-          width='auto'
+          width='120px'
           value={selectedFormat !== 'Unknown' ? [selectedFormat] : []}
           onValueChange={(e) => onFormatChange(e.value[0] as CoordinateFormat)}
           positioning={{ placement: 'bottom-end' }}
@@ -256,11 +258,12 @@ const InputBar = ({
 const StatusStrip = ({ submission }: { submission: Submission }) => {
   const { result, fallback } = submission
   const isError = 'error' in result
+  const StatusIcon = isError ? LuCircleAlert : LuCircleCheck
   const detected = isError ? 'Unknown' : formatLabels[result.detectedFormat]
   const note = isError
     ? result.error.message
     : 'interpretations' in result
-      ? 'Both orderings are in range. GeoSwap shows both so you choose.'
+      ? 'Both orderings are in range.'
       : result.order === 'lat,lng'
         ? 'Read as Latitude, Longitude.'
         : result.order === 'lng,lat'
@@ -274,24 +277,27 @@ const StatusStrip = ({ submission }: { submission: Submission }) => {
         color={isError ? 'orange.fg' : 'blue.fg'}
         fontWeight='semibold'
       >
-        <Icon as={isError ? LuCircleAlert : LuCircleCheck} boxSize={3.5} />
+        <Icon boxSize={3.5}>
+          <StatusIcon />
+        </Icon>
         {isError ? 'Invalid' : 'Valid coordinate'}
       </Flex>
       <Span color='fg.subtle'>·</Span>
-      <Text color='fg.muted'>
-        Detected <Span fontWeight='bold'>{detected}</Span>
-      </Text>
-      <Span color='fg.subtle'>·</Span>
-      <Text color='fg.muted'>{note}</Text>
-      {fallback && (
+
+      {fallback ? (
         <>
-          <Span color='fg.subtle'>·</Span>
           <Text color='orange.fg'>
             Couldn&apos;t parse as {formatLabels[fallback.selected]} — fell back
-            to {formatLabels[fallback.detected]}.
+            to {formatLabels[fallback.detected]}
           </Text>
         </>
+      ) : (
+        <Text color='fg.muted'>
+          Detected <Span fontWeight='bold'>{detected}</Span>
+        </Text>
       )}
+      <Span color='fg.subtle'>·</Span>
+      <Text color='fg.muted'>{note}</Text>
     </Flex>
   )
 }
@@ -307,12 +313,13 @@ const PlaceRow = ({ place }: { place: string }) => (
     borderColor='border'
     rounded='md'
   >
-    <Icon as={LuMapPin} color='blue.solid' boxSize={4} />
+    <Icon color='blue.solid' boxSize={4}>
+      <LuMapPin />
+    </Icon>
     <Box minWidth={0}>
       <Text
-        fontSize='10px'
+        fontSize='2xs'
         fontFamily='mono'
-        letterSpacing='0.1em'
         textTransform='uppercase'
         color='fg.subtle'
       >
@@ -446,7 +453,9 @@ const ReadingColumn = ({
         zoom={lat < -50 ? 3 : 10}
       />
       <Flex alignItems='center' gap={2} fontSize='xs' color='fg.muted'>
-        <Icon as={LuMapPin} color={`${color}.solid`} boxSize={3.5} />
+        <Icon color={`${color}.solid`} boxSize={3.5}>
+          <LuMapPin />
+        </Icon>
         <Text truncate>{place ?? `${lat.toFixed(4)}, ${lng.toFixed(4)}`}</Text>
       </Flex>
       <ValueGroup>
@@ -474,32 +483,27 @@ const AmbiguousResult = ({
   const [latLng, lngLat] = interpretations
   return (
     <Flex flexDirection='column' gap={3.5}>
-      <Flex
-        gap={2.5}
-        alignItems='flex-start'
+      <Alert.Root
+        status='warning'
+        variant='surface'
+        colorPalette='orange'
         paddingX={3.5}
         paddingY={3}
-        background='orange.subtle'
-        border='1px solid'
-        borderColor='orange.emphasized'
         rounded='md'
       >
-        <Icon
-          as={LuGitCompareArrows}
-          color='orange.fg'
-          boxSize={4.5}
-          marginTop={0.5}
-        />
-        <Box>
-          <Text fontWeight='bold' fontSize='sm'>
+        <Alert.Indicator color='orange.fg' boxSize={4.5} marginTop={0.5}>
+          <LuGitCompareArrows />
+        </Alert.Indicator>
+        <Alert.Content gap={0}>
+          <Alert.Title fontWeight='bold' fontSize='sm'>
             This coordinate could be read two ways
-          </Text>
-          <Text fontSize='xs' color='fg.muted' marginTop={0.5}>
+          </Alert.Title>
+          <Alert.Description fontSize='xs' color='fg.muted'>
             Both orderings are in range. GeoSwap shows both so you can choose
             the right one.
-          </Text>
-        </Box>
-      </Flex>
+          </Alert.Description>
+        </Alert.Content>
+      </Alert.Root>
       <SimpleGrid columns={{ base: 1, md: 2 }} gap={3.5}>
         <ReadingColumn
           output={latLng}
@@ -529,7 +533,9 @@ const ErrorResult = ({ error }: { error: ParseError }) => (
     borderColor='orange.emphasized'
     rounded='md'
   >
-    <Icon as={LuCircleAlert} color='orange.fg' boxSize={4.5} marginTop={0.5} />
+    <Icon color='orange.fg' boxSize={4.5} marginTop={0.5}>
+      <LuCircleAlert />
+    </Icon>
     <Box>
       <Text fontWeight='bold' fontSize='sm'>
         Couldn&apos;t parse that coordinate
@@ -545,44 +551,35 @@ const ErrorResult = ({ error }: { error: ParseError }) => (
 export const readingIcons = { land: LuBuilding2, ocean: LuWaves }
 
 export interface ConverterPanelProps {
-  preset: DemoPreset
+  input: string
   maxRows?: number
-  onPresetMatch?: (index: number) => void
 }
 
 // Live converter backed by @geoswap/core — the same parsing the extension
 // uses. Presets seed the input; any free-text coordinate converts for real.
-const ConverterPanel = ({
-  preset,
-  maxRows,
-  onPresetMatch
-}: ConverterPanelProps) => {
+const ConverterPanel = ({ input, maxRows }: ConverterPanelProps) => {
   const [selectedFormat, setSelectedFormat] = useState<CoordinateFormat>(() =>
-    detectFormat(preset.raw)
+    detectFormat(input)
   )
   const [submission, setSubmission] = useState<Submission>(() =>
-    parseWithFallback(preset.raw, 'Unknown')
+    parseWithFallback(input, 'Unknown')
   )
 
   const form = useForm({
-    defaultValues: { coordinateInput: preset.raw },
+    defaultValues: { coordinateInput: input },
     onSubmit: ({ value }) => {
-      const input = value.coordinateInput.trim()
-      setSubmission(parseWithFallback(input, selectedFormat))
-      const match = demoPresets.findIndex(
-        (p) => normalize(p.raw) === normalize(input)
-      )
-      if (match >= 0) onPresetMatch?.(match)
+      const submittedInput = value.coordinateInput.trim()
+      setSubmission(parseWithFallback(submittedInput, selectedFormat))
     }
   })
 
-  // The hero remounts this panel per preset via `key`, but reset anyway so
-  // the panel stays correct for any parent that swaps presets in place.
+  // Keep the panel synced with clickable homepage examples while preserving
+  // manual edits until the parent selects a new example.
   useEffect(() => {
-    form.setFieldValue('coordinateInput', preset.raw)
-    setSelectedFormat(detectFormat(preset.raw))
-    setSubmission(parseWithFallback(preset.raw, 'Unknown'))
-  }, [form, preset.raw])
+    form.setFieldValue('coordinateInput', input)
+    setSelectedFormat(detectFormat(input))
+    setSubmission(parseWithFallback(input, 'Unknown'))
+  }, [form, input])
 
   const updateSelectedFormatFromInput = (input: string) => {
     if (!input.trim()) {
@@ -605,7 +602,6 @@ const ConverterPanel = ({
       borderColor='border'
       rounded='lg'
       padding={{ base: 4, md: 5 }}
-      boxShadow='lg'
       textAlign='left'
     >
       <form.Field name='coordinateInput'>

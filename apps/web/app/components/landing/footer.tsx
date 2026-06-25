@@ -109,8 +109,7 @@ const Footer = () => (
           <Heading
             as='h2'
             color='white'
-            fontWeight='extrabold'
-            letterSpacing='-0.035em'
+            fontWeight='bold'
             lineHeight='0.98'
             fontSize={{ base: '40px', md: '56px', lg: '64px' }}
           >
@@ -148,7 +147,10 @@ const Footer = () => (
               color='gray.900'
             >
               <a href='#try'>
-                Start converting <Icon as={LuArrowRight} />
+                Start converting{' '}
+                <Icon>
+                  <LuArrowRight />
+                </Icon>
               </a>
             </Button>
             <Button
@@ -161,7 +163,10 @@ const Footer = () => (
               _hover={{ background: 'whiteAlpha.100' }}
             >
               <a href='#top'>
-                <Icon as={LuChrome} /> Install GeoSwap
+                <Icon>
+                  <LuChrome />
+                </Icon>{' '}
+                Install GeoSwap
               </a>
             </Button>
           </Flex>
@@ -191,17 +196,23 @@ const Footer = () => (
             Parse, validate, and convert geospatial coordinates in your browser.
           </Text>
           <Flex gap={3.5} marginTop={4} flexWrap='wrap'>
-            {badges.map(([icon, label]) => (
-              <Flex
-                key={label}
-                alignItems='center'
-                gap={1.5}
-                fontSize='xs'
-                color='whiteAlpha.700'
-              >
-                <Icon as={icon} boxSize={3.5} color='blue.300' /> {label}
-              </Flex>
-            ))}
+            {badges.map(([icon, label]) => {
+              const BadgeIcon = icon
+              return (
+                <Flex
+                  key={label}
+                  alignItems='center'
+                  gap={1.5}
+                  fontSize='xs'
+                  color='whiteAlpha.700'
+                >
+                  <Icon color='blue.300' boxSize={3.5}>
+                    <BadgeIcon />
+                  </Icon>
+                  {label}
+                </Flex>
+              )
+            })}
           </Flex>
         </Box>
         {columns.map((column) => (

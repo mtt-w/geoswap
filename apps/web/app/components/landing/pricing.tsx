@@ -85,11 +85,7 @@ const Pricing = () => (
             marginTop={3.5}
             marginBottom={5}
           >
-            <Span
-              fontSize='46px'
-              fontWeight='extrabold'
-              letterSpacing='-0.035em'
-            >
+            <Span fontSize='46px' fontWeight='bold' letterSpacing='-0.035em'>
               {tier.price}
             </Span>
             <Span fontFamily='mono' fontSize='sm' color='fg.subtle'>
@@ -120,12 +116,13 @@ const Pricing = () => (
                 fontSize='sm'
               >
                 <Icon
-                  as={LuCheck}
                   boxSize={4}
                   marginTop={0.5}
                   flex='none'
                   color={tier.highlight ? goldColor : 'fg.muted'}
-                />
+                >
+                  <LuCheck />
+                </Icon>
                 <Text lineHeight='1.4'>{feature}</Text>
               </Flex>
             ))}

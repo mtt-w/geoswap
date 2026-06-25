@@ -25,21 +25,26 @@ const BentoIcon = ({
 }: {
   icon: IconType
   tone?: Tone
-}) => (
-  <Flex
-    width='42px'
-    height='42px'
-    rounded='md'
-    alignItems='center'
-    justifyContent='center'
-    background={`${tone}.subtle`}
-    color={`${tone}.fg`}
-    border='1px solid'
-    borderColor={`${tone}.muted`}
-  >
-    <Icon as={icon} boxSize={5} />
-  </Flex>
-)
+}) => {
+  const BentoIconGlyph = icon
+  return (
+    <Flex
+      width='42px'
+      height='42px'
+      rounded='md'
+      alignItems='center'
+      justifyContent='center'
+      background={`${tone}.subtle`}
+      color={`${tone}.fg`}
+      border='1px solid'
+      borderColor={`${tone}.muted`}
+    >
+      <Icon boxSize={5}>
+        <BentoIconGlyph />
+      </Icon>
+    </Flex>
+  )
+}
 
 const TierTag = ({ tier }: { tier: NonNullable<BentoFeature['tier']> }) => (
   <Badge
@@ -105,6 +110,7 @@ const MiniReading = ({
   place: string
 }) => {
   const isYx = axis === 'yx'
+  const ReadingIcon = isYx ? readingIcons.ocean : readingIcons.land
   return (
     <Flex
       alignItems='center'
@@ -125,11 +131,9 @@ const MiniReading = ({
           {place}
         </Text>
       </Box>
-      <Icon
-        as={isYx ? readingIcons.ocean : readingIcons.land}
-        boxSize={3.5}
-        color={`${color}.solid`}
-      />
+      <Icon color={`${color}.solid`} boxSize={3.5}>
+        <ReadingIcon />
+      </Icon>
     </Flex>
   )
 }
@@ -226,11 +230,9 @@ const Features = () => (
                   fontFamily='mono'
                   fontSize='xs'
                 >
-                  <Icon
-                    as={LuCornerDownRight}
-                    color='blue.solid'
-                    boxSize={3.5}
-                  />
+                  <Icon color='blue.solid' boxSize={3.5}>
+                    <LuCornerDownRight />
+                  </Icon>
                   Philadelphia, PA, US
                 </Flex>
               )}
