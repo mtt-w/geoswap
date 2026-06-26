@@ -24,13 +24,13 @@ const SectionHead = ({
     <Heading
       as='h2'
       marginTop={4}
-      fontWeight='bold'
       fontSize={{ base: '32px', md: '44px', lg: '52px' }}
+      fontWeight='bold'
       lineHeight='1'
     >
       {children}
     </Heading>
-    <Text marginTop={4} fontSize={{ base: 'md', md: 'lg' }} color='fg.muted'>
+    <Text marginTop={4} color='fg.muted' fontSize={{ base: 'md', md: 'lg' }}>
       {lead}
     </Text>
   </Box>

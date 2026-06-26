@@ -66,6 +66,13 @@ export default [
         }
       ],
       'preserve-caught-error': 'warn',
+      'chakra-ui/props-order': 'error',
+      'chakra-ui/props-shorthand': [
+        'error',
+        {
+          noShorthand: true
+        }
+      ],
       'chakra-ui/require-specific-component': 'error'
     }
   }

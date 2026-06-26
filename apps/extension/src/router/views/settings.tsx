@@ -47,17 +47,17 @@ const SettingsSection = ({
 }: SettingsSectionProps) => (
   <Stack
     gap={3}
+    padding={4}
+    background={'bg.subtle'}
     border={'1px solid'}
     borderColor={'bg.emphasized'}
     borderRadius={'xl'}
-    background={'bg.subtle'}
-    padding={4}
   >
-    <Flex align={'flex-start'} gap={3} justify={'space-between'}>
+    <Flex alignItems={'flex-start'} justifyContent={'space-between'} gap={3}>
       <Stack gap={0.5}>
         <Text fontWeight={'bold'}>{title}</Text>
         {description && (
-          <Text color={'fg.muted'} textStyle={'sm'}>
+          <Text textStyle={'sm'} color={'fg.muted'}>
             {description}
           </Text>
         )}
@@ -104,10 +104,10 @@ const PrecisionSlider = ({ option, value, onCommit }: PrecisionSliderProps) => {
 
   return (
     <Slider.RootProvider colorPalette='blue' value={slider}>
-      <Flex justify={'space-between'} align={'center'} gap={3}>
+      <Flex alignItems={'center'} justifyContent={'space-between'} gap={3}>
         <Slider.Label>{option.label}</Slider.Label>
         <Group align='baseline'>
-          <Text color={'fg.muted'} textStyle={'xs'}>
+          <Text textStyle={'xs'} color={'fg.muted'}>
             {option.valueLabel}
           </Text>
           <Slider.ValueText fontFamily={'mono'} />
@@ -186,10 +186,10 @@ export const Settings = () => {
   return (
     <PageWrapper alignItems={'stretch'} justifyContent={'flex-start'}>
       <Stack gap={5} width={'100%'} maxWidth={'720px'} marginX={'auto'}>
-        <Flex align={'center'} gap={3}>
+        <Flex alignItems={'center'} gap={3}>
           <Box>
             <Heading textStyle={'2xl'}>Settings</Heading>
-            <Text color={'fg.muted'} textStyle={'sm'}>
+            <Text textStyle={'sm'} color={'fg.muted'}>
               Preferences sync through browser storage.
             </Text>
           </Box>
@@ -201,9 +201,9 @@ export const Settings = () => {
             <Popover.Trigger asChild>
               <Button
                 marginLeft={'auto'}
+                disabled={isLoading}
                 size={'sm'}
                 variant={'surface'}
-                disabled={isLoading}
               >
                 Reset defaults
               </Button>
@@ -218,24 +218,24 @@ export const Settings = () => {
                         <Popover.Title fontWeight={'semibold'}>
                           Reset defaults?
                         </Popover.Title>
-                        <Text color={'fg.muted'} textStyle={'sm'}>
+                        <Text textStyle={'sm'} color={'fg.muted'}>
                           This will replace all settings with the default
                           values.
                         </Text>
                       </Stack>
-                      <Flex gap={2} justify={'flex-end'}>
+                      <Flex justifyContent={'flex-end'} gap={2}>
                         <Button
+                          onClick={() => setIsResetPopoverOpen(false)}
                           size={'sm'}
                           variant={'subtle'}
-                          onClick={() => setIsResetPopoverOpen(false)}
                         >
                           No
                         </Button>
                         <Button
                           colorPalette='red'
-                          size={'sm'}
-                          onClick={resetSettings}
                           disabled={isLoading}
+                          onClick={resetSettings}
+                          size={'sm'}
                         >
                           Yes
                         </Button>
@@ -333,7 +333,7 @@ export const Settings = () => {
                   </Select.Positioner>
                 </Portal>
               </Select.Root>
-              <Text color={'fg.muted'} textStyle={'xs'}>
+              <Text textStyle={'xs'} color={'fg.muted'}>
                 Some formats may not change at every precision level.
               </Text>
             </Stack>
@@ -361,25 +361,25 @@ export const Settings = () => {
           action={
             <Flex flex={'none'} gap={2}>
               <Button
+                disabled={areAllOutputFormatsSelected}
+                onClick={() => updateAllOutputFormats(true)}
                 size={'xs'}
                 variant={'subtle'}
-                onClick={() => updateAllOutputFormats(true)}
-                disabled={areAllOutputFormatsSelected}
               >
                 Select all
               </Button>
               <Button
+                disabled={areNoOutputFormatsSelected}
+                onClick={() => updateAllOutputFormats(false)}
                 size={'xs'}
                 variant={'subtle'}
-                onClick={() => updateAllOutputFormats(false)}
-                disabled={areNoOutputFormatsSelected}
               >
                 Deselect all
               </Button>
             </Flex>
           }
         >
-          <SimpleGrid columns={{ base: 1, sm: 2 }} gap={2}>
+          <SimpleGrid gap={2} columns={{ base: 1, sm: 2 }}>
             {outputFormatOptions.map((format) => (
               <Switch.Root
                 key={format.key}
@@ -430,9 +430,9 @@ export const Settings = () => {
                   </Text>
                   <Text
                     as='span'
-                    color={'fg.muted'}
-                    display={'block'}
                     textStyle={'sm'}
+                    display={'block'}
+                    color={'fg.muted'}
                   >
                     Keeps Z values in altitude-aware output formats.
                   </Text>
@@ -462,9 +462,9 @@ export const Settings = () => {
                   </Text>
                   <Text
                     as='span'
-                    color={'fg.muted'}
-                    display={'block'}
                     textStyle={'sm'}
+                    display={'block'}
+                    color={'fg.muted'}
                   >
                     Shows trailing zeros up to the selected precision.
                   </Text>
@@ -502,9 +502,9 @@ export const Settings = () => {
                     </Text>
                     <Text
                       as='span'
-                      color={'fg.muted'}
-                      display={'block'}
                       textStyle={'sm'}
+                      display={'block'}
+                      color={'fg.muted'}
                     >
                       Shows pro-gated UI while developing.
                     </Text>
@@ -534,9 +534,9 @@ export const Settings = () => {
                     </Text>
                     <Text
                       as='span'
-                      color={'fg.muted'}
-                      display={'block'}
                       textStyle={'sm'}
+                      display={'block'}
+                      color={'fg.muted'}
                     >
                       Controls debug drawer visibility in debug builds.
                     </Text>

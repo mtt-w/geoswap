@@ -13,40 +13,40 @@ const links = [
 const LandingNav = () => (
   <Flex
     position='sticky'
-    top={0}
     zIndex={'docked'}
+    top={0}
     justifyContent='center'
     paddingTop={4}
     paddingX={5}
   >
     <Flex
       as='nav'
-      pointerEvents='auto'
-      width='full'
-      maxW='1080px'
       alignItems='center'
       gap={2.5}
+      width='full'
+      maxWidth='1080px'
       height='60px'
-      paddingLeft={5}
       paddingRight={3}
+      paddingLeft={5}
       background={{ base: 'white/80', _dark: 'gray.900/75' }}
-      backdropFilter='blur(16px) saturate(160%)'
       border='1px solid'
       borderColor='border'
+      pointerEvents='auto'
+      backdropFilter='blur(16px) saturate(160%)'
       rounded='xl'
     >
-      <Link href='/' aria-label='GeoSwap home' display='flex' color='fg'>
+      <Link display='flex' color='fg' aria-label='GeoSwap home' href='/'>
         <Logo height='24px' width='auto' />
       </Link>
       <HStack gap={5} marginLeft={2} hideBelow='lg'>
         {links.map((link) => (
           <Link
             key={link.href}
-            href={link.href}
+            color='fg.muted'
             fontSize='sm'
             fontWeight='medium'
-            color='fg.muted'
             _hover={{ color: 'fg', textDecoration: 'none' }}
+            href={link.href}
           >
             {link.label}
           </Link>
@@ -54,7 +54,7 @@ const LandingNav = () => (
       </HStack>
       <Spacer />
       <ColorModeButton rounded='md' />
-      <Button asChild variant='outline' size='sm' rounded='md' hideBelow='md'>
+      <Button asChild hideBelow='md' rounded='md' size='sm' variant='outline'>
         <a href='#cta'>
           <Icon>
             <LuChrome />
@@ -62,7 +62,7 @@ const LandingNav = () => (
           Install
         </a>
       </Button>
-      <Button asChild colorPalette='gray' size='sm' rounded='md'>
+      <Button asChild colorPalette='gray' rounded='md' size='sm'>
         <a href='#try'>Try GeoSwap</a>
       </Button>
     </Flex>

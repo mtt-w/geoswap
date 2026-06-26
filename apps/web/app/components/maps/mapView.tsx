@@ -49,27 +49,27 @@ const MarkerIndicator = ({
 
   return (
     <Button
-      type='button'
-      aria-label='Recenter map on marker'
-      onClick={onClick}
       position={'absolute'}
+      zIndex={5}
+      top={'var(--offscreen-top)'}
+      left={'var(--offscreen-left)'}
+      alignItems={'center'}
+      width={'120px'}
+      height={'var(--height)'}
+      transform={'translateX(-50%)'}
+      userSelect={'none'}
+      aria-label='Recenter map on marker'
+      colorPalette={color}
       css={{
         '--height': '26px',
         '--offscreen-top': `clamp(5px, ${position.y}px, calc(100% - var(--height) - 5px))`,
         '--offscreen-left': `clamp(65px, ${position.x}px, calc(100% - 65px))`
       }}
-      height={'var(--height)'}
-      top={'var(--offscreen-top)'}
-      left={'var(--offscreen-left)'}
-      transform={'translateX(-50%)'}
-      alignItems={'center'}
-      variant={'surface'}
-      colorPalette={color}
-      width={'120px'}
-      zIndex={5}
-      userSelect={'none'}
-      willChange={'top, left'}
+      onClick={onClick}
       size={'2xs'}
+      type='button'
+      variant={'surface'}
+      willChange={'top, left'}
     >
       Marker is offscreen
     </Button>
@@ -111,7 +111,7 @@ const MapView = ({ lat, lng, zoom, color, colorMode }: MapViewProps) => {
   }
 
   return (
-    <Box width={'100%'} height={'100%'} position={'relative'}>
+    <Box position={'relative'} width={'100%'} height={'100%'}>
       <Map
         ref={mapRef}
         initialViewState={{ latitude: lat, longitude: lng, zoom }}

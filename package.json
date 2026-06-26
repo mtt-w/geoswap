@@ -9,7 +9,6 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "bash ./scripts/dev.sh",
     "dev:extension": "npm --workspace @geoswap/extension run dev",
     "dev:extension:firefox": "npm --workspace @geoswap/extension run dev:firefox",
     "dev:web": "npm --workspace @geoswap/web run dev",

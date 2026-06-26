@@ -40,9 +40,6 @@ const ClipboardCardPro: React.FC<ClipboardCardProps> = ({
       position='relative'
       flexDirection='column'
       flex={1}
-      paddingX={3}
-      paddingY={1.5}
-      userSelect='none'
       _after={{
         content: '""',
         display: 'block',
@@ -51,23 +48,26 @@ const ClipboardCardPro: React.FC<ClipboardCardProps> = ({
         backdropFilter: 'blur(3px)',
         background: 'bg/20'
       }}
+      userSelect='none'
+      paddingX={3}
+      paddingY={1.5}
       {...rest}
     >
       <Group position='relative' zIndex={1}>
         <Text textStyle='sm'>{label}</Text>
         {badge && (
           <Badge
-            colorPalette={color}
             fontFamily='mono'
             fontWeight='bold'
-            variant='subtle'
+            colorPalette={color}
             size='xs'
+            variant='subtle'
           >
             {badge}
           </Badge>
         )}
       </Group>
-      <Skeleton variant='none' background='bg.emphasized' marginY={1}>
+      <Skeleton background='bg.emphasized' marginY={1} variant='none'>
         <Text textStyle='2xs' fontWeight='bold'>
           {formatValue(value)}
         </Text>
@@ -85,15 +85,15 @@ const ClipboardCard: React.FC<ClipboardCardProps> = ({
 }) => {
   return (
     <Flex
-      css={{ '--color': `colors.${color}.400` }}
       className='group'
       position='relative'
       flexDirection='column'
       flex={1}
+      overflow='hidden'
       background='bg.muted'
       border='1px solid'
       borderColor='border'
-      overflow='hidden'
+      css={{ '--color': `colors.${color}.400` }}
       {...rest}
       _hover={{
         _before: {
@@ -150,23 +150,23 @@ const ClipboardCard: React.FC<ClipboardCardProps> = ({
       >
         <ClipboardTrigger asChild>
           <Flex
-            flexDirection='column'
-            flex={1}
-            paddingX={3}
-            paddingY={1.5}
-            userSelect='none'
             position='relative'
             zIndex={1}
+            flexDirection='column'
+            flex={1}
+            userSelect='none'
+            paddingX={3}
+            paddingY={1.5}
           >
             <Group>
               <Text textStyle='sm'>{label}</Text>
               {badge && (
                 <Badge
-                  colorPalette={color}
                   fontFamily='mono'
                   fontWeight='bold'
-                  variant='subtle'
+                  colorPalette={color}
                   size='xs'
+                  variant='subtle'
                 >
                   {badge}
                 </Badge>
@@ -174,29 +174,29 @@ const ClipboardCard: React.FC<ClipboardCardProps> = ({
             </Group>
             <Text
               textStyle='sm'
-              fontWeight='bold'
               marginTop={-0.5}
               fontFamily='mono'
+              fontWeight='bold'
               lineClamp={1}
             >
               {formatValue(value)}
             </Text>
             <Button
-              css={{ '--color': `colors.${color}.700` }}
-              cursor='initial'
-              variant='surface'
-              size='2xs'
-              opacity={0}
               position='absolute'
               top='50%'
-              transform='translateY(-50%)'
               right={3}
-              colorPalette={color}
-              shadowColor='gray.900'
+              opacity={0}
               boxShadow='inset 0 0 0px 1px {var(--color)/30}, 0 1px 0px 0px {var(--shadow-color)/10}'
               _groupHover={{
                 opacity: 1
               }}
+              transform='translateY(-50%)'
+              cursor='initial'
+              colorPalette={color}
+              css={{ '--color': `colors.${color}.700` }}
+              shadowColor='gray.900'
+              size='2xs'
+              variant='surface'
             >
               <ClipboardIndicator copied='Copied'>Copy</ClipboardIndicator>
             </Button>

@@ -76,29 +76,23 @@ const InputBar = ({
 }) => (
   <Flex
     as='form'
+    alignItems='center'
+    gap={2}
+    background={'bg.muted'}
+    border='1px solid {colors.border}'
+    _focusWithin={{
+      borderColor: 'blue.border'
+    }}
     onSubmit={(e) => {
       e.preventDefault()
       onSubmit()
     }}
-    alignItems='center'
-    gap={2}
-    rounded='md'
-    bg={'bg.muted'}
-    border='1px solid {colors.border}'
     paddingInlineEnd={1}
-    _focusWithin={{
-      borderColor: 'blue.border'
-    }}
+    rounded='md'
   >
     <InputGroup
       flex={1}
       minWidth={0}
-      startElement={
-        <Icon color='fg.subtle' boxSize={4}>
-          <LuLocate />
-        </Icon>
-      }
-      startElementProps={{ color: 'fg.subtle' }}
       endElement={
         <Select.Root
           collection={formatOptions}
@@ -135,26 +129,32 @@ const InputBar = ({
         </Select.Root>
       }
       endElementProps={{ width: 'auto', paddingInlineEnd: 1 }}
+      startElement={
+        <Icon boxSize={4} color='fg.subtle'>
+          <LuLocate />
+        </Icon>
+      }
+      startElementProps={{ color: 'fg.subtle' }}
     >
       <Input
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        spellCheck='false'
-        placeholder='Paste a coordinate…'
+        paddingEnd='128px'
         fontFamily='mono'
         fontWeight='bold'
-        paddingEnd='128px'
-        aria-label='Coordinate input'
         border='none'
+        aria-label='Coordinate input'
         focusRing={'none'}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder='Paste a coordinate…'
+        spellCheck='false'
+        value={value}
       />
     </InputGroup>
     <Button
-      type='submit'
       colorPalette='blue'
-      size='xs'
       disabled={!value.trim()}
       focusRing='inside'
+      size='xs'
+      type='submit'
     >
       Convert
     </Button>
@@ -178,7 +178,7 @@ const StatusStrip = ({ submission }: { submission: ParseSubmittedResult }) => {
           ? 'Read as Longitude, Latitude.'
           : 'Single grid reference; latitude/longitude order does not apply.'
   return (
-    <Flex alignItems='center' gap={2.5} flexWrap='wrap' fontSize='xs'>
+    <Flex alignItems='center' flexWrap='wrap' gap={2.5} fontSize='xs'>
       <Flex
         alignItems='center'
         gap={1.5}
@@ -215,22 +215,22 @@ const PlaceRow = ({ place }: { place: string }) => (
   <Flex
     alignItems='center'
     gap={2}
-    paddingX={3}
-    paddingY={2.5}
     background={nestedColor}
     border='1px solid'
     borderColor='border'
+    paddingX={3}
+    paddingY={2.5}
     rounded='md'
   >
-    <Icon color='blue.solid' boxSize={4}>
+    <Icon boxSize={4} color='blue.solid'>
       <LuMapPin />
     </Icon>
     <Box minWidth={0}>
       <Text
-        fontSize='2xs'
-        fontFamily='mono'
-        textTransform='uppercase'
         color='fg.subtle'
+        fontFamily='mono'
+        fontSize='2xs'
+        textTransform='uppercase'
       >
         Reverse geocoded
       </Text>
@@ -242,7 +242,7 @@ const PlaceRow = ({ place }: { place: string }) => (
 )
 
 const MetaStrip = ({ altitude }: { altitude?: number }) => (
-  <SimpleGrid columns={3} gap={2}>
+  <SimpleGrid gap={2} columns={3}>
     {[
       ['Datum', 'WGS 84'],
       ['Precision', '6 places'],
@@ -253,20 +253,20 @@ const MetaStrip = ({ altitude }: { altitude?: number }) => (
         background={nestedColor}
         border='1px solid'
         borderColor='border'
-        rounded='md'
         paddingX={2.5}
         paddingY={2}
+        rounded='md'
       >
         <Text
-          fontSize='9px'
+          color='fg.subtle'
           fontFamily='mono'
+          fontSize='9px'
           letterSpacing='0.1em'
           textTransform='uppercase'
-          color='fg.subtle'
         >
           {label}
         </Text>
-        <Text fontFamily='mono' fontSize='xs' fontWeight='bold' marginTop={0.5}>
+        <Text marginTop={0.5} fontFamily='mono' fontSize='xs' fontWeight='bold'>
           {value}
         </Text>
       </Box>
@@ -287,8 +287,11 @@ const SingleResult = ({
   const axis = axisForOrder(output.order)
   return (
     <Grid
-      templateColumns={{ base: '1fr', md: 'minmax(0,1fr) minmax(0,1.05fr)' }}
-      gap={3.5}
+      gridGap={3.5}
+      gridTemplateColumns={{
+        base: '1fr',
+        md: 'minmax(0,1fr) minmax(0,1.05fr)'
+      }}
     >
       <Flex flexDirection='column' gap={2.5}>
         <MapPanel
@@ -303,11 +306,11 @@ const SingleResult = ({
       <Box>
         <Flex alignItems='center' gap={2} marginBottom={2}>
           <Text
-            fontSize='xs'
+            color='fg.subtle'
             fontFamily='mono'
+            fontSize='xs'
             letterSpacing='0.08em'
             textTransform='uppercase'
-            color='fg.subtle'
           >
             Converted
           </Text>
@@ -324,7 +327,7 @@ const SingleResult = ({
           ))}
         </ValueGroup>
         {maxRows && allRows.length > maxRows && (
-          <Text marginTop={2} fontSize='xs' color='fg.subtle' fontFamily='mono'>
+          <Text marginTop={2} color='fg.subtle' fontFamily='mono' fontSize='xs'>
             + {allRows.length - maxRows} more formats
           </Text>
         )}
@@ -350,7 +353,7 @@ const ReadingColumn = ({
     <Flex flexDirection='column' gap={2.5} minWidth={0}>
       <Flex alignItems='center' gap={2}>
         <AxisChip kind={axis} />
-        <Text fontSize='xs' fontWeight='semibold' color={`${color}.fg`}>
+        <Text color={`${color}.fg`} fontSize='xs' fontWeight='semibold'>
           {heading}
         </Text>
       </Flex>
@@ -361,8 +364,8 @@ const ReadingColumn = ({
         height={150}
         zoom={lat < -50 ? 3 : 10}
       />
-      <Flex alignItems='center' gap={2} fontSize='xs' color='fg.muted'>
-        <Icon color={`${color}.solid`} boxSize={3.5}>
+      <Flex alignItems='center' gap={2} color='fg.muted' fontSize='xs'>
+        <Icon boxSize={3.5} color={`${color}.solid`}>
           <LuMapPin />
         </Icon>
         <Text truncate>{place ?? `${lat.toFixed(4)}, ${lng.toFixed(4)}`}</Text>
@@ -413,7 +416,7 @@ const AmbiguousResult = ({
           </Alert.Description>
         </Alert.Content>
       </Alert.Root>
-      <SimpleGrid columns={{ base: 1, md: 2 }} gap={3.5}>
+      <SimpleGrid gap={3.5} columns={{ base: 1, md: 2 }}>
         <ReadingColumn
           output={latLng}
           color='lime'
@@ -433,23 +436,23 @@ const AmbiguousResult = ({
 
 const ErrorResult = ({ error }: { error: ParseError }) => (
   <Flex
-    gap={2.5}
     alignItems='flex-start'
-    paddingX={3.5}
-    paddingY={3}
+    gap={2.5}
     background='orange.subtle'
     border='1px solid'
     borderColor='orange.emphasized'
+    paddingX={3.5}
+    paddingY={3}
     rounded='md'
   >
-    <Icon color='orange.fg' boxSize={4.5} marginTop={0.5}>
+    <Icon boxSize={4.5} marginTop={0.5} color='orange.fg'>
       <LuCircleAlert />
     </Icon>
     <Box>
-      <Text fontWeight='bold' fontSize='sm'>
+      <Text fontSize='sm' fontWeight='bold'>
         Couldn&apos;t parse that coordinate
       </Text>
-      <Text fontSize='xs' color='fg.muted' marginTop={0.5}>
+      <Text marginTop={0.5} color='fg.muted' fontSize='xs'>
         {error.message}
       </Text>
     </Box>
@@ -506,12 +509,12 @@ const ConverterPanel = ({ input, maxRows }: ConverterPanelProps) => {
       flexDirection='column'
       gap={2}
       width='full'
+      padding={{ base: 4, md: 5 }}
+      textAlign='left'
       background={'bg'}
       border='1px solid'
       borderColor='border'
       rounded='lg'
-      padding={{ base: 4, md: 5 }}
-      textAlign='left'
     >
       <form.Field name='coordinateInput'>
         {(field) => (

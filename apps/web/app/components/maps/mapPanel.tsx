@@ -14,12 +14,12 @@ const ssrMapAttribution = getMapAttribution('light')
 const MapAttribution = ({ children }: { children: ReactNode }) => (
   <Text
     position='absolute'
-    bottom={1.5}
-    right={2}
     zIndex={3}
+    right={2}
+    bottom={1.5}
+    color='fg'
     fontFamily='mono'
     fontSize='2xs'
-    color='fg'
   >
     {children}
   </Text>
@@ -45,12 +45,12 @@ const MapPanel = ({
   return (
     <Box
       position='relative'
-      height={`${height}px`}
-      rounded='lg'
       overflow='hidden'
+      height={`${height}px`}
+      background={sunkenColor}
       border='1px solid'
       borderColor='border'
-      background={sunkenColor}
+      rounded='lg'
     >
       <ClientOnly fallback={fallback}>
         <Suspense fallback={fallback}>
@@ -66,19 +66,19 @@ const MapPanel = ({
       </ClientOnly>
       <Text
         position='absolute'
+        zIndex={3}
         bottom={1.5}
         left={2}
-        zIndex={3}
+        color='fg.muted'
         fontFamily='mono'
         fontSize='10px'
-        color='fg.muted'
         background={{ base: 'white/80', _dark: 'gray.900/80' }}
+        border='1px solid'
+        borderColor='border'
         backdropFilter='blur(4px)'
         paddingX={1.5}
         paddingY={0.5}
         rounded='sm'
-        border='1px solid'
-        borderColor='border'
       >
         {lat.toFixed(4)}, {lng.toFixed(4)}
       </Text>

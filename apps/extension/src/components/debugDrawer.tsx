@@ -109,13 +109,13 @@ const DebugDrawer = () => {
   return (
     <>
       <Button
-        variant='surface'
-        size='sm'
         position='fixed'
         zIndex={10}
-        bottom={3}
         right={40}
+        bottom={3}
         onClick={openTab}
+        size='sm'
+        variant='surface'
       >
         Open in tab
       </Button>
@@ -123,12 +123,12 @@ const DebugDrawer = () => {
         <DrawerBackdrop />
         <DrawerTrigger asChild>
           <Button
-            variant='solid'
-            size='sm'
             position='fixed'
             zIndex={10}
-            bottom={3}
             right={3}
+            bottom={3}
+            size='sm'
+            variant='solid'
           >
             Open Debugger
           </Button>
@@ -154,7 +154,7 @@ const DebugDrawer = () => {
                       {item.isLoading ? (
                         <Text color='fg.muted'>Loading...</Text>
                       ) : (
-                        <Code whiteSpace='pre-wrap' display='block'>
+                        <Code display='block' whiteSpace='pre-wrap'>
                           {formatStorageValue(item.value)}
                         </Code>
                       )}
@@ -166,12 +166,12 @@ const DebugDrawer = () => {
           </DrawerBody>
           <DrawerFooter>
             <Button
-              size='xs'
-              variant='subtle'
-              colorPalette='red'
               marginLeft='auto'
+              colorPalette='red'
               disabled={isClearingStorage}
               onClick={clearStorage}
+              size='xs'
+              variant='subtle'
             >
               {isClearingStorage ? 'Clearing...' : 'Clear coordinates'}
             </Button>

@@ -47,11 +47,11 @@ export const Toaster = () => {
             width='xs'
           >
             {toast.type === 'loading' ? (
-              <Spinner size='sm' color='blue.solid' />
+              <Spinner color='blue.solid' size='sm' />
             ) : (
               <Toast.Indicator />
             )}
-            <Stack gap='0' flex='1' maxWidth='100%'>
+            <Stack flex='1' gap='0' maxWidth='100%'>
               {toast.title && <Toast.Title>{toast.title}</Toast.Title>}
               {toast.description && (
                 <Toast.Description>{toast.description}</Toast.Description>

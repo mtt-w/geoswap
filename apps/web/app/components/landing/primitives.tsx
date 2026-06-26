@@ -23,12 +23,12 @@ export const goldColor = { base: 'yellow.600', _dark: 'yellow.400' }
 // The Ocean brand gradient applied to emphasized headline words and stats.
 export const GradientText = ({ children }: { children: ReactNode }) => (
   <Span
-    bgGradient='to-r'
-    gradientFrom='blue.600'
-    gradientVia='blue.500'
-    gradientTo='blue.400'
-    bgClip='text'
     color='transparent'
+    bgGradient='to-r'
+    backgroundClip='text'
+    gradientFrom='blue.600'
+    gradientTo='blue.400'
+    gradientVia='blue.500'
   >
     {children}
   </Span>
@@ -40,11 +40,11 @@ export const FmtTag = ({
   ...rest
 }: BadgeProps & { colorPalette?: 'blue' | 'lime' | 'gray' }) => (
   <Badge
-    colorPalette={colorPalette}
-    variant='subtle'
-    size='xs'
     fontFamily='mono'
     fontWeight='bold'
+    colorPalette={colorPalette}
+    size='xs'
+    variant='subtle'
     {...rest}
   />
 )
@@ -59,15 +59,15 @@ export const AxisChip = ({ kind = 'xy' }: { kind?: 'xy' | 'yx' }) => (
 // Section tag chip ("Capabilities", "Pricing", …).
 export const SectionTag = ({ children }: { children: ReactNode }) => (
   <Badge
-    variant='outline'
-    colorPalette='gray'
-    size='sm'
+    color='fg.muted'
     fontFamily='mono'
     fontWeight='bold'
-    textTransform='uppercase'
     letterSpacing='0.04em'
-    color='fg.muted'
+    textTransform='uppercase'
+    colorPalette='gray'
     rounded='sm'
+    size='sm'
+    variant='outline'
   >
     {children}
   </Badge>

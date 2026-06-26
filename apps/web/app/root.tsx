@@ -54,10 +54,10 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
       <Text color='blue.fg' fontWeight='bold' textTransform='uppercase'>
         GeoSwap
       </Text>
-      <Heading as='h1' size='2xl' marginTop={3}>
+      <Heading as='h1' marginTop={3} size='2xl'>
         {title}
       </Heading>
-      <Text color='fg.muted' marginTop={4}>
+      <Text marginTop={4} color='fg.muted'>
         {message}
       </Text>
     </Box>

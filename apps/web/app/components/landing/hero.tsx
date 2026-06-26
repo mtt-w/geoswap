@@ -34,19 +34,19 @@ const StatsRow = () => (
     {heroStats.map(([value, label], index) => (
       <Box
         key={label}
-        paddingX={{ base: 5, md: 8 }}
-        borderLeft={index === 0 ? 'none' : '1px solid'}
         borderColor='border'
+        borderLeft={index === 0 ? 'none' : '1px solid'}
+        paddingX={{ base: 5, md: 8 }}
       >
         <Text
+          fontFamily={'mono'}
           fontSize={{ base: '3xl', md: '4xl' }}
           fontWeight='bold'
-          fontFamily={'mono'}
           lineHeight='1'
         >
           <GradientText>{value}</GradientText>
         </Text>
-        <Text fontSize='xs' color='fg.muted' marginTop={2}>
+        <Text marginTop={2} color='fg.muted' fontSize='xs'>
           {label}
         </Text>
       </Box>
@@ -67,19 +67,16 @@ const FormatMarqueeCard = ({
   onSelect: (value: string) => void
 }) => (
   <Box
-    aria-hidden={duplicate || undefined}
     flex='none'
-    textAlign='left'
     minWidth='232px'
-    paddingX={5}
-    paddingY={4}
+    textAlign='left'
     background={raisedColor}
     border='1px solid'
     borderColor='border'
-    rounded='lg'
     boxShadow='xs'
-    transition='border-color 160ms ease'
     _hover={{ borderColor: 'blue.solid' }}
+    transition='border-color 160ms ease'
+    aria-hidden={duplicate || undefined}
     onClick={(event) => {
       const selection = event.currentTarget.ownerDocument
         .getSelection()
@@ -88,17 +85,20 @@ const FormatMarqueeCard = ({
       if (selection) return
       onSelect(format.inputValue ?? format.value)
     }}
+    paddingX={5}
+    paddingY={4}
+    rounded='lg'
   >
     <Flex alignItems='center' gap={2} marginBottom={2.5}>
       <FmtTag textTransform='uppercase'>{format.abbr}</FmtTag>
-      <Text fontSize='xs' fontWeight='semibold' color='fg.subtle'>
+      <Text color='fg.subtle' fontSize='xs' fontWeight='semibold'>
         {format.name}
       </Text>
     </Flex>
     <Text
       fontFamily='mono'
-      fontWeight='semibold'
       fontSize='sm'
+      fontWeight='semibold'
       whiteSpace='nowrap'
     >
       {format.value}
@@ -107,23 +107,22 @@ const FormatMarqueeCard = ({
 )
 
 const FormatMarquee = ({ onSelect }: { onSelect: (value: string) => void }) => (
-  <Box id='formats' marginTop={12}>
+  <Box marginTop={12} id='formats'>
     <Box
       position='relative'
       overflow='hidden'
       width='100vw'
-      marginInline='calc(50% - 50vw)'
-      paddingY={1.5}
-      maskImage='linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent)'
+      _motionReduce={{ maskImage: 'none', width: 'auto', marginInline: 0 }}
       css={{
         '&:hover [data-marquee-track]': { animationPlayState: 'paused' }
       }}
-      _motionReduce={{ maskImage: 'none', width: 'auto', marginInline: 0 }}
+      marginInline='calc(50% - 50vw)'
+      maskImage='linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent)'
+      paddingY={1.5}
     >
       <Flex
-        data-marquee-track
-        width='max-content'
         gap={3.5}
+        width='max-content'
         animation={`${marqueeScroll} 56s linear infinite`}
         _motionReduce={{
           animation: 'none',
@@ -132,6 +131,7 @@ const FormatMarquee = ({ onSelect }: { onSelect: (value: string) => void }) => (
           justifyContent: 'center',
           '& [aria-hidden=true]': { display: 'none' }
         }}
+        data-marquee-track
       >
         {[...formatExamples, ...formatExamples].map((format, index) => (
           <FormatMarqueeCard
@@ -161,49 +161,49 @@ const Hero = () => {
   return (
     <Box
       as='section'
-      id='top'
       position='relative'
       overflow='hidden'
       paddingTop={{ base: 12, md: 16 }}
       paddingBottom={16}
+      id='top'
     >
       {/* soft brand glow behind the headline */}
       <Box
-        aria-hidden
         position='absolute'
         top='-180px'
         left='50%'
-        transform='translateX(-50%)'
         width='1100px'
         height='520px'
-        rounded='full'
-        filter='blur(90px)'
-        opacity={{ base: 0.16, _dark: 0.3 }}
         backgroundImage='radial-gradient(closest-side, {colors.blue.500}, transparent 70%), radial-gradient(closest-side at 70% 60%, {colors.lime.500}, transparent 70%)'
+        opacity={{ base: 0.16, _dark: 0.3 }}
+        transform='translateX(-50%)'
         pointerEvents='none'
+        aria-hidden
+        filter='blur(90px)'
+        rounded='full'
       />
       <Box
         position='relative'
         maxWidth='1200px'
+        textAlign='center'
         marginX='auto'
         paddingX={{ base: 5, md: 8 }}
-        textAlign='center'
       >
         <Heading
           as='h1'
-          marginX='auto'
+          fontSize={{ base: '44px', md: '60px' }}
           fontWeight='bold'
           lineHeight='0.98'
-          fontSize={{ base: '44px', md: '60px' }}
+          marginX='auto'
         >
           A smarter coordinate converter for maps, GIS &amp; location workflows
         </Heading>
-        <Group marginTop={6} gap={4} hideBelow={'md'}>
+        <Group gap={4} marginTop={6} hideBelow={'md'}>
           <Badge
-            variant='surface'
-            size={'lg'}
             fontFamily={'mono'}
             fontWeight='bold'
+            size={'lg'}
+            variant='surface'
           >
             <Icon color={'blue.solid'}>
               <LuScanText />
@@ -211,10 +211,10 @@ const Hero = () => {
             Parses freeform coordinates
           </Badge>
           <Badge
-            variant='surface'
-            size={'lg'}
             fontFamily={'mono'}
             fontWeight='bold'
+            size={'lg'}
+            variant='surface'
           >
             <Icon color={'blue.solid'}>
               <LuScanSearch />
@@ -222,10 +222,10 @@ const Hero = () => {
             Auto detects the format
           </Badge>
           <Badge
-            variant='surface'
-            size={'lg'}
             fontFamily={'mono'}
             fontWeight='bold'
+            size={'lg'}
+            variant='surface'
           >
             <Icon color={'blue.solid'}>
               <LuRepeat />
@@ -233,8 +233,8 @@ const Hero = () => {
             Converts between systems
           </Badge>
         </Group>
-        <Flex gap={3} justifyContent='center' marginTop={8} flexWrap='wrap'>
-          <Button asChild colorPalette='blue' size='lg' rounded='md'>
+        <Flex justifyContent='center' flexWrap='wrap' gap={3} marginTop={8}>
+          <Button asChild colorPalette='blue' rounded='md' size='lg'>
             <a href='#try'>
               Try GeoSwap free{' '}
               <Icon>
@@ -242,7 +242,7 @@ const Hero = () => {
               </Icon>
             </a>
           </Button>
-          <Button asChild variant='outline' size='lg' rounded='md'>
+          <Button asChild rounded='md' size='lg' variant='outline'>
             <a href='#cta'>
               <Icon>
                 <LuChrome />
@@ -254,7 +254,7 @@ const Hero = () => {
 
         <FormatMarquee onSelect={selectExample} />
 
-        <Box maxWidth='940px' marginX='auto' id='try' marginTop={12}>
+        <Box maxWidth='940px' marginTop={12} id='try' marginX='auto'>
           <ConverterPanel
             key={selectedExample.version}
             input={selectedExample.value}

@@ -23,55 +23,55 @@ import { Section } from './section'
 const Accuracy = () => (
   <Section>
     <Grid
-      templateColumns={{ base: '1fr', lg: 'minmax(0,1fr) minmax(0,1.1fr)' }}
-      gap={{ base: 8, lg: 14 }}
       alignItems='center'
+      gridGap={{ base: 8, lg: 14 }}
+      gridTemplateColumns={{ base: '1fr', lg: 'minmax(0,1fr) minmax(0,1.1fr)' }}
     >
       <Box>
         <SectionTag>Accuracy</SectionTag>
         <Heading
           as='h2'
           marginTop={4}
+          fontSize={{ base: '32px', md: '44px', lg: '52px' }}
           fontWeight='bold'
           lineHeight='1.02'
-          fontSize={{ base: '32px', md: '44px', lg: '52px' }}
         >
           Clear format and <GradientText>coordinate-order details</GradientText>
         </Heading>
         <Text
           marginTop={4}
+          color='fg.muted'
           fontSize={{ base: 'md', md: 'lg' }}
           lineHeight='1.55'
-          color='fg.muted'
         >
           GeoSwap shows the detected format, the coordinate order used, and any
           ambiguity. When a coordinate is invalid, the error explains what needs
           attention.
         </Text>
         <Flex
-          display='inline-flex'
           alignItems='center'
           gap={2.5}
+          display='inline-flex'
           marginTop={6}
-          paddingX={4}
-          paddingY={3}
-          rounded='md'
           background={nestedColor}
           border='1px dashed'
           borderColor={lineStrongColor}
+          paddingX={4}
+          paddingY={3}
+          rounded='md'
         >
-          <Icon color='blue.solid' boxSize={4}>
+          <Icon boxSize={4} color='blue.solid'>
             <LuSparkles />
           </Icon>
-          <Text fontSize='sm' color='fg.muted'>
-            <Span fontFamily='mono' fontWeight='bold' fontSize='xs' color='fg'>
+          <Text color='fg.muted' fontSize='sm'>
+            <Span color='fg' fontFamily='mono' fontSize='xs' fontWeight='bold'>
               NULL ISLAND
             </Span>{' '}
             — (0, 0) sits in the Atlantic off West Africa.
           </Text>
         </Flex>
       </Box>
-      <SimpleGrid columns={{ base: 1, sm: 2 }} gap={3.5}>
+      <SimpleGrid gap={3.5} columns={{ base: 1, sm: 2 }}>
         {trustItems.map((item) => (
           <Box
             key={item.title}
@@ -79,20 +79,20 @@ const Accuracy = () => (
             background={raisedColor}
             border='1px solid'
             borderColor='border'
-            rounded='lg'
             boxShadow='xs'
+            rounded='lg'
           >
-            <Icon color='blue.solid' boxSize={5}>
+            <Icon boxSize={5} color='blue.solid'>
               <LuShieldCheck />
             </Icon>
-            <Text fontWeight='bold' fontSize='md' marginTop={3}>
+            <Text marginTop={3} fontSize='md' fontWeight='bold'>
               {item.title}
             </Text>
             <Text
+              marginTop={1.5}
+              color='fg.muted'
               fontSize='sm'
               lineHeight='1.5'
-              color='fg.muted'
-              marginTop={1.5}
             >
               {item.description}
             </Text>

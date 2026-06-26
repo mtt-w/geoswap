@@ -130,11 +130,11 @@ const ResultColumn = ({
       <Text textStyle={'lg'} fontWeight={'bold'}>
         {getFormatLabel(detectedFormat, format)}
       </Text>
-      <Group marginTop={-1} alignItems={'baseline'}>
+      <Group alignItems={'baseline'} marginTop={-1}>
         <Text
           textStyle={'sm'}
-          fontWeight={'bold'}
           color={`${color}.500`}
+          fontWeight={'bold'}
           truncate
         >
           {getNormalizedValue(
@@ -145,12 +145,12 @@ const ResultColumn = ({
           )}
         </Text>
         <Badge
-          colorPalette={color}
           textStyle={'sm'}
-          paddingBlock={0}
           marginLeft={'auto'}
           fontFamily={'mono'}
           fontWeight={'bold'}
+          colorPalette={color}
+          paddingBlock={0}
           size={'xs'}
         >
           {format === 'xy' ? 'X,Y' : 'Y,X'}
@@ -173,14 +173,14 @@ const ResultColumn = ({
   const cards = (
     <>
       <Flex
-        direction={'column'}
+        flexDirection={'column'}
+        gap={1}
+        overflow='hidden'
+        padding={1.5}
+        background={'bg'}
         border={'1px solid'}
         borderColor={'bg.emphasized'}
-        background={'bg'}
         borderRadius={'2xl'}
-        padding={1.5}
-        overflow='hidden'
-        gap={1}
       >
         {isPro && (
           <ClipboardCardPro
@@ -222,21 +222,21 @@ const ResultColumn = ({
       {showLatLonFormats && (
         <Flex
           flexDirection='column'
+          gap={1}
+          overflow='hidden'
+          padding={1.5}
+          background={'bg'}
           border={'1px solid'}
           borderColor={'bg.emphasized'}
-          background={'bg'}
           borderRadius={'2xl'}
-          padding={1.5}
-          overflow='hidden'
-          gap={1}
         >
           <Button
-            colorPalette={color}
-            size='xs'
-            paddingY={1}
             height={'auto'}
             borderRadius={'full'}
+            colorPalette={color}
             onClick={() => setIsFlipped(!isFlipped)}
+            paddingY={1}
+            size='xs'
           >
             Flip Coordinates
           </Button>
@@ -301,13 +301,13 @@ const ResultColumn = ({
       {showGridFormats && (
         <Flex
           flexDirection='column'
+          gap={1}
+          overflow='hidden'
+          padding={1.5}
+          background={'bg'}
           border={'1px solid'}
           borderColor={'bg.emphasized'}
-          background={'bg'}
           borderRadius={'2xl'}
-          padding={1.5}
-          overflow='hidden'
-          gap={1}
         >
           {outputFormats.utm && (
             <ClipboardCard label={'UTM'} value={utm} color={color} />
@@ -323,13 +323,13 @@ const ResultColumn = ({
       {showLocatorFormats && (
         <Flex
           flexDirection='column'
+          gap={1}
+          overflow='hidden'
+          padding={1.5}
+          background={'bg'}
           border={'1px solid'}
           borderColor={'bg.emphasized'}
-          background={'bg'}
           borderRadius={'2xl'}
-          padding={1.5}
-          overflow='hidden'
-          gap={1}
         >
           {outputFormats.maidenhead && (
             <ClipboardCard
@@ -355,13 +355,13 @@ const ResultColumn = ({
       {showStructuredFormats && (
         <Flex
           flexDirection='column'
+          gap={1}
+          overflow='hidden'
+          padding={1.5}
+          background={'bg'}
           border={'1px solid'}
           borderColor={'bg.emphasized'}
-          background={'bg'}
           borderRadius={'2xl'}
-          padding={1.5}
-          overflow='hidden'
-          gap={1}
         >
           {outputFormats.ecef && (
             <ClipboardCard
@@ -393,9 +393,9 @@ const ResultColumn = ({
           position={'sticky'}
           top={70}
           direction='column'
+          alignSelf={'flex-start'}
           gap={2}
           width={'50%'}
-          alignSelf={'flex-start'}
         >
           {header}
           {map}

@@ -8,7 +8,7 @@ export interface CloseButtonProps extends ChakraCloseButtonProps {}
 export const CloseButton = forwardRef<HTMLButtonElement, CloseButtonProps>(
   function CloseButton(props, ref) {
     return (
-      <ChakraIconButton variant='ghost' aria-label='Close' ref={ref} {...props}>
+      <ChakraIconButton ref={ref} aria-label='Close' variant='ghost' {...props}>
         {props.children ?? <LuX />}
       </ChakraIconButton>
     )

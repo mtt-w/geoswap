@@ -26,17 +26,17 @@ const Pricing = () => (
     >
       Start free. Upgrade when you need more.
     </SectionHead>
-    <SimpleGrid columns={{ base: 1, lg: 3 }} gap={4.5} alignItems='stretch'>
+    <SimpleGrid alignItems='stretch' gap={4.5} columns={{ base: 1, lg: 3 }}>
       {pricingTiers.map((tier) => (
         <Flex
           key={tier.name}
           flexDirection='column'
           padding={7}
-          rounded='lg'
           background={raisedColor}
           border='1px solid'
           borderColor='border'
           boxShadow='xs'
+          rounded='lg'
           // Pro is always gold — frosted glass over a gold tint, independent
           // of the brand blue.
           {...(tier.highlight && {
@@ -60,23 +60,23 @@ const Pricing = () => (
           })}
         >
           <Flex alignItems='center' gap={2.5}>
-            <Text fontWeight='bold' fontSize='md'>
+            <Text fontSize='md' fontWeight='bold'>
               {tier.name}
             </Text>
             {tier.highlight && (
               <Badge
-                colorPalette='yellow'
-                variant='subtle'
-                size='xs'
                 fontFamily='mono'
                 fontWeight='bold'
                 textTransform='uppercase'
+                colorPalette='yellow'
+                size='xs'
+                variant='subtle'
               >
                 Most popular
               </Badge>
             )}
           </Flex>
-          <Text fontSize='sm' color='fg.muted' marginTop={1.5} minHeight='38px'>
+          <Text minHeight='38px' marginTop={1.5} color='fg.muted' fontSize='sm'>
             {tier.blurb}
           </Text>
           <Flex
@@ -88,37 +88,37 @@ const Pricing = () => (
             <Span fontSize='46px' fontWeight='bold' letterSpacing='-0.035em'>
               {tier.price}
             </Span>
-            <Span fontFamily='mono' fontSize='sm' color='fg.subtle'>
+            <Span color='fg.subtle' fontFamily='mono' fontSize='sm'>
               {tier.unit}
             </Span>
           </Flex>
           <Button
-            asChild
             width='full'
-            rounded='md'
+            asChild
             colorPalette={tier.highlight ? 'yellow' : 'gray'}
+            rounded='md'
             variant={tier.highlight ? 'solid' : 'outline'}
           >
             <a href='#cta'>{tier.cta}</a>
           </Button>
           <Box
             height='1px'
-            background='border'
             marginTop={6}
             marginBottom={4.5}
+            background='border'
           />
           <Flex flexDirection='column' gap={3}>
             {tier.features.map((feature) => (
               <Flex
                 key={feature}
-                gap={2.5}
                 alignItems='flex-start'
+                gap={2.5}
                 fontSize='sm'
               >
                 <Icon
+                  flex='none'
                   boxSize={4}
                   marginTop={0.5}
-                  flex='none'
                   color={tier.highlight ? goldColor : 'fg.muted'}
                 >
                   <LuCheck />

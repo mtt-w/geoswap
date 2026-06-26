@@ -64,13 +64,13 @@ export const ClipboardLink = forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <ChakraClipboard.Trigger asChild>
         <Button
-          unstyled
-          variant='plain'
-          size='xs'
-          display='inline-flex'
+          ref={ref}
           alignItems='center'
           gap='2'
-          ref={ref}
+          display='inline-flex'
+          size='xs'
+          unstyled
+          variant='plain'
           {...props}
         >
           <LuLink />

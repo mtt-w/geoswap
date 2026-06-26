@@ -39,10 +39,10 @@ const formatOptions = createListCollection({
 export const FormActions = (props: FormActionsProps) => {
   return (
     <Group
-      gap={1}
       position={'absolute'}
       right={2}
       bottom={props.inline ? 1.5 : 2}
+      gap={1}
     >
       <LightMode>
         <Select.Root
@@ -87,10 +87,10 @@ export const FormActions = (props: FormActionsProps) => {
         </Select.Root>
       </LightMode>
       <Button
-        colorPalette={'blue'}
-        size={'2xs'}
         borderRadius={'md'}
+        colorPalette={'blue'}
         disabled={!props.isValid}
+        size={'2xs'}
         // hidden={props.coordinateInputValue.length === 0}
         type='submit'
       >

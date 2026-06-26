@@ -92,9 +92,9 @@ const CoordinateForm = ({ inline }: { inline?: boolean }) => {
     <>
       <Box
         as='form'
-        minWidth={inline ? '400px' : '500px'}
         position={'relative'}
         zIndex={1}
+        minWidth={inline ? '400px' : '500px'}
         onSubmit={(e) => {
           e.preventDefault()
           form.handleSubmit()
@@ -104,20 +104,20 @@ const CoordinateForm = ({ inline }: { inline?: boolean }) => {
           {(field) => (
             <Field label={!inline && 'Coordinates'} gap={1}>
               <Input
-                placeholder={inline ? 'Coordinates' : undefined}
-                borderRadius={'lg'}
+                className='light'
                 color={'fg'}
                 background={'bg'}
-                size={inline ? 'sm' : 'md'}
-                className='light'
+                borderRadius={'lg'}
                 focusRingColor={'blue.500/50'}
-                value={field.state.value}
                 onBlur={field.handleBlur}
                 onChange={(e) => {
                   const newValue = e.target.value
                   field.handleChange(newValue)
                   updateSelectedFormatFromInput(newValue)
                 }}
+                placeholder={inline ? 'Coordinates' : undefined}
+                size={inline ? 'sm' : 'md'}
+                value={field.state.value}
               />
             </Field>
           )}
@@ -140,11 +140,11 @@ const CoordinateForm = ({ inline }: { inline?: boolean }) => {
         </form.Subscribe>
       </Box>
       <Box
-        hidden={inline}
-        minWidth={inline ? '400px' : '500px'}
         position={'relative'}
         zIndex={1}
+        minWidth={inline ? '400px' : '500px'}
         fontSize={'xs'}
+        hidden={inline}
       >
         <HelperText format={selectedFormat || 'Unknown'} />
       </Box>

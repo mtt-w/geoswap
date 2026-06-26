@@ -6,7 +6,7 @@ import { Outlet } from 'react-router'
 
 const AppWrapper = () => {
   return (
-    <Flex minHeight={'100svh'} flexDirection={'column'}>
+    <Flex flexDirection={'column'} minHeight={'100svh'}>
       <Navbar />
       <Outlet />
       <Toaster />

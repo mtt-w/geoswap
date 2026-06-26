@@ -74,29 +74,29 @@ export const Home = () => {
         </Alert>
       )}
       <Flex
-        paddingX={2}
-        paddingY={2}
-        bg='blue.subtle'
-        borderRadius={'sm'}
+        alignItems={'center'}
+        gap={2}
+        maxWidth={'650px'}
+        marginTop={'auto'}
+        color='fg.info'
+        background='blue.subtle'
         border='1px solid'
         borderColor='blue.muted'
-        color='fg.info'
-        gap={2}
-        mt={'auto'}
-        maxW={'650px'}
-        align={'center'}
+        borderRadius={'sm'}
+        paddingX={2}
+        paddingY={2}
       >
         <Button
-          size={'2xs'}
-          colorPalette={'blue'}
-          cursor='pointer'
-          variant='solid'
           flex={'none'}
+          cursor='pointer'
+          colorPalette={'blue'}
           onClick={() =>
             setFunFactIndex((currentIndex) =>
               getRandomFunFactIndex(currentIndex)
             )
           }
+          size={'2xs'}
+          variant='solid'
         >
           <LuSparkles />
           Did You Know

@@ -10,21 +10,21 @@ const InlineAlert = ({ validation }: { validation: ValidationResult }) => {
   return (
     !validation.isValid && (
       <Box
-        borderBottomRadius={'md'}
-        display={'flex'}
-        flexDirection={'column'}
         textStyle={'xs'}
-        paddingInline={3}
-        paddingBlock={2}
-        color={validation.isValid ? 'fg' : 'orange.900'}
-        background={validation.isValid ? 'bg.emphasized/50' : 'orange.100'}
         position={'absolute'}
         top={'100%'}
+        flexDirection={'column'}
+        display={'flex'}
         width={'100%'}
+        color={validation.isValid ? 'fg' : 'orange.900'}
+        background={validation.isValid ? 'bg.emphasized/50' : 'orange.100'}
+        borderBottomRadius={'md'}
         boxShadow={'0 4px 4px rgba(0, 0, 0, 0.05)'}
+        paddingBlock={2}
+        paddingInline={3}
       >
         <>
-          <Text fontWeight={'600'} textStyle={'sm'}>
+          <Text textStyle={'sm'} fontWeight={'600'}>
             {validation.message}
           </Text>
           <Text>
@@ -40,20 +40,20 @@ const InlineAlert = ({ validation }: { validation: ValidationResult }) => {
 export const BaseAlert = ({ validation }: { validation: ValidationResult }) => {
   return (
     <Box
-      borderBottomRadius={'md'}
-      display={'flex'}
-      flexDirection={'column'}
       textStyle={'xs'}
-      paddingInline={3}
-      paddingBlock={2.5}
+      flexDirection={'column'}
+      display={'flex'}
+      width={'100%'}
       color={validation.isValid ? 'fg' : 'orange.900'}
       background={validation.isValid ? 'bg.emphasized/50' : 'orange.100'}
-      width={'100%'}
       border='1px solid'
       borderColor={validation.isValid ? 'border.emphasized' : 'orange.200'}
+      borderBottomRadius={'md'}
+      paddingBlock={2.5}
+      paddingInline={3}
     >
       {!validation.isValid && (
-        <Text fontWeight={'600'} textStyle={'sm'}>
+        <Text textStyle={'sm'} fontWeight={'600'}>
           {validation.message}
         </Text>
       )}

@@ -13,7 +13,7 @@ const UseCases = () => (
     >
       Built for real geospatial work
     </SectionHead>
-    <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} gap={4}>
+    <SimpleGrid gap={4} columns={{ base: 1, md: 2, lg: 3 }}>
       {useCases.map((useCase, index) => (
         <FeatureCard key={useCase.who}>
           <BentoIcon icon={useCase.icon} tone={index % 2 ? 'lime' : 'blue'} />

@@ -15,22 +15,22 @@ const markerRGB: [number, number, number] = [0.05, 0.55, 0.85]
 // CSS fallback globe, shown until cobe loads (and permanently if it can't).
 const FallbackGlobe = () => (
   <Box
-    aria-hidden
     position='absolute'
-    inset='6%'
-    rounded='full'
     background='radial-gradient(38% 38% at 36% 32%, rgba(120,180,240,0.5), rgba(20,32,56,0.95) 70%)'
-    boxShadow='inset 0 0 60px rgba(0,0,0,0.6), 0 0 60px rgba(56,140,230,0.18)'
     border='1px solid'
     borderColor='whiteAlpha.300'
+    boxShadow='inset 0 0 60px rgba(0,0,0,0.6), 0 0 60px rgba(56,140,230,0.18)'
+    aria-hidden
+    inset='6%'
+    rounded='full'
   >
     <Box
-      asChild
       position='absolute'
-      inset={0}
       width='full'
       height='full'
       opacity={0.4}
+      asChild
+      inset={0}
     >
       <svg viewBox='0 0 100 100'>
         {[20, 35, 50, 65, 80].map((y) => (
@@ -142,27 +142,27 @@ const LiveGlobe = () => {
         ref={wrapRef}
         position='relative'
         width='full'
-        aspectRatio='1 / 1'
         maxWidth='360px'
+        aspectRatio='1 / 1'
         marginX='auto'
       >
         {!loaded && <FallbackGlobe />}
         <Box
-          asChild
           width='full'
           height='full'
           opacity={loaded ? 1 : 0}
           transition='opacity 500ms'
+          asChild
         >
           <canvas ref={canvasRef} />
         </Box>
         <Box
-          aria-hidden
           position='absolute'
+          background='radial-gradient(closest-side, rgba(56,140,230,0.16), transparent 72%)'
+          pointerEvents='none'
+          aria-hidden
           inset='-10%'
           rounded='full'
-          pointerEvents='none'
-          background='radial-gradient(closest-side, rgba(56,140,230,0.16), transparent 72%)'
         />
       </Box>
 
@@ -172,27 +172,27 @@ const LiveGlobe = () => {
           <Box position='relative' width='8px' height='8px'>
             <Box
               position='absolute'
+              background='green.400'
               inset={0}
               rounded='full'
-              background='green.400'
             />
             <Box
               position='absolute'
-              inset='-3px'
-              rounded='full'
+              opacity={0.5}
               border='1.5px solid'
               borderColor='green.400'
-              opacity={0.5}
               animation={`${pulse} 2.4s ease-out infinite`}
+              inset='-3px'
+              rounded='full'
             />
           </Box>
           <Text
+            color='whiteAlpha.700'
             fontFamily='mono'
             fontSize='2xs'
             fontWeight='bold'
             letterSpacing='0.14em'
             textTransform='uppercase'
-            color='whiteAlpha.700'
           >
             Example conversions
           </Text>
@@ -203,19 +203,19 @@ const LiveGlobe = () => {
               key={`${index}-${k}`}
               alignItems='center'
               gap={2.5}
+              background={k === 0 ? 'whiteAlpha.100' : 'whiteAlpha.50'}
+              opacity={1 - k * 0.22}
+              border='1px solid'
+              borderColor={k === 0 ? 'whiteAlpha.200' : 'whiteAlpha.100'}
+              transition='all 300ms ease'
               paddingX={2.5}
               paddingY={2}
               rounded='md'
-              background={k === 0 ? 'whiteAlpha.100' : 'whiteAlpha.50'}
-              border='1px solid'
-              borderColor={k === 0 ? 'whiteAlpha.200' : 'whiteAlpha.100'}
-              opacity={1 - k * 0.22}
-              transition='all 300ms ease'
             >
               <Span
+                color='whiteAlpha.900'
                 fontFamily='mono'
                 fontSize='xs'
-                color='whiteAlpha.900'
                 whiteSpace='nowrap'
               >
                 {feed.lat.toFixed(2)}, {feed.lng.toFixed(2)}
@@ -224,19 +224,19 @@ const LiveGlobe = () => {
                 →
               </Span>
               <Span
+                overflow='hidden'
+                maxWidth='130px'
+                color='blue.300'
                 fontFamily='mono'
                 fontSize='xs'
                 fontWeight='bold'
-                color='blue.300'
                 whiteSpace='nowrap'
-                overflow='hidden'
                 textOverflow='ellipsis'
-                maxWidth='130px'
               >
                 {feed.to} {feed.out}
               </Span>
               <Span flex={1} />
-              <Span fontSize='2xs' color='whiteAlpha.600' whiteSpace='nowrap'>
+              <Span color='whiteAlpha.600' fontSize='2xs' whiteSpace='nowrap'>
                 {feed.place}
               </Span>
             </Flex>

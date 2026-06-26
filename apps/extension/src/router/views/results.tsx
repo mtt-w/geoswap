@@ -72,7 +72,7 @@ export const Results = () => {
     return (
       <PageWrapper justifyContent={'start'}>
         {FallbackAlert}
-        <SimpleGrid columns={2} gap={4} width={'full'}>
+        <SimpleGrid gap={4} width={'full'} columns={2}>
           <ResultColumn
             inputValue={inputValue || ''}
             interpretation={lngLatInterp}

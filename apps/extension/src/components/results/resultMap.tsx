@@ -79,7 +79,7 @@ const ResultMap = ({
 
   return (
     coordinates && (
-      <Flex height={height} position='relative'>
+      <Flex position='relative' height={height}>
         <Map
           initialViewState={viewState}
           ref={mapRef}

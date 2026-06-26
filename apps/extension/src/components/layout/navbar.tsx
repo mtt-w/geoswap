@@ -33,20 +33,20 @@ const Navbar = () => {
       <MenuRoot positioning={{ placement: 'bottom-end' }}>
         <MenuTrigger asChild>
           <Flex
+            gap={1}
             marginTop={!isHomePath ? -1 : undefined}
             cursor={'pointer'}
             marginY={'auto'}
-            gap={1}
           >
             <Logo
               variant={isHomePath ? 'logo' : 'mark'}
               width={isHomePath ? 180 : 45}
             />
             <IconButton
-              variant='ghost'
-              size='sm'
-              aria-label='Open Menu'
               cursor={'inherit'}
+              aria-label='Open Menu'
+              size='sm'
+              variant='ghost'
             >
               <LuChevronDown />
             </IconButton>
@@ -60,7 +60,7 @@ const Navbar = () => {
             Settings
           </MenuItem>
           <MenuSeparator />
-          <Group grow gap='0'>
+          <Group gap='0' grow>
             <MenuItem
               value='main'
               onClick={() => handleNavHome()}
@@ -89,17 +89,16 @@ const Navbar = () => {
 
   return (
     <Flex
+      position={'sticky'}
+      zIndex={10}
+      top={0}
       alignItems={'center'}
       justifyContent={'space-between'}
-      position={'sticky'}
-      top={0}
-      zIndex={10}
-      borderBottom={'2px solid'}
-      borderColor={'bg.emphasized'}
       background={'bg/70'}
+      borderBottom={'2px solid {colors.bg.emphasized}'}
       backdropFilter={'blur(5px)'}
-      paddingInline={5}
       paddingBlock={2}
+      paddingInline={5}
     >
       <AppMenu />
       {!isHomePath && <CoordinateForm inline />}

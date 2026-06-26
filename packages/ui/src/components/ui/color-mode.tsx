@@ -54,11 +54,11 @@ export const ColorModeButton = React.forwardRef<
   return (
     <ClientOnly fallback={<Skeleton boxSize='8' />}>
       <IconButton
-        onClick={toggleColorMode}
-        variant='ghost'
-        aria-label='Toggle color mode'
-        size='sm'
         ref={ref}
+        aria-label='Toggle color mode'
+        onClick={toggleColorMode}
+        size='sm'
+        variant='ghost'
         {...props}
         css={{
           _icon: {
@@ -77,12 +77,12 @@ export const LightMode = React.forwardRef<HTMLSpanElement, SpanProps>(
   function LightMode(props, ref) {
     return (
       <Span
-        color='fg'
-        display='contents'
         className='chakra-theme light'
+        ref={ref}
+        display='contents'
+        color='fg'
         colorPalette='gray'
         colorScheme='light'
-        ref={ref}
         {...props}
       />
     )
@@ -93,12 +93,12 @@ export const DarkMode = React.forwardRef<HTMLSpanElement, SpanProps>(
   function DarkMode(props, ref) {
     return (
       <Span
-        color='fg'
-        display='contents'
         className='chakra-theme dark'
+        ref={ref}
+        display='contents'
+        color='fg'
         colorPalette='gray'
         colorScheme='dark'
-        ref={ref}
         {...props}
       />
     )

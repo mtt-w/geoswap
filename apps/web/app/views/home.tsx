@@ -24,7 +24,7 @@ export const meta: MetaFunction = () => [
 
 export default function Home() {
   return (
-    <Box background={surfaceColor} minHeight='100svh' scrollBehavior='smooth'>
+    <Box minHeight='100svh' background={surfaceColor} scrollBehavior='smooth'>
       <LandingNav />
       <Hero />
       <Features />
