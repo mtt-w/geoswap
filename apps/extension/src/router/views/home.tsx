@@ -13,7 +13,7 @@ const funFacts = [
   'At the Equator, one degree of longitude is about 111 km wide.',
   'Decimal Degree (DD) coordinates may use either (lat, lon) or (lon, lat) ordering.',
   'Degrees Minutes Seconds (DMS) is the oldest, widely used coordinate format.',
-  'DMS coordinates use symbols like ° \′ ″ for degrees, minutes, and seconds.',
+  'DMS coordinates use symbols like ° ′ ″ for degrees, minutes, and seconds.',
   'There are 60 minutes in one degree and 60 seconds in one minute.',
   'Decimal Minutes (DDM) are commonly used in marine navigation.',
   '0° longitude is the Prime Meridian, which passes through Greenwich.',

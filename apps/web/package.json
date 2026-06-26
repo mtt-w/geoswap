@@ -14,6 +14,7 @@
     "@chakra-ui/react": "^3.34.0",
     "@emotion/react": "^11.14.0",
     "@geoswap/core": "0.0.1",
+    "@geoswap/ui": "0.0.1",
     "@react-router/cloudflare": "^7.15.1",
     "@tanstack/react-form": "^1.33.0",
     "cobe": "^2.0.1",

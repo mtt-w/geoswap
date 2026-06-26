@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ConverterPanel } from '@/components/converter'
 import {
   Badge,
   Box,
@@ -19,7 +20,6 @@ import {
   LuScanText
 } from 'react-icons/lu'
 
-import { ConverterPanel } from './converterPanel'
 import { formatExamples, heroStats } from './data'
 import { FmtTag, GradientText, raisedColor } from './primitives'
 

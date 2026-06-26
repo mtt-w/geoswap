@@ -1,3 +1,5 @@
+import { readingIcons } from '@/components/converter'
+import { MapPanel } from '@/components/maps'
 import {
   Badge,
   Box,
@@ -11,9 +13,7 @@ import {
 import type { IconType } from 'react-icons'
 import { LuCornerDownRight, LuGitCompareArrows, LuMap } from 'react-icons/lu'
 
-import { readingIcons } from './converterPanel'
 import { ambiguityExample, bentoFeatures, type BentoFeature } from './data'
-import { MapPanel } from './mapPanel'
 import { AxisChip, GradientText, nestedColor, raisedColor } from './primitives'
 import { Section, SectionHead } from './section'
 

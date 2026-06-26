@@ -1,4 +1,17 @@
 export { formatNumberPrecision } from './formatNumber'
+export {
+  axisForOrder,
+  buildConversionRows,
+  coordinateFormatLabels,
+  coordinateFormatOptions,
+  parseWithFormatFallback
+} from './display'
 export { parseUniversal } from './parseUniversal'
 export { detectFormat } from './parseUniversal/parsers/detectFormat'
+export type {
+  BuildConversionRowsOptions,
+  ConversionRow,
+  ParseSubmittedResult,
+  SubmittedFormatFallback
+} from './display'
 export type * from './parseUniversal/types'

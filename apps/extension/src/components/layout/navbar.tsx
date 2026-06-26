@@ -18,7 +18,7 @@ import { useLocation, useNavigate } from 'react-router'
 const Navbar = () => {
   const { toggleColorMode } = useColorMode()
   const navigation = useNavigate()
-  let { pathname } = useLocation()
+  const { pathname } = useLocation()
   const isHomePath = pathname === '/'
 
   const { setValue: setSubmitted } = useStorage(storeSubmitted)

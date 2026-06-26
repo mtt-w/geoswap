@@ -1,11 +1,10 @@
 import { getEffectivePrecision, type UserSettings } from '@/utils/settings'
-import { parseUniversal } from '@geoswap/core'
-import type { CoordinateFormat, ParseResult } from '@geoswap/core'
-
-interface SubmittedFormatFallback {
-  selectedFormat: CoordinateFormat
-  detectedFormat: CoordinateFormat
-}
+import { parseWithFormatFallback } from '@geoswap/core'
+import type {
+  CoordinateFormat,
+  ParseResult,
+  SubmittedFormatFallback
+} from '@geoswap/core'
 
 interface ParseSubmittedCoordinatesResult {
   parseResult: ParseResult
@@ -40,25 +39,5 @@ export const parseSubmittedCoordinates = (
   input: string,
   selectedFormat: CoordinateFormat,
   settings: UserSettings
-): ParseSubmittedCoordinatesResult => {
-  let parseResult = parseUniversal(
-    input,
-    buildParseOptions(settings, selectedFormat)
-  )
-
-  if ('error' in parseResult && selectedFormat !== 'Unknown') {
-    const autoDetectResult = parseUniversal(input, buildParseOptions(settings))
-
-    if (!('error' in autoDetectResult)) {
-      return {
-        parseResult: autoDetectResult,
-        fallbackInfo: {
-          selectedFormat,
-          detectedFormat: autoDetectResult.detectedFormat
-        }
-      }
-    }
-  }
-
-  return { parseResult }
-}
+): ParseSubmittedCoordinatesResult =>
+  parseWithFormatFallback(input, selectedFormat, buildParseOptions(settings))

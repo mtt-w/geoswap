@@ -1,4 +1,13 @@
 import { useEffect, useState } from 'react'
+import { philly, southernOcean } from '@/components/landing/data'
+import {
+  AxisChip,
+  ClipboardCard,
+  nestedColor,
+  raisedColor,
+  ValueGroup
+} from '@/components/landing/primitives'
+import { MapPanel } from '@/components/maps'
 import {
   Alert,
   Box,
@@ -16,15 +25,18 @@ import {
   Text
 } from '@chakra-ui/react'
 import {
+  axisForOrder,
+  buildConversionRows,
+  coordinateFormatLabels,
+  coordinateFormatOptions,
   detectFormat,
-  formatNumberPrecision,
-  parseUniversal
+  parseWithFormatFallback
 } from '@geoswap/core'
 import type {
   ConversionOutput,
   CoordinateFormat,
   ParseError,
-  ParseResult
+  ParseSubmittedResult
 } from '@geoswap/core'
 import { useForm } from '@tanstack/react-form'
 import {
@@ -37,85 +49,9 @@ import {
   LuWaves
 } from 'react-icons/lu'
 
-import { philly, southernOcean } from './data'
-import { MapPanel } from './mapPanel'
-import {
-  AxisChip,
-  ClipboardCard,
-  lineStrongColor,
-  nestedColor,
-  raisedColor,
-  sunkenColor,
-  ValueGroup
-} from './primitives'
-
-const formatLabels: Record<CoordinateFormat, string> = {
-  DD: 'Decimal Degrees',
-  DDM: 'Deg Dec Min',
-  DMS: 'Deg Min Sec',
-  DDM_PACKED: 'Packed DDM',
-  DMS_PACKED: 'Packed DMS',
-  UTM: 'UTM',
-  MGRS: 'MGRS',
-  USNG: 'USNG',
-  Maidenhead: 'Maidenhead',
-  ECEF: 'ECEF',
-  Geohash: 'Geohash',
-  PlusCode: 'Plus Code',
-  GARS: 'GARS',
-  GEOREF: 'GEOREF',
-  GeoJSON: 'GeoJSON',
-  WKT: 'WKT',
-  Unknown: 'Unknown'
-}
-
 const formatOptions = createListCollection({
-  items: (Object.keys(formatLabels) as CoordinateFormat[])
-    .filter((format) => format !== 'Unknown')
-    .map((format) => ({ label: formatLabels[format], value: format }))
+  items: coordinateFormatOptions
 })
-
-// Supported output notations as copyable rows, ordered like the marketing copy.
-const buildRows = (output: ConversionOutput) => {
-  const lat = formatNumberPrecision(output.decimal.lat, 6, false)
-  const lng = formatNumberPrecision(output.decimal.lng, 6, false)
-  const altitude = output.decimal.altitude
-  const withAltitude = (value: string) =>
-    altitude === undefined ? value : `${value}, ${altitude}`
-  const ecef = [output.ecef.x, output.ecef.y, output.ecef.z]
-    .map((axis) => formatNumberPrecision(axis, 2, false))
-    .join(', ')
-  return [
-    {
-      label: 'Decimal Degrees',
-      abbr: 'DD',
-      value: withAltitude(`${lat}, ${lng}`)
-    },
-    {
-      label: 'Deg Min Sec',
-      abbr: 'DMS',
-      value: `${output.dms.lat}, ${output.dms.lng}`
-    },
-    {
-      label: 'Deg Dec Min',
-      abbr: 'DDM',
-      value: `${output.ddm.lat}, ${output.ddm.lng}`
-    },
-    { label: 'UTM', abbr: 'UTM', value: output.utm },
-    { label: 'MGRS', abbr: 'MGRS', value: output.mgrs },
-    { label: 'USNG', abbr: 'USNG', value: output.usng },
-    { label: 'Plus Code', abbr: 'PLUS', value: output.plusCode },
-    { label: 'ECEF', abbr: 'ECEF', value: ecef },
-    { label: 'Maidenhead', abbr: 'GRID', value: output.maidenhead },
-    { label: 'Geohash', abbr: 'GEO', value: output.geohash },
-    { label: 'GARS', abbr: 'GARS', value: output.gars },
-    { label: 'GEOREF', abbr: 'GEOREF', value: output.georef },
-    { label: 'Packed DDM', abbr: 'PDDM', value: output.packedDdm },
-    { label: 'Packed DMS', abbr: 'PDMS', value: output.packedDms },
-    { label: 'WKT', abbr: 'WKT', value: output.wkt },
-    { label: 'GeoJSON', abbr: 'JSON', value: JSON.stringify(output.geojson) }
-  ]
-}
 
 // The landing page has no reverse geocoder (that's Pro), so place names only
 // appear for the demo points we know about.
@@ -124,36 +60,6 @@ const placeFor = (lat: number, lng: number) =>
     (point) =>
       Math.abs(point.lat - lat) < 0.005 && Math.abs(point.lng - lng) < 0.005
   )?.place
-
-interface Submission {
-  result: ParseResult
-  fallback?: { selected: CoordinateFormat; detected: CoordinateFormat }
-}
-
-// Mirrors the extension's submit flow: honor the selected format, but fall
-// back to auto-detection when the override fails to parse.
-const parseWithFallback = (
-  input: string,
-  selected: CoordinateFormat
-): Submission => {
-  const result = parseUniversal(
-    input,
-    selected !== 'Unknown' ? { overrideFormat: selected } : undefined
-  )
-  if ('error' in result && selected !== 'Unknown') {
-    const autoDetected = parseUniversal(input)
-    if (!('error' in autoDetected)) {
-      return {
-        result: autoDetected,
-        fallback: { selected, detected: autoDetected.detectedFormat }
-      }
-    }
-  }
-  return { result }
-}
-
-const axisFor = (order: ConversionOutput['order']) =>
-  order === 'lng,lat' ? 'xy' : order === 'lat,lng' ? 'yx' : undefined
 
 const InputBar = ({
   value,
@@ -255,18 +161,20 @@ const InputBar = ({
   </Flex>
 )
 
-const StatusStrip = ({ submission }: { submission: Submission }) => {
-  const { result, fallback } = submission
-  const isError = 'error' in result
+const StatusStrip = ({ submission }: { submission: ParseSubmittedResult }) => {
+  const { parseResult, fallbackInfo } = submission
+  const isError = 'error' in parseResult
   const StatusIcon = isError ? LuCircleAlert : LuCircleCheck
-  const detected = isError ? 'Unknown' : formatLabels[result.detectedFormat]
+  const detected = isError
+    ? 'Unknown'
+    : coordinateFormatLabels[parseResult.detectedFormat]
   const note = isError
-    ? result.error.message
-    : 'interpretations' in result
+    ? parseResult.error.message
+    : 'interpretations' in parseResult
       ? 'Both orderings are in range.'
-      : result.order === 'lat,lng'
+      : parseResult.order === 'lat,lng'
         ? 'Read as Latitude, Longitude.'
-        : result.order === 'lng,lat'
+        : parseResult.order === 'lng,lat'
           ? 'Read as Longitude, Latitude.'
           : 'Single grid reference; latitude/longitude order does not apply.'
   return (
@@ -284,11 +192,12 @@ const StatusStrip = ({ submission }: { submission: Submission }) => {
       </Flex>
       <Span color='fg.subtle'>·</Span>
 
-      {fallback ? (
+      {fallbackInfo ? (
         <>
           <Text color='orange.fg'>
-            Couldn&apos;t parse as {formatLabels[fallback.selected]} — fell back
-            to {formatLabels[fallback.detected]}
+            Couldn&apos;t parse as{' '}
+            {coordinateFormatLabels[fallbackInfo.selectedFormat]} — fell back to{' '}
+            {coordinateFormatLabels[fallbackInfo.detectedFormat]}
           </Text>
         </>
       ) : (
@@ -372,10 +281,10 @@ const SingleResult = ({
   output: ConversionOutput
   maxRows?: number
 }) => {
-  const allRows = buildRows(output)
+  const allRows = buildConversionRows(output)
   const rows = maxRows ? allRows.slice(0, maxRows) : allRows
   const place = placeFor(output.decimal.lat, output.decimal.lng)
-  const axis = axisFor(output.order)
+  const axis = axisForOrder(output.order)
   return (
     <Grid
       templateColumns={{ base: '1fr', md: 'minmax(0,1fr) minmax(0,1.05fr)' }}
@@ -459,7 +368,7 @@ const ReadingColumn = ({
         <Text truncate>{place ?? `${lat.toFixed(4)}, ${lng.toFixed(4)}`}</Text>
       </Flex>
       <ValueGroup>
-        {buildRows(output)
+        {buildConversionRows(output)
           .slice(0, 3)
           .map((row) => (
             <ClipboardCard
@@ -561,15 +470,15 @@ const ConverterPanel = ({ input, maxRows }: ConverterPanelProps) => {
   const [selectedFormat, setSelectedFormat] = useState<CoordinateFormat>(() =>
     detectFormat(input)
   )
-  const [submission, setSubmission] = useState<Submission>(() =>
-    parseWithFallback(input, 'Unknown')
+  const [submission, setSubmission] = useState<ParseSubmittedResult>(() =>
+    parseWithFormatFallback(input, 'Unknown')
   )
 
   const form = useForm({
     defaultValues: { coordinateInput: input },
     onSubmit: ({ value }) => {
       const submittedInput = value.coordinateInput.trim()
-      setSubmission(parseWithFallback(submittedInput, selectedFormat))
+      setSubmission(parseWithFormatFallback(submittedInput, selectedFormat))
     }
   })
 
@@ -578,7 +487,7 @@ const ConverterPanel = ({ input, maxRows }: ConverterPanelProps) => {
   useEffect(() => {
     form.setFieldValue('coordinateInput', input)
     setSelectedFormat(detectFormat(input))
-    setSubmission(parseWithFallback(input, 'Unknown'))
+    setSubmission(parseWithFormatFallback(input, 'Unknown'))
   }, [form, input])
 
   const updateSelectedFormatFromInput = (input: string) => {
@@ -590,7 +499,7 @@ const ConverterPanel = ({ input, maxRows }: ConverterPanelProps) => {
     setSelectedFormat(format === 'Unknown' ? 'DD' : format)
   }
 
-  const { result } = submission
+  const { parseResult } = submission
 
   return (
     <Flex
@@ -619,12 +528,12 @@ const ConverterPanel = ({ input, maxRows }: ConverterPanelProps) => {
         )}
       </form.Field>
       <StatusStrip submission={submission} />
-      {'error' in result ? (
-        <ErrorResult error={result.error} />
-      ) : 'interpretations' in result ? (
-        <AmbiguousResult interpretations={result.interpretations} />
+      {'error' in parseResult ? (
+        <ErrorResult error={parseResult.error} />
+      ) : 'interpretations' in parseResult ? (
+        <AmbiguousResult interpretations={parseResult.interpretations} />
       ) : (
-        <SingleResult output={result} maxRows={maxRows} />
+        <SingleResult output={parseResult} maxRows={maxRows} />
       )}
     </Flex>
   )

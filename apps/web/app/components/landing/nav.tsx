@@ -14,17 +14,16 @@ const LandingNav = () => (
   <Flex
     position='sticky'
     top={0}
-    zIndex={50}
+    zIndex={'docked'}
     justifyContent='center'
     paddingTop={4}
     paddingX={5}
-    pointerEvents='none'
   >
     <Flex
       as='nav'
       pointerEvents='auto'
       width='full'
-      maxWidth='1080px'
+      maxW='1080px'
       alignItems='center'
       gap={2.5}
       height='60px'
@@ -35,9 +34,8 @@ const LandingNav = () => (
       border='1px solid'
       borderColor='border'
       rounded='xl'
-      boxShadow='lg'
     >
-      <Link href='#top' aria-label='GeoSwap home' display='flex' color='fg'>
+      <Link href='/' aria-label='GeoSwap home' display='flex' color='fg'>
         <Logo height='24px' width='auto' />
       </Link>
       <HStack gap={5} marginLeft={2} hideBelow='lg'>

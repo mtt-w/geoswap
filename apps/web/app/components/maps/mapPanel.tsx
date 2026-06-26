@@ -1,9 +1,9 @@
 import { lazy, Suspense, type ReactNode } from 'react'
+import { sunkenColor } from '@/components/landing/primitives'
 import { useColorMode } from '@/components/ui'
 import { Box, ClientOnly, Skeleton, Text } from '@chakra-ui/react'
 
 import { getMapAttribution } from './mapStyle'
-import { sunkenColor } from './primitives'
 
 // maplibre touches browser APIs, so the real map is lazy-loaded client-side;
 // the skeleton fallback renders during SSR and while the chunk loads.

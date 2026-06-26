@@ -1,38 +1,16 @@
-# Ignore everything by default
-*
+# Dependencies
+**/node_modules/
 
-# Allow traversal into folders
-!*/
+# Generated output
+**/dist/
+**/build/
+**/coverage/
+**/.react-router/
+**/.wrangler/
+**/.wxt/
+**/.output/
 
-# Source files
-!*.js
-!*.jsx
-!*.ts
-!*.tsx
-!*.mjs
-!*.cjs
-
-# Config/data files
-!*.json
-!*.jsonc
-!*.yml
-!*.yaml
-
-# Docs/styles/templates
-!*.md
-!*.mdx
-!*.css
-!*.scss
-!*.html
-
-# Ignore generated/dependency output
-node_modules/
-dist/
-build/
-coverage/
-.react-router/
-.wrangler/
-.wxt/
-.output/
+# Local/generated agent assets
 .agents/skills/
 .claude/skills/
+.claude/settings.local.json

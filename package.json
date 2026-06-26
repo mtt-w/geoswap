@@ -27,14 +27,21 @@
     "test:watch": "npm --workspaces --if-present run test:watch",
     "test:coverage": "npm --workspaces --if-present run test:coverage",
     "typecheck": "npm --workspaces --if-present run typecheck",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@ianvs/prettier-plugin-sort-imports": "4.4.1",
+    "@typescript-eslint/parser": "^8.62.0",
     "@vitest/coverage-v8": "^4.0.16",
+    "eslint": "^10.5.0",
+    "eslint-plugin-chakra-ui": "^0.12.0",
     "prettier": "^3.2.4",
     "typescript": "^5.6.3",
+    "typescript-eslint": "^8.62.0",
     "vitest": "^4.0.16"
   }
 }
