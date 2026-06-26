@@ -72,8 +72,3 @@ export const SectionTag = ({ children }: { children: ReactNode }) => (
     {children}
   </Badge>
 )
-
-// Card stack container, styled like the extension's results groups.
-export const ValueGroup = (props: FlexProps) => (
-  <Flex flexDirection='column' gap={1} {...props} />
-)

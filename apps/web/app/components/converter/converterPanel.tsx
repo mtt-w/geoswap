@@ -3,15 +3,14 @@ import { philly, southernOcean } from '@/components/landing/data'
 import {
   AxisChip,
   ClipboardCard,
-  nestedColor,
-  raisedColor,
-  ValueGroup
+  raisedColor
 } from '@/components/landing/primitives'
 import { MapPanel } from '@/components/maps'
 import {
   Alert,
   Box,
   Button,
+  Collapsible,
   createListCollection,
   Flex,
   Grid,
@@ -26,7 +25,6 @@ import {
 } from '@chakra-ui/react'
 import {
   axisForOrder,
-  buildConversionRows,
   coordinateFormatLabels,
   coordinateFormatOptions,
   detectFormat,
@@ -44,10 +42,10 @@ import {
   LuCircleAlert,
   LuCircleCheck,
   LuGitCompareArrows,
-  LuLocate,
-  LuMapPin,
   LuWaves
 } from 'react-icons/lu'
+
+import { buildConverterResultRows, type AxisOrder } from './conversionRows'
 
 const formatOptions = createListCollection({
   items: coordinateFormatOptions
@@ -128,22 +126,16 @@ const InputBar = ({
           </Portal>
         </Select.Root>
       }
-      endElementProps={{ width: 'auto', paddingInlineEnd: 1 }}
-      startElement={
-        <Icon boxSize={4} color='fg.subtle'>
-          <LuLocate />
-        </Icon>
-      }
-      startElementProps={{ color: 'fg.subtle' }}
+      endElementProps={{ paddingInlineEnd: 0 }}
     >
       <Input
-        paddingEnd='128px'
         fontFamily='mono'
         fontWeight='bold'
         border='none'
         aria-label='Coordinate input'
         focusRing={'none'}
         onChange={(e) => onChange(e.target.value)}
+        paddingInlineEnd='128px'
         placeholder='Paste a coordinate…'
         spellCheck='false'
         value={value}
@@ -205,73 +197,61 @@ const StatusStrip = ({ submission }: { submission: ParseSubmittedResult }) => {
           Detected <Span fontWeight='bold'>{detected}</Span>
         </Text>
       )}
-      <Span color='fg.subtle'>·</Span>
-      <Text color='fg.muted'>{note}</Text>
+      {!isError && (
+        <>
+          <Span color='fg.subtle'>·</Span>
+          <Text color='fg.muted'>{note}</Text>
+        </>
+      )}
     </Flex>
   )
 }
 
-const PlaceRow = ({ place }: { place: string }) => (
-  <Flex
-    alignItems='center'
-    gap={2}
-    background={nestedColor}
-    border='1px solid'
-    borderColor='border'
-    paddingX={3}
-    paddingY={2.5}
-    rounded='md'
-  >
-    <Icon boxSize={4} color='blue.solid'>
-      <LuMapPin />
-    </Icon>
-    <Box minWidth={0}>
-      <Text
-        color='fg.subtle'
-        fontFamily='mono'
-        fontSize='2xs'
-        textTransform='uppercase'
-      >
-        Reverse geocoded
-      </Text>
-      <Text fontSize='sm' fontWeight='semibold' truncate>
-        {place}
-      </Text>
-    </Box>
+const CoordinateSummaryCards = ({
+  place,
+  lat,
+  lng,
+  altitude,
+  color = 'blue'
+}: {
+  place?: string
+  lat: number
+  lng: number
+  altitude?: number
+  color?: 'blue' | 'lime'
+}) => (
+  <Flex flexDirection='column' gap={1}>
+    <ClipboardCard label='Location' value={place} color={color} />
+    <Flex gap={1}>
+      <ClipboardCard
+        label='Longitude'
+        value={lng.toFixed(6)}
+        borderTopLeftRadius={'0 !important'}
+        borderBottomLeftRadius='xl !important'
+        borderRightRadius='0 !important'
+        badge={'X'}
+        color={color}
+      />
+      <ClipboardCard
+        label='Latitude'
+        value={lat.toFixed(6)}
+        borderLeftRadius={'0 !important'}
+        borderTopRightRadius={'0 !important'}
+        badge={'Y'}
+        color={color}
+      />
+      {altitude !== undefined && (
+        <ClipboardCard
+          label='Altitude'
+          value={`${altitude} m`}
+          borderLeftRadius='0 !important'
+          borderTopRightRadius={'0 !important'}
+          badge={'Z'}
+          color={color}
+        />
+      )}
+    </Flex>
   </Flex>
-)
-
-const MetaStrip = ({ altitude }: { altitude?: number }) => (
-  <SimpleGrid gap={2} columns={3}>
-    {[
-      ['Datum', 'WGS 84'],
-      ['Precision', '6 places'],
-      ['Altitude', altitude === undefined ? '—' : `${altitude} m`]
-    ].map(([label, value]) => (
-      <Box
-        key={label}
-        background={nestedColor}
-        border='1px solid'
-        borderColor='border'
-        paddingX={2.5}
-        paddingY={2}
-        rounded='md'
-      >
-        <Text
-          color='fg.subtle'
-          fontFamily='mono'
-          fontSize='9px'
-          letterSpacing='0.1em'
-          textTransform='uppercase'
-        >
-          {label}
-        </Text>
-        <Text marginTop={0.5} fontFamily='mono' fontSize='xs' fontWeight='bold'>
-          {value}
-        </Text>
-      </Box>
-    ))}
-  </SimpleGrid>
 )
 
 const SingleResult = ({
@@ -281,10 +261,10 @@ const SingleResult = ({
   output: ConversionOutput
   maxRows?: number
 }) => {
-  const allRows = buildConversionRows(output)
-  const rows = maxRows ? allRows.slice(0, maxRows) : allRows
+  const [axisOrder, setAxisOrder] = useState<AxisOrder>('yx')
+  const allRows = buildConverterResultRows(output, axisOrder)
   const place = placeFor(output.decimal.lat, output.decimal.lng)
-  const axis = axisForOrder(output.order)
+  const color = axisForOrder(output.order) === 'yx' ? 'lime' : 'blue'
   return (
     <Grid
       gridGap={3.5}
@@ -297,42 +277,123 @@ const SingleResult = ({
         <MapPanel
           lat={output.decimal.lat}
           lng={output.decimal.lng}
+          color={color}
           height={200}
           zoom={11}
         />
-        {place && <PlaceRow place={place} />}
-        <MetaStrip altitude={output.decimal.altitude} />
+        <CoordinateSummaryCards
+          place={place}
+          lat={output.decimal.lat}
+          lng={output.decimal.lng}
+          altitude={output.decimal.altitude}
+          color={color}
+        />
       </Flex>
       <Box>
-        <Flex alignItems='center' gap={2} marginBottom={2}>
-          <Text
-            color='fg.subtle'
-            fontFamily='mono'
-            fontSize='xs'
-            letterSpacing='0.08em'
-            textTransform='uppercase'
+        <Flex justifyContent='flex-end' marginBottom={2}>
+          <Button
+            width={'full'}
+            borderRadius='full'
+            colorPalette={color}
+            onClick={() =>
+              setAxisOrder((current) => (current === 'yx' ? 'xy' : 'yx'))
+            }
+            paddingY={1}
+            size='2xs'
           >
-            Converted
-          </Text>
-          {axis && <AxisChip kind={axis} />}
+            Flip Coordinates
+          </Button>
         </Flex>
-        <ValueGroup>
-          {rows.map((row) => (
-            <ClipboardCard
-              key={row.abbr}
-              label={row.label}
-              badge={row.abbr}
-              value={row.value}
-            />
-          ))}
-        </ValueGroup>
-        {maxRows && allRows.length > maxRows && (
-          <Text marginTop={2} color='fg.subtle' fontFamily='mono' fontSize='xs'>
-            + {allRows.length - maxRows} more formats
-          </Text>
-        )}
+        <ResultRows rows={allRows} visibleCount={maxRows} color={color} />
       </Box>
     </Grid>
+  )
+}
+
+const MoreFormatsButton = ({
+  expanded,
+  count,
+  onClick
+}: {
+  expanded: boolean
+  count: number
+  onClick: () => void
+}) => (
+  <Button
+    justifyContent='flex-start'
+    height='auto'
+    padding={0}
+    color='fg.subtle'
+    fontFamily='mono'
+    fontSize='xs'
+    fontWeight='normal'
+    _hover={{ color: 'fg.muted', textDecoration: 'underline' }}
+    aria-expanded={expanded}
+    onClick={onClick}
+    variant='plain'
+  >
+    {expanded ? 'Hide extra formats' : `+ ${count} more formats`}
+  </Button>
+)
+
+const ResultRows = ({
+  rows,
+  visibleCount,
+  color
+}: {
+  rows: ReturnType<typeof buildConverterResultRows>
+  visibleCount?: number
+  color?: 'blue' | 'lime'
+}) => {
+  const [expanded, setExpanded] = useState(false)
+  const visibleRows = visibleCount ? rows.slice(0, visibleCount) : rows
+  const hiddenRows = visibleCount ? rows.slice(visibleCount) : []
+  const hasHiddenRows = hiddenRows.length > 0
+
+  return (
+    <>
+      <Flex flexDirection='column' gap={1}>
+        {visibleRows.map((row) => (
+          <ClipboardCard
+            key={row.label}
+            label={row.label}
+            badge={row.badge}
+            value={row.value}
+            color={color}
+          />
+        ))}
+      </Flex>
+      <Flex flexDirection='column' gap={1}>
+        {hasHiddenRows && (
+          <MoreFormatsButton
+            expanded={expanded}
+            count={hiddenRows.length}
+            onClick={() => setExpanded((current) => !current)}
+          />
+        )}
+        {hasHiddenRows && (
+          <Collapsible.Root
+            open={expanded}
+            onOpenChange={(e) => setExpanded(e.open)}
+            unmountOnExit
+          >
+            <Collapsible.Content>
+              <Flex flexDirection='column' gap={1} marginTop={1}>
+                {hiddenRows.map((row) => (
+                  <ClipboardCard
+                    key={row.label}
+                    label={row.label}
+                    badge={row.badge}
+                    value={row.value}
+                    color={color}
+                  />
+                ))}
+              </Flex>
+            </Collapsible.Content>
+          </Collapsible.Root>
+        )}
+      </Flex>
+    </>
   )
 }
 
@@ -347,8 +408,10 @@ const ReadingColumn = ({
   axis: 'xy' | 'yx'
   heading: string
 }) => {
+  const [axisOrder, setAxisOrder] = useState<AxisOrder>('yx')
   const { lat, lng } = output.decimal
   const place = placeFor(lat, lng)
+  const rows = buildConverterResultRows(output, axisOrder)
   return (
     <Flex flexDirection='column' gap={2.5} minWidth={0}>
       <Flex alignItems='center' gap={2}>
@@ -364,25 +427,29 @@ const ReadingColumn = ({
         height={150}
         zoom={lat < -50 ? 3 : 10}
       />
-      <Flex alignItems='center' gap={2} color='fg.muted' fontSize='xs'>
-        <Icon boxSize={3.5} color={`${color}.solid`}>
-          <LuMapPin />
-        </Icon>
-        <Text truncate>{place ?? `${lat.toFixed(4)}, ${lng.toFixed(4)}`}</Text>
+      <CoordinateSummaryCards
+        place={place}
+        lat={lat}
+        lng={lng}
+        altitude={output.decimal.altitude}
+        color={color}
+      />
+      <Flex justifyContent='flex-end'>
+        <Button
+          width={'full'}
+          height='auto'
+          borderRadius='full'
+          colorPalette={color}
+          onClick={() =>
+            setAxisOrder((current) => (current === 'yx' ? 'xy' : 'yx'))
+          }
+          paddingY={1}
+          size='xs'
+        >
+          Flip Coordinates
+        </Button>
       </Flex>
-      <ValueGroup>
-        {buildConversionRows(output)
-          .slice(0, 3)
-          .map((row) => (
-            <ClipboardCard
-              key={row.abbr}
-              label={row.label}
-              badge={row.abbr}
-              value={row.value}
-              color={color}
-            />
-          ))}
-      </ValueGroup>
+      <ResultRows rows={rows} visibleCount={3} color={color} />
     </Flex>
   )
 }
@@ -418,16 +485,16 @@ const AmbiguousResult = ({
       </Alert.Root>
       <SimpleGrid gap={3.5} columns={{ base: 1, md: 2 }}>
         <ReadingColumn
-          output={latLng}
-          color='lime'
-          axis='yx'
-          heading='First value as latitude'
-        />
-        <ReadingColumn
           output={lngLat}
           color='blue'
           axis='xy'
           heading='First value as longitude'
+        />
+        <ReadingColumn
+          output={latLng}
+          color='lime'
+          axis='yx'
+          heading='First value as latitude'
         />
       </SimpleGrid>
     </Flex>
@@ -514,7 +581,7 @@ const ConverterPanel = ({ input, maxRows }: ConverterPanelProps) => {
       background={'bg'}
       border='1px solid'
       borderColor='border'
-      rounded='lg'
+      borderRadius='2xl'
     >
       <form.Field name='coordinateInput'>
         {(field) => (

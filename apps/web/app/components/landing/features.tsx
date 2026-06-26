@@ -14,7 +14,7 @@ import type { IconType } from 'react-icons'
 import { LuCornerDownRight, LuGitCompareArrows, LuMap } from 'react-icons/lu'
 
 import { ambiguityExample, bentoFeatures, type BentoFeature } from './data'
-import { AxisChip, GradientText, nestedColor, raisedColor } from './primitives'
+import { AxisChip, nestedColor, raisedColor } from './primitives'
 import { Section, SectionHead } from './section'
 
 type Tone = 'blue' | 'lime'
@@ -45,19 +45,6 @@ const BentoIcon = ({
     </Flex>
   )
 }
-
-const TierTag = ({ tier }: { tier: NonNullable<BentoFeature['tier']> }) => (
-  <Badge
-    fontFamily='mono'
-    fontWeight='bold'
-    textTransform='uppercase'
-    colorPalette={tier === 'pro' ? 'yellow' : 'blue'}
-    size='xs'
-    variant='subtle'
-  >
-    {tier}
-  </Badge>
-)
 
 const FeatureCard = ({
   children,
@@ -162,16 +149,6 @@ const Features = () => (
         <FeatureCard>
           <Flex alignItems='flex-start' justifyContent='space-between'>
             <BentoIcon icon={LuGitCompareArrows} tone='lime' />
-            <Badge
-              fontFamily='mono'
-              fontWeight='bold'
-              textTransform='uppercase'
-              colorPalette='lime'
-              size='xs'
-              variant='subtle'
-            >
-              Core feature
-            </Badge>
           </Flex>
           <CardTitle>See both coordinate order possibilities</CardTitle>
           <CardDesc>
@@ -217,7 +194,18 @@ const Features = () => (
                   icon={feature.icon}
                   tone={feature.tier === 'pro' ? 'lime' : 'blue'}
                 />
-                {feature.tier && <TierTag tier={feature.tier} />}
+                {feature.tier === 'pro' && (
+                  <Badge
+                    fontFamily='mono'
+                    fontWeight='bold'
+                    textTransform='uppercase'
+                    colorPalette='yellow'
+                    size='sm'
+                    variant='subtle'
+                  >
+                    PRO
+                  </Badge>
+                )}
               </Flex>
               <CardTitle>{feature.title}</CardTitle>
               <CardDesc>{feature.description}</CardDesc>

@@ -9,7 +9,8 @@ import {
   Heading,
   Icon,
   Tag,
-  Text
+  Text,
+  VStack
 } from '@chakra-ui/react'
 import { keyframes } from '@emotion/react'
 import {
@@ -107,42 +108,40 @@ const FormatMarqueeCard = ({
 )
 
 const FormatMarquee = ({ onSelect }: { onSelect: (value: string) => void }) => (
-  <Box marginTop={12} id='formats'>
-    <Box
-      position='relative'
-      overflow='hidden'
-      width='100vw'
-      _motionReduce={{ maskImage: 'none', width: 'auto', marginInline: 0 }}
-      css={{
-        '&:hover [data-marquee-track]': { animationPlayState: 'paused' }
+  <Box
+    position='relative'
+    overflow='hidden'
+    width='100vw'
+    _motionReduce={{ maskImage: 'none', width: 'auto', marginInline: 0 }}
+    css={{
+      '&:hover [data-marquee-track]': { animationPlayState: 'paused' }
+    }}
+    marginInline='calc(50% - 50vw)'
+    maskImage='linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent)'
+    paddingY={1.5}
+  >
+    <Flex
+      gap={3.5}
+      width='max-content'
+      animation={`${marqueeScroll} 56s linear infinite`}
+      _motionReduce={{
+        animation: 'none',
+        flexWrap: 'wrap',
+        width: 'full',
+        justifyContent: 'center',
+        '& [aria-hidden=true]': { display: 'none' }
       }}
-      marginInline='calc(50% - 50vw)'
-      maskImage='linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent)'
-      paddingY={1.5}
+      data-marquee-track
     >
-      <Flex
-        gap={3.5}
-        width='max-content'
-        animation={`${marqueeScroll} 56s linear infinite`}
-        _motionReduce={{
-          animation: 'none',
-          flexWrap: 'wrap',
-          width: 'full',
-          justifyContent: 'center',
-          '& [aria-hidden=true]': { display: 'none' }
-        }}
-        data-marquee-track
-      >
-        {[...formatExamples, ...formatExamples].map((format, index) => (
-          <FormatMarqueeCard
-            key={index}
-            format={format}
-            duplicate={index >= formatExamples.length}
-            onSelect={onSelect}
-          />
-        ))}
-      </Flex>
-    </Box>
+      {[...formatExamples, ...formatExamples].map((format, index) => (
+        <FormatMarqueeCard
+          key={index}
+          format={format}
+          duplicate={index >= formatExamples.length}
+          onSelect={onSelect}
+        />
+      ))}
+    </Flex>
   </Box>
 )
 
@@ -161,9 +160,8 @@ const Hero = () => {
   return (
     <Box
       as='section'
-      position='relative'
       overflow='hidden'
-      paddingTop={{ base: 12, md: 16 }}
+      paddingTop={{ base: 12, md: 12 }}
       paddingBottom={16}
       id='top'
     >
@@ -172,17 +170,18 @@ const Hero = () => {
         position='absolute'
         top='-180px'
         left='50%'
-        width='1100px'
+        width='1200px'
         height='520px'
-        backgroundImage='radial-gradient(closest-side, {colors.blue.500}, transparent 70%), radial-gradient(closest-side at 70% 60%, {colors.lime.500}, transparent 70%)'
-        opacity={{ base: 0.16, _dark: 0.3 }}
+        backgroundImage='radial-gradient(closest-side, {colors.blue.500}, transparent 70%), radial-gradient(closest-side at 70% 60%, {colors.purple.500}, transparent 70%)'
+        opacity={{ base: 0.25, _dark: 0.6 }}
         transform='translateX(-50%)'
         pointerEvents='none'
         aria-hidden
         filter='blur(90px)'
         rounded='full'
       />
-      <Box
+
+      <VStack
         position='relative'
         maxWidth='1200px'
         textAlign='center'
@@ -193,7 +192,7 @@ const Hero = () => {
           as='h1'
           fontSize={{ base: '44px', md: '60px' }}
           fontWeight='bold'
-          lineHeight='0.98'
+          lineHeight={1}
           marginX='auto'
         >
           A smarter coordinate converter for maps, GIS &amp; location workflows
@@ -251,19 +250,23 @@ const Hero = () => {
             </a>
           </Button>
         </Flex>
-
+      </VStack>
+      <VStack
+        position={'relative'}
+        gap={6}
+        maxWidth='940px'
+        marginTop={8}
+        id='try'
+        marginX='auto'
+        paddingX={2}
+      >
         <FormatMarquee onSelect={selectExample} />
-
-        <Box maxWidth='940px' marginTop={12} id='try' marginX='auto'>
-          <ConverterPanel
-            key={selectedExample.version}
-            input={selectedExample.value}
-            maxRows={5}
-          />
-        </Box>
-
-        <StatsRow />
-      </Box>
+        <ConverterPanel
+          key={selectedExample.version}
+          input={selectedExample.value}
+          maxRows={5}
+        />
+      </VStack>
     </Box>
   )
 }
