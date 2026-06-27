@@ -5,6 +5,8 @@ import {
   Button,
   Flex,
   Grid,
+  GridItem,
+  Group,
   Heading,
   Icon,
   Link,
@@ -27,16 +29,6 @@ const columns = [
   {
     heading: 'Product',
     links: ['Features', 'Formats', 'Pricing', 'Extension']
-  },
-  {
-    heading: 'Formats',
-    links: [
-      'Decimal Degrees · DDM · Packed DDM',
-      'DMS · Packed DMS · UTM',
-      'MGRS · USNG · Maidenhead',
-      'Geohash · Plus Code · GARS',
-      'GEOREF · ECEF · GeoJSON · WKT'
-    ]
   },
   { heading: 'Company', links: ['About', 'Privacy', 'Status', 'Contact'] }
 ]
@@ -69,15 +61,29 @@ const Footer = () => (
     />
     <Box
       position='absolute'
-      bottom='-34%'
-      left='-12%'
-      width='62%'
-      height='120%'
-      backgroundImage='radial-gradient(closest-side, {colors.blue.500}, transparent 72%)'
-      opacity={0.4}
+      bottom='0%'
+      left='50%'
+      width='100%'
+      height='170%'
+      backgroundImage='radial-gradient(closest-side, {colors.blue.800}, transparent 72%)'
+      opacity={0.24}
       pointerEvents='none'
       aria-hidden
       filter='blur(46px)'
+      translate={'-50%'}
+    />
+    <Box
+      position='absolute'
+      bottom='-34%'
+      left='50%'
+      width='100%'
+      height='160%'
+      backgroundImage='radial-gradient(closest-side, {colors.purple.500}, transparent 72%)'
+      opacity={0.24}
+      pointerEvents='none'
+      aria-hidden
+      filter='blur(46px)'
+      translate={'-50%'}
     />
 
     <Box
@@ -90,13 +96,14 @@ const Footer = () => (
     >
       <Grid
         alignItems='center'
+        justifyContent={'center'}
         gridGap={{ base: 10, lg: 14 }}
         gridTemplateColumns={{
           base: '1fr',
           lg: 'minmax(0,1fr) minmax(0,440px)'
         }}
       >
-        <Box>
+        <Box textAlign={{ lgDown: 'center' }}>
           <Badge
             marginBottom={5}
             color='whiteAlpha.800'
@@ -119,20 +126,9 @@ const Footer = () => (
           >
             Convert your first
             <br />
-            coordinate{' '}
-            <Span
-              color='transparent'
-              bgGradient='to-r'
-              backgroundClip='text'
-              gradientFrom='blue.400'
-              gradientTo='blue.200'
-              gradientVia='blue.300'
-            >
-              now
-            </Span>
+            coordinate now
           </Heading>
           <Text
-            maxWidth='460px'
             marginTop={5}
             color='whiteAlpha.700'
             fontSize='lg'
@@ -142,11 +138,12 @@ const Footer = () => (
             interpretation on a map. No account needed; parsing runs in your
             browser.
           </Text>
-          <Flex flexWrap='wrap' gap={3} marginTop={7}>
+          <Group gap={3} marginTop={7}>
             <Button
               color='gray.900'
-              background='white'
+              // background='white'
               asChild
+              colorPalette={'blue'}
               rounded='md'
               size='lg'
             >
@@ -173,20 +170,20 @@ const Footer = () => (
                 Install GeoSwap
               </a>
             </Button>
-          </Flex>
+          </Group>
         </Box>
         <LiveGlobe />
       </Grid>
 
-      <Grid
-        gridGap={9}
-        gridTemplateColumns={{ base: '1fr 1fr', lg: '1.6fr repeat(3, 1fr)' }}
+      <SimpleGrid
+        gap={9}
         marginTop={20}
         paddingTop={10}
         borderColor='border'
         borderTop='1px solid {colors.blue.900}'
+        columns={[1, 1, 2, 5]}
       >
-        <Box gridColumn={{ base: '1 / -1', lg: 'auto' }}>
+        <GridItem colSpan={{ base: 1, lg: 2 }}>
           <Box display='inline-flex' color='white'>
             <Logo height='25px' width='auto' />
           </Box>
@@ -218,14 +215,14 @@ const Footer = () => (
               )
             })}
           </Flex>
-        </Box>
+        </GridItem>
         {columns.map((column) => (
-          <Box key={column.heading}>
+          <GridItem key={column.heading}>
             <Text
               marginBottom={3.5}
               color='white'
               fontFamily='mono'
-              fontSize='xs'
+              fontSize='sm'
               fontWeight='bold'
               letterSpacing='0.06em'
               textTransform='uppercase'
@@ -233,27 +230,41 @@ const Footer = () => (
               {column.heading}
             </Text>
             <Flex flexDirection='column' gap={2.5}>
-              {column.links.map((label) =>
-                column.heading === 'Formats' ? (
-                  <Text key={label} color='whiteAlpha.700' fontSize='sm'>
-                    {label}
-                  </Text>
-                ) : (
-                  <Link
-                    key={label}
-                    color='whiteAlpha.700'
-                    fontSize='sm'
-                    _hover={{ color: 'white', textDecoration: 'none' }}
-                    href='#top'
-                  >
-                    {label}
-                  </Link>
-                )
-              )}
+              {column.links.map((label) => (
+                <Link
+                  key={label}
+                  color='whiteAlpha.700'
+                  fontSize='sm'
+                  _hover={{ color: 'white', textDecoration: 'none' }}
+                  href='#top'
+                >
+                  {label}
+                </Link>
+              ))}
             </Flex>
-          </Box>
+          </GridItem>
         ))}
-      </Grid>
+        <GridItem>
+          <Text
+            marginBottom={3.5}
+            color='white'
+            fontFamily='mono'
+            fontSize='sm'
+            fontWeight='bold'
+            letterSpacing='0.06em'
+            textTransform='uppercase'
+          >
+            Formats
+          </Text>
+          <Flex flexDirection='column' gap={2.5}>
+            <Text color='whiteAlpha.700' fontSize='sm' lineHeight={'2'}>
+              Decimal Degrees · DDM · Packed DDM · DMS · Packed DMS · UTM · MGRS
+              · USNG · Maidenhead · Geohash · Plus Code · GARS · GEOREF · ECEF ·
+              GeoJSON · WKT
+            </Text>
+          </Flex>
+        </GridItem>
+      </SimpleGrid>
       <Text
         marginTop={9}
         color='whiteAlpha.500'

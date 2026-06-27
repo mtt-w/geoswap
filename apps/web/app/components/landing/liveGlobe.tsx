@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Box, Flex, Span, Text } from '@chakra-ui/react'
+import { Box, Flex, Span, Stack, Text } from '@chakra-ui/react'
 import { keyframes } from '@emotion/react'
 
 import { liveFeed } from './data'
@@ -16,49 +16,13 @@ const markerRGB: [number, number, number] = [0.05, 0.55, 0.85]
 const FallbackGlobe = () => (
   <Box
     position='absolute'
-    background='radial-gradient(38% 38% at 36% 32%, rgba(120,180,240,0.5), rgba(20,32,56,0.95) 70%)'
     border='1px solid'
-    borderColor='whiteAlpha.300'
+    borderColor='blue.950'
     boxShadow='inset 0 0 60px rgba(0,0,0,0.6), 0 0 60px rgba(56,140,230,0.18)'
     aria-hidden
     inset='6%'
     rounded='full'
-  >
-    <Box
-      position='absolute'
-      width='full'
-      height='full'
-      opacity={0.4}
-      asChild
-      inset={0}
-    >
-      <svg viewBox='0 0 100 100'>
-        {[20, 35, 50, 65, 80].map((y) => (
-          <ellipse
-            key={y}
-            cx='50'
-            cy='50'
-            rx='46'
-            ry={(50 - Math.abs(50 - y)) * 0.92}
-            fill='none'
-            stroke='rgba(150,190,240,0.4)'
-            strokeWidth='0.4'
-          />
-        ))}
-        {[20, 35, 50, 65, 80].map((x) => (
-          <line
-            key={x}
-            x1={x}
-            y1='6'
-            x2={x}
-            y2='94'
-            stroke='rgba(150,190,240,0.3)'
-            strokeWidth='0.4'
-          />
-        ))}
-      </svg>
-    </Box>
-  </Box>
+  ></Box>
 )
 
 // cobe WebGL globe with a live conversion-feed ticker. cobe is dynamically
@@ -113,7 +77,7 @@ const LiveGlobe = () => {
         })
         // cobe v2 has no internal loop — each update() renders one frame.
         const spin = () => {
-          phi += 0.0032
+          phi += 0.0014
           globe?.update({ phi, width: width * dpr, height: width * dpr })
           frame = requestAnimationFrame(spin)
         }
@@ -137,7 +101,7 @@ const LiveGlobe = () => {
   )
 
   return (
-    <Box width='full' maxWidth='440px' marginLeft={{ lg: 'auto' }}>
+    <Stack>
       <Box
         ref={wrapRef}
         position='relative'
@@ -243,7 +207,7 @@ const LiveGlobe = () => {
           ))}
         </Flex>
       </Box>
-    </Box>
+    </Stack>
   )
 }
 
