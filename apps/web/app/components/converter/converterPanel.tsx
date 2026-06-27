@@ -475,12 +475,8 @@ const AmbiguousResult = ({
         </Alert.Indicator>
         <Alert.Content gap={0}>
           <Alert.Title fontWeight='bold' fontSize='sm'>
-            This coordinate could be read two ways
+            The provided coordinates could be parsed two ways
           </Alert.Title>
-          <Alert.Description fontSize='xs' color='fg.muted'>
-            Both orderings are in range. GeoSwap shows both so you can choose
-            the right one.
-          </Alert.Description>
         </Alert.Content>
       </Alert.Root>
       <SimpleGrid gap={3.5} columns={{ base: 1, md: 2 }}>
@@ -488,13 +484,13 @@ const AmbiguousResult = ({
           output={lngLat}
           color='blue'
           axis='xy'
-          heading='First value as longitude'
+          heading='Parsed as Longitude, Latitude'
         />
         <ReadingColumn
           output={latLng}
           color='lime'
           axis='yx'
-          heading='First value as latitude'
+          heading='Parsed as Latitude, Longitude'
         />
       </SimpleGrid>
     </Flex>

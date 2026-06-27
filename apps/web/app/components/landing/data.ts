@@ -293,6 +293,7 @@ export interface PricingTier {
   price: string
   unit: string
   cta: string
+  availability: 'available' | 'comingSoon'
   highlight: boolean
   blurb: string
   features: string[]
@@ -304,6 +305,7 @@ export const pricingTiers: PricingTier[] = [
     price: '$0',
     unit: 'forever',
     cta: 'Use GeoSwap free',
+    availability: 'available',
     highlight: false,
     blurb: 'Core tools for individual coordinate checks.',
     features: [
@@ -319,9 +321,10 @@ export const pricingTiers: PricingTier[] = [
   },
   {
     name: 'Pro',
-    price: '$8',
-    unit: '/ month',
-    cta: 'Start Pro trial',
+    price: 'Coming soon',
+    unit: '',
+    cta: 'Coming soon',
+    availability: 'comingSoon',
     highlight: true,
     blurb: 'For frequent coordinate work.',
     features: [
@@ -337,9 +340,10 @@ export const pricingTiers: PricingTier[] = [
   },
   {
     name: 'Team',
-    price: '$20',
-    unit: '/ user · mo',
-    cta: 'Talk to us',
+    price: 'Coming soon',
+    unit: '',
+    cta: 'Coming soon',
+    availability: 'comingSoon',
     highlight: false,
     blurb: 'For teams that need shared settings and administration.',
     features: [

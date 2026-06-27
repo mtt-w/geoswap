@@ -31,10 +31,11 @@ const columns = [
   {
     heading: 'Formats',
     links: [
-      'DD · DMS · DDM',
-      'UTM · MGRS · USNG',
-      'ECEF · Plus Code',
-      'Maidenhead · Geohash'
+      'Decimal Degrees · DDM · Packed DDM',
+      'DMS · Packed DMS · UTM',
+      'MGRS · USNG · Maidenhead',
+      'Geohash · Plus Code · GARS',
+      'GEOREF · ECEF · GeoJSON · WKT'
     ]
   },
   { heading: 'Company', links: ['About', 'Privacy', 'Status', 'Contact'] }
@@ -232,17 +233,23 @@ const Footer = () => (
               {column.heading}
             </Text>
             <Flex flexDirection='column' gap={2.5}>
-              {column.links.map((label) => (
-                <Link
-                  key={label}
-                  color='whiteAlpha.700'
-                  fontSize='sm'
-                  _hover={{ color: 'white', textDecoration: 'none' }}
-                  href='#top'
-                >
-                  {label}
-                </Link>
-              ))}
+              {column.links.map((label) =>
+                column.heading === 'Formats' ? (
+                  <Text key={label} color='whiteAlpha.700' fontSize='sm'>
+                    {label}
+                  </Text>
+                ) : (
+                  <Link
+                    key={label}
+                    color='whiteAlpha.700'
+                    fontSize='sm'
+                    _hover={{ color: 'white', textDecoration: 'none' }}
+                    href='#top'
+                  >
+                    {label}
+                  </Link>
+                )
+              )}
             </Flex>
           </Box>
         ))}

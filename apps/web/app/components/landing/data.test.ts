@@ -106,6 +106,19 @@ describe('landing marketing content', () => {
     expect(highlighted[0].name).toBe('Pro')
   })
 
+  it('marks paid pricing tiers as coming soon', () => {
+    const paidTiers = pricingTiers.filter((tier) => tier.name !== 'Free')
+    expect(paidTiers.map((tier) => tier.name)).toEqual(['Pro', 'Team'])
+    expect(
+      paidTiers.every(
+        (tier) =>
+          tier.availability === 'comingSoon' &&
+          tier.price === 'Coming soon' &&
+          tier.cta === 'Coming soon'
+      )
+    ).toBe(true)
+  })
+
   it('keeps the live feed inside valid coordinate ranges', () => {
     for (const item of liveFeed) {
       expect(inRange(item.lat, item.lng)).toBe(true)

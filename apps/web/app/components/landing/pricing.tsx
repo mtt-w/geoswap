@@ -18,7 +18,7 @@ const Pricing = () => (
   <Section id='pricing'>
     <SectionHead
       tag='Pricing'
-      lead='Core parsing and conversion run in your browser. Pro and Team add bulk tools, exports, and shared settings.'
+      lead='Core parsing and conversion run in your browser. Pro and Team are coming soon with bulk tools, exports, and shared settings.'
       marginX='auto'
       maxWidth='640px'
       marginBottom={12}
@@ -85,22 +85,47 @@ const Pricing = () => (
             marginTop={3.5}
             marginBottom={5}
           >
-            <Span fontSize='46px' fontWeight='bold' letterSpacing='-0.035em'>
+            <Span
+              fontSize={
+                tier.availability === 'comingSoon'
+                  ? { base: '34px', md: '38px' }
+                  : '46px'
+              }
+              fontWeight='bold'
+              lineHeight='1.08'
+              letterSpacing={
+                tier.availability === 'comingSoon' ? '0' : '-0.035em'
+              }
+            >
               {tier.price}
             </Span>
-            <Span color='fg.subtle' fontFamily='mono' fontSize='sm'>
-              {tier.unit}
-            </Span>
+            {tier.unit && (
+              <Span color='fg.subtle' fontFamily='mono' fontSize='sm'>
+                {tier.unit}
+              </Span>
+            )}
           </Flex>
-          <Button
-            width='full'
-            asChild
-            colorPalette={tier.highlight ? 'yellow' : 'gray'}
-            rounded='md'
-            variant={tier.highlight ? 'solid' : 'outline'}
-          >
-            <a href='#cta'>{tier.cta}</a>
-          </Button>
+          {tier.availability === 'comingSoon' ? (
+            <Button
+              width='full'
+              colorPalette={tier.highlight ? 'yellow' : 'gray'}
+              disabled
+              rounded='md'
+              variant={tier.highlight ? 'solid' : 'outline'}
+            >
+              {tier.cta}
+            </Button>
+          ) : (
+            <Button
+              width='full'
+              asChild
+              colorPalette={tier.highlight ? 'yellow' : 'gray'}
+              rounded='md'
+              variant={tier.highlight ? 'solid' : 'outline'}
+            >
+              <a href='#cta'>{tier.cta}</a>
+            </Button>
+          )}
           <Box
             height='1px'
             marginTop={6}

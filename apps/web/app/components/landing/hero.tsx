@@ -170,8 +170,9 @@ const Hero = () => {
         position='absolute'
         top='-180px'
         left='50%'
-        width='1200px'
-        height='520px'
+        width='100%'
+        maxWidth={'1200px'}
+        height='1020px'
         backgroundImage='radial-gradient(closest-side, {colors.blue.500}, transparent 70%), radial-gradient(closest-side at 70% 60%, {colors.purple.500}, transparent 70%)'
         opacity={{ base: 0.25, _dark: 0.6 }}
         transform='translateX(-50%)'
