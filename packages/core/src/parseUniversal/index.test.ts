@@ -670,6 +670,32 @@ describe('parseUniversal', () => {
       const result = parseUniversal('213LX')
       expect(result).not.toHaveProperty('error')
     })
+
+    it('detects lowercase and mixed-case GARS inputs', () => {
+      expect(detectFormat('210lv22')).toBe('GARS')
+      expect(detectFormat('210Lv22')).toBe('GARS')
+    })
+
+    it('parses lowercase and mixed-case GARS inputs', () => {
+      const lowercaseResult = parseUniversal('210lv22')
+      const mixedCaseResult = parseUniversal('210Lv22')
+
+      expect(lowercaseResult).not.toHaveProperty('error')
+      expect(mixedCaseResult).not.toHaveProperty('error')
+
+      if (
+        !('error' in lowercaseResult) &&
+        !('interpretations' in lowercaseResult)
+      ) {
+        expect(lowercaseResult.detectedFormat).toBe('GARS')
+      }
+      if (
+        !('error' in mixedCaseResult) &&
+        !('interpretations' in mixedCaseResult)
+      ) {
+        expect(mixedCaseResult.detectedFormat).toBe('GARS')
+      }
+    })
   })
 
   describe('GEOREF format', () => {

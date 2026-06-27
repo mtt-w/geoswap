@@ -88,7 +88,7 @@ export function detectFormat(input: string): CoordinateFormat {
   // 7. GARS - Numeric zone (001-720) + letter band
   // Format: 213LX17 or 213LX
   // Check before DD to avoid false positives
-  const garsPattern = /^(\d{3})([A-Z]{2})(\d{1,2})?$/
+  const garsPattern = /^(\d{3})([A-Z]{2})(\d{1,2})?$/i
   if (garsPattern.test(noSpace)) {
     const match = noSpace.match(garsPattern)
     if (match) {
