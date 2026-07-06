@@ -4,8 +4,6 @@ import { LuChrome } from 'react-icons/lu'
 
 const links = [
   { label: 'Features', href: '#features' },
-  { label: 'Formats', href: '#formats' },
-  { label: 'Use cases', href: '#usecases' },
   { label: 'Pricing', href: '#pricing' }
 ]
 
