@@ -2,56 +2,86 @@
 
 ## Read these first
 
-This repo has additional instructions in:
+This is the canonical instruction file for GeoSwap agents. The old
+`.github/copilot-instructions.md` file intentionally points back here.
 
-- .github/copilot-instructions.md
-- .github/instructions/chakra-ui-llms-full.md
-- .github/instructions/coordinate_parser_spec.instructions.md
-  (If they exist, read and follow them.)
+Parser-specific guidance now lives in the repo-local skill:
+
+- `.agents/skills/geoswap-coordinate-parser/SKILL.md`
+  (Use it when touching `packages/core/src/parseUniversal/` or extension
+  submit-time parser flow.)
 
 ## Must-follow rules (non-negotiable)
 
 1. Follow existing patterns first:
-
-   - Match the repo’s TypeScript/React conventions, file structure, and naming.
-   - Don’t introduce new frameworks/libraries unless explicitly requested.
+   - Match the repo's TypeScript/React conventions, file structure, and naming.
+   - Don't introduce new frameworks/libraries unless explicitly requested.
 
 2. Keep diffs tight:
-
    - Make the smallest change that solves the problem.
    - No drive-by refactors, renames, reformatting, or dependency churn.
 
-3. Don’t guess:
-
-   - If a requirement is unclear, inspect relevant code and state assumptions. If a direction is not perfectly clear, defer to prompting.
+3. Don't guess:
+   - If a requirement is unclear, inspect relevant code and state assumptions.
    - Prefer reading existing utilities/types over inventing new ones.
 
 4. Safety + privacy:
-
    - Never add or log secrets/tokens.
-   - Don’t add tracking/analytics.
+   - Don't add tracking/analytics.
    - Treat user inputs as untrusted; validate/guard accordingly.
 
 5. Maintain compatibility:
-
-   - Don’t break exported APIs/extension behavior without calling it out explicitly.
+   - Don't break exported APIs/extension behavior without calling it out explicitly.
    - Avoid breaking changes to storage formats, query params, or URL schemas unless requested.
 
 6. Testing/validation is required:
-   - Don’t claim “fixed” unless you ran the appropriate commands below (or explicitly say you could not).
+   - Don't claim "fixed" unless you ran the appropriate commands below, or explicitly say you could not.
    - Treat tests as first class citizens. Always add/create tests with feature development.
+
+## Project overview
+
+GeoSwap is a coordinate toolkit with a WXT browser extension and a
+Cloudflare-targeted React Router web app. Users enter coordinates in multiple
+formats, and the product helps resolve coordinate-order ambiguity by showing
+both valid interpretations with maps and converted outputs.
+
+Core value prop: instantly resolve ambiguous coordinate order (Y,X vs X,Y) with
+visual confirmation.
+
+## Architecture
+
+- Repo shape: npm workspaces with `apps/extension`, `apps/web`, and `packages/core`.
+- Extension: WXT, React 19, React Compiler, React Router `MemoryRouter`, Chakra UI v3.
+- Web app: React Router framework mode with SSR enabled and Cloudflare Workers target.
+- Maps: MapLibre GL through `react-map-gl/maplibre` with CARTO basemaps.
+- Storage: WXT typed storage API (`storage.defineItem`) synced through browser storage.
+- Core parser: `packages/core/src/parseUniversal/` is the active parser and converter package.
+
+Important directories:
+
+- `apps/extension/src/entrypoints/popup/` - Extension popup entry point.
+- `apps/extension/src/router/views/` - Extension views: Home, Results, Pro, Settings.
+- `apps/extension/src/components/coordinateForm/` - Input form and submit parsing flow.
+- `apps/extension/src/components/results/` - Result maps, cards, and clipboard UI.
+- `apps/extension/src/hooks/useStorage.ts` - Reactive wrapper for WXT storage.
+- `apps/web/app/views/` - Web app views.
+- `apps/web/app/components/` - Web app UI and layout components.
+- `packages/core/src/parseUniversal/` - Universal parser, converters, and tests.
 
 ## Project commands (use these exactly)
 
 - Install: `npm install`
-- Dev (Brave): `npm run dev`
-- Dev (Firefox): `npm run dev:firefox`
-- Build: `npm run build`
-- Build (Firefox): `npm run build:firefox`
+- Dev (Brave): `npm run dev:extension`
+- Dev (Firefox): `npm run dev:extension:firefox`
+- Dev (Web): `npm run dev:web`
+- Build: `npm run build:extension`
+- Build (Firefox): `npm run build:extension:firefox`
+- Build (Web): `npm run build:web`
 - Typecheck: `npm run typecheck`
 - Test: `npm test`
 - Format check: `npm run format:check`
 - Format (write): `npm run format`
+- Chakra snippets: `npm run chakra:add`
 
 ### Codex sandbox Node/npm path
 
@@ -63,15 +93,111 @@ unavailable. Run the same project commands through `mise exec --`, for example:
 - `mise exec -- npm run typecheck`
 - `mise exec -- npm run format:check`
 
+## Key app flow
+
+```
+User types coordinates -> detectFormat() updates the local format selector
+Submit button -> parseSubmittedCoordinates() -> parseUniversal() -> storage.sync
+                                                             |
+                                                  Results view renders stored ParseResult
+                                                  without reparsing on render
+```
+
+Parsing is submit-driven. Typing may update the selected format hint, but it
+must not update result data. Keep `parseUniversal()` calls behind
+`parseSubmittedCoordinates()` unless you are working on parser internals or
+tests.
+
+## Code patterns
+
+Storage:
+
+- Use WXT typed storage items from `apps/extension/src/utils/storage.ts`.
+- `storeSubmittedValue` stores the raw submitted input string.
+- `storeSelectedFormat` stores the last submitted/selected format.
+- `storeSubmitted` stores the `ParseResult` produced on submit.
+- `storeFormatFallback` stores fallback metadata when a selected format fails but auto-detection succeeds.
+- Do not make the Results view reparse from storage. It should render `storeSubmitted` and apply display-only settings such as preferred output formats and precision.
+
+Settings:
+
+- User settings live in `apps/extension/src/utils/settings.ts` and persist through `storeUserSettings`.
+- Add settings through `UserSettings`, `defaultUserSettings`, and `normalizeUserSettings()` so older stored settings remain compatible.
+- Use `outputFormatOptions` as the source of truth for result-format lists and bulk actions. Do not duplicate format keys in Settings UI.
+
+Components and imports:
+
+- Use barrel exports (`index.ts`) for component folders.
+- Use the `@/` path alias for extension `src` imports.
+- Prefer Chakra UI v3 patterns already in the repo.
+- Chakra UI snippets live in `apps/extension/src/components/ui/`; add new snippets with `npm run chakra:add`.
+- Custom semantic colors include `blue`, `lime`, and `gray`; use Chakra's color palette system (`colorPalette`, semantic tokens, etc.).
+
+Route placeholders:
+
+- If a route or feature is not implemented yet, add an explicit lightweight "coming soon" placeholder instead of leaving a bare heading or blank screen.
+
+## Pro account features
+
+Keep these listed features intact when working on Pro UI, gating, placeholders,
+planning, or future implementation:
+
+- Reverse geocoding: location name from coordinates.
+- Additional output formats: extended conversion options.
+- Saved/Synced History: list of coordinate lookups.
+- Bulk conversion: upload CSV/GeoJSON and output CSV of converted coordinates.
+- Interactive map mode: click map to get coordinates.
+- On-page coordinate popover: right-click or highlight coordinates anywhere on the web and show the full conversion sheet in-page without copying, pasting, or leaving the source page.
+- Alternate map projections: PROJ4JS implementation with selectable projection results.
+
+The `useIsProAccount` hook in `apps/extension/src/hooks/useIsProAccount.ts`
+controls feature gating. It returns `user.isPro` when auth provides a boolean.
+Otherwise, it uses `settings.enableProMode` only in development builds and
+returns `false` in production. Keep pro-mode overrides development-only unless
+explicitly asked to change production behavior.
+
+## Parser guidance
+
+`parseUniversal` in `packages/core/src/parseUniversal/` is the active universal
+parser. The parser accepts common coordinate formats, converts to supported
+output formats, handles lat/lng vs lng/lat ambiguity, normalizes Unicode input,
+and returns structured errors instead of throwing app-breaking exceptions.
+
+Currently supported format families include:
+
+- Decimal degrees, degrees decimal minutes, degrees minutes seconds, packed DDM, and packed DMS.
+- UTM, MGRS, and USNG for non-polar regions.
+- Maidenhead, ECEF, Geohash, Open Location Code / Plus Code, GARS, GEOREF, GeoJSON Point, and WKT Point.
+
+Known parser constraints:
+
+- UPS / polar MGRS and UTM regions are not implemented.
+- Short Plus Code recovery is not supported because it requires nearby reference location context.
+- UTM, MGRS, and USNG are 2D grid systems; altitude is not allowed for those inputs.
+
+When changing parser behavior, use the `geoswap-coordinate-parser` skill, update
+focused Vitest coverage in `packages/core/src/parseUniversal/`, and keep
+`parseSubmittedCoordinates()` tests aligned with submit-time behavior.
+
 ## Expectations for changes
 
-- TypeScript:
-  - Prefer correct types over `any`. If you must use `any`, isolate it and explain why.
-  - Avoid widening types unnecessarily; keep types narrow and composable.
-- React:
-  - Prefer simple components/hooks over abstractions.
-  - Avoid unnecessary re-renders and avoid adding state when derived values work.
-- UI:
-  - Use Chakra UI (v3) patterns already in the repo.
-- Code style:
-  - Keep formatting stable; only run `npm run format` when needed for touched files.
+TypeScript:
+
+- Prefer correct types over `any`. If you must use `any`, isolate it and explain why.
+- Avoid widening types unnecessarily; keep types narrow and composable.
+
+React:
+
+- Prefer simple components/hooks over abstractions.
+- Avoid unnecessary re-renders and avoid adding state when derived values work.
+
+Extension constraints:
+
+- Bundle size matters; the extension runs in browser-extension contexts.
+- Use `sync:` storage for cross-device sync and `local:` for device-only data.
+- Only the `storage` permission is currently declared in `apps/extension/wxt.config.ts`; do not add permissions casually.
+
+Code style:
+
+- Keep formatting stable.
+- Only run `npm run format` when needed for touched files.

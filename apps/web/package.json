@@ -1,0 +1,38 @@
+{
+  "name": "@geoswap/web",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5174",
+    "build": "vite build",
+    "deploy": "wrangler deploy",
+    "test": "vitest run --config vitest.config.ts",
+    "typecheck": "react-router typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@chakra-ui/react": "^3.34.0",
+    "@emotion/react": "^11.14.0",
+    "@geoswap/core": "0.0.1",
+    "@geoswap/ui": "0.0.1",
+    "@react-router/cloudflare": "^7.15.1",
+    "@tanstack/react-form": "^1.33.0",
+    "cobe": "^2.0.1",
+    "isbot": "^5.1.32",
+    "maplibre-gl": "^5.4.0",
+    "next-themes": "^0.4.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-icons": "^5.5.0",
+    "react-map-gl": "^8.0.4",
+    "react-router": "^7.15.1"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.37.0",
+    "@cloudflare/workers-types": "^4.20260514.0",
+    "@react-router/dev": "^7.15.1",
+    "@vitejs/plugin-react": "^6.0.1",
+    "vite": "^8.0.3",
+    "wrangler": "^4.91.0"
+  }
+}

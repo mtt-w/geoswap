@@ -2,7 +2,7 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
-/node_modules
+node_modules
 /.pnp
 .pnp.js
 
@@ -26,10 +26,20 @@ yarn-error.log*
 out/
 build/
 dist/
+**/build/
+**/dist/
 
 # wxt
 .wxt
 .output
+**/.wxt/
+**/.output/
+
+# react router / cloudflare
+**/.react-router/
+**/.wrangler/
 
 # typescript
 .tsbuildinfo
+
+claude-web-app

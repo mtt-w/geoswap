@@ -9,25 +9,37 @@ formats for easy reuse.
 
 ```bash
 npm install
-npm run dev
+npm run dev:extension
+```
+
+For the web app:
+
+```bash
+npm run dev:web
 ```
 
 For Firefox:
 
 ```bash
-npm run dev:firefox
+npm run dev:extension:firefox
 ```
 
 ## Build
 
 ```bash
-npm run build
+npm run build:extension
+```
+
+For the web app:
+
+```bash
+npm run build:web
 ```
 
 For Firefox:
 
 ```bash
-npm run build:firefox
+npm run build:extension:firefox
 ```
 
 ## Tests and checks
@@ -40,34 +52,34 @@ npm run format:check
 
 ## Environment
 
-Create a `.env` file if you need Supabase features:
-
-```bash
-WXT_SUPABASE_URL=<your-supabase-project-url>
-WXT_SUPABASE_KEY=<your-supabase-anon-key>
-```
+No extension environment variables are required right now.
 
 ## Coordinate parsing
 
-Parsing and conversion lives in `src/utils/parseUniversal/`.
-The entry point is `src/utils/parseUniversal/index.ts`.
+Parsing and conversion lives in `packages/core/src/parseUniversal/`.
+The entry point is `packages/core/src/parseUniversal/index.ts`.
 GeoJSON input supports `Point` and `Feature<Point>` objects.
 Lat/lon format taxonomy and distinct packed formats are documented in
-`src/utils/parseUniversal/format-taxonomy.md`.
+`packages/core/src/parseUniversal/format-taxonomy.md`.
 
 ## Project structure
 
-- `src/entrypoints/popup/` extension popup entry
-- `src/router/views/` main UI views
-- `src/components/` UI components
-- `src/utils/parseUniversal/` coordinate parsing and conversions
-- `src/utils/storage.ts` typed storage items
+- `apps/extension/src/entrypoints/popup/` extension popup entry
+- `apps/extension/src/router/views/` main UI views
+- `apps/extension/src/components/` UI components
+- `apps/extension/src/utils/storage.ts` typed storage items
+- `apps/web/app/views/` web app page views
+- `apps/web/app/api/` web app resource routes
+- `apps/web/app/components/` web app UI and layout components
+- `packages/core/src/parseUniversal/` coordinate parsing and conversions
 
 ## Useful scripts
 
-- `npm run dev` development (Brave)
-- `npm run dev:firefox` development (Firefox)
-- `npm run build` production build
-- `npm run build:firefox` production build (Firefox)
+- `npm run dev:extension` development (Brave)
+- `npm run dev:extension:firefox` development (Firefox)
+- `npm run dev:web` web app development
+- `npm run build:extension` production build
+- `npm run build:extension:firefox` production build (Firefox)
+- `npm run build:web` web app production build
 - `npm run test` unit tests (Vitest)
 - `npm run typecheck` TypeScript checks

@@ -1,3 +1,16 @@
-*
-!src/
-!src/**
+# Dependencies
+**/node_modules/
+
+# Generated output
+**/dist/
+**/build/
+**/coverage/
+**/.react-router/
+**/.wrangler/
+**/.wxt/
+**/.output/
+
+# Local/generated agent assets
+.agents/skills/
+.claude/skills/
+.claude/settings.local.json

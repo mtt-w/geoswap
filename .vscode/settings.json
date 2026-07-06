@@ -1,10 +1,8 @@
 {
-  "exportall.config.folderListener": ["/src/components/ui"],
-  "exportall.config.relExclusion": ["/src"],
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "always"
+  },
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "editor.formatOnSave": true,
-  "[typescriptreact]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  },
   "chatgpt.openOnStartup": true
 }

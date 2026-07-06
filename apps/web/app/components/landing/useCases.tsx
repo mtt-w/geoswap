@@ -1,0 +1,28 @@
+import { SimpleGrid } from '@chakra-ui/react'
+
+import { useCases } from './data'
+import { BentoIcon, CardDesc, CardTitle, FeatureCard } from './features'
+import { Section, SectionHead } from './section'
+
+const UseCases = () => (
+  <Section id='usecases'>
+    <SectionHead
+      tag='Who uses it'
+      lead='Wherever coordinates move between tools, GeoSwap helps keep the format, order, and location clear.'
+      marginBottom={12}
+    >
+      Built for real geospatial work
+    </SectionHead>
+    <SimpleGrid gap={4} columns={{ base: 1, md: 2, lg: 3 }}>
+      {useCases.map((useCase, index) => (
+        <FeatureCard key={useCase.who}>
+          <BentoIcon icon={useCase.icon} tone={index % 2 ? 'lime' : 'blue'} />
+          <CardTitle>{useCase.who}</CardTitle>
+          <CardDesc>{useCase.description}</CardDesc>
+        </FeatureCard>
+      ))}
+    </SimpleGrid>
+  </Section>
+)
+
+export { UseCases }
