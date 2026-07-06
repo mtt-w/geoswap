@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { philly, southernOcean } from '@/components/landing/data'
+import { alexandria, giza } from '@/components/landing/data'
 import {
   AxisChip,
   ClipboardCard,
@@ -54,7 +54,7 @@ const formatOptions = createListCollection({
 // The landing page has no reverse geocoder (that's Pro), so place names only
 // appear for the demo points we know about.
 const placeFor = (lat: number, lng: number) =>
-  [philly, southernOcean].find(
+  [giza, alexandria].find(
     (point) =>
       Math.abs(point.lat - lat) < 0.005 && Math.abs(point.lng - lng) < 0.005
   )?.place
@@ -254,6 +254,52 @@ const CoordinateSummaryCards = ({
   </Flex>
 )
 
+const MoreFormatsButton = ({
+  expanded,
+  count,
+  onClick,
+  colorPalette = 'gray'
+}: {
+  expanded: boolean
+  count: number
+  onClick: () => void
+  colorPalette?: 'blue' | 'lime' | 'gray'
+}) => (
+  <Button
+    width='full'
+    height='auto'
+    borderRadius='full'
+    aria-expanded={expanded}
+    colorPalette={colorPalette}
+    onClick={onClick}
+    paddingY={1}
+    size='xs'
+    variant='surface'
+  >
+    {expanded ? 'Hide extra formats' : `+ ${count} more formats`}
+  </Button>
+)
+
+const RowList = ({
+  rows,
+  color
+}: {
+  rows: ReturnType<typeof buildConverterResultRows>
+  color?: 'blue' | 'lime'
+}) => (
+  <Flex flexDirection='column' gap={1}>
+    {rows.map((row) => (
+      <ClipboardCard
+        key={row.label}
+        label={row.label}
+        badge={row.badge}
+        value={row.value}
+        color={color}
+      />
+    ))}
+  </Flex>
+)
+
 const SingleResult = ({
   output,
   maxRows
@@ -262,7 +308,10 @@ const SingleResult = ({
   maxRows?: number
 }) => {
   const [axisOrder, setAxisOrder] = useState<AxisOrder>('yx')
+  const [expanded, setExpanded] = useState(false)
   const allRows = buildConverterResultRows(output, axisOrder)
+  const visibleRows = maxRows ? allRows.slice(0, maxRows) : allRows
+  const hiddenRows = maxRows ? allRows.slice(maxRows) : []
   const place = placeFor(output.decimal.lat, output.decimal.lng)
   const color = axisForOrder(output.order) === 'yx' ? 'lime' : 'blue'
   return (
@@ -304,96 +353,30 @@ const SingleResult = ({
             Flip Coordinates
           </Button>
         </Flex>
-        <ResultRows rows={allRows} visibleCount={maxRows} color={color} />
+        <Flex flexDirection='column' gap={2}>
+          <RowList rows={visibleRows} color={color} />
+          {hiddenRows.length > 0 && (
+            <>
+              <MoreFormatsButton
+                expanded={expanded}
+                count={hiddenRows.length}
+                onClick={() => setExpanded((current) => !current)}
+                colorPalette={color}
+              />
+              <Collapsible.Root
+                open={expanded}
+                onOpenChange={(e) => setExpanded(e.open)}
+                unmountOnExit
+              >
+                <Collapsible.Content>
+                  <RowList rows={hiddenRows} color={color} />
+                </Collapsible.Content>
+              </Collapsible.Root>
+            </>
+          )}
+        </Flex>
       </Box>
     </Grid>
-  )
-}
-
-const MoreFormatsButton = ({
-  expanded,
-  count,
-  onClick
-}: {
-  expanded: boolean
-  count: number
-  onClick: () => void
-}) => (
-  <Button
-    justifyContent='flex-start'
-    height='auto'
-    padding={0}
-    color='fg.subtle'
-    fontFamily='mono'
-    fontSize='xs'
-    fontWeight='normal'
-    _hover={{ color: 'fg.muted', textDecoration: 'underline' }}
-    aria-expanded={expanded}
-    onClick={onClick}
-    variant='plain'
-  >
-    {expanded ? 'Hide extra formats' : `+ ${count} more formats`}
-  </Button>
-)
-
-const ResultRows = ({
-  rows,
-  visibleCount,
-  color
-}: {
-  rows: ReturnType<typeof buildConverterResultRows>
-  visibleCount?: number
-  color?: 'blue' | 'lime'
-}) => {
-  const [expanded, setExpanded] = useState(false)
-  const visibleRows = visibleCount ? rows.slice(0, visibleCount) : rows
-  const hiddenRows = visibleCount ? rows.slice(visibleCount) : []
-  const hasHiddenRows = hiddenRows.length > 0
-
-  return (
-    <>
-      <Flex flexDirection='column' gap={1}>
-        {visibleRows.map((row) => (
-          <ClipboardCard
-            key={row.label}
-            label={row.label}
-            badge={row.badge}
-            value={row.value}
-            color={color}
-          />
-        ))}
-      </Flex>
-      <Flex flexDirection='column' gap={1}>
-        {hasHiddenRows && (
-          <MoreFormatsButton
-            expanded={expanded}
-            count={hiddenRows.length}
-            onClick={() => setExpanded((current) => !current)}
-          />
-        )}
-        {hasHiddenRows && (
-          <Collapsible.Root
-            open={expanded}
-            onOpenChange={(e) => setExpanded(e.open)}
-            unmountOnExit
-          >
-            <Collapsible.Content>
-              <Flex flexDirection='column' gap={1} marginTop={1}>
-                {hiddenRows.map((row) => (
-                  <ClipboardCard
-                    key={row.label}
-                    label={row.label}
-                    badge={row.badge}
-                    value={row.value}
-                    color={color}
-                  />
-                ))}
-              </Flex>
-            </Collapsible.Content>
-          </Collapsible.Root>
-        )}
-      </Flex>
-    </>
   )
 }
 
@@ -401,17 +384,19 @@ const ReadingColumn = ({
   output,
   color,
   axis,
-  heading
+  heading,
+  rows,
+  onFlip
 }: {
   output: ConversionOutput
   color: 'blue' | 'lime'
   axis: 'xy' | 'yx'
   heading: string
+  rows: ReturnType<typeof buildConverterResultRows>
+  onFlip: () => void
 }) => {
-  const [axisOrder, setAxisOrder] = useState<AxisOrder>('yx')
   const { lat, lng } = output.decimal
   const place = placeFor(lat, lng)
-  const rows = buildConverterResultRows(output, axisOrder)
   return (
     <Flex flexDirection='column' gap={2.5} minWidth={0}>
       <Flex alignItems='center' gap={2}>
@@ -440,19 +425,30 @@ const ReadingColumn = ({
           height='auto'
           borderRadius='full'
           colorPalette={color}
-          onClick={() =>
-            setAxisOrder((current) => (current === 'yx' ? 'xy' : 'yx'))
-          }
+          onClick={onFlip}
           paddingY={1}
           size='xs'
         >
           Flip Coordinates
         </Button>
       </Flex>
-      <ResultRows rows={rows} visibleCount={3} color={color} />
+      <RowList rows={rows} color={color} />
     </Flex>
   )
 }
+
+// Rows for one ambiguity reading, with its own X/Y flip state. Kept up here so
+// a single toggle below the grid can expand the hidden rows of both readings.
+const useReadingRows = (output: ConversionOutput) => {
+  const [axisOrder, setAxisOrder] = useState<AxisOrder>('yx')
+  return {
+    rows: buildConverterResultRows(output, axisOrder),
+    flip: () =>
+      setAxisOrder((current) => (current === 'yx' ? 'xy' : 'yx'))
+  }
+}
+
+const AMBIGUOUS_VISIBLE_ROWS = 3
 
 const AmbiguousResult = ({
   interpretations
@@ -460,6 +456,14 @@ const AmbiguousResult = ({
   interpretations: [ConversionOutput, ConversionOutput]
 }) => {
   const [latLng, lngLat] = interpretations
+  const [expanded, setExpanded] = useState(false)
+  const lngLatReading = useReadingRows(lngLat)
+  const latLngReading = useReadingRows(latLng)
+  const hiddenCount = Math.max(
+    lngLatReading.rows.length - AMBIGUOUS_VISIBLE_ROWS,
+    latLngReading.rows.length - AMBIGUOUS_VISIBLE_ROWS,
+    0
+  )
   return (
     <Flex flexDirection='column' gap={3.5}>
       <Alert.Root
@@ -479,20 +483,53 @@ const AmbiguousResult = ({
           </Alert.Title>
         </Alert.Content>
       </Alert.Root>
-      <SimpleGrid gap={3.5} columns={{ base: 1, md: 2 }}>
-        <ReadingColumn
-          output={lngLat}
-          color='blue'
-          axis='xy'
-          heading='Parsed as Longitude, Latitude'
-        />
-        <ReadingColumn
-          output={latLng}
-          color='lime'
-          axis='yx'
-          heading='Parsed as Latitude, Longitude'
-        />
-      </SimpleGrid>
+      <Flex flexDirection='column' gap={2.5}>
+        <SimpleGrid gap={3.5} columns={{ base: 1, md: 2 }}>
+          <ReadingColumn
+            output={lngLat}
+            color='blue'
+            axis='xy'
+            heading='Parsed as Longitude, Latitude'
+            rows={lngLatReading.rows.slice(0, AMBIGUOUS_VISIBLE_ROWS)}
+            onFlip={lngLatReading.flip}
+          />
+          <ReadingColumn
+            output={latLng}
+            color='lime'
+            axis='yx'
+            heading='Parsed as Latitude, Longitude'
+            rows={latLngReading.rows.slice(0, AMBIGUOUS_VISIBLE_ROWS)}
+            onFlip={latLngReading.flip}
+          />
+        </SimpleGrid>
+        {hiddenCount > 0 && (
+          <>
+            <MoreFormatsButton
+              expanded={expanded}
+              count={hiddenCount}
+              onClick={() => setExpanded((current) => !current)}
+            />
+            <Collapsible.Root
+              open={expanded}
+              onOpenChange={(e) => setExpanded(e.open)}
+              unmountOnExit
+            >
+              <Collapsible.Content>
+                <SimpleGrid gap={3.5} columns={{ base: 1, md: 2 }}>
+                  <RowList
+                    rows={lngLatReading.rows.slice(AMBIGUOUS_VISIBLE_ROWS)}
+                    color='blue'
+                  />
+                  <RowList
+                    rows={latLngReading.rows.slice(AMBIGUOUS_VISIBLE_ROWS)}
+                    color='lime'
+                  />
+                </SimpleGrid>
+              </Collapsible.Content>
+            </Collapsible.Root>
+          </>
+        )}
+      </Flex>
     </Flex>
   )
 }

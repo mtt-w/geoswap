@@ -2,15 +2,15 @@ import { parseUniversal } from '@geoswap/core'
 import { describe, expect, it } from 'vitest'
 
 import {
+  alexandria,
   ambiguityExample,
   bentoFeatures,
   demoPresets,
   formatExamples,
   geoJsonFeatureExample,
+  giza,
   liveFeed,
-  philly,
   pricingTiers,
-  southernOcean,
   trustItems,
   useCases
 } from './data'
@@ -41,8 +41,8 @@ describe('landing demo presets', () => {
 
   it('shows the flipped ordering as the ambiguity showcase', () => {
     const ambiguous = demoPresets.find((p) => p.ambiguous)
-    expect(ambiguous?.primary).toBe(southernOcean)
-    expect(ambiguous?.alternate).toBe(philly)
+    expect(ambiguous?.primary).toBe(alexandria)
+    expect(ambiguous?.alternate).toBe(giza)
   })
 
   it('keeps the submitted coordinate unchanged across ambiguity readings', () => {
@@ -50,23 +50,23 @@ describe('landing demo presets', () => {
       expect.objectContaining({
         axis: 'xy',
         color: 'blue',
-        point: philly
+        point: giza
       }),
       expect.objectContaining({
         axis: 'yx',
         color: 'lime',
-        point: southernOcean
+        point: alexandria
       })
     ])
 
     for (const reading of ambiguityExample.readings) {
-      expect(ambiguityExample.input).toBe('-75.1652, 39.9526')
+      expect(ambiguityExample.input).toBe('31.1342, 29.9794')
       expect(reading.place).toMatch(/first value as (longitude|latitude)/)
     }
   })
 
   it('exposes unique conversion rows per point', () => {
-    for (const point of [philly, southernOcean]) {
+    for (const point of [giza, alexandria]) {
       const labels = point.rows.map((row) => row.label)
       expect(new Set(labels).size).toBe(labels.length)
     }
@@ -82,11 +82,11 @@ describe('landing marketing content', () => {
 
   it('uses a full GeoJSON feature when filling the converter form', () => {
     const geojson = formatExamples.find((f) => f.name === 'GeoJSON')
-    expect(geojson?.value).toBe('[-75.1652, 39.9526]')
+    expect(geojson?.value).toBe('[31.1342, 29.9794]')
     expect(geojson?.inputValue).toBe(geoJsonFeatureExample)
     expect(JSON.parse(geoJsonFeatureExample)).toEqual({
       geometry: {
-        coordinates: [-75.1651875, 39.952562500000006],
+        coordinates: [31.1342, 29.9794],
         type: 'Point'
       },
       properties: { source: 'https://geoswap.io' },

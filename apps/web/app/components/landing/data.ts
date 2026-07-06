@@ -14,8 +14,8 @@ import {
 } from 'react-icons/lu'
 
 // Pre-canned (but accurate) conversions + all homepage copy. All demo samples
-// resolve to the SAME point in Philadelphia, expressed in different notations
-// except the flipped one, which is the ambiguity showcase.
+// resolve to the SAME point at the Great Pyramid of Giza, expressed in
+// different notations except the flipped one, which is the ambiguity showcase.
 
 export interface ConversionRow {
   label: string
@@ -41,57 +41,57 @@ export interface DemoPreset {
   note: string
 }
 
-// Full conversion set for 39.9526, -75.1652 (Philadelphia City Hall area).
+// Full conversion set for 29.9794, 31.1342 (Great Pyramid of Giza).
 // Values are real @geoswap/core outputs for this point.
-export const philly: DemoPoint = {
-  lat: 39.9526,
-  lng: -75.1652,
-  place: 'Philadelphia, PA, United States',
+export const giza: DemoPoint = {
+  lat: 29.9794,
+  lng: 31.1342,
+  place: 'Great Pyramid of Giza, Egypt',
   rows: [
-    { label: 'Decimal Degrees', abbr: 'DD', value: '39.9526, -75.1652' },
+    { label: 'Decimal Degrees', abbr: 'DD', value: '29.9794, 31.1342' },
     {
       label: 'Deg Min Sec',
       abbr: 'DMS',
-      value: `39° 57' 9.36" N, 75° 9' 54.72" W`
+      value: `29° 58' 45.84" N, 31° 8' 3.12" E`
     },
     {
       label: 'Deg Dec Min',
       abbr: 'DDM',
-      value: `39° 57.156' N, 75° 9.912' W`
+      value: `29° 58.764' N, 31° 8.052' E`
     },
-    { label: 'UTM', abbr: 'UTM', value: '18N 485888.83 4422509.37' },
-    { label: 'MGRS', abbr: 'MGRS', value: '18S VK 85888 22509' },
-    { label: 'USNG', abbr: 'USNG', value: '18S VK 85888 22509' },
-    { label: 'Plus Code', abbr: 'PLUS', value: '87F6XR3M+2W' },
+    { label: 'UTM', abbr: 'UTM', value: '36N 319994.71 3317967.56' },
+    { label: 'MGRS', abbr: 'MGRS', value: '36R UU 19994 17967' },
+    { label: 'USNG', abbr: 'USNG', value: '36R UU 19994 17967' },
+    { label: 'Plus Code', abbr: 'PLUS', value: '7GXHX4HM+QM' },
     {
       label: 'ECEF',
       abbr: 'ECEF',
-      value: '1253560.02, -4732892.79, 4073952.47'
+      value: '4732935.89, 2858944, 3168395.91'
     },
-    { label: 'Maidenhead', abbr: 'GRID', value: 'FM29kw08eo' },
-    { label: 'Geohash', abbr: 'GEO', value: 'dr4e394kgb' }
+    { label: 'Maidenhead', abbr: 'GRID', value: 'KL59nx65cb' },
+    { label: 'Geohash', abbr: 'GEO', value: 'stq4s3x4xm' }
   ]
 }
 
-// The flipped reading: -75.1652 as latitude, 39.9526 as longitude → open ocean.
-export const southernOcean: DemoPoint = {
-  lat: -75.1652,
-  lng: 39.9526,
-  place: 'Southern Ocean — no populated place nearby',
+// The flipped reading: 31.1342 as latitude, 29.9794 as longitude → Alexandria.
+export const alexandria: DemoPoint = {
+  lat: 31.1342,
+  lng: 29.9794,
+  place: 'Alexandria, Egypt',
   rows: [
-    { label: 'Decimal Degrees', abbr: 'DD', value: '-75.1652, 39.9526' },
+    { label: 'Decimal Degrees', abbr: 'DD', value: '31.1342, 29.9794' },
     {
       label: 'Deg Min Sec',
       abbr: 'DMS',
-      value: `75° 9' 54.72" S, 39° 57' 9.36" E`
+      value: `31° 8' 3.12" N, 29° 58' 45.84" E`
     },
     {
       label: 'Deg Dec Min',
       abbr: 'DDM',
-      value: `75° 9.912' S, 39° 57.156' E`
+      value: `31° 8.052' N, 29° 58.764' E`
     },
-    { label: 'UTM', abbr: 'UTM', value: '37S 527223.82 1657742.3' },
-    { label: 'MGRS', abbr: 'MGRS', value: '37C ES 27223 57742' }
+    { label: 'UTM', abbr: 'UTM', value: '35N 784092.49 3448296.09' },
+    { label: 'MGRS', abbr: 'MGRS', value: '35R QQ 84092 48296' }
   ]
 }
 
@@ -99,39 +99,39 @@ export const southernOcean: DemoPoint = {
 export const demoPresets: DemoPreset[] = [
   {
     tab: 'Decimal',
-    raw: '39.9526 N, 75.1652 W',
+    raw: '29.9794 N, 31.1342 E',
     detected: 'Decimal Degrees',
     valid: true,
     ambiguous: false,
-    primary: philly,
+    primary: giza,
     note: 'Hemisphere letters pin the order — read as Latitude, Longitude.'
   },
   {
     tab: 'DMS',
-    raw: `39°57'09"N 75°09'55"W`,
+    raw: `29°58'46"N 31°08'03"E`,
     detected: 'Deg Min Sec',
     valid: true,
     ambiguous: false,
-    primary: philly,
+    primary: giza,
     note: 'Hemisphere glyphs fix the order — no ambiguity possible.'
   },
   {
     tab: 'MGRS',
-    raw: '18S VK 85888 22509',
+    raw: '36R UU 19994 17967',
     detected: 'MGRS',
     valid: true,
     ambiguous: false,
-    primary: philly,
+    primary: giza,
     note: 'Grid reference — single unambiguous cell.'
   },
   {
     tab: 'Ambiguous',
-    raw: '-75.1652, 39.9526',
+    raw: '31.1342, 29.9794',
     detected: 'Decimal Degrees',
     valid: true,
     ambiguous: true,
-    primary: southernOcean,
-    alternate: philly,
+    primary: alexandria,
+    alternate: giza,
     note: 'Both orderings are in range.'
   }
 ]
@@ -143,19 +143,19 @@ export const heroStats: [string, string][] = [
 ]
 
 export const ambiguityExample = {
-  input: '-75.1652, 39.9526',
+  input: '31.1342, 29.9794',
   readings: [
     {
       axis: 'xy' as const,
       color: 'blue' as const,
-      point: philly,
-      place: 'first value as longitude → Philadelphia, PA'
+      point: giza,
+      place: 'first value as longitude → Great Pyramid of Giza'
     },
     {
       axis: 'yx' as const,
       color: 'lime' as const,
-      point: southernOcean,
-      place: 'first value as latitude → Southern Ocean'
+      point: alexandria,
+      place: 'first value as latitude → Alexandria, Egypt'
     }
   ]
 }
@@ -168,36 +168,36 @@ export interface FormatExample {
 }
 
 export const geoJsonFeatureExample =
-  '{"geometry":{"coordinates":[-75.1651875,39.952562500000006],"type":"Point"},"properties":{"source":"https://geoswap.io"},"type":"Feature"}'
+  '{"geometry":{"coordinates":[31.1342,29.9794],"type":"Point"},"properties":{"source":"https://geoswap.io"},"type":"Feature"}'
 
-// Each notation paired with a real example of the SAME point (Philadelphia).
+// Each notation paired with a real example of the SAME point (Great Pyramid).
 export const formatExamples: FormatExample[] = [
-  { name: 'Decimal Degrees', abbr: 'DD', value: '39.9526, -75.1652' },
-  { name: 'Deg Dec Min', abbr: 'DDM', value: `39° 57.156' N, 75° 9.912' W` },
+  { name: 'Decimal Degrees', abbr: 'DD', value: '29.9794, 31.1342' },
+  { name: 'Deg Dec Min', abbr: 'DDM', value: `29° 58.764' N, 31° 8.052' E` },
   {
     name: 'Deg Min Sec',
     abbr: 'DMS',
-    value: `39° 57' 9.36" N, 75° 9' 54.72" W`
+    value: `29° 58' 45.84" N, 31° 8' 3.12" E`
   },
-  { name: 'Packed DMS', abbr: 'DMS', value: '395709.36N0750954.72W' },
-  { name: 'UTM', abbr: 'UTM', value: '18N 485888.83 4422509.37' },
-  { name: 'MGRS', abbr: 'MGRS', value: '18S VK 85888 22509' },
-  { name: 'USNG', abbr: 'USNG', value: '18S VK 85888 22509' },
+  { name: 'Packed DMS', abbr: 'DMS', value: '295845.84N0310803.12E' },
+  { name: 'UTM', abbr: 'UTM', value: '36N 319994.71 3317967.56' },
+  { name: 'MGRS', abbr: 'MGRS', value: '36R UU 19994 17967' },
+  { name: 'USNG', abbr: 'USNG', value: '36R UU 19994 17967' },
   {
     name: 'ECEF',
     abbr: 'ECEF',
-    value: '1253560.02, -4732892.79, 4073952.47'
+    value: '4732935.89, 2858944, 3168395.91'
   },
-  { name: 'Plus Code', abbr: 'PLUS', value: '87F6XR3M+2W' },
-  { name: 'Maidenhead', abbr: 'GRID', value: 'FM29kw08eo' },
-  { name: 'Geohash', abbr: 'GEO', value: 'dr4e394kgb' },
+  { name: 'Plus Code', abbr: 'PLUS', value: '7GXHX4HM+QM' },
+  { name: 'Maidenhead', abbr: 'GRID', value: 'KL59nx65cb' },
+  { name: 'Geohash', abbr: 'GEO', value: 'stq4s3x4xm' },
   {
     name: 'GeoJSON',
     abbr: 'JSON',
-    value: '[-75.1652, 39.9526]',
+    value: '[31.1342, 29.9794]',
     inputValue: geoJsonFeatureExample
   },
-  { name: 'WKT', abbr: 'WKT', value: 'POINT (-75.1652 39.9526)' }
+  { name: 'WKT', abbr: 'WKT', value: 'POINT (31.1342 29.9794)' }
 ]
 
 export interface BentoFeature {
@@ -397,11 +397,11 @@ export interface LiveFeedItem {
 // Live feed of conversions for the footer globe.
 export const liveFeed: LiveFeedItem[] = [
   {
-    lat: 39.9526,
-    lng: -75.1652,
+    lat: 29.9794,
+    lng: 31.1342,
     to: 'MGRS',
-    out: '18S UJ 23394 23671',
-    place: 'Philadelphia, US'
+    out: '36R UU 19994 17967',
+    place: 'Giza, EG'
   },
   {
     lat: 51.5074,

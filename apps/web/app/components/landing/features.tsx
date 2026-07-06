@@ -182,7 +182,7 @@ const Features = () => (
                 <CardTitle>{feature.title}</CardTitle>
               </Box>
               <Box marginTop='auto' paddingBottom={4} paddingX={4}>
-                <MapPanel lat={39.9526} lng={-75.1652} height={132} zoom={10} />
+                <MapPanel lat={29.9794} lng={31.1342} height={132} zoom={10} />
               </Box>
             </FeatureCard>
           </GridItem>
@@ -221,7 +221,7 @@ const Features = () => (
                   <Icon boxSize={3.5} color='blue.solid'>
                     <LuCornerDownRight />
                   </Icon>
-                  Philadelphia, PA, US
+                  Giza, EG
                 </Flex>
               )}
             </FeatureCard>
