@@ -13,7 +13,11 @@ export default defineConfig({
     ...(browser === 'firefox' && {
       // Permanent add-on ID registered with addons.mozilla.org; must never change
       browser_specific_settings: {
-        gecko: { id: '{74f43a85-cbc9-44e0-9069-1058653e5335}' }
+        gecko: {
+          id: '{74f43a85-cbc9-44e0-9069-1058653e5335}',
+          // Coordinates never leave the browser; storage is local-only
+          data_collection_permissions: { required: ['none'] }
+        }
       }
     })
   }),
