@@ -11,6 +11,8 @@
     "build:firefox": "wxt build -b firefox",
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
+    "submit": "wxt submit --chrome-zip .output/*-chrome.zip --firefox-zip .output/*-firefox.zip --firefox-sources-zip .output/*-sources.zip",
+    "submit:dry": "npm run submit -- --dry-run",
     "prepare:wxt": "wxt prepare",
     "chakra:add": "npx @chakra-ui/cli@next snippet add --outdir ./src/components/ui",
     "chakra:list": "npx @chakra-ui/cli@next snippet list",
@@ -43,8 +45,8 @@
     "@types/react-dom": "^19.1.2",
     "@vitejs/plugin-react": "^6.0.1",
     "@wxt-dev/auto-icons": "^1.1.1",
-    "@wxt-dev/module-react": "^1.1.3",
+    "@wxt-dev/module-react": "^1.2.2",
     "babel-plugin-react-compiler": "^1.0.0",
-    "wxt": "^0.20.20"
+    "wxt": "^0.20.27"
   }
 }
