@@ -54,6 +54,27 @@ npm run format:check
 
 No extension environment variables are required right now.
 
+## Deployment
+
+The web app deploys to Cloudflare Workers via GitHub Actions
+(`.github/workflows/deploy-web.yml`):
+
+- Pushes to `main` deploy to production with `wrangler deploy`.
+- Pull requests upload a preview version with `wrangler versions upload`
+  and post the preview URL as a PR comment. Previews never affect
+  production traffic.
+
+The workflow needs two repository secrets: `CLOUDFLARE_API_TOKEN`
+(an account token created from the "Edit Cloudflare Workers" template)
+and `CLOUDFLARE_ACCOUNT_ID`.
+
+To deploy manually from a local checkout:
+
+```bash
+npx wrangler login
+npm run deploy:web
+```
+
 ## Coordinate parsing
 
 Parsing and conversion lives in `packages/core/src/parseUniversal/`.
