@@ -4,6 +4,8 @@
   "main": "./workers/app.ts",
   "compatibility_date": "2026-05-14",
   "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": true,
   "assets": {
     "directory": "./build/client"
   },
