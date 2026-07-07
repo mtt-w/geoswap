@@ -99,7 +99,6 @@ const ResultMap = ({
             ref={markerRef}
             longitude={adjustedCoordinates.longitude}
             latitude={adjustedCoordinates.latitude}
-            offset={[0, -15]}
           >
             <MarkerPin
               color={`var(--chakra-colors-${markerColor}-500)`}
