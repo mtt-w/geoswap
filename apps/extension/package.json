@@ -11,6 +11,8 @@
     "build:firefox": "wxt build -b firefox",
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
+    "submit": "wxt submit --chrome-zip .output/*-chrome.zip --firefox-zip .output/*-firefox.zip --firefox-sources-zip .output/*-sources.zip",
+    "submit:dry": "npm run submit -- --dry-run",
     "prepare:wxt": "wxt prepare",
     "chakra:add": "npx @chakra-ui/cli@next snippet add --outdir ./src/components/ui",
     "chakra:list": "npx @chakra-ui/cli@next snippet list",
