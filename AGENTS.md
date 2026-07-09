@@ -5,6 +5,9 @@
 This is the canonical instruction file for GeoSwap agents. The old
 `.github/copilot-instructions.md` file intentionally points back here.
 
+For the workspace layout, tech stack, data flow, deploy pipeline, and env
+handling, read `docs/architecture.md` first.
+
 Parser-specific guidance now lives in the repo-local skill:
 
 - `.agents/skills/geoswap-coordinate-parser/SKILL.md`
@@ -51,12 +54,13 @@ visual confirmation.
 
 ## Architecture
 
-- Repo shape: npm workspaces with `apps/extension`, `apps/web`, and `packages/core`.
+- Repo shape: npm workspaces with `apps/{extension,web}` and `packages/{core,ui,db}`; seed data convention lives in root `seeds/`.
 - Extension: WXT, React 19, React Compiler, React Router `MemoryRouter`, Chakra UI v3.
 - Web app: React Router framework mode with SSR enabled and Cloudflare Workers target.
 - Maps: MapLibre GL through `react-map-gl/maplibre` with CARTO basemaps.
 - Storage: WXT typed storage API (`storage.defineItem`) synced through browser storage.
 - Core parser: `packages/core/src/parseUniversal/` is the active parser and converter package.
+- Database: schema, migrations, and drizzle config live in `packages/db`. Import the schema via `@geoswap/db/schema` (the old `@database` alias is gone).
 
 Important directories:
 
@@ -71,6 +75,9 @@ Important directories:
 
 ## Project commands (use these exactly)
 
+- Fresh clone: `./script/setup` (add `--skip-db` when Docker is unavailable)
+- Full check before pushing: `./script/test` (typecheck + tests + lint + format check, mirrors CI)
+- Dev servers: `./script/server [web|extension|extension:firefox]`
 - Install: `npm install`
 - Dev (Brave): `npm run dev:extension`
 - Dev (Firefox): `npm run dev:extension:firefox`
