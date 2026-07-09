@@ -16,6 +16,7 @@ Parser-specific guidance now lives in the repo-local skill:
 1. Follow existing patterns first:
    - Match the repo's TypeScript/React conventions, file structure, and naming.
    - Don't introduce new frameworks/libraries unless explicitly requested.
+   - Prefer alias imports over path imports.
 
 2. Keep diffs tight:
    - Make the smallest change that solves the problem.

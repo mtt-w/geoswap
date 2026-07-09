@@ -1,9 +1,28 @@
 import { createRequestHandler } from 'react-router'
 
-type Env = Record<string, never>
-
 declare global {
+  interface Env {
+    DATABASE_URL: string
+    BETTER_AUTH_SECRET: string
+    BETTER_AUTH_URL: string
+    STRIPE_SECRET_KEY: string
+    STRIPE_WEBHOOK_SECRET: string
+    STRIPE_PRICE_PRO_MONTHLY: string
+    STRIPE_PRICE_PRO_ANNUAL: string
+    GOOGLE_CLIENT_ID: string
+    GOOGLE_CLIENT_SECRET: string
+  }
+
   interface CloudflareEnvironment extends Env {}
+}
+
+declare module 'react-router' {
+  export interface AppLoadContext {
+    cloudflare: {
+      env: CloudflareEnvironment
+      ctx: ExecutionContext
+    }
+  }
 }
 
 const requestHandler = createRequestHandler(

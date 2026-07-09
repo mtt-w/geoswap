@@ -9,6 +9,9 @@
   "assets": {
     "directory": "./build/client"
   },
+  "vars": {
+    "BETTER_AUTH_URL": "https://geoswap.io"
+  },
   "observability": {
     "enabled": true
   }
