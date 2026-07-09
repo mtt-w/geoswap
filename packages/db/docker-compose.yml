@@ -1,6 +1,6 @@
 # Local dev database: Postgres + Neon's local HTTP proxy, so the Worker can
 # keep using the neon-http driver against a local DB.
-# Start with `npm run db:up` (from apps/web) — see .env.example for the URL.
+# Start with `npm run db:up` (from the repo root) — see .env.example for the URL.
 services:
   postgres:
     image: postgres:17-alpine

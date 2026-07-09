@@ -443,8 +443,7 @@ const useReadingRows = (output: ConversionOutput) => {
   const [axisOrder, setAxisOrder] = useState<AxisOrder>('yx')
   return {
     rows: buildConverterResultRows(output, axisOrder),
-    flip: () =>
-      setAxisOrder((current) => (current === 'yx' ? 'xy' : 'yx'))
+    flip: () => setAxisOrder((current) => (current === 'yx' ? 'xy' : 'yx'))
   }
 }
 

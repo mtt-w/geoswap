@@ -1,7 +1,6 @@
+import * as schema from '@geoswap/db/schema'
 import { neon, neonConfig } from '@neondatabase/serverless'
 import { drizzle } from 'drizzle-orm/neon-http'
-
-import * as schema from '@database/schema'
 
 export function createDb(env: Env) {
   // Local dev (docker-compose): route the driver's HTTP requests to the

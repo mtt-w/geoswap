@@ -49,6 +49,7 @@ export default [
           './apps/extension/tsconfig.json',
           './apps/web/tsconfig.json',
           './packages/core/tsconfig.json',
+          './packages/db/tsconfig.json',
           './packages/ui/tsconfig.json'
         ],
         tsconfigRootDir: import.meta.dirname

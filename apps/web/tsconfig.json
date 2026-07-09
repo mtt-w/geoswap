@@ -2,7 +2,6 @@
   "include": [
     "app/**/*.ts",
     "app/**/*.tsx",
-    "database/**/*.ts",
     "workers/**/*.ts",
     ".react-router/types/**/*"
   ],
@@ -22,8 +21,7 @@
     "noEmit": true,
     "rootDirs": [".", "./.react-router/types"],
     "paths": {
-      "@/*": ["./app/*"],
-      "@database/*": ["./database/*"]
+      "@/*": ["./app/*"]
     }
   }
 }

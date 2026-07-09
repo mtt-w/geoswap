@@ -8,17 +8,13 @@
     "build": "vite build",
     "deploy": "npm run build && wrangler deploy",
     "test": "vitest run --config vitest.config.ts",
-    "typecheck": "react-router typegen && tsc --noEmit",
-    "db:up": "docker compose up -d",
-    "db:down": "docker compose down",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio"
+    "typecheck": "react-router typegen && tsc --noEmit"
   },
   "dependencies": {
     "@chakra-ui/react": "^3.34.0",
     "@emotion/react": "^11.14.0",
     "@geoswap/core": "0.0.1",
+    "@geoswap/db": "0.0.1",
     "@geoswap/ui": "0.0.1",
     "@neondatabase/serverless": "^1.1.0",
     "@react-router/cloudflare": "^7.15.1",
@@ -39,8 +35,6 @@
     "@cloudflare/workers-types": "^4.20260514.0",
     "@react-router/dev": "^7.15.1",
     "@vitejs/plugin-react": "^6.0.1",
-    "dotenv": "^17.4.2",
-    "drizzle-kit": "^0.31.10",
     "vite": "^8.0.3",
     "wrangler": "^4.91.0"
   }

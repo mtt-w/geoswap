@@ -51,8 +51,8 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
-          if [ -f apps/web/database/migrations/meta/_journal.json ]; then
-            npm --workspace @geoswap/web run db:migrate
+          if [ -f packages/db/migrations/meta/_journal.json ]; then
+            npm --workspace @geoswap/db run db:migrate
           else
             echo "No migrations yet, skipping"
           fi
