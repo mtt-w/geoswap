@@ -10,7 +10,8 @@ export default defineConfig({
   plugins: [cloudflare({ viteEnvironment: { name: 'ssr' } }), reactRouter()],
   resolve: {
     alias: {
-      '@': fileURLToPath(new URL('./app', import.meta.url))
+      '@': fileURLToPath(new URL('./app', import.meta.url)),
+      '@database': fileURLToPath(new URL('./database', import.meta.url))
     }
   }
 })

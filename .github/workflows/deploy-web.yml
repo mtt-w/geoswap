@@ -44,6 +44,19 @@ jobs:
 
       - run: npm run build:web
 
+      # Runs before deploy, so migrations must stay backward-compatible with
+      # the currently deployed worker (additive first).
+      - name: Run database migrations
+        if: github.event_name == 'push'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -f apps/web/database/migrations/meta/_journal.json ]; then
+            npm --workspace @geoswap/web run db:migrate
+          else
+            echo "No migrations yet, skipping"
+          fi
+
       - name: Deploy to production
         if: github.event_name == 'push'
         uses: cloudflare/wrangler-action@v3
