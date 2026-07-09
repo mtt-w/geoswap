@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+source "$(dirname "$0")/_common.sh"
+
+# Mirrors the CI check order; must pass without Docker.
+
+log_step "Bootstrapping project"
+"$ROOT_DIR/script/bootstrap"
+
+log_step "Running type-checks"
+run_npm run typecheck
+
+log_step "Running tests"
+run_npm test
+
+log_step "Running lint"
+run_npm run lint
+
+log_step "Checking formatting"
+run_npm run format:check

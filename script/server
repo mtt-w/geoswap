@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+source "$(dirname "$0")/_common.sh"
+
+# Usage: script/server [web|extension|extension:firefox]  (default: web)
+target="${1:-web}"
+
+case "$target" in
+  web)
+    "$ROOT_DIR/script/update"
+    log_step "Starting web dev server"
+    run_npm run dev:web
+    ;;
+  extension)
+    "$ROOT_DIR/script/update" --skip-db
+    log_step "Starting extension dev (Brave)"
+    run_npm run dev:extension
+    ;;
+  extension:firefox)
+    "$ROOT_DIR/script/update" --skip-db
+    log_step "Starting extension dev (Firefox)"
+    run_npm run dev:extension:firefox
+    ;;
+  *)
+    echo "Unknown target: $target (supported: web, extension, extension:firefox)" >&2
+    exit 1
+    ;;
+esac

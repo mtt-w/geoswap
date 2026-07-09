@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+source "$(dirname "$0")/_common.sh"
+
+# First-time setup after a fresh clone. Pass --skip-db to skip Docker and
+# migrations (extension-only contributors).
+for arg in "$@"; do
+  case "$arg" in
+    --skip-db) SKIP_DB=1 ;;
+    *)
+      echo "Unknown argument: $arg (supported: --skip-db)" >&2
+      exit 1
+      ;;
+  esac
+done
+
+if [[ "${SKIP_DB:-0}" != "1" ]]; then
+  require_command docker
+fi
+
+log_step "Bootstrapping project"
+"$ROOT_DIR/script/bootstrap"
+
+ensure_db
+migrate_db
+
+# Seed runners (packages/db/scripts/ reading from seeds/) slot in here once
+# auth/billing tables exist — see seeds/README.md.
+
+log_step "Setup complete"

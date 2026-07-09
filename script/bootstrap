@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+source "$(dirname "$0")/_common.sh"
+
+if command -v mise >/dev/null 2>&1; then
+  log_step "Installing pinned toolchain (mise)"
+  (cd "$ROOT_DIR" && mise install)
+else
+  require_command node
+fi
+
+log_step "Installing workspace dependencies"
+# Root postinstall runs `wxt prepare` for the extension, so no separate step.
+run_npm install
+
+ensure_env "$WEB_DIR"
+ensure_env "$EXTENSION_DIR"
+ensure_env "$DB_DIR"
+
+log_step "Bootstrap complete"

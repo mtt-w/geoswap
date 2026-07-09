@@ -11,6 +11,6 @@
 **/.output/
 
 # Local/generated agent assets
-.agents/skills/
+.agents/
 .claude/skills/
 .claude/settings.local.json
