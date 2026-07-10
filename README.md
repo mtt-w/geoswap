@@ -83,6 +83,53 @@ npm run db:down        # stop the local DB
 See [docs/dev-workflow.md](docs/dev-workflow.md) for the full workflow and
 troubleshooting (Docker, ports, mise, `db.localtest.me`).
 
+## Web authentication
+
+The web app uses Better Auth with Google OAuth and the Drizzle tables in
+`packages/db/src/auth.ts`. For local development, fill in
+`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `OAUTH_PROXY_SECRET`,
+`GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` in `apps/web/.env`, then apply
+the auth migration with `npm run db:migrate`.
+
+Better Auth's OAuth Proxy routes local and deploy-preview flows through the
+stable production callback registered with Google:
+
+- Production: `https://geoswap.io/api/auth/callback/google`
+
+`OAUTH_PROXY_SECRET` must have the same value locally and in the production
+Worker. It is separate from `BETTER_AUTH_SECRET` so sharing it across
+environments cannot forge sessions.
+
+Set the production credentials as Cloudflare Worker secrets with
+`wrangler secret put`; `BETTER_AUTH_URL` is the non-secret production variable
+in `apps/web/wrangler.jsonc`.
+
+## Feature flags
+
+The web app gates unreleased functionality with Cloudflare Flagship:
+
+- `web-auth` controls the authentication UI and `/api/auth/*` routes.
+
+The flag fails closed: a missing binding, missing flag, or evaluation failure
+resolves to `false`. Each request includes an `environment` targeting value:
+
+- `local` for `localhost` and `127.0.0.1`.
+- `preview` for `*-geoswap-web.mttwllms.workers.dev`.
+- `production` for `geoswap.io` and unknown hosts.
+
+The Worker binding and Flagship app ID are configured in
+`apps/web/wrangler.jsonc`.
+
+Flagship has no local flag store; `wrangler dev` evaluates the same live app.
+Enable the flag with a `false` default variant, then add rules that return
+`true` when `environment` equals `local` or `preview`. Production continues to
+receive `false` without requiring a redeploy.
+
+Deploy previews currently inherit the production Worker's database binding, so
+preview sign-ins write auth records to the production database. If preview or
+staging usage grows, set up a separate database backend and Worker environment
+to isolate non-production auth data before enabling broader testing.
+
 ## Coordinate parsing
 
 Parsing and conversion live in `packages/core/src/parseUniversal/`; the
@@ -112,13 +159,14 @@ npx wrangler login
 npm run deploy:web
 ```
 
-## Current scope / TODO
+## Pro-feature roadmap
 
-Pro-feature foundations are being built in phases (see
-`apps/web/.env.example` for the placeholders):
+The foundations are being built in phases:
 
-- Phase B — auth via better-auth + Google OAuth; first real tables in
-  `@geoswap/db` and first drizzle migrations.
-- Phase C — Stripe billing (test mode first).
+- Phase A — complete: Cloudflare deployment, `@geoswap/db`, local Postgres,
+  migrations, and the standard `script/` workflow.
+- Phase B — complete: Better Auth, Google OAuth, auth tables, and the first
+  Drizzle migration.
+- Phase C — next: Stripe billing (test mode first).
 - Seed data + runners in `seeds/` / `packages/db/scripts/` once those
   tables exist.

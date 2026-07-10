@@ -1,18 +1,12 @@
 import type { ReactNode } from 'react'
-import {
-  Badge,
-  Flex,
-  Span,
-  type BadgeProps,
-  type FlexProps
-} from '@chakra-ui/react'
+import { Badge, Span, type BadgeProps } from '@chakra-ui/react'
 
 export { ClipboardCard } from '@geoswap/ui'
 
 // Shared surface pairs for the landing page. The design uses one flat
 // background with raised cards; these map its tokens onto the theme scales.
 export const surfaceColor = { base: 'white', _dark: 'gray.900' }
-export const raisedColor = { base: 'bg', _dark: 'gray.800' }
+export const raisedColor = { base: 'bg/30', _dark: 'gray.800/30' }
 export const nestedColor = { base: 'gray.50', _dark: 'gray.900' }
 export const sunkenColor = { base: 'gray.100', _dark: 'gray.950' }
 export const lineStrongColor = { base: 'gray.300', _dark: 'gray.700' }

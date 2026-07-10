@@ -8,7 +8,6 @@ import {
   Group,
   Heading,
   Icon,
-  Tag,
   Text,
   VStack
 } from '@chakra-ui/react'
@@ -78,6 +77,7 @@ const FormatMarqueeCard = ({
     _hover={{ borderColor: 'blue.solid' }}
     transition='border-color 160ms ease'
     aria-hidden={duplicate || undefined}
+    backdropFilter={'blur(10px)'}
     onClick={(event) => {
       const selection = event.currentTarget.ownerDocument
         .getSelection()
