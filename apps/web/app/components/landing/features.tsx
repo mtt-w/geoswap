@@ -13,7 +13,7 @@ import {
 import type { IconType } from 'react-icons'
 import { LuCornerDownRight, LuGitCompareArrows, LuMap } from 'react-icons/lu'
 
-import { ambiguityExample, bentoFeatures, type BentoFeature } from './data'
+import { ambiguityExample, bentoFeatures } from './data'
 import { AxisChip, nestedColor, raisedColor } from './primitives'
 import { Section, SectionHead } from './section'
 

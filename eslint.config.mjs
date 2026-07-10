@@ -1,6 +1,7 @@
 import pluginJs from '@eslint/js'
 import tsParser from '@typescript-eslint/parser'
 import chakraUiPlugin from 'eslint-plugin-chakra-ui'
+import unusedImportsPlugin from 'eslint-plugin-unused-imports'
 import tseslint from 'typescript-eslint'
 
 const sourceFiles = [
@@ -37,7 +38,8 @@ export default [
   {
     files: sourceFiles,
     plugins: {
-      'chakra-ui': chakraUiPlugin
+      'chakra-ui': chakraUiPlugin,
+      'unused-imports': unusedImportsPlugin
     },
     languageOptions: {
       parser: tsParser,
@@ -58,7 +60,9 @@ export default [
     rules: {
       '@typescript-eslint/no-empty-object-type': 'off',
       '@typescript-eslint/no-explicit-any': 'warn',
-      '@typescript-eslint/no-unused-vars': [
+      '@typescript-eslint/no-unused-vars': 'off',
+      'unused-imports/no-unused-imports': 'error',
+      'unused-imports/no-unused-vars': [
         'warn',
         {
           argsIgnorePattern: '^_',

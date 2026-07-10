@@ -1,3 +1,4 @@
+import { AuthButton } from '@/components/auth'
 import { ColorModeButton, Logo } from '@/components/ui'
 import { Button, Flex, HStack, Icon, Link, Spacer } from '@chakra-ui/react'
 import { LuChrome } from 'react-icons/lu'
@@ -8,7 +9,7 @@ const links = [
 ]
 
 // Floating, centered pill navbar.
-const LandingNav = () => (
+const LandingNav = ({ authEnabled }: { authEnabled: boolean }) => (
   <Flex
     position='sticky'
     zIndex={'docked'}
@@ -52,6 +53,7 @@ const LandingNav = () => (
       </HStack>
       <Spacer />
       <ColorModeButton rounded='md' />
+      {authEnabled ? <AuthButton /> : null}
       <Button asChild hideBelow='md' rounded='md' size='sm' variant='outline'>
         <a href='#cta'>
           <Icon>

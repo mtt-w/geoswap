@@ -11,7 +11,6 @@ import {
   Icon,
   Link,
   SimpleGrid,
-  Span,
   Text
 } from '@chakra-ui/react'
 import type { IconType } from 'react-icons'

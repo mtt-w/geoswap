@@ -14,5 +14,11 @@
   },
   "observability": {
     "enabled": true
-  }
+  },
+  "flagship": [
+    {
+      "binding": "FLAGS",
+      "app_id": "e455104a-19d5-43c4-937b-5b0602acb555"
+    }
+  ]
 }
