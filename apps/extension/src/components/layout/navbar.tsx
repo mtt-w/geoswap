@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React from 'react'
 import { CoordinateForm, Logo } from '@/components'
 import {
   ColorModeIcon,
@@ -11,7 +11,7 @@ import {
 } from '@/components/ui'
 import { useStorage } from '@/hooks/useStorage'
 import { storeSubmitted } from '@/utils/storage'
-import { Flex, Group, IconButton, Image } from '@chakra-ui/react'
+import { Flex, Group, IconButton } from '@chakra-ui/react'
 import { LuChevronDown, LuHouse } from 'react-icons/lu'
 import { useLocation, useNavigate } from 'react-router'
 
@@ -72,7 +72,7 @@ const Navbar = () => {
               <LuHouse />
             </MenuItem>
             <MenuItem
-              value='sheesh'
+              value='colorMode'
               width='14'
               gap='1'
               flexDirection='column'

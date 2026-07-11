@@ -15,6 +15,13 @@
   "observability": {
     "enabled": true
   },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "6e40c2a51be0438ea2fe4e2c75032de0",
+      "localConnectionString": "postgres://postgres:postgres@127.0.0.1:5432/geoswap"
+    }
+  ],
   "flagship": [
     {
       "binding": "FLAGS",

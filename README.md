@@ -22,7 +22,8 @@ for the full picture.
 ## Tech stack
 
 React 19, TypeScript, Chakra UI v3, WXT (extension), React Router framework
-mode + Cloudflare Workers (web), Drizzle ORM + Postgres/Neon (db), MapLibre
+mode + Cloudflare Workers (web), Drizzle ORM + PlanetScale Postgres through
+Cloudflare Hyperdrive (db), MapLibre
 GL (maps), Vitest, ESLint, Prettier.
 
 ## Standard scripts
@@ -68,9 +69,9 @@ npm run dev:web         # or: npm run dev:extension
 
 ## Database workflow
 
-Schema lives in `packages/db/src/schema.ts`; the local DB (Postgres 17 +
-Neon local proxy) is defined in `packages/db/docker-compose.yml`. From the
-repo root:
+Schema lives in `packages/db/src/schema.ts`; the local PostgreSQL 18.4 database
+is defined in `packages/db/docker-compose.yml`. Wrangler maps the `HYPERDRIVE`
+binding to it during local development. From the repo root:
 
 ```bash
 npm run db:up          # start the local DB (docker compose, waits for healthy)
@@ -91,18 +92,25 @@ The web app uses Better Auth with Google OAuth and the Drizzle tables in
 `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` in `apps/web/.env`, then apply
 the auth migration with `npm run db:migrate`.
 
-Better Auth's OAuth Proxy routes local and deploy-preview flows through the
-stable production callback registered with Google:
+Local development uses Google's localhost callback directly:
+
+- Local: `http://localhost:5174/api/auth/callback/google`
+
+Better Auth's OAuth Proxy routes deploy-preview flows through the stable
+production callback registered with Google:
 
 - Production: `https://geoswap.io/api/auth/callback/google`
 
-`OAUTH_PROXY_SECRET` must have the same value locally and in the production
-Worker. It is separate from `BETTER_AUTH_SECRET` so sharing it across
-environments cannot forge sessions.
+`OAUTH_PROXY_SECRET` must have the same value in deploy previews and the
+production Worker. It is separate from `BETTER_AUTH_SECRET` so sharing it
+across environments cannot forge sessions. Local development does not require
+the proxy secret.
 
-Set the production credentials as Cloudflare Worker secrets with
-`wrangler secret put`; `BETTER_AUTH_URL` is the non-secret production variable
-in `apps/web/wrangler.jsonc`.
+The web deployment workflow syncs `BETTER_AUTH_SECRET`, `OAUTH_PROXY_SECRET`,
+and `GOOGLE_CLIENT_SECRET` from GitHub Actions secrets, plus `GOOGLE_CLIENT_ID`
+from a GitHub Actions variable, to Cloudflare Worker bindings on production
+deploys and preview uploads. `BETTER_AUTH_URL` is the non-secret production
+variable in `apps/web/wrangler.jsonc`.
 
 ## Feature flags
 
@@ -125,7 +133,7 @@ Enable the flag with a `false` default variant, then add rules that return
 `true` when `environment` equals `local` or `preview`. Production continues to
 receive `false` without requiring a redeploy.
 
-Deploy previews currently inherit the production Worker's database binding, so
+Deploy previews currently inherit the production Worker's Hyperdrive binding, so
 preview sign-ins write auth records to the production database. If preview or
 staging usage grows, set up a separate database backend and Worker environment
 to isolate non-production auth data before enabling broader testing.
@@ -148,9 +156,42 @@ The web app deploys to Cloudflare Workers via GitHub Actions
   and post the preview URL as a PR comment. Previews never affect
   production traffic.
 
-The workflow needs two repository secrets: `CLOUDFLARE_API_TOKEN`
-(an account token created from the "Edit Cloudflare Workers" template)
-and `CLOUDFLARE_ACCOUNT_ID`, plus `DATABASE_URL` for migrations.
+The workflow needs these GitHub Actions repository secrets:
+
+- `CLOUDFLARE_API_TOKEN` — an account token created from the "Edit Cloudflare
+  Workers" template.
+- `CLOUDFLARE_ACCOUNT_ID`.
+- `DATABASE_URL` — a direct PlanetScale connection used only for migrations.
+- `BETTER_AUTH_SECRET`.
+- `OAUTH_PROXY_SECRET`.
+- `GOOGLE_CLIENT_SECRET`.
+
+It also needs the `GOOGLE_CLIENT_ID` GitHub Actions repository variable. The
+workflow publishes the auth bindings to the Worker automatically. The
+application's runtime database credential stays in Hyperdrive; GitHub only
+stores the separate direct connection used by the migration job.
+
+The `HYPERDRIVE` binding in `apps/web/wrangler.jsonc` targets the production
+PlanetScale Postgres database. Disable caching on the existing configuration
+before enabling authentication traffic:
+
+```bash
+npx wrangler hyperdrive update 6e40c2a51be0438ea2fe4e2c75032de0 \
+  --caching-disabled
+```
+
+To recreate the configuration, use:
+
+```bash
+npx wrangler hyperdrive create geoswap-postgres \
+  --connection-string="postgresql://<role>:<password>@<host>:5432/<database>?sslmode=verify-full" \
+  --caching-disabled
+```
+
+Caching must be disabled because the current database traffic is authentication
+and session state, which requires read-after-write consistency. Use a
+user-defined PlanetScale application role for Hyperdrive; reserve the default
+role for administration and migrations.
 
 To deploy manually from a local checkout:
 

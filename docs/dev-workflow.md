@@ -17,9 +17,9 @@ Set `SKIP_DB=1` in the environment as an alternative to `--skip-db`.
 
 ## Database workflow
 
-The local DB is Postgres 17 + Neon's local HTTP proxy, defined in
-`packages/db/docker-compose.yml`. Root npm scripts delegate to
-`@geoswap/db`:
+The local DB is Postgres 18.4, defined in `packages/db/docker-compose.yml`.
+Wrangler exposes it to the Worker through the local `HYPERDRIVE` binding, and
+root npm scripts delegate database tasks to `@geoswap/db`:
 
 ```bash
 npm run db:up        # docker compose up -d --wait
@@ -34,6 +34,10 @@ Typical schema change: edit `packages/db/src/schema.ts` →
 `npm run db:migrate`. CI applies migrations on push to `main` before
 deploying, so keep them backward-compatible (additive first).
 
+Postgres 18 uses `/var/lib/postgresql` as the official container volume path.
+The compose project therefore uses a new `pgdata18` volume; an old Postgres 17
+development volume is left untouched rather than being upgraded in place.
+
 ## Seeds
 
 Seed data files live in root `seeds/` (see `seeds/README.md`); runner
@@ -46,7 +50,7 @@ scripts will live in `packages/db/scripts/` and be called from
   `docker compose up`. Start Docker Desktop (WSL: enable the distro under
   Docker Desktop → Settings → Resources → WSL integration), or use
   `--skip-db`.
-- **Port 5432 or 4444 busy** — another Postgres or a stale compose project
+- **Port 5432 busy** — another Postgres or a stale compose project
   is bound. `npm run db:down`, or find the culprit with `docker ps` /
   `lsof -i :5432`.
 - **`mise` not trusted** — on a fresh checkout mise may refuse
@@ -57,9 +61,9 @@ scripts will live in `packages/db/scripts/` and be called from
 - **Type errors in `apps/extension` after clean checkout** — WXT's generated
   types are missing; `npm install` (postinstall runs `wxt prepare`) or
   `npm --workspace @geoswap/extension run prepare:wxt`.
-- **`db.localtest.me` doesn't resolve** — it should resolve to 127.0.0.1
-  publicly; some corporate/VPN DNS setups block it. Add
-  `127.0.0.1 db.localtest.me` to `/etc/hosts`.
+- **Hyperdrive binding errors** — keep `localConnectionString` in
+  `apps/web/wrangler.jsonc` pointed at the Docker Postgres instance and verify
+  that its Hyperdrive ID exists in the target Cloudflare account.
 - **`db:generate` says "No schema changes"** — the schema barrel
   (`packages/db/src/schema.ts`) is still empty; that's expected until the
   first tables land.

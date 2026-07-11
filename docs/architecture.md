@@ -31,8 +31,8 @@ docs/          this directory
 - **Core** (`packages/core`): dependency-light parsing/conversion library,
   tested with Vitest.
 - **DB** (`packages/db`): Drizzle ORM on Postgres. Locally, docker-compose
-  runs Postgres 17 plus Neon's local HTTP proxy so the worker can use the
-  `neon-http` driver against a local DB. Production uses Neon.
+  runs Postgres 18.4. Production uses PlanetScale Postgres, reached from the
+  Worker through Cloudflare Hyperdrive and the `node-postgres` driver.
 
 ## Data flow
 
@@ -46,8 +46,9 @@ Submit -> parseSubmittedCoordinates() -> parseUniversal() [@geoswap/core]
 
 The web worker creates its DB handle via `createDb()`
 (`apps/web/app/lib/db.server.ts`), importing the schema barrel from
-`@geoswap/db/schema`. When `DATABASE_URL` points at `db.localtest.me`, the
-driver's HTTP endpoint is rerouted to the local Neon proxy on port 4444.
+`@geoswap/db/schema`. It receives the runtime connection string from the
+`HYPERDRIVE` binding. In local development Wrangler supplies that binding from
+the Docker Postgres `localConnectionString` in `apps/web/wrangler.jsonc`.
 
 ## Deploy pipeline
 
@@ -57,7 +58,7 @@ driver's HTTP endpoint is rerouted to the local Neon proxy on port 4444.
    `npm run build:web`.
 2. On push to `main`: run drizzle migrations (guarded on
    `packages/db/migrations/meta/_journal.json` existing) against the
-   production `DATABASE_URL` secret, then `wrangler deploy`. Migrations run
+   direct PlanetScale `DATABASE_URL` secret, then `wrangler deploy`. Migrations run
    before deploy, so they must stay backward-compatible with the currently
    deployed worker (additive first).
 3. On PRs: `wrangler versions upload` publishes a preview and a bot comment
@@ -67,13 +68,13 @@ The extension deploys separately via its own workflow.
 
 ## Environment handling
 
-- `apps/web/.env` — read by the Cloudflare vite plugin as worker bindings in
-  local dev. Production values are `wrangler secret put` secrets.
+- `apps/web/.env` — read by the Cloudflare vite plugin for local Worker secrets.
+  The database is provided separately through the Wrangler `HYPERDRIVE` binding.
 - `packages/db/.env` — read by the drizzle-kit CLI via dotenv. In CI the
   `DATABASE_URL` env var wins because dotenv never overrides existing
   variables.
-- `DATABASE_URL` is **deliberately duplicated** in both files: two different
-  runtimes (worker vs. CLI) read it from two different places.
+- `DATABASE_URL` is only for drizzle-kit and CI migrations. The Worker never
+  receives the direct PlanetScale credential.
 - `apps/extension/.env` — WXT dev flags. `apps/extension/.env.submit` holds
   store-submission secrets and is never created or touched by scripts.
 - Every `.env` is gitignored; `script/bootstrap` creates each one from its

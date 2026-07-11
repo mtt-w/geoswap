@@ -3,7 +3,7 @@ import { createRequestHandler } from 'react-router'
 declare global {
   interface Env {
     FLAGS?: Flagship
-    DATABASE_URL: string
+    HYPERDRIVE: Hyperdrive
     BETTER_AUTH_SECRET: string
     BETTER_AUTH_URL: string
     OAUTH_PROXY_SECRET: string
