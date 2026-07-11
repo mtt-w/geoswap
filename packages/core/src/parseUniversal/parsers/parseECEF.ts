@@ -3,7 +3,7 @@
  * Supports: 1113194.91 -4841695.21 4078625.30 | 1113194.91, -4841695.21, 4078625.30
  */
 
-import LatLon, { Cartesian } from 'geodesy/latlon-ellipsoidal-datum.js'
+import { Cartesian } from 'geodesy/latlon-ellipsoidal-datum.js'
 
 import { isValidCoordinate, normalizeInput } from '../normalize'
 import type { DecimalCoordinate, ParseError } from '../types'

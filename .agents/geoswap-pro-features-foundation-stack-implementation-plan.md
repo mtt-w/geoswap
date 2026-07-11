@@ -1,5 +1,9 @@
 # GeoSwap Pro Features Foundation — Stack & Implementation Plan
 
+> Historical plan: the Neon-specific database decision below was superseded on
+> 2026-07-10 by PlanetScale Postgres through Cloudflare Hyperdrive. See
+> `docs/architecture.md` for the implemented architecture.
+
 ## Context
 
 GeoSwap's pro features (reverse geocoding, bulk conversion, synced history, etc. — enumerated in AGENTS.md) are all placeholders today: the web app is a static landing + client-side converter on Cloudflare Workers with **zero backend state** (no bindings, no auth, no actions), and the extension's `useIsProAccount` hook is a stub that returns a DEV-only settings flag. Before any pro feature can ship, we need the foundation: a database, auth, subscriptions, and a canonical pro-entitlement check reachable from both the web app and the extension.

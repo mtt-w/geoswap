@@ -54,7 +54,7 @@ const CoordinateForm = ({ inline }: { inline?: boolean }) => {
       const input = value.coordinateInput.trim()
 
       // Clear any old results, errors, and fallback info first
-      await storeSubmitted.setValue(undefined as any)
+      await storeSubmitted.setValue(undefined)
       await storeFormatFallback.setValue(undefined)
 
       // Store the new input

@@ -20,39 +20,14 @@ import {
   LuScanText
 } from 'react-icons/lu'
 
-import { formatExamples, heroStats } from './data'
-import { FmtTag, GradientText, raisedColor } from './primitives'
+import { formatExamples } from './data'
+import { FmtTag, raisedColor } from './primitives'
 
 // Half the duplicated track plus half the card gap, per the design.
 const marqueeScroll = keyframes`
   from { transform: translateX(0); }
   to { transform: translateX(calc(-50% - 7px)); }
 `
-
-const StatsRow = () => (
-  <Flex justifyContent='center' flexWrap='wrap' rowGap={8} marginTop={14}>
-    {heroStats.map(([value, label], index) => (
-      <Box
-        key={label}
-        borderColor='border'
-        borderLeft={index === 0 ? 'none' : '1px solid'}
-        paddingX={{ base: 5, md: 8 }}
-      >
-        <Text
-          fontFamily={'mono'}
-          fontSize={{ base: '3xl', md: '4xl' }}
-          fontWeight='bold'
-          lineHeight='1'
-        >
-          <GradientText>{value}</GradientText>
-        </Text>
-        <Text marginTop={2} color='fg.muted' fontSize='xs'>
-          {label}
-        </Text>
-      </Box>
-    ))}
-  </Flex>
-)
 
 // Infinite scrolling marquee — one point, every notation. The card set is
 // duplicated for a seamless loop; pauses on hover and collapses to a static

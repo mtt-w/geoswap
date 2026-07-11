@@ -155,7 +155,6 @@ export function parseUniversal(
       // If there are direction letters, use them to determine order
       if (dir1 || dir2) {
         const direction1 = dir1?.toUpperCase()
-        const direction2 = dir2?.toUpperCase()
 
         if (direction1 === 'N' || direction1 === 'S') {
           originalOrder = 'lat,lng'

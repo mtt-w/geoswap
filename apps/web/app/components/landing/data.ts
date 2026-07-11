@@ -136,12 +136,6 @@ export const demoPresets: DemoPreset[] = [
   }
 ]
 
-export const heroStats: [string, string][] = [
-  ['15+', 'Coordinate formats'],
-  ['Local', 'coordinate parsing'],
-  ['$0', 'free to start, no account']
-]
-
 export const ambiguityExample = {
   input: '31.1342, 29.9794',
   readings: [

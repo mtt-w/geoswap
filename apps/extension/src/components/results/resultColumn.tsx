@@ -6,16 +6,7 @@ import {
   type CoordinateOrderPreference,
   type OutputFormatSettings
 } from '@/utils/settings'
-import {
-  Badge,
-  Box,
-  Button,
-  Flex,
-  Group,
-  SimpleGrid,
-  Stack,
-  Text
-} from '@chakra-ui/react'
+import { Badge, Button, Flex, Group, Stack, Text } from '@chakra-ui/react'
 import { formatNumberPrecision } from '@geoswap/core'
 import type { ConversionOutput } from '@geoswap/core'
 
