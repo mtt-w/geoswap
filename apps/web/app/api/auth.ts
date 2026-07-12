@@ -1,38 +1,19 @@
-import { AuthConfigurationError, createAuth } from '@/lib/auth.server'
+import { createAuth } from '@/lib/auth.server'
 import { isAuthEnabled } from '@/lib/featureFlags.server'
 
 import type { Route } from './+types/auth'
 
-const productionAuthOrigin = 'https://geoswap.io'
-const googleOAuthCallbackPath = '/api/auth/callback/google'
-
-function isProductionOAuthCallback(request: Request) {
-  const url = new URL(request.url)
-  return (
-    url.origin === productionAuthOrigin &&
-    url.pathname === googleOAuthCallbackPath
-  )
-}
-
 async function handleAuthRequest(request: Request, env: Env) {
-  const authEnabled = await isAuthEnabled(env, request)
+  const url = new URL(request.url)
+  const isProductionOAuthCallback =
+    url.origin === 'https://geoswap.io' &&
+    url.pathname === '/api/auth/callback/google'
 
-  if (!authEnabled && !isProductionOAuthCallback(request)) {
+  if (!(await isAuthEnabled(env, request)) && !isProductionOAuthCallback) {
     return new Response(null, { status: 404 })
   }
 
-  try {
-    return await createAuth(env).handler(request)
-  } catch (error) {
-    if (error instanceof AuthConfigurationError) {
-      return Response.json(
-        { error: 'Authentication is not configured.' },
-        { status: 503 }
-      )
-    }
-
-    throw error
-  }
+  return createAuth(env).handler(request)
 }
 
 export function loader({ request, context }: Route.LoaderArgs) {

@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  AuthConfigurationError,
-  createAuth,
-  getMissingAuthBindings,
-  shouldUseOAuthProxy
-} from './auth.server'
+import { createAuth, shouldUseOAuthProxy } from './auth.server'
 
 const configuredEnv = {
   HYPERDRIVE: {
@@ -33,22 +28,22 @@ describe('createAuth', () => {
   })
 
   it('does not require the proxy secret for a local callback', () => {
-    expect(
-      getMissingAuthBindings({
+    expect(() =>
+      createAuth({
         ...configuredEnv,
         OAUTH_PROXY_SECRET: undefined
-      })
-    ).toEqual([])
+      } as unknown as Env)
+    ).not.toThrow()
   })
 
   it('requires the proxy secret outside local development', () => {
-    expect(
-      getMissingAuthBindings({
+    expect(() =>
+      createAuth({
         ...configuredEnv,
         BETTER_AUTH_URL: 'https://geoswap.io',
         OAUTH_PROXY_SECRET: undefined
-      })
-    ).toEqual(['OAUTH_PROXY_SECRET'])
+      } as unknown as Env)
+    ).toThrow('Missing auth binding: OAUTH_PROXY_SECRET')
   })
 
   it('requires the Hyperdrive binding', () => {
@@ -57,7 +52,7 @@ describe('createAuth', () => {
         ...configuredEnv,
         HYPERDRIVE: undefined
       } as unknown as Env)
-    ).toThrow(new AuthConfigurationError(['HYPERDRIVE']))
+    ).toThrow('Missing auth binding: HYPERDRIVE')
   })
 
   it('rejects missing bindings before creating the auth handler', () => {
@@ -66,6 +61,6 @@ describe('createAuth', () => {
         ...configuredEnv,
         GOOGLE_CLIENT_SECRET: '   '
       } as Env)
-    ).toThrow(new AuthConfigurationError(['GOOGLE_CLIENT_SECRET']))
+    ).toThrow('Missing auth binding: GOOGLE_CLIENT_SECRET')
   })
 })

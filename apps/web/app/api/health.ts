@@ -6,8 +6,7 @@ import type { Route } from './+types/health'
 export async function loader({ request, context }: Route.LoaderArgs) {
   const base = {
     ok: true,
-    runtime: 'cloudflare-workers',
-    hasCloudflareContext: Boolean(context.cloudflare)
+    runtime: 'cloudflare-workers'
   }
 
   if (new URL(request.url).searchParams.get('db') !== '1') {
