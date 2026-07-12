@@ -5,59 +5,35 @@ import { oAuthProxy } from 'better-auth/plugins'
 
 import { createDb } from './db.server'
 
-const authBindingNames = [
-  'BETTER_AUTH_SECRET',
-  'BETTER_AUTH_URL',
-  'GOOGLE_CLIENT_ID',
-  'GOOGLE_CLIENT_SECRET'
-] as const
-
-type StringAuthBindingName = (typeof authBindingNames)[number]
-type AuthBindingName =
-  | StringAuthBindingName
-  | 'HYPERDRIVE'
-  | 'OAUTH_PROXY_SECRET'
-type AuthEnvironment = Pick<Env, StringAuthBindingName> &
-  Partial<Pick<Env, 'HYPERDRIVE' | 'OAUTH_PROXY_SECRET'>>
-
 const localAuthHosts = new Set(['localhost', '127.0.0.1', '[::1]'])
 
 export function shouldUseOAuthProxy(baseURL: string) {
   return !localAuthHosts.has(new URL(baseURL).hostname)
 }
 
-export class AuthConfigurationError extends Error {
-  constructor(readonly missingBindings: AuthBindingName[]) {
-    super(`Missing authentication bindings: ${missingBindings.join(', ')}`)
-    this.name = 'AuthConfigurationError'
-  }
-}
+export function createAuth(env: Env) {
+  const requiredBindings = [
+    'BETTER_AUTH_SECRET',
+    'BETTER_AUTH_URL',
+    'GOOGLE_CLIENT_ID',
+    'GOOGLE_CLIENT_SECRET'
+  ] as const
 
-export function getMissingAuthBindings(env: AuthEnvironment) {
-  const missingBindings: AuthBindingName[] = authBindingNames.filter(
-    (name) => !env[name]?.trim()
-  )
+  for (const name of requiredBindings) {
+    if (!env[name]?.trim()) {
+      throw new Error(`Missing auth binding: ${name}`)
+    }
+  }
 
   if (!env.HYPERDRIVE?.connectionString) {
-    missingBindings.unshift('HYPERDRIVE')
+    throw new Error('Missing auth binding: HYPERDRIVE')
   }
 
   if (
-    env.BETTER_AUTH_URL &&
     shouldUseOAuthProxy(env.BETTER_AUTH_URL) &&
     !env.OAUTH_PROXY_SECRET?.trim()
   ) {
-    missingBindings.push('OAUTH_PROXY_SECRET')
-  }
-
-  return missingBindings
-}
-
-export function createAuth(env: Env) {
-  const missingBindings = getMissingAuthBindings(env)
-
-  if (missingBindings.length > 0) {
-    throw new AuthConfigurationError(missingBindings)
+    throw new Error('Missing auth binding: OAUTH_PROXY_SECRET')
   }
 
   return betterAuth({

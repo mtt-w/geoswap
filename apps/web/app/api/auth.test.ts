@@ -23,31 +23,28 @@ describe('auth API feature gate', () => {
       getBooleanValue: async () => true
     } as unknown as Flagship
 
-    const response = await loader(
-      loaderArgs(
-        new Request(
-          'https://abc123-geoswap-web.mttwllms.workers.dev/api/auth/get-session'
-        ),
-        { FLAGS }
+    await expect(
+      loader(
+        loaderArgs(
+          new Request(
+            'https://abc123-geoswap-web.mttwllms.workers.dev/api/auth/get-session'
+          ),
+          { FLAGS }
+        )
       )
-    )
-
-    expect(response.status).toBe(503)
-    await expect(response.json()).resolves.toEqual({
-      error: 'Authentication is not configured.'
-    })
+    ).rejects.toThrow(/Missing auth binding/)
   })
 
   it('keeps the production Google callback available to the OAuth proxy', async () => {
-    const response = await loader(
-      loaderArgs(
-        new Request(
-          'https://geoswap.io/api/auth/callback/google?code=test&state=test'
-        ),
-        {}
+    await expect(
+      loader(
+        loaderArgs(
+          new Request(
+            'https://geoswap.io/api/auth/callback/google?code=test&state=test'
+          ),
+          {}
+        )
       )
-    )
-
-    expect(response.status).toBe(503)
+    ).rejects.toThrow(/Missing auth binding/)
   })
 })
