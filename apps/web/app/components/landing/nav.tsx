@@ -4,6 +4,7 @@ import { Button, Flex, HStack, Icon, Link, Spacer } from '@chakra-ui/react'
 import { LuChrome } from 'react-icons/lu'
 
 const links = [
+  { label: 'Try Geoswap', href: '#try' },
   { label: 'Features', href: '#features' },
   { label: 'Pricing', href: '#pricing' }
 ]
@@ -14,14 +15,17 @@ const LandingNav = ({ authEnabled }: { authEnabled: boolean }) => (
     position='sticky'
     zIndex={'docked'}
     top={0}
+    alignItems={'center'}
     justifyContent='center'
+    flexDirection={'column'}
+    margin={'auto'}
     paddingTop={4}
     paddingX={5}
   >
     <Flex
       as='nav'
       alignItems='center'
-      gap={2.5}
+      gap={2}
       width='full'
       maxWidth='1080px'
       height='60px'
@@ -35,9 +39,10 @@ const LandingNav = ({ authEnabled }: { authEnabled: boolean }) => (
       rounded='xl'
     >
       <Link display='flex' color='fg' aria-label='GeoSwap home' href='/'>
-        <Logo height='24px' width='auto' />
+        <Logo height='22px' width='auto' marginTop={1} />
       </Link>
-      <HStack gap={5} marginLeft={2} hideBelow='lg'>
+
+      <HStack gap={3} marginLeft={2} hideBelow='lg'>
         {links.map((link) => (
           <Link
             key={link.href}
@@ -52,19 +57,16 @@ const LandingNav = ({ authEnabled }: { authEnabled: boolean }) => (
         ))}
       </HStack>
       <Spacer />
-      <ColorModeButton rounded='md' />
-      {authEnabled ? <AuthButton /> : null}
-      <Button asChild hideBelow='md' rounded='md' size='sm' variant='outline'>
+      <Button asChild size='xs' variant={'outline'}>
         <a href='#cta'>
           <Icon>
             <LuChrome />
           </Icon>{' '}
-          Install
+          Install Extension
         </a>
       </Button>
-      <Button asChild colorPalette='gray' rounded='md' size='sm'>
-        <a href='#try'>Try GeoSwap</a>
-      </Button>
+      {authEnabled ? <AuthButton /> : null}
+      <ColorModeButton size={'xs'} />
     </Flex>
   </Flex>
 )

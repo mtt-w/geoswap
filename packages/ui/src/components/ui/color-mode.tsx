@@ -60,12 +60,6 @@ export const ColorModeButton = React.forwardRef<
         size='sm'
         variant='ghost'
         {...props}
-        css={{
-          _icon: {
-            width: '5',
-            height: '5'
-          }
-        }}
       >
         <ColorModeIcon />
       </IconButton>

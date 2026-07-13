@@ -14,6 +14,12 @@ const configuredEnv = {
 }
 
 describe('createAuth', () => {
+  it('enables email and password authentication', () => {
+    const auth = createAuth(configuredEnv as Env)
+
+    expect(auth.options.emailAndPassword?.enabled).toBe(true)
+  })
+
   it('uses direct OAuth callbacks for local development', () => {
     expect(shouldUseOAuthProxy('http://localhost:5174')).toBe(false)
     expect(shouldUseOAuthProxy('http://127.0.0.1:5174')).toBe(false)

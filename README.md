@@ -206,8 +206,8 @@ The foundations are being built in phases:
 
 - Phase A — complete: Cloudflare deployment, `@geoswap/db`, local Postgres,
   migrations, and the standard `script/` workflow.
-- Phase B — complete: Better Auth, Google OAuth, auth tables, and the first
-  Drizzle migration.
+- Phase B — complete: Better Auth, Google OAuth, email/password auth, auth
+  tables, the first Drizzle migration, and login, signup, and account views.
 - Phase C — next: Stripe billing (test mode first).
 - Seed data + runners in `seeds/` / `packages/db/scripts/` once those
   tables exist.
