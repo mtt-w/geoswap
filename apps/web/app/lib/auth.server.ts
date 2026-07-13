@@ -71,6 +71,9 @@ export function createAuth(env: Env) {
       provider: 'pg',
       schema
     }),
+    emailAndPassword: {
+      enabled: true
+    },
     socialProviders: {
       google: {
         clientId: env.GOOGLE_CLIENT_ID,

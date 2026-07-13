@@ -13,7 +13,7 @@ import {
 } from '@chakra-ui/react'
 import { keyframes } from '@emotion/react'
 import {
-  LuArrowRight,
+  LuChevronsDown,
   LuChrome,
   LuRepeat,
   LuScanSearch,
@@ -213,7 +213,7 @@ const Hero = () => {
             <a href='#try'>
               Try GeoSwap free{' '}
               <Icon>
-                <LuArrowRight />
+                <LuChevronsDown />
               </Icon>
             </a>
           </Button>

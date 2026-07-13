@@ -52,7 +52,7 @@ New deps: `better-auth`.
 3. Mount: `apps/web/app/routes.ts` add `route('/api/auth/*', 'api/auth.ts')`; the file exports loader + action both delegating to `createAuth(context.cloudflare.env).handler(request)`.
 4. `apps/web/app/lib/auth-client.ts` — `createAuthClient` from `better-auth/react` + `stripeClient({ subscription: true })`.
 5. `apps/web/app/lib/session.server.ts` — `getSession(request, context)` helper for loaders.
-6. Minimal views (Chakra v3 + @tanstack/react-form, matching existing form patterns): `app/views/login.tsx`, `app/views/signup.tsx`, `app/views/account.tsx` (session info, subscription status, sign out, billing portal, "Connect extension" entry). Register in `routes.ts`.
+6. Minimal views (Chakra v3 + @tanstack/react-form, matching existing form patterns): `app/views/login.tsx`, `app/views/signup.tsx`, `app/views/account.tsx` (session info, subscription status, sign out, billing portal, "Connect extension" entry). Register in `routes.ts`. Implemented 2026-07-12; the billing portal and extension connection remain explicit coming-soon entries until Phases C and D.
 
 **Ship:** register/sign-in on the web app.
 
@@ -83,7 +83,7 @@ New deps: `@better-auth/stripe`, `stripe`.
    - `apps/extension/src/router/views/pro.tsx` — sign-in/connect UI, subscription status, sign-out (clears token).
 5. Firefox manifest: update `data_collection_permissions` in `wxt.config.ts` (auth introduces account-data transmission) + store listing copy — coordinate with an extension release.
 
-**Ship:** extension shows real pro status. Gating convention for all future pro routes: first line of loader/action is `await requirePro(request, context)` (documented in AGENTS.md; RR7 middleware is still unstable, plain helpers are the conservative choice).
+**Ship:** extension shows real pro status. Until the protected-route middleware roadmap item below is justified, the gating convention for every pro loader/action is a first-line `await requirePro(request, context)` call documented in AGENTS.md.
 
 ---
 
@@ -92,8 +92,9 @@ New deps: `@better-auth/stripe`, `stripe`.
 1. **Bulk conversion** (first — pure leverage on `packages/core`, no third-party API): add R2 binding (`r2_buckets` in wrangler.jsonc) + jobs/quota table; `POST /api/convert/bulk` action (requirePro) accepts CSV/GeoJSON → stream rows through `parseUniversal` with a row cap (~10k) → result CSV to R2 → keyed download route. Rows/month quota checked in the action.
 2. **Reverse geocoding**: `GET /api/geocode/reverse?lat&lon` proxy (requirePro) → BigDataCloud; cache in Postgres keyed by rounded (~4dp) lat/lon to stretch the 50k/mo free tier + Cloudflare Cache API for hot entries; per-user daily quota. Surfaces locality in extension + web results UI.
 3. **Saved/synced history**: `history` table + `/api/history` CRUD routes; extension writes on submit via bearer fetch (offline-tolerant queue in `local:` storage), history views in extension and web account.
-4. **Additional output formats + alternate projections**: pure `packages/core` work (proj4js dep, new converters + Vitest per the parser skill); gated client-side by `isPro` in both apps.
-5. **Interactive map mode + on-page popover**: extension-side. Map mode is popup-internal (MapLibre already present) and cheap; the popover needs a content script + new host permissions — the costly-permission event, so batch with any other manifest changes and schedule last.
+4. **Protected-route middleware migration**: keep explicit `requireUser` / `requirePro` guards while only a few routes need protection. Once billing, history, bulk conversion, and other authenticated web surfaces form a real protected subtree, update to the latest React Router v8, group those routes under a protected layout, and add server middleware that resolves the Better Auth session once and stores the user in typed route context. Keep `/login`, `/signup`, and `/api/auth/*` outside that subtree; do not rely on `clientMiddleware` for authorization. Protected routes should retain loaders/actions so client navigations still reach the server middleware.
+5. **Additional output formats + alternate projections**: pure `packages/core` work (proj4js dep, new converters + Vitest per the parser skill); gated client-side by `isPro` in both apps.
+6. **Interactive map mode + on-page popover**: extension-side. Map mode is popup-internal (MapLibre already present) and cheap; the popover needs a content script + new host permissions — the costly-permission event, so batch with any other manifest changes and schedule last.
 
 ## Verification
 
