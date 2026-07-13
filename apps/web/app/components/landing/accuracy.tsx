@@ -67,7 +67,7 @@ const Accuracy = () => (
             <Span color='fg' fontFamily='mono' fontSize='xs' fontWeight='bold'>
               NULL ISLAND
             </Span>{' '}
-            — (0, 0) sits in the Atlantic off West Africa.
+            — (0, 0) an imaginary island in the Atlantic off West Africa.
           </Text>
         </Flex>
       </Box>

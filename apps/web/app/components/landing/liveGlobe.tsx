@@ -45,6 +45,8 @@ const LiveGlobe = () => {
   useEffect(() => {
     let destroyed = false
     let globe: import('cobe').Globe | undefined
+    let cobeStyleObserver: MutationObserver | undefined
+    let visibilityStyle: HTMLStyleElement | undefined
     let frame = 0
     let phi = 0
     const canvas = canvasRef.current
@@ -57,6 +59,9 @@ const LiveGlobe = () => {
       try {
         const { default: createGlobe } = await import('cobe')
         if (destroyed || !canvas) return
+        const existingStyles = new Set(
+          document.head.querySelectorAll<HTMLStyleElement>('style')
+        )
         globe = createGlobe(canvas, {
           devicePixelRatio: dpr,
           width: width * dpr,
@@ -71,13 +76,45 @@ const LiveGlobe = () => {
           markerColor: markerRGB,
           glowColor: [0.07, 0.11, 0.2],
           markers: liveFeed.map((f) => ({
+            id: f.id,
             location: [f.lat, f.lng],
             size: 0.05
-          }))
+          })),
+          markerElevation: 0
         })
+        // COBE v2 rewrites its global visibility rule on every update, which
+        // can prevent Chrome DevTools from populating its Styles panel. Keep
+        // that rule detached and mirror it only when visibility really changes.
+        const cobeStyle = [
+          ...document.head.querySelectorAll<HTMLStyleElement>('style')
+        ].find(
+          (style) =>
+            !existingStyles.has(style) &&
+            style.textContent?.startsWith(':root{')
+        )
+        if (cobeStyle) {
+          cobeStyle.remove()
+          let lastCssText = cobeStyle.textContent ?? ''
+          visibilityStyle = document.createElement('style')
+          visibilityStyle.textContent = lastCssText
+          document.head.appendChild(visibilityStyle)
+
+          cobeStyleObserver = new MutationObserver(() => {
+            const cssText = cobeStyle.textContent ?? ''
+            if (cssText !== lastCssText && visibilityStyle) {
+              lastCssText = cssText
+              visibilityStyle.textContent = cssText
+            }
+          })
+          cobeStyleObserver.observe(cobeStyle, {
+            childList: true,
+            characterData: true,
+            subtree: true
+          })
+        }
         // cobe v2 has no internal loop — each update() renders one frame.
         const spin = () => {
-          phi += 0.0014
+          phi += 0.0008
           globe?.update({ phi, width: width * dpr, height: width * dpr })
           frame = requestAnimationFrame(spin)
         }
@@ -92,6 +129,8 @@ const LiveGlobe = () => {
       destroyed = true
       cancelAnimationFrame(frame)
       window.removeEventListener('resize', measure)
+      cobeStyleObserver?.disconnect()
+      visibilityStyle?.remove()
       globe?.destroy()
     }
   }, [])
@@ -120,6 +159,48 @@ const LiveGlobe = () => {
         >
           <canvas ref={canvasRef} />
         </Box>
+        {liveFeed.map((feed) => (
+          <Flex
+            key={feed.id}
+            position='absolute'
+            zIndex={1}
+            alignItems='center'
+            gap={1.5}
+            maxWidth='240px'
+            background='blackAlpha.800'
+            border='1px solid'
+            borderColor='whiteAlpha.300'
+            boxShadow='md'
+            transform='translate(-50%, -8px)'
+            whiteSpace='nowrap'
+            pointerEvents='none'
+            transition='opacity 350ms ease, filter 350ms ease'
+            aria-hidden
+            paddingX={2}
+            paddingY={1}
+            rounded='md'
+            style={{
+              positionAnchor: `--cobe-${feed.id}`,
+              bottom: 'anchor(top)',
+              left: 'anchor(center)',
+              opacity: `var(--cobe-visible-${feed.id}, 0)`,
+              filter: `blur(var(--cobe-visible-${feed.id}, 8px))`
+            }}
+            willChange='opacity, filter'
+          >
+            <Span
+              color='blue.300'
+              fontFamily='mono'
+              fontSize='2xs'
+              fontWeight='bold'
+            >
+              {feed.format}
+            </Span>
+            <Span color='whiteAlpha.900' fontFamily='mono' fontSize='2xs'>
+              {feed.coordinate}
+            </Span>
+          </Flex>
+        ))}
         <Box
           position='absolute'
           background='radial-gradient(closest-side, rgba(56,140,230,0.16), transparent 72%)'
@@ -164,7 +245,7 @@ const LiveGlobe = () => {
         <Flex flexDirection='column' gap={1.5}>
           {recent.map((feed, k) => (
             <Flex
-              key={`${index}-${k}`}
+              key={feed.id}
               alignItems='center'
               gap={2.5}
               background={k === 0 ? 'whiteAlpha.100' : 'whiteAlpha.50'}
@@ -177,31 +258,26 @@ const LiveGlobe = () => {
               rounded='md'
             >
               <Span
-                color='whiteAlpha.900'
-                fontFamily='mono'
-                fontSize='xs'
-                whiteSpace='nowrap'
-              >
-                {feed.lat.toFixed(2)}, {feed.lng.toFixed(2)}
-              </Span>
-              <Span color='whiteAlpha.400' fontSize='xs'>
-                →
-              </Span>
-              <Span
-                overflow='hidden'
-                maxWidth='130px'
                 color='blue.300'
                 fontFamily='mono'
                 fontSize='xs'
                 fontWeight='bold'
                 whiteSpace='nowrap'
-                textOverflow='ellipsis'
               >
-                {feed.to} {feed.out}
+                {feed.format}
               </Span>
-              <Span flex={1} />
+              <Span
+                flex={1}
+                minWidth={0}
+                color='whiteAlpha.900'
+                fontFamily='mono'
+                fontSize='xs'
+                overflowWrap='anywhere'
+              >
+                {feed.coordinate}
+              </Span>
               <Span color='whiteAlpha.600' fontSize='2xs' whiteSpace='nowrap'>
-                {feed.place}
+                {feed.placeName}
               </Span>
             </Flex>
           ))}

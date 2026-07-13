@@ -140,7 +140,6 @@ const Footer = () => (
           <Group gap={3} marginTop={7}>
             <Button
               color='gray.900'
-              // background='white'
               asChild
               colorPalette={'blue'}
               rounded='md'

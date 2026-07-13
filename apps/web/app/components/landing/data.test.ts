@@ -120,9 +120,18 @@ describe('landing marketing content', () => {
   })
 
   it('keeps the live feed inside valid coordinate ranges', () => {
+    const ids = new Set<string>()
+
     for (const item of liveFeed) {
       expect(inRange(item.lat, item.lng)).toBe(true)
+      expect(item.id).toMatch(/^[a-z]+(?:-[a-z]+)*$/)
+      expect(item.format.trim()).not.toBe('')
+      expect(item.coordinate.trim()).not.toBe('')
+      expect(item.placeName.trim()).not.toBe('')
+      ids.add(item.id)
     }
+
+    expect(ids.size).toBe(liveFeed.length)
   })
 
   it('has six use cases and four trust items', () => {
