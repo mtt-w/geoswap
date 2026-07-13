@@ -381,97 +381,110 @@ export const trustItems: TrustItem[] = [
 ]
 
 export interface LiveFeedItem {
+  id: string
   lat: number
   lng: number
-  to: string
-  out: string
-  place: string
+  format: string
+  coordinate: string
+  placeName: string
 }
 
 // Live feed of conversions for the footer globe.
 export const liveFeed: LiveFeedItem[] = [
   {
+    id: 'giza',
     lat: 29.9794,
     lng: 31.1342,
-    to: 'MGRS',
-    out: '36R UU 19994 17967',
-    place: 'Giza, EG'
+    format: 'MGRS',
+    coordinate: '36R UU 19994 17967',
+    placeName: 'Giza, EG'
   },
   {
+    id: 'london',
     lat: 51.5074,
     lng: -0.1278,
-    to: 'DD',
-    out: '51.50740, -0.12780',
-    place: 'London, UK'
+    format: 'DD',
+    coordinate: '51.50740, -0.12780',
+    placeName: 'London, UK'
   },
   {
+    id: 'tokyo',
     lat: 35.6762,
     lng: 139.6503,
-    to: 'UTM',
-    out: '54S 388500 3949000',
-    place: 'Tokyo, JP'
+    format: 'UTM',
+    coordinate: '54S 388500 3949000',
+    placeName: 'Tokyo, JP'
   },
   {
+    id: 'sydney',
     lat: -33.8688,
     lng: 151.2093,
-    to: 'DMS',
-    out: '33°52′08″S 151°12′33″E',
-    place: 'Sydney, AU'
+    format: 'DMS',
+    coordinate: '33°52′08″S 151°12′33″E',
+    placeName: 'Sydney, AU'
   },
   {
+    id: 'paris',
     lat: 48.8566,
     lng: 2.3522,
-    to: 'DD',
-    out: '48.85660, 2.35220',
-    place: 'Paris, FR'
+    format: 'DD',
+    coordinate: '48.85660, 2.35220',
+    placeName: 'Paris, FR'
   },
   {
+    id: 'san-francisco',
     lat: 37.7749,
     lng: -122.4194,
-    to: 'Plus',
-    out: '849VQHF8+QV',
-    place: 'San Francisco, US'
+    format: 'Plus',
+    coordinate: '849VQHF8+QV',
+    placeName: 'San Francisco, US'
   },
   {
+    id: 'moscow',
     lat: 55.7558,
     lng: 37.6173,
-    to: 'MGRS',
-    out: '37U DB 12000 47000',
-    place: 'Moscow, RU'
+    format: 'MGRS',
+    coordinate: '37U DB 12000 47000',
+    placeName: 'Moscow, RU'
   },
   {
+    id: 'rio-de-janeiro',
     lat: -22.9068,
     lng: -43.1729,
-    to: 'DD',
-    out: '-22.90680, -43.17290',
-    place: 'Rio de Janeiro, BR'
+    format: 'DD',
+    coordinate: '-22.90680, -43.17290',
+    placeName: 'Rio de Janeiro, BR'
   },
   {
+    id: 'singapore',
     lat: 1.3521,
     lng: 103.8198,
-    to: 'ECEF',
-    out: '-1521000 6196000 149000',
-    place: 'Singapore, SG'
+    format: 'ECEF',
+    coordinate: '-1521000 6196000 149000',
+    placeName: 'Singapore, SG'
   },
   {
+    id: 'mexico-city',
     lat: 19.4326,
     lng: -99.1332,
-    to: 'USNG',
-    out: '14Q MG 4500 5000',
-    place: 'Mexico City, MX'
+    format: 'USNG',
+    coordinate: '14Q MG 4500 5000',
+    placeName: 'Mexico City, MX'
   },
   {
+    id: 'cairo',
     lat: 30.0444,
     lng: 31.2357,
-    to: 'DDM',
-    out: '30°02.664′N 31°14.142′E',
-    place: 'Cairo, EG'
+    format: 'DDM',
+    coordinate: '30°02.664′N 31°14.142′E',
+    placeName: 'Cairo, EG'
   },
   {
+    id: 'new-delhi',
     lat: 28.6139,
     lng: 77.209,
-    to: 'DD',
-    out: '28.61390, 77.20900',
-    place: 'New Delhi, IN'
+    format: 'DD',
+    coordinate: '28.61390, 77.20900',
+    placeName: 'New Delhi, IN'
   }
 ]
