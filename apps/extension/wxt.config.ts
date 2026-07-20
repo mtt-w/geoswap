@@ -22,8 +22,20 @@ export default defineConfig({
     })
   }),
   zip: {
-    // Firefox review requires source code that builds; workspace deps live at the monorepo root
-    sourcesRoot: path.resolve(__dirname, '../..')
+    // Firefox review requires a reproducible build. Keep the root install files
+    // and the extension's private workspace dependencies, but omit unrelated apps.
+    sourcesRoot: path.resolve(__dirname, '../..'),
+    excludeSources: [
+      'apps/web/**',
+      'packages/db/**',
+      'docs/**',
+      'script/**',
+      'seeds/**',
+      'AGENTS.md',
+      'README.md',
+      'eslint.config.mjs',
+      'skills-lock.json'
+    ]
   },
   modules: ['@wxt-dev/module-react', '@wxt-dev/auto-icons'],
   webExt: {

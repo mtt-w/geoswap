@@ -14,22 +14,36 @@ import {
   Text
 } from '@chakra-ui/react'
 import type { IconType } from 'react-icons'
-import {
-  LuArrowRight,
-  LuChrome,
-  LuEyeOff,
-  LuGlobe,
-  LuShield
-} from 'react-icons/lu'
+import { LuArrowRight, LuEyeOff, LuGlobe, LuShield } from 'react-icons/lu'
 
+import { ExtensionInstallButton } from './extensionInstallButton'
+import { extensionStores, type ExtensionStore } from './extensionStore'
 import { LiveGlobe } from './liveGlobe'
 
 const columns = [
   {
     heading: 'Product',
-    links: ['Features', 'Formats', 'Pricing', 'Extension']
+    links: [
+      { label: 'Features', href: '#features' },
+      { label: 'Formats', href: '#try' },
+      { label: 'Pricing', href: '#pricing' },
+      {
+        label: extensionStores.chrome.storeName,
+        href: extensionStores.chrome.url
+      },
+      {
+        label: extensionStores.firefox.storeName,
+        href: extensionStores.firefox.url
+      }
+    ]
   },
-  { heading: 'Company', links: ['About', 'Privacy', 'Status', 'Contact'] }
+  {
+    heading: 'Company',
+    links: ['About', 'Privacy', 'Status', 'Contact'].map((label) => ({
+      label,
+      href: '#top'
+    }))
+  }
 ]
 
 const badges: [IconType, string][] = [
@@ -40,7 +54,7 @@ const badges: [IconType, string][] = [
 
 // Bold dark footer — final CTA + live globe over a pronounced brand-gradient
 // glow rising from the bottom. Always dark, in both color modes.
-const Footer = () => (
+const Footer = ({ preferredStore }: { preferredStore: ExtensionStore }) => (
   <Box
     as='footer'
     position='relative'
@@ -152,22 +166,16 @@ const Footer = () => (
                 </Icon>
               </a>
             </Button>
-            <Button
+            <ExtensionInstallButton
+              store={preferredStore}
+              label='Install GeoSwap'
               color='white'
               borderColor='whiteAlpha.500'
               _hover={{ background: 'whiteAlpha.100' }}
-              asChild
               rounded='md'
               size='lg'
               variant='outline'
-            >
-              <a href='#top'>
-                <Icon>
-                  <LuChrome />
-                </Icon>{' '}
-                Install GeoSwap
-              </a>
-            </Button>
+            />
           </Group>
         </Box>
         <LiveGlobe />
@@ -228,15 +236,21 @@ const Footer = () => (
               {column.heading}
             </Text>
             <Flex flexDirection='column' gap={2.5}>
-              {column.links.map((label) => (
+              {column.links.map((link) => (
                 <Link
-                  key={label}
+                  key={link.label}
                   color='whiteAlpha.700'
                   fontSize='sm'
                   _hover={{ color: 'white', textDecoration: 'none' }}
-                  href='#top'
+                  href={link.href}
+                  rel={
+                    link.href.startsWith('https://') ? 'noreferrer' : undefined
+                  }
+                  target={
+                    link.href.startsWith('https://') ? '_blank' : undefined
+                  }
                 >
-                  {label}
+                  {link.label}
                 </Link>
               ))}
             </Flex>

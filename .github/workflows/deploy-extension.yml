@@ -19,12 +19,12 @@ permissions:
   contents: read
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '22.22.2'
           cache: npm
@@ -50,19 +50,62 @@ jobs:
       - run: npm run zip:extension:firefox
 
       - name: Upload zips as workflow artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: extension-zips
           path: apps/extension/.output/*.zip
+          if-no-files-found: error
+          include-hidden-files: true
 
-      - name: Submit to Chrome Web Store and Firefox Add-ons
+  submit-chrome:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22.22.2'
+          cache: npm
+
+      - run: npm ci
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: extension-zips
+          path: apps/extension/.output
+
+      - name: Submit to Chrome Web Store
         working-directory: apps/extension
         env:
           CHROME_EXTENSION_ID: ${{ vars.CHROME_EXTENSION_ID }}
           CHROME_CLIENT_ID: ${{ vars.CHROME_CLIENT_ID }}
           CHROME_CLIENT_SECRET: ${{ secrets.CHROME_CLIENT_SECRET }}
           CHROME_REFRESH_TOKEN: ${{ secrets.CHROME_REFRESH_TOKEN }}
+        run: npm run submit:chrome${{ inputs.dry-run && ' -- --dry-run' || '' }}
+
+  submit-firefox:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22.22.2'
+          cache: npm
+
+      - run: npm ci
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: extension-zips
+          path: apps/extension/.output
+
+      - name: Submit to Firefox Add-ons
+        working-directory: apps/extension
+        env:
           FIREFOX_EXTENSION_ID: ${{ vars.FIREFOX_EXTENSION_ID }}
           FIREFOX_JWT_ISSUER: ${{ vars.FIREFOX_JWT_ISSUER }}
           FIREFOX_JWT_SECRET: ${{ secrets.FIREFOX_JWT_SECRET }}
-        run: npm run submit${{ inputs.dry-run && ' -- --dry-run' || '' }}
+        run: npm run submit:firefox${{ inputs.dry-run && ' -- --dry-run' || '' }}

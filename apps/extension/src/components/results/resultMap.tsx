@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { useColorMode } from '@/components/ui'
 import { Flex } from '@chakra-ui/react'
+import { MapAttributionInfoTip } from '@geoswap/ui'
+import { geoswapLightMapStyle } from '@geoswap/ui/map-styles'
 import Map, {
-  AttributionControl,
   Marker,
   type MapEvent,
   type MapRef,
@@ -26,6 +28,7 @@ const ResultMap = ({
   markerColor: string
   height?: string | number
 }) => {
+  const { colorMode } = useColorMode()
   const adjustedCoordinates = {
     latitude: coordinates.latitude === -90 ? -89.99 : coordinates.latitude,
     longitude: coordinates.longitude
@@ -88,13 +91,16 @@ const ResultMap = ({
             height: '100%',
             borderRadius: 'var(--chakra-radii-2xl)'
           }}
-          mapStyle='https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json'
+          mapStyle={
+            colorMode === 'dark'
+              ? 'https://tiles.openfreemap.org/styles/fiord'
+              : geoswapLightMapStyle
+          }
           onRender={handleMapRender}
           onMove={handleMapMove}
           attributionControl={false}
           pitch={0}
         >
-          <AttributionControl compact={true} />
           <Marker
             ref={markerRef}
             longitude={adjustedCoordinates.longitude}
@@ -106,6 +112,7 @@ const ResultMap = ({
             />
           </Marker>
         </Map>
+        <MapAttributionInfoTip />
         {showIndicator && indicatorPosition && (
           <MarkerIndicator
             color={markerColor}

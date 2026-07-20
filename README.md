@@ -200,6 +200,21 @@ npx wrangler login
 npm run deploy:web
 ```
 
+The browser extension releases through
+`.github/workflows/deploy-extension.yml`. Push a tag matching the extension
+package version to build and submit Chrome and Firefox independently:
+
+```bash
+git tag extension-v0.0.2
+git push origin extension-v0.0.2
+```
+
+Before a release, run the workflow manually with `dry-run` enabled to validate
+both store credentials without uploading. It needs the repository variables
+`CHROME_EXTENSION_ID`, `CHROME_CLIENT_ID`, `FIREFOX_EXTENSION_ID`, and
+`FIREFOX_JWT_ISSUER`, plus the repository secrets `CHROME_CLIENT_SECRET`,
+`CHROME_REFRESH_TOKEN`, and `FIREFOX_JWT_SECRET`.
+
 ## Pro-feature roadmap
 
 The foundations are being built in phases:

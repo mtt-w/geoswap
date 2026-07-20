@@ -1,7 +1,9 @@
 import { AuthButton } from '@/components/auth'
 import { ColorModeButton, Logo } from '@/components/ui'
-import { Button, Flex, HStack, Icon, Link, Spacer } from '@chakra-ui/react'
-import { LuChrome } from 'react-icons/lu'
+import { Flex, HStack, Link, Spacer } from '@chakra-ui/react'
+
+import { ExtensionInstallButton } from './extensionInstallButton'
+import type { ExtensionStore } from './extensionStore'
 
 const links = [
   { label: 'Try Geoswap', href: '#try' },
@@ -10,7 +12,13 @@ const links = [
 ]
 
 // Floating, centered pill navbar.
-const LandingNav = ({ authEnabled }: { authEnabled: boolean }) => (
+const LandingNav = ({
+  authEnabled,
+  preferredStore
+}: {
+  authEnabled: boolean
+  preferredStore: ExtensionStore
+}) => (
   <Flex
     position='sticky'
     zIndex={'docked'}
@@ -57,14 +65,12 @@ const LandingNav = ({ authEnabled }: { authEnabled: boolean }) => (
         ))}
       </HStack>
       <Spacer />
-      <Button asChild size='xs' variant={'outline'}>
-        <a href='#cta'>
-          <Icon>
-            <LuChrome />
-          </Icon>{' '}
-          Install Extension
-        </a>
-      </Button>
+      <ExtensionInstallButton
+        label='Install Extension'
+        store={preferredStore}
+        size='xs'
+        variant='outline'
+      />
       {authEnabled ? <AuthButton /> : null}
       <ColorModeButton size={'xs'} />
     </Flex>
