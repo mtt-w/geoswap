@@ -10,7 +10,7 @@ export default defineConfig({
   manifest: ({ browser }) => ({
     name: 'GeoSwap - A Smarter Coordinate Converter',
     description:
-      'GeoSwap is a smarter coordinate converter for maps, GIS & location workflows. Parse freeform coordinates, auto detect formats, convert between systems',
+      'GeoSwap parses freeform coordinates, detects formats, and converts between coordinate systems for geospatial workflows.',
     permissions: ['storage'],
     ...(browser === 'firefox' && {
       content_security_policy: {
