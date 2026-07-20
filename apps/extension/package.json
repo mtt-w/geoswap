@@ -1,7 +1,7 @@
 {
   "name": "@geoswap/extension",
   "private": true,
-  "version": "0.0.1",
+  "version": "1.0.0",
   "displayName": "GeoSwap",
   "description": "Instantly Validate and Visualize Coordinates, No Matter the Order",
   "scripts": {
