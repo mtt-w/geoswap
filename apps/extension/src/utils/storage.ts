@@ -1,6 +1,7 @@
 import type { ParseResult } from '@geoswap/core'
 import { storage } from '#imports'
 
+import { migrateSubmittedResult } from './migrateSubmittedResult'
 import { defaultUserSettings, type UserSettings } from './settings'
 
 export const storeSubmittedValue = storage.defineItem<string>(
@@ -10,7 +11,12 @@ export const storeSubmittedValue = storage.defineItem<string>(
 
 export const storeSubmitted = storage.defineItem<ParseResult | undefined>(
   'sync:submitted',
-  { version: 2 }
+  {
+    version: 3,
+    migrations: {
+      3: migrateSubmittedResult
+    }
+  }
 )
 
 export const storeFormatFallback = storage.defineItem<
