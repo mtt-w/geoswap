@@ -1,7 +1,7 @@
 {
   "name": "geoswap",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "The monorepo for GeoSwap containing the browser extension, web app, backend and shared packages.",
   "author": "Matt Williams <mpwilliams89@gmail.com>",
   "workspaces": [
