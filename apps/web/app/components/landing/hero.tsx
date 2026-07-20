@@ -14,13 +14,14 @@ import {
 import { keyframes } from '@emotion/react'
 import {
   LuChevronsDown,
-  LuChrome,
   LuRepeat,
   LuScanSearch,
   LuScanText
 } from 'react-icons/lu'
 
 import { formatExamples } from './data'
+import { ExtensionInstallButton } from './extensionInstallButton'
+import type { ExtensionStore } from './extensionStore'
 import { FmtTag, raisedColor } from './primitives'
 
 // Half the duplicated track plus half the card gap, per the design.
@@ -120,7 +121,7 @@ const FormatMarquee = ({ onSelect }: { onSelect: (value: string) => void }) => (
   </Box>
 )
 
-const Hero = () => {
+const Hero = ({ preferredStore }: { preferredStore: ExtensionStore }) => {
   const [selectedExample, setSelectedExample] = useState({
     value: formatExamples[0].value,
     version: 0
@@ -217,14 +218,12 @@ const Hero = () => {
               </Icon>
             </a>
           </Button>
-          <Button asChild rounded='md' size='lg' variant='outline'>
-            <a href='#cta'>
-              <Icon>
-                <LuChrome />
-              </Icon>{' '}
-              Install extension
-            </a>
-          </Button>
+          <ExtensionInstallButton
+            store={preferredStore}
+            rounded='md'
+            size='lg'
+            variant='outline'
+          />
         </Flex>
       </VStack>
       <VStack

@@ -1,5 +1,7 @@
 export * from './accuracy'
 export * from './data'
+export * from './extensionInstallButton'
+export * from './extensionStore'
 export * from './features'
 export * from './footer'
 export * from './hero'

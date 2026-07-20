@@ -1,9 +1,8 @@
 import { useRef, useState } from 'react'
 import type { ColorMode } from '@/components/ui'
 import { Box, Button } from '@chakra-ui/react'
+import { geoswapLightMapStyle } from '@geoswap/ui/map-styles'
 import Map, { Marker, type MapEvent, type MapRef } from 'react-map-gl/maplibre'
-
-import { getMapStyle } from './mapStyle'
 
 type Position = {
   x: number
@@ -115,7 +114,11 @@ const MapView = ({ lat, lng, zoom, color, colorMode }: MapViewProps) => {
       <Map
         ref={mapRef}
         initialViewState={{ latitude: lat, longitude: lng, zoom }}
-        mapStyle={getMapStyle(colorMode)}
+        mapStyle={
+          colorMode === 'dark'
+            ? 'https://tiles.openfreemap.org/styles/fiord'
+            : geoswapLightMapStyle
+        }
         attributionControl={false}
         interactive={true}
         onRender={handleMapRender}

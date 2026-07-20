@@ -4,6 +4,7 @@ import {
   Accuracy,
   Features,
   Footer,
+  getPreferredExtensionStore,
   Hero,
   LandingNav,
   Pricing,
@@ -27,20 +28,26 @@ export const meta: MetaFunction = () => [
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   return {
-    authEnabled: await isAuthEnabled(context.cloudflare.env, request)
+    authEnabled: await isAuthEnabled(context.cloudflare.env, request),
+    preferredStore: getPreferredExtensionStore(
+      request.headers.get('user-agent')
+    )
   }
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
   return (
     <Box minHeight='100svh' background={surfaceColor} scrollBehavior='smooth'>
-      <LandingNav authEnabled={loaderData.authEnabled} />
-      <Hero />
+      <LandingNav
+        authEnabled={loaderData.authEnabled}
+        preferredStore={loaderData.preferredStore}
+      />
+      <Hero preferredStore={loaderData.preferredStore} />
       <Features />
       <UseCases />
       <Pricing />
       <Accuracy />
-      <Footer />
+      <Footer preferredStore={loaderData.preferredStore} />
     </Box>
   )
 }

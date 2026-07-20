@@ -1,29 +1,12 @@
-import { lazy, Suspense, type ReactNode } from 'react'
+import { lazy, Suspense } from 'react'
 import { sunkenColor } from '@/components/landing/primitives'
 import { useColorMode } from '@/components/ui'
 import { Box, ClientOnly, Skeleton, Text } from '@chakra-ui/react'
-
-import { getMapAttribution } from './mapStyle'
+import { MapAttributionInfoTip } from '@geoswap/ui'
 
 // maplibre touches browser APIs, so the real map is lazy-loaded client-side;
 // the skeleton fallback renders during SSR and while the chunk loads.
 const MapView = lazy(() => import('./mapView'))
-
-const ssrMapAttribution = getMapAttribution('light')
-
-const MapAttribution = ({ children }: { children: ReactNode }) => (
-  <Text
-    position='absolute'
-    zIndex={3}
-    right={2}
-    bottom={1.5}
-    color='fg'
-    fontFamily='mono'
-    fontSize='2xs'
-  >
-    {children}
-  </Text>
-)
 
 export interface MapPanelProps {
   lat: number
@@ -82,11 +65,7 @@ const MapPanel = ({
       >
         {lat.toFixed(4)}, {lng.toFixed(4)}
       </Text>
-      <ClientOnly
-        fallback={<MapAttribution>{ssrMapAttribution}</MapAttribution>}
-      >
-        <MapAttribution>{getMapAttribution(colorMode)}</MapAttribution>
-      </ClientOnly>
+      <MapAttributionInfoTip />
     </Box>
   )
 }
