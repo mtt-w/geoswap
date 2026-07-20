@@ -1,9 +1,9 @@
 {
   "name": "@geoswap/extension",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "displayName": "GeoSwap",
-  "description": "Instantly Validate and Visualize Coordinates, No Matter the Order",
+  "description": "GeoSwap is a smarter coordinate converter for maps, GIS & location workflows. Parse freeform coordinates, auto detect formats, convert between systems",
   "scripts": {
     "dev": "wxt -b brave",
     "dev:firefox": "wxt -b firefox",

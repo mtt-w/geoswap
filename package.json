@@ -1,8 +1,8 @@
 {
   "name": "geoswap",
   "private": true,
-  "version": "0.0.1",
-  "description": "Instantly Validate and Visualize Coordinates, No Matter the Order",
+  "version": "1.0.1",
+  "description": "The monorepo for GeoSwap containing the browser extension, web app, backend and shared packages.",
   "author": "Matt Williams <mpwilliams89@gmail.com>",
   "workspaces": [
     "apps/*",
