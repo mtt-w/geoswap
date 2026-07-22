@@ -82,6 +82,11 @@ If the deploy fails after the tag is pushed (store API error, flaky test), the
 commit and tag are already correct. Recovery is re-running the deploy workflow
 against that tag from the Actions UI. No rollback or cleanup is needed.
 
+If only the release workflow's final dispatch step fails (e.g. a transient
+API error), do not re-run the release job — a re-run would bump the version
+a second time. Instead dispatch the deploy manually:
+`gh workflow run deploy-extension.yml --ref extension-v<version>`.
+
 ## Testing
 
 1. Dispatch `deploy-extension.yml` with `dry-run` to confirm the reordered

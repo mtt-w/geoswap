@@ -58,7 +58,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "release: extension v${VERSION}"
           git tag "extension-v${VERSION}"
-          git push origin main "extension-v${VERSION}"
+          git push --atomic origin main "extension-v${VERSION}"
 
       - name: Dispatch deploy workflow
         env:
