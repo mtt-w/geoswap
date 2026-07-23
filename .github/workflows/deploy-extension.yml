@@ -1,4 +1,4 @@
-name: Deploy Extension
+name: 'Extension: Build & Submit'
 
 on:
   push:
