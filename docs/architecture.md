@@ -64,7 +64,11 @@ the Docker Postgres `localConnectionString` in `apps/web/wrangler.jsonc`.
 3. On PRs: `wrangler versions upload` publishes a preview and a bot comment
    posts the URL.
 
-The extension deploys separately via its own workflow.
+The extension releases separately via two chained workflows:
+`release-extension.yml` ("Extension: Release", dispatched manually) bumps the
+version, commits, tags `extension-v<version>`, and dispatches
+`deploy-extension.yml` ("Extension: Build & Submit"), which builds and submits
+to the Chrome and Firefox stores. See the README's Deployment section.
 
 ## Environment handling
 

@@ -200,17 +200,30 @@ npx wrangler login
 npm run deploy:web
 ```
 
-The browser extension releases through
-`.github/workflows/deploy-extension.yml`. Push a tag matching the extension
-package version to build and submit Chrome and Firefox independently:
+The browser extension releases through two workflows:
 
-```bash
-git tag extension-v0.0.2
-git push origin extension-v0.0.2
-```
+- **Extension: Release** (`.github/workflows/release-extension.yml`) — the
+  normal path. Run it from the Actions tab and pick `patch`, `minor`, or
+  `major` (or supply an explicit version to resync after a store-side
+  rollback). It bumps `apps/extension/package.json`, syncs the lockfile,
+  commits, tags `extension-v<version>`, pushes, and dispatches the deploy —
+  the version and tag can never disagree. CLI equivalent:
+  `gh workflow run release-extension.yml -f bump=patch`.
+- **Extension: Build & Submit** (`.github/workflows/deploy-extension.yml`) —
+  the machinery: builds, tests, and submits to Chrome and Firefox. Normally
+  triggered by the release workflow, but also runs on a manually pushed
+  `extension-v*` tag (which must match the package version — mismatches fail
+  within seconds). Re-run it against an existing tag to retry a failed
+  deploy; run it with `dry-run` to validate both store credentials without
+  uploading.
 
-Before a release, run the workflow manually with `dry-run` enabled to validate
-both store credentials without uploading. It needs the repository variables
+To roll back a release, roll forward: `git revert` the bad change and release
+a `patch`. Avoid the stores' rollback UI — it publishes a new version number
+the repo doesn't know about; if that happens, resync by releasing with an
+explicit version above the live one. Details in
+[the release design doc](docs/superpowers/specs/2026-07-22-extension-release-automation-design.md).
+
+The extension workflows need the repository variables
 `CHROME_EXTENSION_ID`, `CHROME_CLIENT_ID`, `FIREFOX_EXTENSION_ID`, and
 `FIREFOX_JWT_ISSUER`, plus the repository secrets `CHROME_CLIENT_SECRET`,
 `CHROME_REFRESH_TOKEN`, and `FIREFOX_JWT_SECRET`.
