@@ -4,6 +4,38 @@
 > 2026-07-10 by PlanetScale Postgres through Cloudflare Hyperdrive. See
 > `docs/architecture.md` for the implemented architecture.
 
+## Status (2026-07-28)
+
+| Phase | State |
+|---|---|
+| A — Database foundation | **Done.** `packages/db` + Hyperdrive/PlanetScale, migration `0000`, CI migrate step. |
+| B — Auth (better-auth) | **Done, flagged off in production.** Email/password + Google, `oAuthProxy` for previews, login/signup/account views, all behind the Flagship `web-auth` flag. |
+| Bulk conversion | **Next.** Was roadmap item 1; promoted ahead of Phases C and D. |
+| C — Subscriptions (Stripe) | Deferred until bulk conversion ships. |
+| D — Entitlements + extension auth | Deferred until after C. |
+
+**Reorder decision (2026-07-28):** phases run
+**bulk conversion → C → D**, not C → D → features. Nothing pro-gated exists
+today — one component reads `isPro` (`apps/extension/src/components/results/resultColumn.tsx`)
+— so Phase C would build checkout for a product that does not exist and Phase D
+would wire the extension to an entitlement that gates nothing. Build the thing
+worth paying for first, sell it second.
+
+**Interim entitlement:** bulk conversion ships gated by `requirePro`, but
+`isPro` resolves from a manual beta allowlist/column rather than Stripe. Phase C
+swaps the source of truth to the plugin's `subscription` table; the
+`requirePro` call sites do not change. Keep `isProSubscription` and the
+`requirePro`/`requireUser` helpers (Phase D.1) shaped as planned so the swap is
+one function body.
+
+**Auth flag stays OFF in production** until there is a pro feature worth turning
+it on for — i.e. until bulk conversion is ready to expose. Accounts remain
+available locally and on preview deploys for development and dogfooding. This
+supersedes any earlier "flip the flag first" step.
+
+**Still blocking a public paid launch** (not blocking bulk conversion): no email
+provider for verification/password reset (open item 4 below).
+
 ## Context
 
 GeoSwap's pro features (reverse geocoding, bulk conversion, synced history, etc. — enumerated in AGENTS.md) are all placeholders today: the web app is a static landing + client-side converter on Cloudflare Workers with **zero backend state** (no bindings, no auth, no actions), and the extension's `useIsProAccount` hook is a stub that returns a DEV-only settings flag. Before any pro feature can ship, we need the foundation: a database, auth, subscriptions, and a canonical pro-entitlement check reachable from both the web app and the extension.
@@ -58,6 +90,8 @@ New deps: `better-auth`.
 
 ## Phase C — Subscriptions (Stripe)
 
+> Deferred: runs **after** bulk conversion ships. See Status above.
+
 New deps: `@better-auth/stripe`, `stripe`.
 
 1. Stripe plugin in `auth.server.ts`: `new Stripe(env.STRIPE_SECRET_KEY, { httpClient: Stripe.createFetchHttpClient() })` (required on Workers), `createCustomerOnSignUp: true`, one plan `pro` with `priceId` (monthly) + `annualDiscountPriceId`.
@@ -68,6 +102,10 @@ New deps: `@better-auth/stripe`, `stripe`.
 **Ship:** users can subscribe and manage billing.
 
 ## Phase D — Entitlements + extension auth
+
+> Deferred: runs after Phase C. Item 1 (`entitlements.server.ts`) lands early
+> with bulk conversion, backed by the manual beta allowlist instead of the
+> `subscription` table.
 
 1. `apps/web/app/lib/entitlements.server.ts`:
    - `isProSubscription(s)` — pure predicate (`plan === 'pro' && status in {active, trialing}`); unit-test in `entitlements.test.ts` (fits existing `app/**/*.test.ts` vitest include, node env).
@@ -87,9 +125,11 @@ New deps: `@better-auth/stripe`, `stripe`.
 
 ---
 
-## Feature roadmap (post-foundation, in order)
+## Feature roadmap (in order)
 
-1. **Bulk conversion** (first — pure leverage on `packages/core`, no third-party API): add R2 binding (`r2_buckets` in wrangler.jsonc) + jobs/quota table; `POST /api/convert/bulk` action (requirePro) accepts CSV/GeoJSON → stream rows through `parseUniversal` with a row cap (~10k) → result CSV to R2 → keyed download route. Rows/month quota checked in the action.
+1. **Bulk conversion** — runs **before** Phases C and D; spec pending. Pure
+   leverage on `packages/core`, no third-party API. Gated by `requirePro`
+   against the interim beta allowlist. Add R2 binding (`r2_buckets` in wrangler.jsonc) + jobs/quota table; `POST /api/convert/bulk` action (requirePro) accepts CSV/GeoJSON → stream rows through `parseUniversal` with a row cap (~10k) → result CSV to R2 → keyed download route. Rows/month quota checked in the action.
 2. **Reverse geocoding**: `GET /api/geocode/reverse?lat&lon` proxy (requirePro) → BigDataCloud; cache in Postgres keyed by rounded (~4dp) lat/lon to stretch the 50k/mo free tier + Cloudflare Cache API for hot entries; per-user daily quota. Surfaces locality in extension + web results UI.
 3. **Saved/synced history**: `history` table + `/api/history` CRUD routes; extension writes on submit via bearer fetch (offline-tolerant queue in `local:` storage), history views in extension and web account.
 4. **Protected-route middleware migration**: keep explicit `requireUser` / `requirePro` guards while only a few routes need protection. Once billing, history, bulk conversion, and other authenticated web surfaces form a real protected subtree, update to the latest React Router v8, group those routes under a protected layout, and add server middleware that resolves the Better Auth session once and stores the user in typed route context. Keep `/login`, `/signup`, and `/api/auth/*` outside that subtree; do not rely on `clientMiddleware` for authorization. Protected routes should retain loaders/actions so client navigations still reach the server middleware.
@@ -109,7 +149,7 @@ New deps: `@better-auth/stripe`, `stripe`.
 1. **`deviceAuthorization` plugin availability** in the installed better-auth version — verify at install; fallback: hand-rolled pairing-code table (~100 LOC, same UX shape) minting a bearer session via better-auth's adapter.
 2. **Stripe on Workers**: needs `createFetchHttpClient()`; verify `@better-auth/stripe` uses async (SubtleCrypto) webhook verification.
 3. ~~Canonical prod origin~~ — resolved: `https://geoswap.io` (already routed to the Worker). Google OAuth redirect URIs needed for `https://geoswap.io` and `http://localhost:5174`.
-4. **Email verification / password reset** need an email provider (e.g. Resend) — out of foundation scope; decide before public paid launch.
+4. **Email verification / password reset** need an email provider (e.g. Resend) — out of foundation scope; decide before public paid launch. Not a blocker for bulk conversion, since the `web-auth` flag stays off in production until then.
 5. **PR previews share prod DB/secrets**; migrate-before-deploy demands additive migrations. Neon branching is the later fix.
 6. **Neon HTTP latency** (1–2 round trips per session lookup) — fine now; Hyperdrive or better-auth `secondaryStorage` (KV session cache) are drop-in later.
 7. **PostGIS**: not needed by the foundation; enable the extension on Neon when reverse-geocode caching or spatial history queries want it.

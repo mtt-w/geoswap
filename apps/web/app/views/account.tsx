@@ -92,7 +92,7 @@ export default function Account({ loaderData }: Route.ComponentProps) {
                   Subscription
                 </Heading>
                 <Text color='fg.muted' fontSize='sm'>
-                  Pro subscriptions arrive with billing in Phase C.
+                  Pro subscriptions are not available yet.
                 </Text>
               </Box>
               <Badge colorPalette='gray' variant='subtle'>
