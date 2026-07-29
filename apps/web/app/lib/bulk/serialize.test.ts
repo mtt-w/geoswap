@@ -100,4 +100,50 @@ describe('toGeoJson', () => {
       error: 'INVALID_FORMAT'
     })
   })
+
+  it('renames a generated column that collides with a user column in GeoJSON', () => {
+    const row: OutputRow = {
+      ...okRow,
+      original: { name: 'Giza', status: 'city_status' }
+    }
+    const collection = toGeoJson([row], ['DD'])
+
+    // User's status should survive, generated status becomes status_1
+    expect(collection.features[0].properties).toMatchObject({
+      name: 'Giza',
+      status: 'city_status',
+      status_1: 'ok'
+    })
+  })
+
+  it('renames a generated format that collides with a user column', () => {
+    const row: OutputRow = {
+      ...okRow,
+      original: { name: 'Giza', DD: 'user_dd_value' }
+    }
+    const collection = toGeoJson([row], ['DD'])
+
+    // User's DD should survive, generated DD becomes DD_1
+    expect(collection.features[0].properties).toMatchObject({
+      name: 'Giza',
+      DD: 'user_dd_value',
+      DD_1: '29.979200, 31.134200'
+    })
+  })
+
+  it('handles chain collisions in GeoJSON properties', () => {
+    const row: OutputRow = {
+      ...okRow,
+      original: { name: 'Giza', status: 'existing', status_1: 'also_existing' }
+    }
+    const collection = toGeoJson([row], ['DD'])
+
+    // User's status and status_1 survive, generated status becomes status_2
+    expect(collection.features[0].properties).toMatchObject({
+      name: 'Giza',
+      status: 'existing',
+      status_1: 'also_existing',
+      status_2: 'ok'
+    })
+  })
 })

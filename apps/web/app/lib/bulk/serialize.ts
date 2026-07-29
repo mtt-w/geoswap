@@ -64,16 +64,25 @@ export function toGeoJson(
   rows: OutputRow[],
   formats: string[]
 ): FeatureCollection<Point | null> {
+  // Derive headers from the first row's original keys to compute safe column names.
+  const headers = rows.length > 0 ? Object.keys(rows[0].original) : []
+  const names = generatedColumnNames(headers, formats)
+
   const features = rows.map((row) => {
-    const properties: Record<string, string> = {
-      ...row.original,
-      interpretation: row.interpretation,
-      status: row.status,
-      error: row.error
+    const properties: Record<string, string> = {}
+
+    // Add original properties with their original names.
+    for (const header of headers) {
+      properties[header] = row.original[header] ?? ''
     }
 
+    // Add generated properties with collision-safe names.
+    properties[names.interpretation] = row.interpretation
+    properties[names.status] = row.status
+    properties[names.error] = row.error
+
     for (const format of formats) {
-      properties[format] = row.formats[format] ?? ''
+      properties[names[format]] = row.formats[format] ?? ''
     }
 
     if (!row.decimal) {
