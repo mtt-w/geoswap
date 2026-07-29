@@ -5,6 +5,8 @@ export default [
   route('/login', 'views/login.tsx'),
   route('/signup', 'views/signup.tsx'),
   route('/account', 'views/account.tsx'),
+  route('/bulk', 'views/bulk.tsx'),
   route('/api/health', 'api/health.ts'),
-  route('/api/auth/*', 'api/auth.ts')
+  route('/api/auth/*', 'api/auth.ts'),
+  route('/api/convert/bulk', 'api/convert/bulk.ts')
 ] satisfies RouteConfig
