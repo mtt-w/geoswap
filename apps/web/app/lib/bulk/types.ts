@@ -34,9 +34,7 @@ export class BulkError extends Error {
     public status: number,
     public detail: Record<string, unknown> = {}
   ) {
-    // Prefix with code so `toThrow(/code_name/)` matches error.message in
-    // tests, and so logs/consoles show the machine-readable code at a glance.
-    super(`${code}: ${message}`)
+    super(message)
     this.name = 'BulkError'
   }
 }

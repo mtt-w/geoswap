@@ -6,6 +6,15 @@ import { BulkError } from './types'
 const csv = (body: string) =>
   parseInput(body, { fileType: 'csv', coordinateColumn: 'location' })
 
+const codeOf = (run: () => unknown) => {
+  try {
+    run()
+    return null
+  } catch (error) {
+    return error instanceof BulkError ? error.code : null
+  }
+}
+
 describe('parseInput — CSV', () => {
   it('reads the named coordinate column and keeps the other columns', () => {
     const result = csv('name,location\nGiza,29.9792 31.1342\n')
@@ -41,11 +50,23 @@ describe('parseInput — CSV', () => {
 
   it('throws column_not_found when the coordinate column is absent', () => {
     expect(() => csv('name,place\nGiza,Egypt\n')).toThrow(BulkError)
-    expect(() => csv('name,place\nGiza,Egypt\n')).toThrow(/column_not_found/)
+    expect(codeOf(() => csv('name,place\nGiza,Egypt\n'))).toBe(
+      'column_not_found'
+    )
   })
 
   it('throws empty_file when there are no data rows', () => {
-    expect(() => csv('name,location\n')).toThrow(/empty_file/)
+    expect(() => csv('name,location\n')).toThrow(BulkError)
+    expect(codeOf(() => csv('name,location\n'))).toBe('empty_file')
+  })
+
+  it('keeps the code out of the human-readable message', () => {
+    try {
+      csv('name,place\nGiza,Egypt\n')
+    } catch (error) {
+      expect((error as BulkError).message).not.toMatch(/column_not_found/)
+      expect((error as BulkError).message).toContain('location')
+    }
   })
 })
 
@@ -73,25 +94,26 @@ describe('parseInput — GeoJSON', () => {
   })
 
   it('throws empty_file for a FeatureCollection with no features', () => {
-    expect(() =>
-      geojson(JSON.stringify({ type: 'FeatureCollection', features: [] }))
-    ).toThrow(/empty_file/)
+    const body = JSON.stringify({ type: 'FeatureCollection', features: [] })
+
+    expect(() => geojson(body)).toThrow(BulkError)
+    expect(codeOf(() => geojson(body))).toBe('empty_file')
   })
 
   it('throws invalid_geojson for malformed JSON', () => {
-    expect(() => geojson('{ not json')).toThrow(/invalid_geojson/)
+    expect(() => geojson('{ not json')).toThrow(BulkError)
+    expect(codeOf(() => geojson('{ not json'))).toBe('invalid_geojson')
   })
 
   it('throws invalid_geojson when a feature has no point geometry', () => {
-    expect(() =>
-      geojson(
-        JSON.stringify({
-          type: 'FeatureCollection',
-          features: [
-            { type: 'Feature', geometry: null, properties: { name: 'Giza' } }
-          ]
-        })
-      )
-    ).toThrow(/invalid_geojson/)
+    const body = JSON.stringify({
+      type: 'FeatureCollection',
+      features: [
+        { type: 'Feature', geometry: null, properties: { name: 'Giza' } }
+      ]
+    })
+
+    expect(() => geojson(body)).toThrow(BulkError)
+    expect(codeOf(() => geojson(body))).toBe('invalid_geojson')
   })
 })
