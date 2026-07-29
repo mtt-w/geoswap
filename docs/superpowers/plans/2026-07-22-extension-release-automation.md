@@ -23,9 +23,11 @@
 ### Task 1: Fail-fast tag check in deploy-extension.yml
 
 **Files:**
+
 - Modify: `.github/workflows/deploy-extension.yml` (move step currently at lines 38–46)
 
 **Interfaces:**
+
 - Consumes: nothing from other tasks.
 - Produces: `deploy-extension.yml` whose "Check tag matches extension version" step runs immediately after checkout, before `setup-node`/`npm ci`/tests. Task 3 verifies this file end to end.
 
@@ -95,9 +97,11 @@ git commit -m "ci: fail fast on tag/version mismatch in extension deploy"
 ### Task 2: Create release-extension.yml
 
 **Files:**
+
 - Create: `.github/workflows/release-extension.yml`
 
 **Interfaces:**
+
 - Consumes: `deploy-extension.yml` (dispatched by filename via `gh workflow run`; its `workflow_dispatch` trigger already exists).
 - Produces: a `workflow_dispatch` workflow named `Release Extension` with inputs `bump` (choice: patch/minor/major, default patch) and `version` (optional string override). Task 3 verifies it.
 
@@ -176,6 +180,7 @@ jobs:
 ```
 
 Notes locked into this design (do not "improve" them away):
+
 - Inputs are passed to the shell via `env:`, never interpolated directly into `run:` scripts (script-injection hygiene). `npm version` also rejects any non-semver `version` input, failing the run before anything is pushed.
 - `Sync lockfile` is required because the root `package-lock.json` records `packages["apps/extension"].version`; without it the deploy job's `npm ci` fails on lockfile drift.
 - The concurrency group is deliberately the same as `deploy-extension.yml` (`deploy-extension`) so a release and a manual deploy cannot interleave.
@@ -214,9 +219,11 @@ git commit -m "ci: add one-click extension release workflow"
 ### Task 3: Push and verify end to end
 
 **Files:**
+
 - None created or modified; this task verifies Tasks 1–2 on GitHub.
 
 **Interfaces:**
+
 - Consumes: both workflow files from Tasks 1–2, pushed to `main`.
 - Produces: verified working release pipeline.
 

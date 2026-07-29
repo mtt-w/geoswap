@@ -8,7 +8,7 @@
 Releasing the browser extension currently requires manually bumping
 `apps/extension/package.json`, then creating and pushing a matching
 `extension-v*` tag. The two steps must agree but nothing enforces it, and the
-tag-version check in `deploy-extension.yml` runs *after* `npm ci`, typecheck,
+tag-version check in `deploy-extension.yml` runs _after_ `npm ci`, typecheck,
 and tests — so a mismatch wastes several minutes before failing.
 
 ## Goal
@@ -64,7 +64,7 @@ single `npm version` invocation.
 
 Both Chrome Web Store and Mozilla Add-ons require every upload to carry a
 version strictly greater than the currently live one, so a store-side rollback
-publishes old code under a *new* version number and leaves the repo behind the
+publishes old code under a _new_ version number and leaves the repo behind the
 store.
 
 - **Normal path — roll forward through the pipeline.** Do not use the store
