@@ -1,4 +1,4 @@
-import { featureCollection, point } from '@turf/helpers'
+import { point } from '@turf/helpers'
 import type { Feature, FeatureCollection, Point } from 'geojson'
 import Papa from 'papaparse'
 
@@ -100,7 +100,9 @@ export function toGeoJson(
     ) as Feature<Point | null>
   })
 
-  // turf's featureCollection() types the geometry as non-nullable; our failed
-  // rows legitimately carry a null geometry (see the branch above).
-  return featureCollection(features as never) as FeatureCollection<Point | null>
+  // Built directly rather than via turf's featureCollection(): that helper
+  // types geometry as non-nullable, but our failed rows legitimately carry a
+  // null geometry (see the branch above). The explicit return type below
+  // gives this object literal the contextual typing it needs, with no cast.
+  return { type: 'FeatureCollection', features }
 }

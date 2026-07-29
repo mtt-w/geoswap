@@ -120,6 +120,29 @@ describe('POST /api/convert/bulk', () => {
     })
   })
 
+  it('rejects an oversized Content-Length before the body is ever parsed', async () => {
+    getSession.mockResolvedValueOnce({
+      user: { id: '1', email: 'a@b.c', name: 'A', tier: 'pro' }
+    })
+
+    // Not valid multipart at all — if the handler ever reached
+    // request.formData(), this would throw and surface as a 500
+    // (conversion_failed), not a 413. Getting 413 file_too_large back
+    // proves the Content-Length header check rejected it first.
+    const request = new Request('https://geoswap.io/api/convert/bulk', {
+      method: 'POST',
+      headers: { 'Content-Length': String(MAX_BYTES + 1) },
+      body: 'not multipart form data'
+    })
+
+    const response = await run(request)
+
+    expect(response.status).toBe(413)
+    await expect(response.json()).resolves.toMatchObject({
+      error: { code: 'file_too_large' }
+    })
+  })
+
   it('returns GeoJSON when output=geojson', async () => {
     getSession.mockResolvedValueOnce({
       user: { id: '1', email: 'a@b.c', name: 'A', tier: 'pro' }
@@ -135,6 +158,17 @@ describe('POST /api/convert/bulk', () => {
     await expect(response.json()).resolves.toMatchObject({
       type: 'FeatureCollection'
     })
+  })
+
+  it('does not misreport a genuine requireTier bug as an auth failure', async () => {
+    getSession.mockRejectedValueOnce(new TypeError('db down'))
+
+    // requireTier only catches Response throws (401/403); anything else is a
+    // real bug and must propagate rather than being reported as an auth
+    // failure.
+    await expect(
+      run(uploadRequest('name,location\nGiza,29.97 31.13\n'))
+    ).rejects.toThrow(TypeError)
   })
 
   it('surfaces a missing coordinate column as 422', async () => {
