@@ -15,6 +15,15 @@ const codeOf = (run: () => unknown) => {
   }
 }
 
+const messageOf = (run: () => unknown) => {
+  try {
+    run()
+    return null
+  } catch (error) {
+    return error instanceof BulkError ? error.message : null
+  }
+}
+
 describe('parseInput — CSV', () => {
   it('reads the named coordinate column and keeps the other columns', () => {
     const result = csv('name,location\nGiza,29.9792 31.1342\n')
@@ -61,12 +70,11 @@ describe('parseInput — CSV', () => {
   })
 
   it('keeps the code out of the human-readable message', () => {
-    try {
-      csv('name,place\nGiza,Egypt\n')
-    } catch (error) {
-      expect((error as BulkError).message).not.toMatch(/column_not_found/)
-      expect((error as BulkError).message).toContain('location')
-    }
+    const message = messageOf(() => csv('name,place\nGiza,Egypt\n'))
+
+    expect(message).not.toBeNull()
+    expect(message).not.toMatch(/column_not_found/)
+    expect(message).toContain('location')
   })
 })
 
