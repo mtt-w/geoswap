@@ -738,26 +738,17 @@ import type {
   ParsedInput
 } from './types'
 
+// Derived from a real parse rather than a hand-written literal, so the list
+// cannot drift from what buildConversionRows actually emits. Latitude 51.5 with
+// longitude 120.5 is unambiguous: the swapped reading needs a latitude of 120.5,
+// which is out of range, so the parser returns a single ConversionOutput.
+const formatProbe = parseUniversal('51.5, 120.5')
+
 /** The 16 abbreviations buildConversionRows emits, in its own order. */
-export const allFormatAbbrs = buildConversionRows({
-  decimal: { lat: 0, lng: 0 },
-  ddm: { lat: '', lng: '' },
-  dms: { lat: '', lng: '' },
-  ecef: { x: 0, y: 0, z: 0 },
-  detectedFormat: 'DD',
-  packedDdm: '',
-  packedDms: '',
-  utm: '',
-  mgrs: '',
-  usng: '',
-  maidenhead: '',
-  geohash: '',
-  plusCode: '',
-  gars: '',
-  georef: '',
-  geojson: { type: 'Point', coordinates: [0, 0] },
-  wkt: ''
-} as ConversionOutput).map((row) => row.abbr)
+export const allFormatAbbrs =
+  'error' in formatProbe || 'interpretations' in formatProbe
+    ? []
+    : buildConversionRows(formatProbe).map((row) => row.abbr)
 
 function formatsFor(output: ConversionOutput, wanted: string[]) {
   const selected = new Set(wanted)
