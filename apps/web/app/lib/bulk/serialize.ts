@@ -100,5 +100,7 @@ export function toGeoJson(
     ) as Feature<Point | null>
   })
 
-  return featureCollection(features) as FeatureCollection<Point | null>
+  // turf's featureCollection() types the geometry as non-nullable; our failed
+  // rows legitimately carry a null geometry (see the branch above).
+  return featureCollection(features as never) as FeatureCollection<Point | null>
 }
