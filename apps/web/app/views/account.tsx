@@ -12,10 +12,16 @@ import {
   Flex,
   Heading,
   Icon,
+  Link,
   Stack,
   Text
 } from '@chakra-ui/react'
-import { LuCreditCard, LuLogOut, LuPuzzle } from 'react-icons/lu'
+import {
+  LuCreditCard,
+  LuFileSpreadsheet,
+  LuLogOut,
+  LuPuzzle
+} from 'react-icons/lu'
 import { redirect, useNavigate, type MetaFunction } from 'react-router'
 
 import type { Route } from './+types/account'
@@ -83,6 +89,27 @@ export default function Account({ loaderData }: Route.ComponentProps) {
           </Heading>
           <Text color='fg.muted'>{loaderData.user.email}</Text>
         </Box>
+
+        <Card.Root variant='subtle'>
+          <Card.Body gap={4}>
+            <Box>
+              <Heading as='h2' size='sm'>
+                Bulk conversion
+              </Heading>
+              <Text color='fg.muted' fontSize='sm'>
+                Convert a CSV or GeoJSON file of up to 10,000 coordinates.
+              </Text>
+            </Box>
+            <Button justifyContent='flex-start' asChild variant='outline'>
+              <Link href='/bulk'>
+                <Icon>
+                  <LuFileSpreadsheet />
+                </Icon>
+                Open bulk conversion
+              </Link>
+            </Button>
+          </Card.Body>
+        </Card.Root>
 
         <Card.Root variant='subtle'>
           <Card.Body gap={4}>
