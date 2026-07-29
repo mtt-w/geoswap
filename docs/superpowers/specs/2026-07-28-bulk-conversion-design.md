@@ -87,7 +87,7 @@ One column set across all three order modes, so the CSV shape never changes:
 
 | Column           | Values                                                                               |
 | ---------------- | ------------------------------------------------------------------------------------ |
-| `interpretation` | `yx` or `xy`                                                                         |
+| `interpretation` | `yx`, `xy`, or `n/a` for formats with no order concept (MGRS, geohash, …)            |
 | `status`         | `ok`, `assumed_order`, `error`                                                       |
 | `error`          | the parser's `ErrorCode` (e.g. `INVALID_FORMAT`), empty when `status` is not `error` |
 
@@ -100,8 +100,23 @@ One column set across all three order modes, so the CSV shape never changes:
   where both readings are valid) and the file-level order was applied.
 - `error` — `parseUniversal` returned an error for this row.
 
-In Both mode each input row emits two output rows. Error rows keep their
-original columns with empty format fields.
+In Both mode an **order-ambiguous** input row emits two output rows. An
+unambiguous one (MGRS, geohash, …) still emits a single row — there is only one
+reading of it, so inventing a second would be a lie. Output row count is
+therefore `input rows + count(ambiguous rows)` in Both mode, not a flat
+doubling.
+
+Error rows keep their original columns with empty format fields.
+
+This maps directly onto what `parseUniversal` already returns: `AmbiguousResult`
+carries `interpretations: [{ order: 'lat,lng' } & ConversionOutput, { order:
+'lng,lat' } & ConversionOutput]`, so both readings come from the parser rather
+than being recomputed.
+
+A generated column (`interpretation`, `status`, `error`, or a format abbr) that
+collides with an existing header in the user's file is suffixed `_1`, `_2`, …
+Without this the original column would be silently overwritten when rows are
+serialized — data loss in the user's own file.
 
 The format selector defaults to all formats selected.
 
@@ -172,9 +187,12 @@ half of the endpoint does not function, and that would only surface later during
 the extension work. The device-authorization flow that mints those tokens stays
 out of scope.
 
-The `/bulk` nav entry renders only for a signed-in user, reusing the
-`authEnabled` value `home.tsx` already threads through its loader rather than
-introducing a second mechanism.
+The entry point is a card on `/account`, not a nav link. There is no logged-in
+app nav to add to — `components/landing/nav.tsx` is the marketing nav (anchor
+links plus `AuthButton`), and `/account` already holds comparable
+"Subscription" and "Browser extension" cards. The link is visible to any
+signed-in user; a `free`-tier user following it gets the loader's 403, which is
+acceptable while tiers are hand-flipped in beta.
 
 ## Errors
 
@@ -228,7 +246,8 @@ Route-level: 403 without entitlement, 413 over cap, and a happy path asserting
 db:studio`, upload a CSV with quoted fields and a bad row → converted CSV
   downloads with original columns intact and the bad row marked `error`.
 - Set `tier` to `team` → the same upload still succeeds; set it to `free` → 403.
-- Same file with order `Both` → output row count is exactly double the input.
+- Same file with order `Both` → ambiguous rows appear twice, unambiguous rows
+  once.
 - GeoJSON output opens in a GeoJSON viewer with formats visible as properties.
 - `curl` without a session → 401 `unauthenticated`; signed in as `free` → 403
   `tier_required`; 11k-row file → 413
