@@ -4,6 +4,7 @@ import { allFormatAbbrs } from '@/lib/bulk/convertRows'
 import { requireTier } from '@/lib/entitlements.server'
 import { isAuthEnabled } from '@/lib/featureFlags.server'
 import { Box, Button, Heading, Input, Stack, Text } from '@chakra-ui/react'
+import Papa from 'papaparse'
 import type { MetaFunction } from 'react-router'
 
 import type { Route } from './+types/bulk'
@@ -36,6 +37,8 @@ export default function Bulk({ loaderData }: Route.ComponentProps) {
   const isGeoJson = Boolean(file?.name.match(/\.(geo)?json$/i))
 
   // Header sniffing is client-side, so column picking costs no Worker time.
+  // Uses the SAME papaparse options as the server's parseInput.ts so the two
+  // can't disagree on delimiter, quoting, or BOM handling.
   const onFileChange = async (selected: File | null) => {
     setFile(selected)
     setError('')
@@ -44,17 +47,16 @@ export default function Bulk({ loaderData }: Route.ComponentProps) {
 
     if (!selected || selected.name.match(/\.(geo)?json$/i)) return
 
-    const firstLine = (await selected.slice(0, 64_000).text()).split(/\r?\n/)[0]
-    const delimiter = [',', ';', '\t']
-      .map((candidate) => ({
-        candidate,
-        count: firstLine.split(candidate).length
-      }))
-      .sort((a, b) => b.count - a.count)[0].candidate
-    const sniffed = firstLine
-      .replace(/^\uFEFF/, '')
-      .split(delimiter)
-      .map((header) => header.trim().replace(/^"|"$/g, ''))
+    const text = await selected.slice(0, 64_000).text()
+    const parsed = Papa.parse<Record<string, string>>(text, {
+      header: true,
+      skipEmptyLines: true,
+      // Empty string keeps papaparse's delimiter auto-detection on.
+      delimiter: '',
+      transformHeader: (header) => header.trim(),
+      preview: 1
+    })
+    const sniffed = parsed.meta.fields ?? []
 
     setHeaders(sniffed)
     setCoordinateColumn(
@@ -71,6 +73,8 @@ export default function Bulk({ loaderData }: Route.ComponentProps) {
 
     setIsConverting(true)
     setError('')
+
+    const completed: string[] = []
 
     try {
       for (const output of outputs) {
@@ -95,7 +99,13 @@ export default function Bulk({ loaderData }: Route.ComponentProps) {
           const body = (await response.json()) as {
             error?: { message?: string }
           }
-          throw new Error(body.error?.message ?? 'Conversion failed.')
+          const message = body.error?.message ?? 'Conversion failed.'
+
+          throw new Error(
+            completed.length > 0
+              ? `${completed.join(' and ')} downloaded, but ${output} failed: ${message}`
+              : message
+          )
         }
 
         const blob = await response.blob()
@@ -107,7 +117,11 @@ export default function Bulk({ loaderData }: Route.ComponentProps) {
           output === 'geojson' ? 'geojson' : 'csv'
         }`
         link.click()
-        URL.revokeObjectURL(url)
+        // ponytail: revoke next tick, not synchronously — revoking the blob
+        // URL before the browser starts the download can cancel it on some
+        // (non-Chromium) browsers.
+        setTimeout(() => URL.revokeObjectURL(url), 0)
+        completed.push(output)
       }
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Conversion failed.')
