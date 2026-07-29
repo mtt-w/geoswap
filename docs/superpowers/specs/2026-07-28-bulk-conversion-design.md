@@ -33,7 +33,7 @@ extension UI. Each has an explicit trigger for revisiting, recorded below.
 | Response buffering    | Buffered, not streamed            | ~5–10MB output at the 10k cap against a 128MB Worker memory limit. Streaming buys nothing yet.                                                                                                                                          |
 | Input formats         | CSV (column pick) + GeoJSON       | CSV is the real GIS workflow; GeoJSON input already works through core's `parseGeoJSON`.                                                                                                                                                |
 | Output formats        | CSV, GeoJSON, or both             | User choice, independent of input format.                                                                                                                                                                                               |
-| Ambiguous order       | File-level `Y,X` / `X,Y` / `Both` | Predictable output schema; Both emits two rows per input.                                                                                                                                                                               |
+| Ambiguous order       | File-level `Y,X` / `X,Y` / `Both` | Predictable output schema; Both emits two rows for an order-ambiguous input and one for an unambiguous one.                                                                                                                             |
 | Failed rows           | Never fail the request            | Row emitted with `status: error`, original columns intact, so nothing silently disappears from the user's file.                                                                                                                         |
 | Entitlement           | Ordered `tier` column on user     | `free` < `pro` < `team`, matching the tiers the landing page already publishes. A boolean `isPro` would reject a Team user at a pro gate. Hand-flipped during beta; Phase C derives it from the Stripe plan and call sites do not move. |
 | Extension             | Endpoint ready, UI later          | Bearer + CORS built in now; the device-auth flow, popup UI, and Firefox manifest change are their own piece of work.                                                                                                                    |
@@ -75,7 +75,7 @@ The column picker is **CSV-only**. For GeoJSON input the coordinate always comes
 from each feature's geometry, so step 2 shows format and order selection only.
 
 The 10,000 row cap counts **input** rows, not output rows — a 10,000-row file in
-Both mode legitimately produces 20,000 output rows.
+Both mode legitimately produces up to 20,000 output rows.
 
 ## Output schema
 
