@@ -1,21 +1,24 @@
+import {
+  bulkOutputFormats,
+  MAX_FILE_BYTES,
+  MAX_REQUEST_BYTES,
+  ROW_CAP,
+  type BulkOutputFormat
+} from '@/lib/bulk/constants'
 import { convertRows } from '@/lib/bulk/convertRows'
+import { parseBulkOptions } from '@/lib/bulk/options'
 import { parseInput } from '@/lib/bulk/parseInput'
 import { toCsv, toGeoJson } from '@/lib/bulk/serialize'
-import { BulkError, type OrderMode } from '@/lib/bulk/types'
+import { BulkError } from '@/lib/bulk/types'
 import { withCors } from '@/lib/cors.server'
 import { requireTier } from '@/lib/entitlements.server'
+import { isAuthEnabled } from '@/lib/featureFlags.server'
+import { basicPrecisionPresets } from '@geoswap/core'
 
 import type { Route } from './+types/bulk'
 
-export const ROW_CAP = 10_000
-export const MAX_BYTES = 10 * 1024 * 1024
-
-interface BulkOptions {
-  fileType: 'csv' | 'geojson'
-  coordinateColumn?: string
-  order: OrderMode
-  formats: string[]
-}
+export { MAX_REQUEST_BYTES, ROW_CAP }
+export const MAX_BYTES = MAX_FILE_BYTES
 
 const errorResponse = (error: BulkError) =>
   withCors(
@@ -25,8 +28,41 @@ const errorResponse = (error: BulkError) =>
     )
   )
 
+const outputFormatFor = (request: Request): BulkOutputFormat => {
+  const output = new URL(request.url).searchParams.get('output')
+
+  if (
+    typeof output !== 'string' ||
+    !bulkOutputFormats.includes(output as BulkOutputFormat)
+  ) {
+    throw new BulkError(
+      'invalid_request',
+      'Choose CSV or GeoJSON as the output file type.',
+      422
+    )
+  }
+
+  return output as BulkOutputFormat
+}
+
+export function safeDownloadStem(filename: string): string {
+  const basename = filename.split(/[\\/]/).pop() ?? ''
+  const stem = basename.replace(/\.[^.]+$/, '')
+  const safe = stem
+    .replace(/[^A-Za-z0-9._-]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 120)
+
+  return /[A-Za-z0-9]/.test(safe) ? safe : 'coordinates'
+}
+
 export async function action({ request, context }: Route.ActionArgs) {
   const env = context.cloudflare.env
+
+  if (!(await isAuthEnabled(env, request))) {
+    return withCors(new Response(null, { status: 404 }))
+  }
 
   try {
     await requireTier(request, env, 'pro')
@@ -39,13 +75,14 @@ export async function action({ request, context }: Route.ActionArgs) {
   // Cheap rejection before the body is buffered.
   const declaredLength = Number(request.headers.get('Content-Length') ?? '0')
 
-  if (declaredLength > MAX_BYTES) {
+  if (declaredLength > MAX_REQUEST_BYTES) {
     return errorResponse(
       new BulkError('file_too_large', 'Files are limited to 10MB.', 413)
     )
   }
 
   try {
+    const output = outputFormatFor(request)
     const form = await request.formData()
     const file = form.get('file')
     const rawOptions = form.get('options')
@@ -58,17 +95,15 @@ export async function action({ request, context }: Route.ActionArgs) {
       )
     }
 
-    const text = await file.text()
-
-    // Re-check: a chunked upload can omit Content-Length entirely.
-    if (new Blob([text]).size > MAX_BYTES) {
+    if (file.size > MAX_FILE_BYTES) {
       throw new BulkError('file_too_large', 'Files are limited to 10MB.', 413)
     }
 
-    const options = JSON.parse(rawOptions) as BulkOptions
+    const options = parseBulkOptions(rawOptions)
+    const text = await file.text()
     const parsed = parseInput(text, {
       fileType: options.fileType,
-      coordinateColumn: options.coordinateColumn
+      csvMapping: options.csvMapping
     })
 
     if (parsed.rows.length > ROW_CAP) {
@@ -82,16 +117,16 @@ export async function action({ request, context }: Route.ActionArgs) {
 
     const rows = convertRows(parsed, {
       order: options.order,
-      formats: options.formats
+      formats: options.formats,
+      precision: options.precision,
+      padDecimals: options.padDecimals
     })
 
-    const wantsGeoJson =
-      new URL(request.url).searchParams.get('output') === 'geojson'
-    const stem = file.name.replace(/\.[^.]+$/, '') || 'coordinates'
+    const stem = safeDownloadStem(file.name)
 
-    if (wantsGeoJson) {
+    if (output === 'geojson') {
       return withCors(
-        Response.json(toGeoJson(rows, options.formats), {
+        Response.json(toGeoJson(rows, parsed.headers, options.formats), {
           headers: {
             'Content-Type': 'application/geo+json',
             'Content-Disposition': `attachment; filename="${stem}-converted.geojson"`
@@ -101,12 +136,18 @@ export async function action({ request, context }: Route.ActionArgs) {
     }
 
     return withCors(
-      new Response(toCsv(rows, parsed.headers, options.formats), {
-        headers: {
-          'Content-Type': 'text/csv; charset=utf-8',
-          'Content-Disposition': `attachment; filename="${stem}-converted.csv"`
+      new Response(
+        toCsv(rows, parsed.headers, options.formats, {
+          decimalPrecision: basicPrecisionPresets[options.precision].decimal,
+          padDecimals: options.padDecimals
+        }),
+        {
+          headers: {
+            'Content-Type': 'text/csv; charset=utf-8',
+            'Content-Disposition': `attachment; filename="${stem}-converted.csv"`
+          }
         }
-      })
+      )
     )
   } catch (error) {
     if (error instanceof BulkError) return errorResponse(error)

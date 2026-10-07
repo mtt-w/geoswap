@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { hasTier } from './entitlements.server'
+import { hasTier, normalizeTier } from './entitlements.server'
 
 describe('hasTier', () => {
   it('allows an exact tier match', () => {
@@ -29,5 +29,14 @@ describe('hasTier', () => {
 
   it('lets everyone through a free gate', () => {
     expect(hasTier('free', 'free')).toBe(true)
+  })
+})
+
+describe('normalizeTier', () => {
+  it('keeps known tiers and fails closed to free', () => {
+    expect(normalizeTier('pro')).toBe('pro')
+    expect(normalizeTier('team')).toBe('team')
+    expect(normalizeTier('enterprise')).toBe('free')
+    expect(normalizeTier(undefined)).toBe('free')
   })
 })

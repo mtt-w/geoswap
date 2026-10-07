@@ -1,15 +1,54 @@
 import { getCoord } from '@turf/invariant'
 import Papa from 'papaparse'
 
-import { BulkError, type InputRow, type ParsedInput } from './types'
+import {
+  BulkError,
+  type CsvCoordinateMapping,
+  type InputRow,
+  type ParsedInput
+} from './types'
 
 export interface ParseInputOptions {
   fileType: 'csv' | 'geojson'
   /** Required for CSV; ignored for GeoJSON, where geometry is the coordinate. */
-  coordinateColumn?: string
+  csvMapping?: CsvCoordinateMapping
 }
 
-function parseCsv(text: string, coordinateColumn: string): ParsedInput {
+const decimalNumberPattern = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i
+
+const mappedNumber = (
+  record: Record<string, string>,
+  column: string,
+  label: 'Latitude' | 'Longitude' | 'Altitude'
+): number | string | undefined => {
+  const raw = (record[column] ?? '').trim()
+
+  if (!raw && label === 'Altitude') {
+    return undefined
+  }
+
+  if (!raw || !decimalNumberPattern.test(raw)) {
+    return `${label} column "${column}" must contain a decimal number.`
+  }
+
+  const value = Number(raw)
+
+  if (!Number.isFinite(value)) {
+    return `${label} column "${column}" must contain a finite decimal number.`
+  }
+
+  if (label === 'Latitude' && (value < -90 || value > 90)) {
+    return `Latitude ${value} is outside the valid range of -90 to 90.`
+  }
+
+  if (label === 'Longitude' && (value < -180 || value > 180)) {
+    return `Longitude ${value} is outside the valid range of -180 to 180.`
+  }
+
+  return value
+}
+
+function parseCsv(text: string, mapping: CsvCoordinateMapping): ParsedInput {
   const parsed = Papa.parse<Record<string, string>>(text, {
     header: true,
     skipEmptyLines: true,
@@ -20,21 +59,70 @@ function parseCsv(text: string, coordinateColumn: string): ParsedInput {
 
   const headers = parsed.meta.fields ?? []
 
-  if (!headers.includes(coordinateColumn)) {
+  const mappedColumns =
+    mapping.type === 'single'
+      ? [mapping.coordinateColumn]
+      : [
+          mapping.latitudeColumn,
+          mapping.longitudeColumn,
+          ...(mapping.altitudeColumn ? [mapping.altitudeColumn] : [])
+        ]
+  const missingColumns = mappedColumns.filter(
+    (column) => !headers.includes(column)
+  )
+
+  if (missingColumns.length > 0) {
     throw new BulkError(
       'column_not_found',
-      `No column named "${coordinateColumn}" in the uploaded file.`,
+      `No column named "${missingColumns[0]}" in the uploaded file.`,
       422,
-      { column: coordinateColumn, headers }
+      { column: missingColumns[0], headers }
     )
   }
 
-  const rows: InputRow[] = parsed.data.map((record) => ({
-    original: Object.fromEntries(
+  const rows: InputRow[] = parsed.data.map((record) => {
+    const original = Object.fromEntries(
       headers.map((header) => [header, record[header] ?? ''])
-    ),
-    coordinate: (record[coordinateColumn] ?? '').trim()
-  }))
+    )
+
+    if (mapping.type === 'single') {
+      return {
+        original,
+        coordinate: (record[mapping.coordinateColumn] ?? '').trim()
+      }
+    }
+
+    const latitude = mappedNumber(record, mapping.latitudeColumn, 'Latitude')
+    const longitude = mappedNumber(record, mapping.longitudeColumn, 'Longitude')
+    const altitude = mapping.altitudeColumn
+      ? mappedNumber(record, mapping.altitudeColumn, 'Altitude')
+      : undefined
+    const inputError = [latitude, longitude, altitude].find(
+      (value): value is string => typeof value === 'string'
+    )
+
+    if (inputError) {
+      return {
+        original,
+        coordinate: '',
+        inputError,
+        fixedInterpretation: 'n/a'
+      }
+    }
+
+    return {
+      original,
+      coordinate: JSON.stringify({
+        type: 'Point',
+        coordinates: [
+          longitude,
+          latitude,
+          ...(altitude === undefined ? [] : [altitude])
+        ]
+      }),
+      fixedInterpretation: 'n/a'
+    }
+  })
 
   if (rows.length === 0) {
     throw new BulkError(
@@ -59,11 +147,9 @@ function parseGeoJson(text: string): ParsedInput {
   const features =
     typeof collection === 'object' &&
     collection !== null &&
+    (collection as { type?: unknown }).type === 'FeatureCollection' &&
     Array.isArray((collection as { features?: unknown }).features)
-      ? ((collection as { features: unknown[] }).features as Record<
-          string,
-          unknown
-        >[])
+      ? (collection as { features: unknown[] }).features
       : null
 
   if (!features) {
@@ -83,7 +169,21 @@ function parseGeoJson(text: string): ParsedInput {
   }
 
   const headers: string[] = []
+  const headerSet = new Set<string>()
   const rows: InputRow[] = features.map((feature, index) => {
+    if (
+      typeof feature !== 'object' ||
+      feature === null ||
+      Array.isArray(feature) ||
+      (feature as { type?: unknown }).type !== 'Feature'
+    ) {
+      throw new BulkError(
+        'invalid_geojson',
+        `Feature ${index + 1} is not a valid GeoJSON Feature.`,
+        422
+      )
+    }
+
     let coordinates: number[]
 
     try {
@@ -96,25 +196,44 @@ function parseGeoJson(text: string): ParsedInput {
       )
     }
 
-    const properties = (feature.properties ?? {}) as Record<string, unknown>
-    const original: Record<string, string> = {}
+    const rawProperties = (feature as { properties?: unknown }).properties
 
-    for (const [key, value] of Object.entries(properties)) {
-      if (!headers.includes(key)) headers.push(key)
-      original[key] = value === null || value === undefined ? '' : String(value)
+    if (
+      rawProperties !== undefined &&
+      rawProperties !== null &&
+      (typeof rawProperties !== 'object' || Array.isArray(rawProperties))
+    ) {
+      throw new BulkError(
+        'invalid_geojson',
+        `Feature ${index + 1} has invalid properties.`,
+        422
+      )
+    }
+
+    const properties = (rawProperties ?? {}) as Record<string, unknown>
+    const original = Object.fromEntries(Object.entries(properties))
+
+    for (const key of Object.keys(properties)) {
+      if (!headerSet.has(key)) {
+        headerSet.add(key)
+        headers.push(key)
+      }
     }
 
     const [lng, lat] = coordinates
 
-    return { original, coordinate: `${lat}, ${lng}` }
-  })
-
-  // Features may carry different property sets; backfill so every row has every column.
-  for (const row of rows) {
-    for (const header of headers) {
-      row.original[header] ??= ''
+    // Keep the coordinate as GeoJSON so parseUniversal knows its standardized
+    // X,Y order. Converting it to a bare numeric pair would reintroduce order
+    // ambiguity whenever both values happen to be valid latitudes.
+    return {
+      original,
+      coordinate: JSON.stringify({
+        type: 'Point',
+        coordinates: [lng, lat, ...coordinates.slice(2)]
+      }),
+      fixedInterpretation: 'xy'
     }
-  }
+  })
 
   return { headers, rows }
 }
@@ -127,13 +246,13 @@ export function parseInput(
     return parseGeoJson(text)
   }
 
-  if (!options.coordinateColumn) {
+  if (!options.csvMapping) {
     throw new BulkError(
       'column_not_found',
-      'No coordinate column was selected.',
+      'No CSV coordinate mapping was selected.',
       422
     )
   }
 
-  return parseCsv(text, options.coordinateColumn)
+  return parseCsv(text, options.csvMapping)
 }

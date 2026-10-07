@@ -1,0 +1,13 @@
+export function routeErrorMessage(data: unknown, fallback: string): string {
+  if (typeof data === 'string' && data.trim()) return data
+
+  if (typeof data !== 'object' || data === null) return fallback
+
+  const error = (data as { error?: unknown }).error
+
+  if (typeof error !== 'object' || error === null) return fallback
+
+  const message = (error as { message?: unknown }).message
+
+  return typeof message === 'string' && message.trim() ? message : fallback
+}

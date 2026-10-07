@@ -25,6 +25,12 @@ export function hasTier(
   return rank >= tierRank[min]
 }
 
+export function normalizeTier(userTier: string | null | undefined): Tier {
+  return typeof userTier === 'string' && Object.hasOwn(tierRank, userTier)
+    ? (userTier as Tier)
+    : 'free'
+}
+
 function errorResponse(
   status: number,
   code: string,

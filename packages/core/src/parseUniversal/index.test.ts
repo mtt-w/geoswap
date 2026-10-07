@@ -87,6 +87,21 @@ describe('parseUniversal', () => {
       }
     })
 
+    it('converts both ambiguous interpretations near the northern UTM limit', () => {
+      const result = parseUniversal('9.485183 83.973')
+
+      expect(result).toHaveProperty('interpretations')
+      if ('interpretations' in result) {
+        expect(result.interpretations).toHaveLength(2)
+        expect(result.interpretations[1]).toMatchObject({
+          order: 'lng,lat',
+          decimal: { lat: 83.973, lng: 9.485183 },
+          mgrs: '33X VP 35450 28171',
+          usng: '33X VP 35450 28171'
+        })
+      }
+    })
+
     it('parses with altitude', () => {
       const result = parseUniversal('40.446, -79.982, 250')
       expect(result).not.toHaveProperty('error')

@@ -4,7 +4,10 @@ import { parseInput } from './parseInput'
 import { BulkError } from './types'
 
 const csv = (body: string) =>
-  parseInput(body, { fileType: 'csv', coordinateColumn: 'location' })
+  parseInput(body, {
+    fileType: 'csv',
+    csvMapping: { type: 'single', coordinateColumn: 'location' }
+  })
 
 const codeOf = (run: () => unknown) => {
   try {
@@ -76,6 +79,93 @@ describe('parseInput — CSV', () => {
     expect(message).not.toMatch(/column_not_found/)
     expect(message).toContain('location')
   })
+
+  it('builds an unambiguous coordinate from separate latitude and longitude columns', () => {
+    const result = parseInput(
+      'name,latitude,longitude\nGiza,29.9792,31.1342\n',
+      {
+        fileType: 'csv',
+        csvMapping: {
+          type: 'separate',
+          latitudeColumn: 'latitude',
+          longitudeColumn: 'longitude'
+        }
+      }
+    )
+
+    expect(result.rows[0]).toEqual({
+      original: {
+        name: 'Giza',
+        latitude: '29.9792',
+        longitude: '31.1342'
+      },
+      coordinate: '{"type":"Point","coordinates":[31.1342,29.9792]}',
+      fixedInterpretation: 'n/a'
+    })
+  })
+
+  it('includes an optional altitude column in separate-column coordinates', () => {
+    const result = parseInput(
+      'latitude,longitude,elevation\n29.9792,31.1342,125.5\n',
+      {
+        fileType: 'csv',
+        csvMapping: {
+          type: 'separate',
+          latitudeColumn: 'latitude',
+          longitudeColumn: 'longitude',
+          altitudeColumn: 'elevation'
+        }
+      }
+    )
+
+    expect(JSON.parse(result.rows[0].coordinate)).toEqual({
+      type: 'Point',
+      coordinates: [31.1342, 29.9792, 125.5]
+    })
+  })
+
+  it('allows an altitude column to be empty on individual rows', () => {
+    const result = parseInput(
+      'latitude,longitude,elevation\n29.9792,31.1342,\n',
+      {
+        fileType: 'csv',
+        csvMapping: {
+          type: 'separate',
+          latitudeColumn: 'latitude',
+          longitudeColumn: 'longitude',
+          altitudeColumn: 'elevation'
+        }
+      }
+    )
+
+    expect(JSON.parse(result.rows[0].coordinate)).toEqual({
+      type: 'Point',
+      coordinates: [31.1342, 29.9792]
+    })
+    expect(result.rows[0].inputError).toBeUndefined()
+  })
+
+  it('records human-readable row errors for invalid separate columns', () => {
+    const result = parseInput(
+      'latitude,longitude,elevation\nnorth,31.1342,high\n91,31.1342,10\n',
+      {
+        fileType: 'csv',
+        csvMapping: {
+          type: 'separate',
+          latitudeColumn: 'latitude',
+          longitudeColumn: 'longitude',
+          altitudeColumn: 'elevation'
+        }
+      }
+    )
+
+    expect(result.rows[0].inputError).toBe(
+      'Latitude column "latitude" must contain a decimal number.'
+    )
+    expect(result.rows[1].inputError).toBe(
+      'Latitude 91 is outside the valid range of -90 to 90.'
+    )
+  })
 })
 
 describe('parseInput — GeoJSON', () => {
@@ -97,8 +187,36 @@ describe('parseInput — GeoJSON', () => {
 
     expect(result.headers).toEqual(['name', 'site_id'])
     expect(result.rows[0].original).toEqual({ name: 'Giza', site_id: 'A-1' })
-    // lat lng order, which is what parseUniversal reads unambiguously.
-    expect(result.rows[0].coordinate).toBe('29.9792, 31.1342')
+    expect(JSON.parse(result.rows[0].coordinate)).toEqual({
+      type: 'Point',
+      coordinates: [31.1342, 29.9792]
+    })
+    expect(result.rows[0].fixedInterpretation).toBe('xy')
+  })
+
+  it('preserves GeoJSON property types and nested values', () => {
+    const result = geojson(
+      JSON.stringify({
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            geometry: { type: 'Point', coordinates: [31.1342, 29.9792] },
+            properties: {
+              count: 3,
+              active: true,
+              metadata: { source: 'survey' }
+            }
+          }
+        ]
+      })
+    )
+
+    expect(result.rows[0].original).toEqual({
+      count: 3,
+      active: true,
+      metadata: { source: 'survey' }
+    })
   })
 
   it('throws empty_file for a FeatureCollection with no features', () => {
@@ -123,5 +241,34 @@ describe('parseInput — GeoJSON', () => {
 
     expect(() => geojson(body)).toThrow(BulkError)
     expect(codeOf(() => geojson(body))).toBe('invalid_geojson')
+  })
+
+  it('throws invalid_geojson for a non-FeatureCollection object', () => {
+    const body = JSON.stringify({
+      type: 'GeometryCollection',
+      geometries: []
+    })
+
+    expect(codeOf(() => geojson(body))).toBe('invalid_geojson')
+  })
+
+  it('throws invalid_geojson for malformed feature entries and properties', () => {
+    const invalidFeature = JSON.stringify({
+      type: 'FeatureCollection',
+      features: [null]
+    })
+    const invalidProperties = JSON.stringify({
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [31.1342, 29.9792] },
+          properties: 'not-an-object'
+        }
+      ]
+    })
+
+    expect(codeOf(() => geojson(invalidFeature))).toBe('invalid_geojson')
+    expect(codeOf(() => geojson(invalidProperties))).toBe('invalid_geojson')
   })
 })

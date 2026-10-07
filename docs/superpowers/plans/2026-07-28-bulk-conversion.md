@@ -10,6 +10,26 @@
 
 **Spec:** `docs/superpowers/specs/2026-07-28-bulk-conversion-design.md`
 
+> **Post-implementation revision (2026-07-29):** The design spec is the current
+> behavioral contract and supersedes the original code snapshots below where
+> they differ. CSV exports use compact format abbreviations plus dedicated
+> decimal `latitude` and `longitude` columns, row status is only `ok` or
+> `error`, Both mode retains invalid interpretations as error rows, and CSV
+> mapping supports either one coordinate column or separate decimal latitude /
+> longitude / optional altitude columns. DD, DMS, DDM, Packed DDM, and Packed
+> DMS also have independent inline output-order checkboxes nested inside
+> extension-style switch cards. Cards use a grouped two-column layout. Both
+> children default to checked; the switch stays on while either child is
+> selected, neither child turns it off, and turning it on enables both. Nested
+> children remain visible but disabled while the switch is off. The generated
+> fields are explicitly named
+> `Format - Latitude, Longitude` and `Format - Longitude, Latitude`; formats
+> without a pair order retain one abbreviated field. The API represents these
+> as flat format tokens such as `DD_YX`, `DD_XY`, and `MGRS`; there is no
+> separate output-order map. Bulk options also require the extension-compatible
+> `precision` preset (`low`, `medium`, or `high`) and a `padDecimals` boolean;
+> the preset definitions are shared from `@geoswap/core`.
+
 ## Global Constraints
 
 - Row cap: **10,000 input rows**. File size cap: **10MB**.
@@ -281,7 +301,7 @@ Create `apps/web/app/lib/bulk/types.ts`:
 ```ts
 export type OrderMode = 'yx' | 'xy' | 'both'
 export type OutputFormat = 'csv' | 'geojson'
-export type RowStatus = 'ok' | 'assumed_order' | 'error'
+export type RowStatus = 'ok' | 'error'
 export type Interpretation = 'yx' | 'xy' | 'n/a'
 
 export interface InputRow {
@@ -632,13 +652,13 @@ const ambiguous = '29.9792 31.1342'
 const unambiguous = '36R UU 17190 15540'
 
 describe('convertRows', () => {
-  it('marks an ambiguous row assumed_order and honours the yx choice', () => {
+  it('marks a selected ambiguous row ok and honours the yx choice', () => {
     const [row] = convertRows(input(ambiguous), {
       order: 'yx',
       formats: ['DD']
     })
 
-    expect(row.status).toBe('assumed_order')
+    expect(row.status).toBe('ok')
     expect(row.interpretation).toBe('yx')
     expect(row.decimal?.lat).toBeCloseTo(29.9792, 4)
     expect(row.decimal?.lng).toBeCloseTo(31.1342, 4)
@@ -816,9 +836,7 @@ export function convertRows(
       const chosen = options.order === 'yx' ? latLng : lngLat
       const interpretation = options.order === 'yx' ? 'yx' : 'xy'
 
-      rows.push(
-        toRow(row, chosen, interpretation, 'assumed_order', options.formats)
-      )
+      rows.push(toRow(row, chosen, interpretation, 'ok', options.formats))
       continue
     }
 
@@ -1823,10 +1841,24 @@ the pro-gated endpoint once per requested output format."
 
 ## Deliberate simplifications
 
-- **Native `select` / `radio` / `checkbox` controls** in `bulk.tsx` instead of Chakra's component set. Marked with a `ponytail:` comment. Upgrade in a styling pass, following `components/converter/converterPanel.tsx` for the Chakra `Select` + `createListCollection` pattern already proven in this repo.
 - **Both output formats = two requests**, so the file is parsed twice (~4s at the cap). Upgrade to one request returning a zip via `fflate` if it becomes annoying.
 - **Entry point is a card on `/account`, not a nav link.** There is no logged-in app nav to add to, and the landing nav is marketing copy. Revisit if authenticated pages ever grow their own chrome.
 - **The bulk link is visible to any signed-in user**, tier or not; a `free` user gets the loader's 403. Fine while tiers are hand-flipped in beta.
+
+## Post-implementation hardening
+
+The first implementation review replaced the Task 6 native controls with
+Chakra UI v3 `FileUpload`, `Select`, `RadioCard`, `Checkbox`, `Field`, and
+responsive layout primitives. It also:
+
+- keeps GeoJSON Point geometry encoded as GeoJSON so its standardized X,Y order
+  cannot be flipped or doubled by file-level CSV order handling;
+- preserves original GeoJSON property types and nested values;
+- validates every untrusted API option and supported output before conversion;
+- separates the 10MB file limit from multipart request-envelope overhead;
+- applies the web-auth feature flag to both the page and API route;
+- redirects anonymous page visits to login and renders a deliberate Pro gate;
+- adds labeled format metadata, client file inspection, and focused tests.
 
 ## Follow-ups (not in this plan)
 

@@ -1,7 +1,9 @@
+import { formatNumberPrecision } from '@geoswap/core'
 import { point } from '@turf/helpers'
 import type { Feature, FeatureCollection, Point } from 'geojson'
 import Papa from 'papaparse'
 
+import { formatColumnsFor, type FormatColumn } from './constants'
 import type { OutputRow } from './types'
 
 /** Suffixes a generated column name that would shadow a user's own column. */
@@ -14,13 +16,29 @@ export function uniqueColumnName(base: string, taken: string[]): string {
   return `${base}_${suffix}`
 }
 
-function generatedColumnNames(headers: string[], formats: string[]) {
+function generatedColumnNames(
+  headers: string[],
+  formatColumns: FormatColumn[],
+  includeDecimalColumns = false
+) {
   const taken = [...headers]
   const names: Record<string, string> = {}
+  const generatedColumns = [
+    ...(includeDecimalColumns ? ['latitude', 'longitude'] : []),
+    'interpretation',
+    'status',
+    'error'
+  ]
 
-  for (const base of ['interpretation', 'status', 'error', ...formats]) {
+  for (const base of generatedColumns) {
     const name = uniqueColumnName(base, taken)
     names[base] = name
+    taken.push(name)
+  }
+
+  for (const formatColumn of formatColumns) {
+    const name = uniqueColumnName(formatColumn.label, taken)
+    names[formatColumn.key] = name
     taken.push(name)
   }
 
@@ -30,28 +48,51 @@ function generatedColumnNames(headers: string[], formats: string[]) {
 export function toCsv(
   rows: OutputRow[],
   headers: string[],
-  formats: string[]
+  formats: string[],
+  options: {
+    decimalPrecision?: number
+    padDecimals?: boolean
+  } = {}
 ): string {
-  const names = generatedColumnNames(headers, formats)
+  const { decimalPrecision = 6, padDecimals = false } = options
+  const formatColumns = formatColumnsFor(formats)
+  const names = generatedColumnNames(headers, formatColumns, true)
   const columns = [
     ...headers,
+    names.latitude,
+    names.longitude,
     names.interpretation,
     names.status,
     names.error,
-    ...formats.map((format) => names[format])
+    ...formatColumns.map(({ key }) => names[key])
   ]
 
   const records = rows.map((row) => {
-    const record: Record<string, string> = {}
+    const record: Record<string, unknown> = {}
 
-    for (const header of headers) record[header] = row.original[header] ?? ''
+    for (const header of headers) {
+      const value = row.original[header]
 
+      record[header] =
+        value === undefined || value === null
+          ? ''
+          : typeof value === 'object'
+            ? JSON.stringify(value)
+            : value
+    }
+
+    record[names.latitude] = row.decimal
+      ? formatNumberPrecision(row.decimal.lat, decimalPrecision, padDecimals)
+      : ''
+    record[names.longitude] = row.decimal
+      ? formatNumberPrecision(row.decimal.lng, decimalPrecision, padDecimals)
+      : ''
     record[names.interpretation] = row.interpretation
     record[names.status] = row.status
     record[names.error] = row.error
 
-    for (const format of formats) {
-      record[names[format]] = row.formats[format] ?? ''
+    for (const { key } of formatColumns) {
+      record[names[key]] = row.formats[key] ?? ''
     }
 
     return record
@@ -62,27 +103,21 @@ export function toCsv(
 
 export function toGeoJson(
   rows: OutputRow[],
+  headers: string[],
   formats: string[]
 ): FeatureCollection<Point | null> {
-  // Derive headers from the first row's original keys to compute safe column names.
-  const headers = rows.length > 0 ? Object.keys(rows[0].original) : []
-  const names = generatedColumnNames(headers, formats)
+  const formatColumns = formatColumnsFor(formats)
+  const names = generatedColumnNames(headers, formatColumns)
 
   const features = rows.map((row) => {
-    const properties: Record<string, string> = {}
+    const properties: Record<string, unknown> = { ...row.original }
 
-    // Add original properties with their original names.
-    for (const header of headers) {
-      properties[header] = row.original[header] ?? ''
-    }
-
-    // Add generated properties with collision-safe names.
     properties[names.interpretation] = row.interpretation
     properties[names.status] = row.status
     properties[names.error] = row.error
 
-    for (const format of formats) {
-      properties[names[format]] = row.formats[format] ?? ''
+    for (const { key } of formatColumns) {
+      properties[names[key]] = row.formats[key] ?? ''
     }
 
     if (!row.decimal) {

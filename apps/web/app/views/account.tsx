@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AuthPage } from '@/components/auth'
 import { toaster } from '@/components/ui'
 import { authClient } from '@/lib/authClient'
+import { hasTier, normalizeTier, type Tier } from '@/lib/entitlements.server'
 import { isAuthEnabled } from '@/lib/featureFlags.server'
 import { getSession } from '@/lib/session.server'
 import {
@@ -28,6 +29,12 @@ import type { Route } from './+types/account'
 
 export const meta: MetaFunction = () => [{ title: 'Your account — GeoSwap' }]
 
+const tierLabels: Record<Tier, string> = {
+  free: 'Free',
+  pro: 'Pro',
+  team: 'Team'
+}
+
 export async function loader({ request, context }: Route.LoaderArgs) {
   if (!(await isAuthEnabled(context.cloudflare.env, request))) {
     throw new Response('Not found', { status: 404 })
@@ -39,11 +46,15 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     throw redirect('/login')
   }
 
+  const tier = normalizeTier(session.user.tier)
+
   return {
     user: {
       email: session.user.email,
-      name: session.user.name
-    }
+      name: session.user.name,
+      tier
+    },
+    canUseBulk: hasTier(tier, 'pro')
   }
 }
 
@@ -97,7 +108,9 @@ export default function Account({ loaderData }: Route.ComponentProps) {
                 Bulk conversion
               </Heading>
               <Text color='fg.muted' fontSize='sm'>
-                Convert a CSV or GeoJSON file of up to 10,000 coordinates.
+                {loaderData.canUseBulk
+                  ? 'Convert a CSV or GeoJSON file of up to 10,000 coordinates.'
+                  : 'Preview the first GeoSwap Pro workflow for CSV and GeoJSON files.'}
               </Text>
             </Box>
             <Button justifyContent='flex-start' asChild variant='outline'>
@@ -105,7 +118,9 @@ export default function Account({ loaderData }: Route.ComponentProps) {
                 <Icon>
                   <LuFileSpreadsheet />
                 </Icon>
-                Open bulk conversion
+                {loaderData.canUseBulk
+                  ? 'Open bulk conversion'
+                  : 'View bulk conversion'}
               </Link>
             </Button>
           </Card.Body>
@@ -119,11 +134,16 @@ export default function Account({ loaderData }: Route.ComponentProps) {
                   Subscription
                 </Heading>
                 <Text color='fg.muted' fontSize='sm'>
-                  Pro subscriptions are not available yet.
+                  {loaderData.user.tier === 'free'
+                    ? 'Pro subscriptions are not available yet.'
+                    : 'Your beta access is active.'}
                 </Text>
               </Box>
-              <Badge colorPalette='gray' variant='subtle'>
-                Free
+              <Badge
+                colorPalette={loaderData.user.tier === 'free' ? 'gray' : 'lime'}
+                variant='subtle'
+              >
+                {tierLabels[loaderData.user.tier]}
               </Badge>
             </Flex>
             <Button justifyContent='flex-start' disabled variant='outline'>

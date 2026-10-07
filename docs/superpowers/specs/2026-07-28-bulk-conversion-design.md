@@ -34,6 +34,7 @@ extension UI. Each has an explicit trigger for revisiting, recorded below.
 | Input formats         | CSV (column pick) + GeoJSON       | CSV is the real GIS workflow; GeoJSON input already works through core's `parseGeoJSON`.                                                                                                                                                |
 | Output formats        | CSV, GeoJSON, or both             | User choice, independent of input format.                                                                                                                                                                                               |
 | Ambiguous order       | File-level `Y,X` / `X,Y` / `Both` | Predictable output schema; Both emits two rows for an order-ambiguous input and one for an unambiguous one.                                                                                                                             |
+| Pair-format order     | `Y,X`, `X,Y`, or both columns     | DD, DMS, DDM, Packed DDM, and Packed DMS can be exported latitude-first, longitude-first, or in both explicitly named fields.                                                                                                           |
 | Failed rows           | Never fail the request            | Row emitted with `status: error`, original columns intact, so nothing silently disappears from the user's file.                                                                                                                         |
 | Entitlement           | Ordered `tier` column on user     | `free` < `pro` < `team`, matching the tiers the landing page already publishes. A boolean `isPro` would reject a Team user at a pro gate. Hand-flipped during beta; Phase C derives it from the Stripe plan and call sites do not move. |
 | Extension             | Endpoint ready, UI later          | Bearer + CORS built in now; the device-auth flow, popup UI, and Firefox manifest change are their own piece of work.                                                                                                                    |
@@ -56,8 +57,10 @@ extension UI. Each has an explicit trigger for revisiting, recorded below.
 ```
 /bulk page (loader calls requireTier('pro'))
   1. user drops file  → client sniffs headers + first ~20 rows, no upload yet
-  2. user picks: coordinate column, order (Y,X | X,Y | Both), output formats,
-                 file format (CSV | GeoJSON | Both)
+  2. user maps either one coordinate column or separate decimal latitude /
+                 longitude / optional altitude columns, then picks output
+                 formats, pair-format output order, and file format
+                 (CSV | GeoJSON | Both)
   3. POST /api/convert/bulk?output=csv|geojson  (multipart: file + options JSON)
        ├─ requireTier('pro')       → 401 / 403, before the body is read
        ├─ Content-Length   → 413 file_too_large (10MB cap)
@@ -71,40 +74,55 @@ column picking is instant and costs no Worker time. When the user selects Both
 file formats, the client issues the two requests sequentially and saves two
 files.
 
-The column picker is **CSV-only**. For GeoJSON input the coordinate always comes
-from each feature's geometry, so step 2 shows format and order selection only.
+CSV supports two layouts:
 
-The 10,000 row cap counts **input** rows, not output rows — a 10,000-row file in
-Both mode legitimately produces up to 20,000 output rows.
+- One coordinate column containing any format accepted by `parseUniversal`.
+  This layout shows the Y,X / X,Y / Both order control.
+- Separate decimal latitude and longitude columns, with an optional altitude
+  column in meters. The client recommends common `lat`, `latitude`, `lng`,
+  `longitude`, `alt`, and `elevation` headers. These columns have explicit
+  meaning, so the order control is hidden.
+
+GeoJSON Point geometry already has standardized `[longitude, latitude]` order,
+so the client explains that order is automatic and the server keeps the
+geometry encoded as GeoJSON when it calls `parseUniversal`.
+
+The 10,000 row cap counts **input** rows, not output rows — a 10,000-row
+single-coordinate-column file in Both mode can produce up to 20,000 output
+rows.
 
 ## Output schema
 
 One column set across all three order modes, so the CSV shape never changes:
 
 ```
-<original columns…>, interpretation, status, error, <one column per selected format…>
+<original columns…>, latitude, longitude, interpretation, status, error,
+<one generated field per selected format and output order…>
 ```
 
-| Column           | Values                                                                               |
-| ---------------- | ------------------------------------------------------------------------------------ |
-| `interpretation` | `yx`, `xy`, or `n/a` for formats with no order concept (MGRS, geohash, …)            |
-| `status`         | `ok`, `assumed_order`, `error`                                                       |
-| `error`          | the parser's `ErrorCode` (e.g. `INVALID_FORMAT`), empty when `status` is not `error` |
+| Column           | Values                                                                    |
+| ---------------- | ------------------------------------------------------------------------- |
+| `latitude`       | parsed decimal latitude, or empty when the row is an error                |
+| `longitude`      | parsed decimal longitude, or empty when the row is an error               |
+| `interpretation` | `yx`, `xy`, or `n/a` for formats with no order concept (MGRS, geohash, …) |
+| `status`         | `ok` or `error`                                                           |
+| `error`          | a human-readable row or interpretation error; empty when `status` is `ok` |
 
 `status` is precisely:
 
-- `ok` — the input format is unambiguous (MGRS, geohash, Plus Code, …), **or**
-  the mode is `Both`, where each interpretation is emitted explicitly and
-  nothing is assumed.
-- `assumed_order` — the input was order-ambiguous (a bare `Y X` / `X Y` pair
-  where both readings are valid) and the file-level order was applied.
-- `error` — `parseUniversal` returned an error for this row.
+- `ok` — the selected interpretation or fixed-order coordinate parsed
+  successfully.
+- `error` — the selected interpretation is invalid, `parseUniversal` returned
+  an error, or separate CSV columns contain a missing, non-numeric, or
+  out-of-range value.
 
-In Both mode an **order-ambiguous** input row emits two output rows. An
-unambiguous one (MGRS, geohash, …) still emits a single row — there is only one
-reading of it, so inventing a second would be a lie. Output row count is
-therefore `input rows + count(ambiguous rows)` in Both mode, not a flat
-doubling.
+In Both mode, an order-bearing coordinate input emits Y,X and X,Y rows whether
+both interpretations are valid or not. An invalid interpretation is retained
+with `status: error`, empty conversion fields, and a specific message such as
+`Y,X interpretation is invalid: latitude 120 is outside the valid range of -90
+to 90.` Fixed-order formats (MGRS, geohash, GeoJSON, …) and separately mapped
+latitude/longitude columns still emit one row because they do not have two
+meaningful interpretations.
 
 Error rows keep their original columns with empty format fields.
 
@@ -113,16 +131,73 @@ carries `interpretations: [{ order: 'lat,lng' } & ConversionOutput, { order:
 'lng,lat' } & ConversionOutput]`, so both readings come from the parser rather
 than being recomputed.
 
-A generated column (`interpretation`, `status`, `error`, or a format abbr) that
-collides with an existing header in the user's file is suffixed `_1`, `_2`, …
-Without this the original column would be silently overwritten when rows are
-serialized — data loss in the user's own file.
+Output formats use the extension's two-column switch-card layout and are
+grouped into latitude/longitude, grid systems, location codes, and structured
+formats. DD, DMS, DDM, Packed DDM, and Packed DMS each show two inline,
+nested output-order checkboxes inside their switch card. Both orders are
+enabled by default when the format is selected. The parent switch stays on
+while either order is enabled; turning it off clears both orders, and turning
+it back on enables both. Deselecting both children also turns the parent off.
+The nested checkboxes remain visible but disabled while their switch is off.
+Selecting both produces explicitly named fields:
+`DD - Latitude, Longitude`, `DD - Longitude, Latitude`,
+`DMS - Latitude, Longitude`, `DMS - Longitude, Latitude`, and the equivalent
+pairs for DDM, PDDM, and PDMS. Selecting one order emits only that field.
+Altitude, when present in DD, stays after the coordinate pair in either order.
+Formats without a pair-order concept keep one compact field such as `UTM` or
+`MGRS`.
 
-The format selector defaults to all formats selected.
+Dedicated `latitude` and `longitude` columns remain in that stable order and
+make the resolved decimal coordinate directly usable without parsing a
+formatted pair. A generated column (`latitude`, `longitude`, `interpretation`,
+`status`, `error`, or an ordered format label) that collides with an existing
+header in the user's file is suffixed `_1`, `_2`, … Without this the original
+column would be silently overwritten when rows are serialized.
+
+The Y,X / X,Y / Both control under ambiguous coordinate handling resolves
+**input ambiguity**. The pair-format output-order checkboxes independently
+control how the already-resolved result is rendered.
+
+The API represents each selected pair order as its own format token:
+
+```json
+{
+  "formats": ["DD_YX", "DD_XY", "MGRS"],
+  "precision": "medium",
+  "padDecimals": false
+}
+```
+
+The five pair formats require an `_YX` or `_XY` suffix. Selecting both orders
+includes both tokens. Formats without a pair order keep their abbreviation
+without a suffix.
+
+`precision` is required and accepts the extension-compatible `low`, `medium`,
+or `high` presets. These presets remain shared with the extension through
+`@geoswap/core`:
+
+| Preset   | DD decimals | DMS seconds | DDM minutes | UTM decimals | MGRS digits | Maidenhead | Geohash | Plus Code | ECEF decimals |
+| -------- | ----------- | ----------- | ----------- | ------------ | ----------- | ---------- | ------- | --------- | ------------- |
+| `low`    | 3           | 0           | 1           | 0            | 6           | 8          | 7       | 8         | 0             |
+| `medium` | 5           | 1           | 3           | 0            | 10          | 12         | 10      | 12        | 0             |
+| `high`   | 7           | 3           | 5           | 2            | 10          | 14         | 12      | 15        | 2             |
+
+`padDecimals` is also required. When true, decimal-based outputs retain
+trailing zeroes to the selected precision, including the dedicated CSV
+`latitude` and `longitude` columns. GeoJSON geometry remains numeric, where
+trailing-zero representation has no semantic meaning.
+
+The format selector defaults to all formats selected and both nested orders
+enabled for each pair format.
+
+Download results uses independent switch cards for CSV and GeoJSON. CSV is
+enabled by default, either result type can be selected alone, and selecting
+neither disables conversion.
 
 GeoJSON output is a `FeatureCollection`: geometry is the decimal pair, and every
 selected format lands in `properties` alongside the original attributes,
-`interpretation`, `status`, and `error`.
+`interpretation`, `status`, and `error`. Original GeoJSON property values retain
+their JSON types, including nested objects and arrays.
 
 ## Modules
 
@@ -135,6 +210,8 @@ picked up with no config change.
 | `app/lib/bulk/parseInput.ts`     | file text + options → `{ headers, rows }`. CSV via papaparse; GeoJSON via `JSON.parse` + `features.forEach` + `getCoord`.                                  |
 | `app/lib/bulk/convertRows.ts`    | rows → output rows. Owns order modes, `status` classification, Both-mode row doubling. Uses `parseUniversal` + `buildConversionRows` from `@geoswap/core`. |
 | `app/lib/bulk/serialize.ts`      | output rows → CSV string (papaparse `unparse`) or GeoJSON `FeatureCollection` (turf `point` + `featureCollection`).                                        |
+| `app/lib/bulk/options.ts`        | untrusted options JSON → validated file type, input order, pair-format output orders, and unique supported formats.                                        |
+| `app/lib/bulk/constants.ts`      | shared row, file-size, request-envelope, and output-format limits.                                                                                         |
 | `app/lib/entitlements.server.ts` | `Tier`, `hasTier`, `requireUser`, `requireTier`.                                                                                                           |
 | `app/lib/cors.server.ts`         | `withCors`, applied to the bulk route only.                                                                                                                |
 | `app/api/convert/bulk.ts`        | auth → limits → `formData()` → delegate → response.                                                                                                        |
@@ -207,6 +284,7 @@ verbatim when its UI lands.
 | 413    | `row_cap_exceeded` | over 10,000 rows; returns `{ cap, rows }` so the UI can say "12,431 rows, limit 10,000"                                                                |
 | 422    | `column_not_found` | named coordinate column absent from the file                                                                                                           |
 | 422    | `empty_file`       | no data rows                                                                                                                                           |
+| 422    | `invalid_request`  | malformed options, unsupported/duplicate formats, incomplete/overlapping CSV mapping, or unsupported output type                                       |
 
 Unparseable rows are not errors at the request level — they come back as
 `status: error` rows.
@@ -226,11 +304,17 @@ Unparseable rows are not errors at the request level — they come back as
 
 Unit tests on the pure modules:
 
-- `parseInput` — quoted fields, CRLF, BOM, semicolon delimiter, missing column,
-  GeoJSON feature walk, malformed geometry.
-- `convertRows` — `ok` / `assumed_order` / `error` classification, Both-mode row
-  doubling, original columns preserved on error rows.
-- `serialize` — CSV escaping of values containing commas and quotes, GeoJSON
+- `parseInput` — quoted fields, CRLF, BOM, semicolon delimiter, combined and
+  separate coordinate mappings, optional/invalid altitude values, missing
+  columns, GeoJSON feature walk, standardized geometry order, property-type
+  preservation, malformed geometry/features/properties.
+- `convertRows` — `ok` / `error` classification, valid and invalid Both-mode
+  rows, detailed interpretation failures, fixed-order input, both pair-format
+  output orders (including packed formats and DD altitude), and original
+  columns preserved on error rows.
+- `serialize` — dedicated decimal latitude/longitude columns, abbreviated
+  non-pair format headers, explicit ordered pair-format headers, collision
+  handling, CSV escaping of values containing commas and quotes, and GeoJSON
   property mapping.
 - `entitlements` — `hasTier` ordering: `team` passes a `pro` gate, `free` does
   not, and unknown / null / malformed tier values are denied rather than
@@ -246,7 +330,7 @@ Route-level: 403 without entitlement, 413 over cap, and a happy path asserting
 db:studio`, upload a CSV with quoted fields and a bad row → converted CSV
   downloads with original columns intact and the bad row marked `error`.
 - Set `tier` to `team` → the same upload still succeeds; set it to `free` → 403.
-- Same file with order `Both` → ambiguous rows appear twice, unambiguous rows
+- Same CSV with order `Both` → ambiguous rows appear twice, unambiguous rows
   once.
 - GeoJSON output opens in a GeoJSON viewer with formats visible as properties.
 - `curl` without a session → 401 `unauthenticated`; signed in as `free` → 403

@@ -8,6 +8,8 @@ export {
 } from './display'
 export { parseUniversal } from './parseUniversal'
 export { detectFormat } from './parseUniversal/parsers/detectFormat'
+export { basicPrecisionLevels, basicPrecisionPresets } from './precision'
+export type { BasicPrecisionLevel, BasicPrecisionPreset } from './precision'
 export type {
   BuildConversionRowsOptions,
   ConversionRow,
