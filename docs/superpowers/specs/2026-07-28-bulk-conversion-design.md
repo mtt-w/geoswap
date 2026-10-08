@@ -296,7 +296,11 @@ half of the endpoint does not function, and that would only surface later during
 the extension work. The device-authorization flow that mints those tokens stays
 out of scope.
 
-The entry point is a card on `/account`, not a nav link. There is no logged-in
+> The original navigation decision below is superseded by the agreed signed-in
+> workspace redesign in [issue #18](https://github.com/designmatty/geoswap/issues/18),
+> which adds Bulk conversion to the shared application navbar.
+
+The original entry point is a card on `/account`, not a nav link. There is no logged-in
 app nav to add to — `components/landing/nav.tsx` is the marketing nav (anchor
 links plus `AuthButton`), and `/account` already holds comparable
 "Subscription" and "Browser extension" cards. The link is visible to any

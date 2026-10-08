@@ -1842,7 +1842,7 @@ the pro-gated endpoint once per requested output format."
 ## Deliberate simplifications
 
 - **Both output formats = two requests**, so the file is parsed twice (~4s at the cap). Upgrade to one request returning a zip via `fflate` if it becomes annoying.
-- **Entry point is a card on `/account`, not a nav link.** There is no logged-in app nav to add to, and the landing nav is marketing copy. Revisit if authenticated pages ever grow their own chrome.
+- **Original entry point is a card on `/account`, not a nav link.** There was no logged-in app nav to add to. The agreed signed-in workspace redesign in [issue #18](https://github.com/designmatty/geoswap/issues/18) supersedes this choice with a shared application navbar.
 - **The bulk link is visible to any signed-in user**, tier or not; a `free` user gets the loader's 403. Fine while tiers are hand-flipped in beta.
 
 ## Post-implementation hardening
