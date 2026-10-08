@@ -23,6 +23,7 @@ describe('bulk form values', () => {
     expect(values.outputs).toEqual(['csv'])
     expect(values.precision).toBe('medium')
     expect(values.padDecimals).toBe(false)
+    expect(values.errorRows).toBe('all')
   })
 
   it('builds ordered format tokens from form selections', () => {

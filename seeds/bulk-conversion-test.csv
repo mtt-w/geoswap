@@ -1,0 +1,30 @@
+id,input_format,coordinates,expected_parse,notes
+valid-dd,Decimal degrees,"40.446, -79.982",ambiguous,Both numeric values are valid latitudes; compare YX and XY.
+valid-ddm,Degrees decimal minutes,"40° 26.767' N, 79° 58.933' W",ok,Direction letters define the axes.
+valid-dms,Degrees minutes seconds,"40° 26' 46"" N, 79° 58' 56"" W",ok,Exercises embedded quotes and commas in CSV.
+valid-packed-ddm,Packed DDM,4025.0999N7438.4668W,ok,Compact degrees and decimal minutes.
+valid-packed-dms,Packed DMS,402505.994N743828.008W,ok,Compact degrees minutes and seconds.
+valid-utm,UTM,17 N 586329 4477758,ok,Grid input with explicit zone and hemisphere.
+valid-mgrs,MGRS,17TNE8632877758,ok,Compact military grid reference.
+valid-usng,USNG,17T NE 86328 77758,ok,Spaced US national grid reference.
+valid-maidenhead,Maidenhead,FN00aa,ok,Amateur radio locator.
+valid-ecef,ECEF,845560.23 -4786616.49 4115798.39,ok,Earth-centered Cartesian XYZ in meters.
+valid-geohash,Geohash,dr5ru7k28f,ok,Spatial location code.
+valid-plus,Plus Code,7FG49QCJ+2V,ok,Full Plus Code; no reference location needed.
+valid-gars,GARS,213LX17,ok,Global area reference.
+valid-georef,GEOREF,PGAM16281221,ok,World geographic reference.
+valid-geojson,GeoJSON Point,"{""type"":""Point"",""coordinates"":[-79.982,40.446]}",ok,Fixed longitude-first order; Both intentionally reports the opposite order as an error.
+valid-wkt,WKT Point,POINT(-79.982 40.446),ok,Fixed longitude-first order; Both intentionally reports the opposite order as an error.
+valid-dd-directions,Decimal degrees with directions,40.446 N 79.982 W,ok,Explicit directions; Both intentionally reports the opposite order as an error.
+valid-dd-altitude,Decimal degrees with altitude,"40.446, -79.982, 250",ambiguous,Altitude is 250 meters; DD/WKT/JSON output should include it.
+valid-wkt-altitude,WKT Point Z,POINT Z (-79.982 40.446 250),ok,Explicit longitude latitude and altitude.
+valid-yx-only,Decimal degrees latitude first,"45, 120",ok,Only YX is geometrically valid; Both should retain an XY error row.
+valid-xy-only,Decimal degrees longitude first,"120, 45",ok,Only XY is geometrically valid; Both should retain a YX error row.
+valid-polar,Polar decimal degrees,85 N 120 E,ok,Valid coordinate; UTM/MGRS/USNG outputs are unsupported at this latitude.
+error-out-of-range,Invalid decimal degrees,"200, 300",error,Neither coordinate order is valid.
+error-empty,Missing coordinate,,error,Empty cell should remain in the download with an error.
+error-text,Unrecognized input,not-a-coordinate,error,Intentional non-coordinate text.
+error-short-plus,Unsupported short Plus Code,9QCJ+2V,error,Short code needs nearby reference context which is unsupported.
+error-geojson-range,Out-of-range GeoJSON,"{""type"":""Point"",""coordinates"":[-79.982,95]}",error,Latitude 95 is invalid.
+error-wkt-range,Out-of-range WKT,POINT(-79.982 95),error,Latitude 95 is invalid.
+error-utm-altitude,UTM with forbidden altitude,17 N 586329 4477758 250m,error,UTM is a 2D grid; altitude input is forbidden.

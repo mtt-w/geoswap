@@ -98,7 +98,7 @@ export function toCsv(
     return record
   })
 
-  return Papa.unparse(records, { columns, newline: '\n' })
+  return Papa.unparse({ fields: columns, data: records }, { newline: '\n' })
 }
 
 export function toGeoJson(

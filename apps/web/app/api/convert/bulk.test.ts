@@ -1,3 +1,4 @@
+import Papa from 'papaparse'
 import { describe, expect, it, vi } from 'vitest'
 
 const getSession = vi.fn()
@@ -103,6 +104,83 @@ describe('POST /api/convert/bulk', () => {
     expect(await response.text()).toContain('interpretation')
   })
 
+  it.each(['csv', 'geojson'])(
+    'applies all error-row modes to %s downloads',
+    async (output) => {
+      const input =
+        'name,location\nFixed,POINT(31.1342 29.9792)\nAmbiguous,29.97 31.13\nInvalid,200 100\nText,not-a-coordinate\n'
+
+      for (const [errorRows, count, errorCount] of [
+        [undefined, 8, 5],
+        ['all', 8, 5],
+        ['failed-inputs', 7, 4],
+        ['none', 3, 0]
+      ] as const) {
+        isAuthEnabled.mockResolvedValueOnce(true)
+        getSession.mockResolvedValueOnce({ user: { tier: 'pro' } })
+
+        const response = await run(
+          uploadRequest(input, output, { order: 'both', errorRows })
+        )
+        expect(response.status).toBe(200)
+
+        const records =
+          output === 'csv'
+            ? Papa.parse<Record<string, string>>(await response.text(), {
+                header: true,
+                skipEmptyLines: true
+              }).data
+            : (
+                (await response.json()) as {
+                  features: { properties: Record<string, unknown> }[]
+                }
+              ).features.map((feature) => feature.properties)
+
+        expect(records).toHaveLength(count)
+        expect(records.filter((row) => row.status === 'error')).toHaveLength(
+          errorCount
+        )
+        expect(records.filter((row) => row.status === 'ok')).toHaveLength(3)
+        if (errorRows === 'failed-inputs') {
+          expect(records.filter((row) => row.name === 'Fixed')).toHaveLength(1)
+          expect(records.filter((row) => row.name === 'Invalid')).toHaveLength(
+            2
+          )
+          expect(records.filter((row) => row.name === 'Text')).toHaveLength(2)
+        }
+      }
+    }
+  )
+
+  it.each(['csv', 'geojson'])(
+    'returns a valid empty %s download when every error is omitted',
+    async (output) => {
+      isAuthEnabled.mockResolvedValueOnce(true)
+      getSession.mockResolvedValueOnce({ user: { tier: 'pro' } })
+
+      const response = await run(
+        uploadRequest('name,location\nBad,not-a-coordinate\n', output, {
+          errorRows: 'none'
+        })
+      )
+
+      expect(response.status).toBe(200)
+      if (output === 'geojson') {
+        await expect(response.json()).resolves.toEqual({
+          type: 'FeatureCollection',
+          features: []
+        })
+      } else {
+        const parsed = Papa.parse(await response.text(), {
+          header: true,
+          skipEmptyLines: true
+        })
+        expect(parsed.meta.fields).toContain('status')
+        expect(parsed.data).toEqual([])
+      }
+    }
+  )
+
   it('applies requested precision and decimal padding', async () => {
     isAuthEnabled.mockResolvedValueOnce(true)
     getSession.mockResolvedValueOnce({
@@ -194,6 +272,144 @@ describe('POST /api/convert/bulk', () => {
     })
   })
 
+  it.each([undefined, '1'])(
+    'rejects oversized extra fields with Content-Length %s',
+    async (contentLength) => {
+      isAuthEnabled.mockResolvedValueOnce(true)
+      getSession.mockResolvedValueOnce({ user: { tier: 'pro' } })
+
+      const original = uploadRequest('name,location\nGiza,29.97 31.13\n')
+      const form = await original.formData()
+      form.set('extra', 'x'.repeat(MAX_REQUEST_BYTES))
+      const request = new Request(original.url, { method: 'POST', body: form })
+      if (contentLength) request.headers.set('Content-Length', contentLength)
+      else expect(request.headers.has('Content-Length')).toBe(false)
+
+      const response = await run(request)
+
+      expect(response.status).toBe(413)
+      expect(response.headers.has('Content-Disposition')).toBe(false)
+      await expect(response.json()).resolves.toMatchObject({
+        error: { code: 'file_too_large' }
+      })
+    }
+  )
+
+  it.each([false, true])(
+    'stops reading an oversized stream even if cancellation fails: %s',
+    async (cancelFails) => {
+      isAuthEnabled.mockResolvedValueOnce(true)
+      getSession.mockResolvedValueOnce({ user: { tier: 'pro' } })
+
+      let reads = 0
+      const cancel = vi.fn(() =>
+        cancelFails ? Promise.reject(new Error('cancel failed')) : undefined
+      )
+      const body = new ReadableStream<Uint8Array>(
+        {
+          pull(controller) {
+            reads += 1
+            if (reads === 1)
+              controller.enqueue(new Uint8Array(MAX_REQUEST_BYTES))
+            else if (reads === 2) controller.enqueue(new Uint8Array(1))
+            else controller.close()
+          },
+          cancel
+        },
+        { highWaterMark: 0 }
+      )
+      const init: RequestInit & { duplex: 'half' } = {
+        method: 'POST',
+        headers: { 'Content-Type': 'multipart/form-data; boundary=test' },
+        body,
+        duplex: 'half'
+      }
+      const request = new Request(
+        'https://geoswap.io/api/convert/bulk?output=csv',
+        init
+      )
+
+      const response = await run(request)
+
+      expect(response.status).toBe(413)
+      await expect(response.json()).resolves.toMatchObject({
+        error: { code: 'file_too_large' }
+      })
+      expect(reads).toBe(2)
+      expect(cancel).toHaveBeenCalledOnce()
+      expect(request.body?.locked).toBe(false)
+    }
+  )
+
+  it('accepts a multipart body exactly at the request limit without Content-Length', async () => {
+    isAuthEnabled.mockResolvedValueOnce(true)
+    getSession.mockResolvedValueOnce({ user: { tier: 'pro' } })
+
+    const original = uploadRequest('name,location\nGiza,29.97 31.13\n')
+    const form = await original.formData()
+    form.set('extra', '')
+    const emptyExtra = new Request(original.url, { method: 'POST', body: form })
+    const overhead = (await emptyExtra.arrayBuffer()).byteLength
+    form.set('extra', 'x'.repeat(MAX_REQUEST_BYTES - overhead))
+    const padded = new Request(original.url, { method: 'POST', body: form })
+    const bytes = await padded.arrayBuffer()
+    expect(bytes.byteLength).toBe(MAX_REQUEST_BYTES)
+    const request = new Request(original.url, {
+      method: 'POST',
+      headers: padded.headers,
+      body: bytes
+    })
+    expect(request.headers.has('Content-Length')).toBe(false)
+
+    const response = await run(request)
+
+    expect(response.status).toBe(200)
+    expect(await response.text()).toContain('Giza')
+  })
+
+  it('accepts a file exactly at 10MB with its multipart overhead', async () => {
+    isAuthEnabled.mockResolvedValueOnce(true)
+    getSession.mockResolvedValueOnce({ user: { tier: 'pro' } })
+
+    const prefix = 'name,location,notes\nGiza,29.97 31.13,'
+    const input = prefix + 'x'.repeat(MAX_BYTES - prefix.length)
+    const response = await run(uploadRequest(input))
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get('Content-Disposition')).toContain('attachment')
+  })
+
+  it('accepts multipart and Unicode characters split across tiny stream chunks', async () => {
+    isAuthEnabled.mockResolvedValueOnce(true)
+    getSession.mockResolvedValueOnce({ user: { tier: 'pro' } })
+
+    const original = uploadRequest('name,location\nSão Paulo,-23.55 -46.63\n')
+    const bytes = new Uint8Array(await original.arrayBuffer())
+    let offset = -1
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (offset === -1) {
+          controller.enqueue(new Uint8Array(0))
+          offset = 0
+        } else if (offset < bytes.length) {
+          controller.enqueue(bytes.subarray(offset, offset + 1))
+          offset += 1
+        } else controller.close()
+      }
+    })
+    const init: RequestInit & { duplex: 'half' } = {
+      method: 'POST',
+      headers: original.headers,
+      body,
+      duplex: 'half'
+    }
+
+    const response = await run(new Request(original.url, init))
+
+    expect(response.status).toBe(200)
+    expect(await response.text()).toContain('São Paulo')
+  })
+
   it('returns GeoJSON when output=geojson', async () => {
     isAuthEnabled.mockResolvedValueOnce(true)
     getSession.mockResolvedValueOnce({
@@ -237,6 +453,35 @@ describe('POST /api/convert/bulk', () => {
       error: { code: 'column_not_found' }
     })
   })
+
+  it.each(['csv', 'geojson'])(
+    'rejects malformed CSV before creating a %s download in every error-row mode',
+    async (output) => {
+      for (const errorRows of ['all', 'failed-inputs', 'none']) {
+        isAuthEnabled.mockResolvedValueOnce(true)
+        getSession.mockResolvedValueOnce({ user: { tier: 'pro' } })
+
+        const response = await run(
+          uploadRequest(
+            'name,location\nGiza,29.9792 31.1342,discarded value\n',
+            output,
+            { errorRows }
+          )
+        )
+
+        expect(response.status).toBe(422)
+        expect(response.headers.get('Content-Disposition')).toBeNull()
+        await expect(response.json()).resolves.toMatchObject({
+          error: {
+            code: 'invalid_csv',
+            message:
+              'CSV data row 1: Too many fields: expected 2 fields but parsed 3',
+            row: 1
+          }
+        })
+      }
+    }
+  )
 
   it('rejects malformed and unsupported conversion options', async () => {
     isAuthEnabled.mockResolvedValueOnce(true)

@@ -46,6 +46,55 @@ describe('parseInput — CSV', () => {
     expect(result.rows[0].original.name).toBe('Giza, Egypt')
   })
 
+  it('preserves quoted multiline fields and escaped quotes', () => {
+    const result = csv('name,location\n"Giza,\n""Egypt""",29.9792 31.1342\n')
+
+    expect(result.rows[0].original.name).toBe('Giza,\n"Egypt"')
+    expect(result.rows[0].coordinate).toBe('29.9792 31.1342')
+  })
+
+  it('accepts single-column CSV despite a delimiter auto-detection warning', () => {
+    const result = csv('location\n29.9792 31.1342\n40.446 -79.982\n')
+
+    expect(result.headers).toEqual(['location'])
+    expect(result.rows.map((row) => row.coordinate)).toEqual([
+      '29.9792 31.1342',
+      '40.446 -79.982'
+    ])
+  })
+
+  it.each([
+    ['extra fields', 'name,location\nGiza,29.9792 31.1342,discarded value\n'],
+    ['missing fields', 'name,location,note\nGiza,29.9792 31.1342\n'],
+    ['unterminated quotes', 'name,location\n"Giza,29.9792 31.1342\n'],
+    ['malformed quotes', 'name,location\n"Giza"oops,29.9792 31.1342\n']
+  ])('rejects CSV with %s instead of returning partial data', (_, body) => {
+    expect(() => csv(body)).toThrow(BulkError)
+    expect(codeOf(() => csv(body))).toBe('invalid_csv')
+  })
+
+  it('identifies the data row with a mismatched field count', () => {
+    const body =
+      'name,location\nGiza,29.9792 31.1342\nBad,40.446 -79.982,discarded value\n'
+
+    expect(() => csv(body)).toThrow(
+      'CSV data row 2: Too many fields: expected 2 fields but parsed 3'
+    )
+  })
+
+  it('rejects extra fields with separate coordinate mappings too', () => {
+    expect(() =>
+      parseInput('latitude,longitude\n29.9792,31.1342,discarded value\n', {
+        fileType: 'csv',
+        csvMapping: {
+          type: 'separate',
+          latitudeColumn: 'latitude',
+          longitudeColumn: 'longitude'
+        }
+      })
+    ).toThrow('CSV data row 1: Too many fields: expected 2 fields but parsed 3')
+  })
+
   it('handles CRLF line endings and a UTF-8 BOM', () => {
     const result = csv('﻿name,location\r\nGiza,29.9792 31.1342\r\n')
 

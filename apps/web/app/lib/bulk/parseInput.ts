@@ -57,6 +57,30 @@ function parseCsv(text: string, mapping: CsvCoordinateMapping): ParsedInput {
     transformHeader: (header) => header.trim()
   })
 
+  // A single-column CSV can legitimately have no detectable delimiter. Other
+  // parse errors indicate partial or misaligned data that must not be exported.
+  const parseError = parsed.errors.find(
+    (error) => error.code !== 'UndetectableDelimiter'
+  )
+
+  if (parseError) {
+    // FieldMismatch indexes parsed data rows; quote-error indexes also count
+    // the header, so only report a data-row number for field-count errors.
+    const row =
+      parseError.type === 'FieldMismatch' && typeof parseError.row === 'number'
+        ? parseError.row + 1
+        : undefined
+
+    throw new BulkError(
+      'invalid_csv',
+      row === undefined
+        ? `Malformed CSV: ${parseError.message}`
+        : `CSV data row ${row}: ${parseError.message}`,
+      422,
+      row === undefined ? {} : { row }
+    )
+  }
+
   const headers = parsed.meta.fields ?? []
 
   const mappedColumns =

@@ -100,7 +100,8 @@ export function useBulkConversionForm(formatOptions: BulkFormatOption[]) {
               order: value.order,
               formats,
               precision: value.precision,
-              padDecimals: value.padDecimals
+              padDecimals: value.padDecimals,
+              errorRows: value.errorRows
             })
           )
 
@@ -193,8 +194,9 @@ export function useBulkConversionForm(formatOptions: BulkFormatOption[]) {
 
     const currentInspection = inspectionId.current + 1
     inspectionId.current = currentInspection
+    // File selection is a user interaction: mark it touched to clear the
+    // initial onMount error before the detected mapping is validated.
     form.setFieldValue('file', selected, {
-      dontUpdateMeta: true,
       dontValidate: true
     })
     setMappingValues(emptyMappingValues)

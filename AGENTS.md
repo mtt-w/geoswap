@@ -138,6 +138,7 @@ Components and imports:
 - Use barrel exports (`index.ts`) for component folders.
 - Use the `@/` path alias for extension `src` imports.
 - Prefer Chakra UI v3 patterns already in the repo.
+- Use Chakra `Select` for dropdowns. Never use Chakra `NativeSelect`.
 - Chakra UI snippets live in `apps/extension/src/components/ui/`; add new snippets with `npm run chakra:add`.
 - Custom semantic colors include `blue`, `lime`, and `gray`; use Chakra's color palette system (`colorPalette`, semantic tokens, etc.).
 

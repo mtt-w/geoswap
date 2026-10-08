@@ -30,7 +30,20 @@ describe('parseBulkOptions', () => {
       parse({
         csvMapping: { type: 'single', coordinateColumn: ' location ' }
       })
-    ).toEqual(validOptions)
+    ).toEqual({ ...validOptions, errorRows: 'all' })
+  })
+
+  it.each(['all', 'failed-inputs', 'none'])(
+    'accepts the %s error-row mode',
+    (errorRows) => {
+      expect(parse({ errorRows }).errorRows).toBe(errorRows)
+    }
+  )
+
+  it('rejects malformed error-row modes', () => {
+    for (const errorRows of [null, true, 'skip', [], {}]) {
+      expect(codeOf(() => parse({ errorRows }))).toBe('invalid_request')
+    }
   })
 
   it('does not require a CSV mapping for GeoJSON', () => {

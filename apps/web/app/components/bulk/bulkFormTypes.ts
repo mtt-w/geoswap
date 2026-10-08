@@ -4,7 +4,8 @@ import {
   formatToken,
   isOrderedPairFormat,
   type BulkOutputFormat,
-  type CoordinateOutputOrder
+  type CoordinateOutputOrder,
+  type ErrorRowMode
 } from '@/lib/bulk/constants'
 import type { CsvCoordinateMapping, OrderMode } from '@/lib/bulk/types'
 import type { BasicPrecisionLevel } from '@geoswap/core'
@@ -32,6 +33,7 @@ export interface BulkFormValues {
   order: OrderMode
   outputs: BulkOutputFormat[]
   padDecimals: boolean
+  errorRows: ErrorRowMode
   precision: BasicPrecisionLevel
 }
 
@@ -58,6 +60,7 @@ export const defaultBulkFormValues = (
   order: 'yx',
   outputs: ['csv'],
   padDecimals: false,
+  errorRows: 'all',
   precision: 'medium'
 })
 

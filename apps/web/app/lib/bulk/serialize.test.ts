@@ -39,6 +39,13 @@ describe('uniqueColumnName', () => {
 })
 
 describe('toCsv', () => {
+  it('preserves the schema when no output rows remain', () => {
+    const csv = toCsv([], ['name', 'location'], ddBoth)
+
+    expect(csv.trim()).toBe(
+      'name,location,latitude,longitude,interpretation,status,error,"DD - Latitude, Longitude","DD - Longitude, Latitude"'
+    )
+  })
   it('writes original columns then the generated ones', () => {
     const csv = toCsv([okRow], ['name', 'location'], ddBoth)
     const [header] = csv.split('\n')

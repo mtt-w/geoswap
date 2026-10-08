@@ -1,6 +1,11 @@
 import { basicPrecisionLevels, type BasicPrecisionLevel } from '@geoswap/core'
 
-import { decodeFormatToken, isOrderedPairFormat } from './constants'
+import {
+  decodeFormatToken,
+  errorRowModes,
+  isOrderedPairFormat,
+  type ErrorRowMode
+} from './constants'
 import { allFormatAbbrs } from './convertRows'
 import { BulkError, type CsvCoordinateMapping, type OrderMode } from './types'
 
@@ -11,6 +16,7 @@ export interface BulkOptions {
   formats: string[]
   precision: BasicPrecisionLevel
   padDecimals: boolean
+  errorRows: ErrorRowMode
 }
 
 const fileTypes = new Set<BulkOptions['fileType']>(['csv', 'geojson'])
@@ -124,7 +130,15 @@ export function parseBulkOptions(rawOptions: string): BulkOptions {
     throw invalidOptions('Expected conversion options to be an object.')
   }
 
-  const { fileType, csvMapping, order, formats, precision, padDecimals } = value
+  const {
+    fileType,
+    csvMapping,
+    order,
+    formats,
+    precision,
+    padDecimals,
+    errorRows = 'all'
+  } = value
 
   if (!isFileType(fileType)) {
     throw invalidOptions('Choose CSV or GeoJSON as the input file type.')
@@ -142,12 +156,20 @@ export function parseBulkOptions(rawOptions: string): BulkOptions {
     throw invalidOptions('Choose whether decimal values should be padded.')
   }
 
+  if (
+    typeof errorRows !== 'string' ||
+    !errorRowModes.includes(errorRows as ErrorRowMode)
+  ) {
+    throw invalidOptions('Choose all, failed-inputs, or none for error rows.')
+  }
+
   return {
     fileType,
     csvMapping: fileType === 'csv' ? parseCsvMapping(csvMapping) : undefined,
     order,
     formats: parseFormats(formats),
     precision,
-    padDecimals
+    padDecimals,
+    errorRows: errorRows as ErrorRowMode
   }
 }

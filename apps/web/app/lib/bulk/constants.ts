@@ -1,12 +1,14 @@
 export const ROW_CAP = 10_000
 export const MAX_FILE_BYTES = 10 * 1024 * 1024
 
-// Content-Length covers the multipart envelope as well as the file. Keep a
+// The request limit covers the multipart envelope as well as the file. Keep a
 // small allowance for field names, options JSON, and the original filename,
 // then enforce the exact file limit with File.size after parsing the form.
 export const MAX_REQUEST_BYTES = MAX_FILE_BYTES + 64 * 1024
 
 export const bulkOutputFormats = ['csv', 'geojson'] as const
+export const errorRowModes = ['all', 'failed-inputs', 'none'] as const
+export type ErrorRowMode = (typeof errorRowModes)[number]
 export const coordinateOutputOrders = ['yx', 'xy'] as const
 export const orderedPairFormats = ['DD', 'DMS', 'DDM', 'PDDM', 'PDMS'] as const
 

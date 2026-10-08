@@ -72,6 +72,30 @@ describe('convertRows', () => {
     expect(rows[0].interpretation).toBe('n/a')
   })
 
+  it.each([
+    ['POINT(31.1342 29.9792)', 'xy'],
+    ['{"type":"Point","coordinates":[31.1342,29.9792]}', 'xy'],
+    ['29.9792 N 31.1342 E', 'yx']
+  ])('reports both requested attempts for %s', (coordinate, validOrder) => {
+    const rows = convertRows(input(coordinate), {
+      ...mediumFormatting,
+      order: 'both',
+      formats: ddBoth
+    })
+
+    expect(rows).toHaveLength(2)
+    expect(rows.map((row) => row.interpretation)).toEqual(['yx', 'xy'])
+    expect(rows.find((row) => row.interpretation === validOrder)?.status).toBe(
+      'ok'
+    )
+    expect(rows.find((row) => row.interpretation !== validOrder)).toMatchObject(
+      {
+        status: 'error',
+        formats: {}
+      }
+    )
+  })
+
   it('emits the valid and invalid interpretations for an unambiguous pair in both mode', () => {
     const rows = convertRows(input('120 45'), {
       ...mediumFormatting,

@@ -119,6 +119,10 @@ export const BulkConversionForm = ({
 
               {showSteps ? (
                 <DownloadResultsStep
+                  errorRows={values.errorRows}
+                  onErrorRowsChange={(mode) =>
+                    form.setFieldValue('errorRows', mode)
+                  }
                   onOutputCheckedChange={setOutputChecked}
                   outputs={values.outputs}
                 />

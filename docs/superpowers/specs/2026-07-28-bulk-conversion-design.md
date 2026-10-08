@@ -33,7 +33,7 @@ extension UI. Each has an explicit trigger for revisiting, recorded below.
 | Response buffering    | Buffered, not streamed            | ~5–10MB output at the 10k cap against a 128MB Worker memory limit. Streaming buys nothing yet.                                                                                                                                          |
 | Input formats         | CSV (column pick) + GeoJSON       | CSV is the real GIS workflow; GeoJSON input already works through core's `parseGeoJSON`.                                                                                                                                                |
 | Output formats        | CSV, GeoJSON, or both             | User choice, independent of input format.                                                                                                                                                                                               |
-| Ambiguous order       | File-level `Y,X` / `X,Y` / `Both` | Predictable output schema; Both emits two rows for an order-ambiguous input and one for an unambiguous one.                                                                                                                             |
+| Ambiguous order       | File-level `Y,X` / `X,Y` / `Both` | Predictable output schema; Both reports each requested attempt for order-bearing inputs, retaining failed attempts by default.                                                                                                          |
 | Pair-format order     | `Y,X`, `X,Y`, or both columns     | DD, DMS, DDM, Packed DDM, and Packed DMS can be exported latitude-first, longitude-first, or in both explicitly named fields.                                                                                                           |
 | Failed rows           | Never fail the request            | Row emitted with `status: error`, original columns intact, so nothing silently disappears from the user's file.                                                                                                                         |
 | Entitlement           | Ordered `tier` column on user     | `free` < `pro` < `team`, matching the tiers the landing page already publishes. A boolean `isPro` would reject a Team user at a pro gate. Hand-flipped during beta; Phase C derives it from the Stripe plan and call sites do not move. |
@@ -63,7 +63,8 @@ extension UI. Each has an explicit trigger for revisiting, recorded below.
                  (CSV | GeoJSON | Both)
   3. POST /api/convert/bulk?output=csv|geojson  (multipart: file + options JSON)
        ├─ requireTier('pro')       → 401 / 403, before the body is read
-       ├─ Content-Length   → 413 file_too_large (10MB cap)
+       ├─ Content-Length / counted body → 413 file_too_large (10MB + 64KB envelope)
+       ├─ parsed file size → 413 file_too_large (10MB file cap)
        ├─ row count        → 413 row_cap_exceeded { cap, rows }
        └─ per row: parseUniversal → buildConversionRows
   4. ← 200, text/csv or application/geo+json, Content-Disposition: attachment
@@ -73,6 +74,19 @@ Step 2 is entirely client-side — the file is not uploaded until Convert, so
 column picking is instant and costs no Worker time. When the user selects Both
 file formats, the client issues the two requests sequentially and saves two
 files.
+
+Uploads are read into a bounded buffer before multipart parsing. The reader
+counts every byte, including extra fields, and cancels as soon as the body
+exceeds 10MB plus a 64KB multipart allowance. This works even when
+`Content-Length` is missing or understated; an oversized declared length is
+still rejected before reading. The parsed file has a separate exact 10MB cap.
+
+Structurally malformed CSV (mismatched field counts or broken quoting) is
+rejected before conversion with `422 invalid_csv`, so partial parser output
+cannot silently discard or misalign user fields. Field-count errors identify
+the one-based data row, excluding the header. Empty cells are valid when their
+delimiters are present, and coordinate-value failures still become row-level
+errors.
 
 CSV supports two layouts:
 
@@ -120,11 +134,24 @@ In Both mode, an order-bearing coordinate input emits Y,X and X,Y rows whether
 both interpretations are valid or not. An invalid interpretation is retained
 with `status: error`, empty conversion fields, and a specific message such as
 `Y,X interpretation is invalid: latitude 120 is outside the valid range of -90
-to 90.` Fixed-order formats (MGRS, geohash, GeoJSON, …) and separately mapped
-latitude/longitude columns still emit one row because they do not have two
-meaningful interpretations.
+to 90.` Inputs with explicit axis order, including hemisphere-labelled
+coordinates and WKT or GeoJSON in a CSV cell, also report both requested
+attempts: the defined order succeeds and the opposite order is an error.
+Formats with no pair-order concept (MGRS, geohash, …), standalone GeoJSON
+uploads, and separately mapped latitude/longitude columns still emit one row.
 
-Error rows keep their original columns with empty format fields.
+Error rows keep their original columns with empty format fields. The optional
+`errorRows` API option controls which error rows appear in either download:
+
+- `all` (default): retain every attempted interpretation, including errors.
+- `failed-inputs`: omit errors for a source input that has a successful
+  interpretation; retain all error attempts for inputs with no success.
+- `none`: omit every error row and download successful interpretations only.
+
+Filtering happens after conversion and does not change parsing, coordinate
+order handling, or the input row cap. Request-level errors still fail the
+request. If no successful rows remain in `none` mode, CSV contains its header
+row and GeoJSON contains an empty FeatureCollection.
 
 This maps directly onto what `parseUniversal` already returns: `AmbiguousResult`
 carries `interpretations: [{ order: 'lat,lng' } & ConversionOutput, { order:
@@ -164,7 +191,8 @@ The API represents each selected pair order as its own format token:
 {
   "formats": ["DD_YX", "DD_XY", "MGRS"],
   "precision": "medium",
-  "padDecimals": false
+  "padDecimals": false,
+  "errorRows": "all"
 }
 ```
 
@@ -193,6 +221,10 @@ enabled for each pair format.
 Download results uses independent switch cards for CSV and GeoJSON. CSV is
 enabled by default, either result type can be selected alone, and selecting
 neither disables conversion.
+
+An Error rows selector exposes all three modes. It defaults to including all
+errors and explains that omitting failed alternatives keeps errors for inputs
+with no successful interpretation.
 
 GeoJSON output is a `FeatureCollection`: geometry is the decimal pair, and every
 selected format lands in `properties` alongside the original attributes,
@@ -276,15 +308,16 @@ acceptable while tiers are hand-flipped in beta.
 Shared `{ error: { code, message } }` shape so the extension can reuse it
 verbatim when its UI lands.
 
-| Status | Code               | When                                                                                                                                                   |
-| ------ | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 401    | `unauthenticated`  | no session                                                                                                                                             |
-| 403    | `tier_required`    | session tier ranks below the required tier; body carries `{ required: 'pro', current: 'free' }` so the UI can name the upgrade                         |
-| 413    | `file_too_large`   | `Content-Length` over 10MB, rejected before buffering; re-checked against actual byte length after reading, since a chunked upload may omit the header |
-| 413    | `row_cap_exceeded` | over 10,000 rows; returns `{ cap, rows }` so the UI can say "12,431 rows, limit 10,000"                                                                |
-| 422    | `column_not_found` | named coordinate column absent from the file                                                                                                           |
-| 422    | `empty_file`       | no data rows                                                                                                                                           |
-| 422    | `invalid_request`  | malformed options, unsupported/duplicate formats, incomplete/overlapping CSV mapping, or unsupported output type                                       |
+| Status | Code               | When                                                                                                                                           |
+| ------ | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 401    | `unauthenticated`  | no session                                                                                                                                     |
+| 403    | `tier_required`    | session tier ranks below the required tier; body carries `{ required: 'pro', current: 'free' }` so the UI can name the upgrade                 |
+| 413    | `file_too_large`   | Declared or counted request body exceeds 10MB + 64KB, or the parsed file exceeds 10MB; oversized bodies are cancelled before multipart parsing |
+| 413    | `row_cap_exceeded` | over 10,000 rows; returns `{ cap, rows }` so the UI can say "12,431 rows, limit 10,000"                                                        |
+| 422    | `column_not_found` | named coordinate column absent from the file                                                                                                   |
+| 422    | `invalid_csv`      | mismatched field counts or broken quoting; field-count errors include the one-based data row in `row`                                          |
+| 422    | `empty_file`       | no data rows                                                                                                                                   |
+| 422    | `invalid_request`  | malformed options, unsupported/duplicate formats, incomplete/overlapping CSV mapping, or unsupported output type                               |
 
 Unparseable rows are not errors at the request level — they come back as
 `status: error` rows.

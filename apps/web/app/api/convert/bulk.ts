@@ -6,6 +6,7 @@ import {
   type BulkOutputFormat
 } from '@/lib/bulk/constants'
 import { convertRows } from '@/lib/bulk/convertRows'
+import { filterErrorRows } from '@/lib/bulk/filterErrorRows'
 import { parseBulkOptions } from '@/lib/bulk/options'
 import { parseInput } from '@/lib/bulk/parseInput'
 import { toCsv, toGeoJson } from '@/lib/bulk/serialize'
@@ -43,6 +44,47 @@ const outputFormatFor = (request: Request): BulkOutputFormat => {
   }
 
   return output as BulkOutputFormat
+}
+
+const readBoundedFormData = async (request: Request): Promise<FormData> => {
+  if (!request.body) return request.formData()
+
+  const reader = request.body.getReader()
+  let buffer = new Uint8Array(64 * 1024)
+  let bytes = 0
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+
+      const nextBytes = bytes + value.byteLength
+      if (nextBytes > MAX_REQUEST_BYTES) {
+        throw new BulkError('file_too_large', 'Files are limited to 10MB.', 413)
+      }
+
+      if (nextBytes > buffer.length) {
+        const expanded = new Uint8Array(
+          Math.min(MAX_REQUEST_BYTES, Math.max(nextBytes, buffer.length * 2))
+        )
+        expanded.set(buffer.subarray(0, bytes))
+        buffer = expanded
+      }
+      buffer.set(value, bytes)
+      bytes = nextBytes
+    }
+  } catch (error) {
+    // Stop reading immediately; cancellation failures must not hide the 413.
+    await reader.cancel(error).catch(() => undefined)
+    throw error
+  } finally {
+    reader.releaseLock()
+  }
+
+  // Only hand a bounded body to the multipart parser, which buffers its input.
+  return new Response(new Blob([buffer.subarray(0, bytes)]), {
+    headers: { 'Content-Type': request.headers.get('Content-Type') ?? '' }
+  }).formData()
 }
 
 export function safeDownloadStem(filename: string): string {
@@ -83,7 +125,7 @@ export async function action({ request, context }: Route.ActionArgs) {
 
   try {
     const output = outputFormatFor(request)
-    const form = await request.formData()
+    const form = await readBoundedFormData(request)
     const file = form.get('file')
     const rawOptions = form.get('options')
 
@@ -115,12 +157,13 @@ export async function action({ request, context }: Route.ActionArgs) {
       )
     }
 
-    const rows = convertRows(parsed, {
+    const convertedRows = convertRows(parsed, {
       order: options.order,
       formats: options.formats,
       precision: options.precision,
       padDecimals: options.padDecimals
     })
+    const rows = filterErrorRows(convertedRows, options.errorRows)
 
     const stem = safeDownloadStem(file.name)
 
