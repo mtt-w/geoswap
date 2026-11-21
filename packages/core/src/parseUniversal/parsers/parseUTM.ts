@@ -47,7 +47,7 @@ export function parseUTM(
 ): DecimalCoordinate | { error: ParseError } {
   const normalized = normalizeInput(input)
 
-  if (UTM_WITH_ALTITUDE_PATTERN.test(normalized)) {
+  if (hasUTMAltitude(normalized)) {
     return {
       error: {
         code: 'ALTITUDE_NOT_ALLOWED',

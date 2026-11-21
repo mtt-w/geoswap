@@ -502,6 +502,14 @@ describe('parseUniversal', () => {
       }
     })
 
+    it('does not blame altitude for non-UTM input when UTM is selected', () => {
+      const result = parseUniversal('40 N 79 58 56', { overrideFormat: 'UTM' })
+      expect(result).toHaveProperty('error')
+      if ('error' in result) {
+        expect(result.error.code).not.toBe('ALTITUDE_NOT_ALLOWED')
+      }
+    })
+
     it('rejects UTM with altitude when UTM is the selected format', () => {
       const result = parseUniversal('17 N 589138 4477813 250', {
         overrideFormat: 'UTM'
