@@ -46,8 +46,24 @@ const outputFormatFor = (request: Request): BulkOutputFormat => {
   return output as BulkOutputFormat
 }
 
+// formData() throws a TypeError for a body that is not multipart (JSON, or a
+// missing or wrong Content-Type). That is a client mistake, not a server fault.
+const parseMultipart = async (
+  source: Request | Response
+): Promise<FormData> => {
+  try {
+    return await source.formData()
+  } catch {
+    throw new BulkError(
+      'invalid_request',
+      'Expected a multipart/form-data upload with a file and an options field.',
+      422
+    )
+  }
+}
+
 const readBoundedFormData = async (request: Request): Promise<FormData> => {
-  if (!request.body) return request.formData()
+  if (!request.body) return parseMultipart(request)
 
   const reader = request.body.getReader()
   let buffer = new Uint8Array(64 * 1024)
@@ -82,9 +98,11 @@ const readBoundedFormData = async (request: Request): Promise<FormData> => {
   }
 
   // Only hand a bounded body to the multipart parser, which buffers its input.
-  return new Response(new Blob([buffer.subarray(0, bytes)]), {
-    headers: { 'Content-Type': request.headers.get('Content-Type') ?? '' }
-  }).formData()
+  return parseMultipart(
+    new Response(new Blob([buffer.subarray(0, bytes)]), {
+      headers: { 'Content-Type': request.headers.get('Content-Type') ?? '' }
+    })
+  )
 }
 
 export function safeDownloadStem(filename: string): string {
@@ -111,7 +129,19 @@ export async function action({ request, context }: Route.ActionArgs) {
   } catch (response) {
     // requireTier throws a Response; add CORS so the extension can read it later.
     if (response instanceof Response) return withCors(response)
-    throw response
+
+    // Anything else (e.g. the database is unreachable) is a server fault, not
+    // an auth failure. Keep it inside the JSON + CORS error contract so
+    // cross-origin callers can read it instead of seeing a CORS failure.
+    console.error('Bulk conversion account check failed', response)
+
+    return errorResponse(
+      new BulkError(
+        'account_check_failed',
+        'Could not verify your account right now. Try again shortly.',
+        503
+      )
+    )
   }
 
   // Cheap rejection before the body is buffered.

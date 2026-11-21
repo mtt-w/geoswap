@@ -60,7 +60,9 @@ export const CoordinateMappingStep = ({
       description={
         inspection.fileType === 'csv'
           ? 'Choose one combined coordinate column or map latitude and longitude separately.'
-          : 'GeoJSON Point geometry already uses standardized X,Y order.'
+          : inspection.fileType === 'txt'
+            ? 'Each line of the text file is read as one complete coordinate.'
+            : 'GeoJSON Point geometry already uses standardized X,Y order.'
       }
       step={2}
       title='Map the coordinate data'
@@ -219,6 +221,17 @@ export const CoordinateMappingStep = ({
             </Stack>
           )}
         </Stack>
+      ) : inspection.fileType === 'txt' ? (
+        <Alert.Root status='info' variant='subtle'>
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Title>One coordinate per line</Alert.Title>
+            <Alert.Description>
+              There is no header row, so the first line is converted too. Lines
+              are not split on commas or tabs.
+            </Alert.Description>
+          </Alert.Content>
+        </Alert.Root>
       ) : (
         <Alert.Root status='info' variant='subtle'>
           <Alert.Indicator />

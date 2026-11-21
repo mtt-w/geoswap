@@ -46,6 +46,13 @@ describe('parseBulkOptions', () => {
     }
   })
 
+  it('accepts TXT without a CSV mapping', () => {
+    expect(parse({ fileType: 'txt', csvMapping: undefined })).toMatchObject({
+      fileType: 'txt',
+      csvMapping: undefined
+    })
+  })
+
   it('does not require a CSV mapping for GeoJSON', () => {
     expect(parse({ fileType: 'geojson', csvMapping: undefined })).toMatchObject(
       {

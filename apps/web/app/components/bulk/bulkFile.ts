@@ -1,7 +1,11 @@
-import { bulkOutputFormats, type BulkOutputFormat } from '@/lib/bulk/constants'
+import {
+  bulkOutputFormats,
+  TXT_COORDINATE_COLUMN,
+  type BulkOutputFormat
+} from '@/lib/bulk/constants'
 import Papa from 'papaparse'
 
-export type BulkInputFileType = 'csv' | 'geojson'
+export type BulkInputFileType = 'csv' | 'geojson' | 'txt'
 
 export interface BulkFileInspection {
   fileType: BulkInputFileType
@@ -18,7 +22,8 @@ export const bulkFileAccept: Record<string, string[]> = {
 
 export function bulkInputFileType(filename: string): BulkInputFileType | null {
   if (/\.(geo)?json$/i.test(filename)) return 'geojson'
-  if (/\.(csv|txt)$/i.test(filename)) return 'csv'
+  if (/\.csv$/i.test(filename)) return 'csv'
+  if (/\.txt$/i.test(filename)) return 'txt'
   return null
 }
 
@@ -77,6 +82,27 @@ export async function inspectBulkFile(file: File): Promise<BulkFileInspection> {
   }
 
   const text = await file.slice(0, 64_000).text()
+
+  if (fileType === 'txt') {
+    // One coordinate per line, no header row; mirrors the server's parseTxt.
+    const lines = text
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line !== '')
+
+    if (lines.length === 0) {
+      throw new Error('This text file does not contain any coordinates.')
+    }
+
+    return {
+      fileType,
+      headers: [TXT_COORDINATE_COLUMN],
+      sampleRows: lines
+        .slice(0, 5)
+        .map((line) => ({ [TXT_COORDINATE_COLUMN]: line }))
+    }
+  }
+
   const parsed = Papa.parse<Record<string, string>>(text, {
     header: true,
     skipEmptyLines: true,

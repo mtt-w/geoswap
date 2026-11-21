@@ -57,7 +57,9 @@ export const BulkConversionForm = ({
                 file={values.file}
                 isInspecting={isInspecting}
                 onRejectedFile={() =>
-                  setError('Choose a CSV or GeoJSON file no larger than 10MB.')
+                  setError(
+                    'Choose a CSV, TXT, or GeoJSON file no larger than 10MB.'
+                  )
                 }
                 onSelectedFile={(selected) => void handleSelectedFile(selected)}
               />
@@ -111,8 +113,9 @@ export const BulkConversionForm = ({
                   padDecimals={values.padDecimals}
                   precision={values.precision}
                   showOrderOptions={
-                    inspection.fileType === 'csv' &&
-                    values.csvMappingType === 'single'
+                    inspection.fileType === 'txt' ||
+                    (inspection.fileType === 'csv' &&
+                      values.csvMappingType === 'single')
                   }
                 />
               ) : null}

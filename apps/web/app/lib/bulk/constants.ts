@@ -70,3 +70,6 @@ export const formatColumnsFor = (formats: string[]): FormatColumn[] =>
       label: formatColumnLabel(format, outputOrder)
     }
   })
+
+/** Header for the single column a plain-text coordinate list becomes. */
+export const TXT_COORDINATE_COLUMN = 'coordinate'

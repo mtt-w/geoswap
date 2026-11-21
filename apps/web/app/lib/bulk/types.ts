@@ -42,7 +42,7 @@ export interface OutputRow {
    */
   formats: Record<string, string>
   /** Present unless status is 'error'; drives GeoJSON geometry. */
-  decimal?: { lat: number; lng: number }
+  decimal?: { lat: number; lng: number; altitude?: number }
 }
 
 /** Carries the HTTP status and error code the route should surface. */

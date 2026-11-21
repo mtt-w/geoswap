@@ -321,3 +321,31 @@ describe('parseInput — GeoJSON', () => {
     expect(codeOf(() => geojson(invalidProperties))).toBe('invalid_geojson')
   })
 })
+
+describe('parseInput — TXT', () => {
+  const txt = (body: string) => parseInput(body, { fileType: 'txt' })
+
+  it('reads one coordinate per line with no header row', () => {
+    const parsed = txt('40.7128, -74.0060\r\n\n  17T NE 86328 77758  \n')
+
+    expect(parsed.headers).toEqual(['coordinate'])
+    expect(parsed.rows).toEqual([
+      {
+        original: { coordinate: '40.7128, -74.0060' },
+        coordinate: '40.7128, -74.0060'
+      },
+      {
+        original: { coordinate: '17T NE 86328 77758' },
+        coordinate: '17T NE 86328 77758'
+      }
+    ])
+  })
+
+  it('does not require a CSV mapping', () => {
+    expect(txt('29.9792 31.1342').rows).toHaveLength(1)
+  })
+
+  it('throws empty_file when there are no coordinates', () => {
+    expect(codeOf(() => txt('\n  \n'))).toBe('empty_file')
+  })
+})

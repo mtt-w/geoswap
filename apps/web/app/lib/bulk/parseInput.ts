@@ -1,6 +1,7 @@
 import { getCoord } from '@turf/invariant'
 import Papa from 'papaparse'
 
+import { TXT_COORDINATE_COLUMN } from './constants'
 import {
   BulkError,
   type CsvCoordinateMapping,
@@ -9,7 +10,7 @@ import {
 } from './types'
 
 export interface ParseInputOptions {
-  fileType: 'csv' | 'geojson'
+  fileType: 'csv' | 'geojson' | 'txt'
   /** Required for CSV; ignored for GeoJSON, where geometry is the coordinate. */
   csvMapping?: CsvCoordinateMapping
 }
@@ -159,6 +160,31 @@ function parseCsv(text: string, mapping: CsvCoordinateMapping): ParsedInput {
   return { headers, rows }
 }
 
+/**
+ * Parse a plain-text list with one coordinate per line and no header row.
+ * Lines are not split on delimiters: "40.7128, -74.0060" is one coordinate.
+ */
+function parseTxt(text: string): ParsedInput {
+  const rows: InputRow[] = text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line !== '')
+    .map((line) => ({
+      original: { [TXT_COORDINATE_COLUMN]: line },
+      coordinate: line
+    }))
+
+  if (rows.length === 0) {
+    throw new BulkError(
+      'empty_file',
+      'The uploaded file has no coordinates.',
+      422
+    )
+  }
+
+  return { headers: [TXT_COORDINATE_COLUMN], rows }
+}
+
 function parseGeoJson(text: string): ParsedInput {
   let collection: unknown
 
@@ -268,6 +294,10 @@ export function parseInput(
 ): ParsedInput {
   if (options.fileType === 'geojson') {
     return parseGeoJson(text)
+  }
+
+  if (options.fileType === 'txt') {
+    return parseTxt(text)
   }
 
   if (!options.csvMapping) {

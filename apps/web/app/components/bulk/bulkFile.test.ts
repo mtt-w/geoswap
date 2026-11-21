@@ -11,7 +11,7 @@ import {
 describe('bulk file helpers', () => {
   it('recognizes supported input file extensions', () => {
     expect(bulkInputFileType('coordinates.csv')).toBe('csv')
-    expect(bulkInputFileType('coordinates.TXT')).toBe('csv')
+    expect(bulkInputFileType('coordinates.TXT')).toBe('txt')
     expect(bulkInputFileType('points.geojson')).toBe('geojson')
     expect(bulkInputFileType('points.json')).toBe('geojson')
     expect(bulkInputFileType('points.kml')).toBeNull()
@@ -79,6 +79,28 @@ describe('bulk file helpers', () => {
       headers: ['name', 'coordinate, pair'],
       sampleRows: [{ name: 'Giza', 'coordinate, pair': '29.9792, 31.1342' }]
     })
+  })
+
+  it('reads a TXT file as one coordinate per line without a header', async () => {
+    const file = new File(
+      ['40.7128, -74.0060\n\n51.5074, -0.1278\n'],
+      'coords.txt'
+    )
+
+    await expect(inspectBulkFile(file)).resolves.toEqual({
+      fileType: 'txt',
+      headers: ['coordinate'],
+      sampleRows: [
+        { coordinate: '40.7128, -74.0060' },
+        { coordinate: '51.5074, -0.1278' }
+      ]
+    })
+  })
+
+  it('rejects an empty TXT file', async () => {
+    await expect(
+      inspectBulkFile(new File(['\n \n'], 'coords.txt'))
+    ).rejects.toThrow('does not contain any coordinates')
   })
 
   it('does not reinterpret GeoJSON geometry on the client', async () => {

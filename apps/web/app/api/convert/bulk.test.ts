@@ -428,16 +428,132 @@ describe('POST /api/convert/bulk', () => {
     })
   })
 
-  it('does not misreport a genuine requireTier bug as an auth failure', async () => {
+  it('reports a failed account check as a JSON 503, not an auth failure', async () => {
     isAuthEnabled.mockResolvedValueOnce(true)
     getSession.mockRejectedValueOnce(new TypeError('db down'))
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementationOnce(() => undefined)
 
-    // requireTier only catches Response throws (401/403); anything else is a
-    // real bug and must propagate rather than being reported as an auth
-    // failure.
-    await expect(
-      run(uploadRequest('name,location\nGiza,29.97 31.13\n'))
-    ).rejects.toThrow(TypeError)
+    // requireTier only throws Responses for 401/403; anything else is a server
+    // fault and must not be reported as an auth failure, but it must stay in
+    // the JSON + CORS error contract for cross-origin callers.
+    const response = await run(
+      uploadRequest('name,location\nGiza,29.97 31.13\n')
+    )
+
+    expect(response.status).toBe(503)
+    expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*')
+    await expect(response.json()).resolves.toMatchObject({
+      error: { code: 'account_check_failed' }
+    })
+    expect(consoleError).toHaveBeenCalled()
+  })
+
+  it('rejects a non-multipart body as 422 invalid_request', async () => {
+    isAuthEnabled.mockResolvedValueOnce(true)
+    getSession.mockResolvedValueOnce({
+      user: { id: '1', email: 'a@b.c', name: 'A', tier: 'pro' }
+    })
+
+    const response = await run(
+      new Request('https://geoswap.io/api/convert/bulk?output=csv', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ file: 'nope' })
+      })
+    )
+
+    expect(response.status).toBe(422)
+    await expect(response.json()).resolves.toMatchObject({
+      error: { code: 'invalid_request' }
+    })
+  })
+
+  it('converts a TXT list with one coordinate per line', async () => {
+    isAuthEnabled.mockResolvedValueOnce(true)
+    getSession.mockResolvedValueOnce({
+      user: { id: '1', email: 'a@b.c', name: 'A', tier: 'pro' }
+    })
+    const form = new FormData()
+    form.set(
+      'file',
+      new File(['51.5074, -0.1278\n48.8566, 2.3522\n'], 'coords.txt')
+    )
+    form.set(
+      'options',
+      JSON.stringify({
+        fileType: 'txt',
+        order: 'yx',
+        formats: ['DD_YX'],
+        precision: 'medium',
+        padDecimals: false
+      })
+    )
+
+    const response = await run(
+      new Request('https://geoswap.io/api/convert/bulk?output=csv', {
+        method: 'POST',
+        body: form
+      })
+    )
+    const rows = Papa.parse<Record<string, string>>(
+      (await response.text()).trim(),
+      { header: true }
+    ).data
+
+    expect(response.status).toBe(200)
+    expect(rows.map((row) => [row.coordinate, row.status])).toEqual([
+      ['51.5074, -0.1278', 'ok'],
+      ['48.8566, 2.3522', 'ok']
+    ])
+  })
+
+  it('keeps altitude in GeoJSON output geometry', async () => {
+    isAuthEnabled.mockResolvedValueOnce(true)
+    getSession.mockResolvedValueOnce({
+      user: { id: '1', email: 'a@b.c', name: 'A', tier: 'pro' }
+    })
+    const form = new FormData()
+    form.set(
+      'file',
+      new File(
+        [
+          JSON.stringify({
+            type: 'FeatureCollection',
+            features: [
+              {
+                type: 'Feature',
+                geometry: { type: 'Point', coordinates: [-79.98, 40.44, 250] },
+                properties: {}
+              }
+            ]
+          })
+        ],
+        'points.geojson'
+      )
+    )
+    form.set(
+      'options',
+      JSON.stringify({
+        fileType: 'geojson',
+        order: 'yx',
+        formats: ['DD_YX'],
+        precision: 'medium',
+        padDecimals: false
+      })
+    )
+
+    const response = await run(
+      new Request('https://geoswap.io/api/convert/bulk?output=geojson', {
+        method: 'POST',
+        body: form
+      })
+    )
+
+    await expect(response.json()).resolves.toMatchObject({
+      features: [{ geometry: { coordinates: [-79.98, 40.44, 250] } }]
+    })
   })
 
   it('surfaces a missing coordinate column as 422', async () => {

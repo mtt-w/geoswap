@@ -128,7 +128,13 @@ function toRow(
     status: 'ok',
     error: '',
     formats: formatsFor(output, formats, formatting),
-    decimal: { lat: output.decimal.lat, lng: output.decimal.lng }
+    decimal: {
+      lat: output.decimal.lat,
+      lng: output.decimal.lng,
+      ...(output.decimal.altitude === undefined
+        ? {}
+        : { altitude: output.decimal.altitude })
+    }
   }
 }
 

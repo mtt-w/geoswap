@@ -129,8 +129,10 @@ export function toGeoJson(
       } as Feature<Point | null>
     }
 
+    const { lat, lng, altitude } = row.decimal
+
     return point(
-      [row.decimal.lng, row.decimal.lat],
+      altitude === undefined ? [lng, lat] : [lng, lat, altitude],
       properties
     ) as Feature<Point | null>
   })

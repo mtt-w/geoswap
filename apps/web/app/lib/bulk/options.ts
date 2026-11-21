@@ -10,7 +10,7 @@ import { allFormatAbbrs } from './convertRows'
 import { BulkError, type CsvCoordinateMapping, type OrderMode } from './types'
 
 export interface BulkOptions {
-  fileType: 'csv' | 'geojson'
+  fileType: 'csv' | 'geojson' | 'txt'
   csvMapping?: CsvCoordinateMapping
   order: OrderMode
   formats: string[]
@@ -19,7 +19,7 @@ export interface BulkOptions {
   errorRows: ErrorRowMode
 }
 
-const fileTypes = new Set<BulkOptions['fileType']>(['csv', 'geojson'])
+const fileTypes = new Set<BulkOptions['fileType']>(['csv', 'geojson', 'txt'])
 const orderModes = new Set<OrderMode>(['yx', 'xy', 'both'])
 const precisionLevels = new Set<BasicPrecisionLevel>(basicPrecisionLevels)
 const supportedFormats = new Set(allFormatAbbrs)
@@ -141,7 +141,7 @@ export function parseBulkOptions(rawOptions: string): BulkOptions {
   } = value
 
   if (!isFileType(fileType)) {
-    throw invalidOptions('Choose CSV or GeoJSON as the input file type.')
+    throw invalidOptions('Choose CSV, TXT, or GeoJSON as the input file type.')
   }
 
   if (!isOrderMode(order)) {

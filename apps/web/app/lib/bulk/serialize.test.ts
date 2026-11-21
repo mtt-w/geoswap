@@ -152,6 +152,19 @@ describe('toCsv', () => {
 })
 
 describe('toGeoJson', () => {
+  it('keeps altitude as the third geometry coordinate', () => {
+    const collection = toGeoJson(
+      [{ ...okRow, decimal: { lat: 29.9792, lng: 31.1342, altitude: 250 } }],
+      ['name', 'location'],
+      ddBoth
+    )
+
+    expect(collection.features[0].geometry).toEqual({
+      type: 'Point',
+      coordinates: [31.1342, 29.9792, 250]
+    })
+  })
+
   it('builds point features with formats and metadata as properties', () => {
     const collection = toGeoJson([okRow], ['name', 'location'], ddBoth)
 

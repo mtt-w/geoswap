@@ -320,4 +320,28 @@ describe('convertRows', () => {
     expect(rows[0].interpretation).toBe('xy')
     expect(rows[0].decimal).toEqual({ lat: 29.9792, lng: 31.1342 })
   })
+
+  it('carries altitude into the output row', () => {
+    const parsed = parseInput(
+      JSON.stringify({
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            geometry: { type: 'Point', coordinates: [31.1342, 29.9792, 250] },
+            properties: { name: 'Giza' }
+          }
+        ]
+      }),
+      { fileType: 'geojson' }
+    )
+
+    const [row] = convertRows(parsed, {
+      ...mediumFormatting,
+      order: 'yx',
+      formats: ddBoth
+    })
+
+    expect(row.decimal).toEqual({ lat: 29.9792, lng: 31.1342, altitude: 250 })
+  })
 })

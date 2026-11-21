@@ -99,7 +99,7 @@ export const validateBulkForm = (
   values: BulkFormValues
 ): string | undefined => {
   if (!values.file || !bulkInputFileType(values.file.name)) {
-    return 'Choose a CSV or GeoJSON file.'
+    return 'Choose a CSV, TXT, or GeoJSON file.'
   }
 
   if (bulkInputFileType(values.file.name) === 'csv') {
