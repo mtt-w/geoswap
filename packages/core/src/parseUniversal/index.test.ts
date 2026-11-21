@@ -486,6 +486,31 @@ describe('parseUniversal', () => {
         expect(result.error.code).toBe('OUT_OF_RANGE')
       }
     })
+
+    it.each([
+      '17 N 589138.14 4477813.19 250',
+      '17T 589138 4477813 250m',
+      '17N 589138 4477813 -12.5 m'
+    ])('rejects UTM with altitude as UTM: %s', (input) => {
+      expect(detectFormat(input)).toBe('UTM')
+
+      const result = parseUniversal(input)
+      expect(result).toHaveProperty('error')
+      if ('error' in result) {
+        expect(result.error.code).toBe('ALTITUDE_NOT_ALLOWED')
+        expect(result.error.message).toContain('UTM')
+      }
+    })
+
+    it('rejects UTM with altitude when UTM is the selected format', () => {
+      const result = parseUniversal('17 N 589138 4477813 250', {
+        overrideFormat: 'UTM'
+      })
+      expect(result).toHaveProperty('error')
+      if ('error' in result) {
+        expect(result.error.code).toBe('ALTITUDE_NOT_ALLOWED')
+      }
+    })
   })
 
   describe('MGRS format', () => {
@@ -502,6 +527,29 @@ describe('parseUniversal', () => {
       const result = parseUniversal('17T NE 86328 77758')
       expect(result).not.toHaveProperty('error')
     })
+
+    it.each(['17T NE 8632 7775', '15SWC808 512'])(
+      'keeps equal-length spaced digit runs as easting/northing: %s',
+      (input) => {
+        expect(parseUniversal(input)).not.toHaveProperty('error')
+      }
+    )
+
+    it.each([
+      '17TNE8632877758 250',
+      '17T NE 86328 77758 250',
+      '17T NE 86328 77758 250m',
+      // Previously parsed "successfully" with the altitude merged into the grid digits
+      '33TWN0000410000 100'
+    ])('rejects MGRS with altitude: %s', (input) => {
+      expect(detectFormat(input)).toBe('MGRS')
+
+      const result = parseUniversal(input)
+      expect(result).toHaveProperty('error')
+      if ('error' in result) {
+        expect(result.error.code).toBe('ALTITUDE_NOT_ALLOWED')
+      }
+    })
   })
 
   describe('USNG format', () => {
@@ -511,6 +559,16 @@ describe('parseUniversal', () => {
       if (!('error' in result) && !('interpretations' in result)) {
         expect(result.decimal.lat).toBeCloseTo(40.446, 2)
         expect(result.decimal.lng).toBeCloseTo(-79.982, 2)
+      }
+    })
+
+    it('rejects USNG with altitude when USNG is the selected format', () => {
+      const result = parseUniversal('17T NE 86328 77758 250', {
+        overrideFormat: 'USNG'
+      })
+      expect(result).toHaveProperty('error')
+      if ('error' in result) {
+        expect(result.error.code).toBe('ALTITUDE_NOT_ALLOWED')
       }
     })
   })

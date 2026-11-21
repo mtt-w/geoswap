@@ -33,6 +33,19 @@ describe('parseSubmittedCoordinates', () => {
     })
   })
 
+  it('reports altitude as not allowed for UTM instead of a lat/lon range error', () => {
+    const { parseResult, fallbackInfo } = parseSubmittedCoordinates(
+      '17 N 589138.14 4477813.19 250',
+      'Unknown',
+      defaultUserSettings
+    )
+
+    expect(fallbackInfo).toBeUndefined()
+    expect('error' in parseResult && parseResult.error.code).toBe(
+      'ALTITUDE_NOT_ALLOWED'
+    )
+  })
+
   it('uses auto-detect when no explicit format is selected', () => {
     const { parseResult, fallbackInfo } = parseSubmittedCoordinates(
       '5903.750N05037.500W',
