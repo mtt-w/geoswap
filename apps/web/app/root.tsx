@@ -1,5 +1,6 @@
 import { AppWrapper } from '@/components/layout'
 import { Provider as ThemeProvider } from '@/components/ui'
+import { routeErrorMessage } from '@/lib/routeError'
 import { Box, Heading, Text } from '@chakra-ui/react'
 import {
   isRouteErrorResponse,
@@ -59,7 +60,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
   if (isRouteErrorResponse(error)) {
     title = `${error.status} ${error.statusText}`
-    message = error.data
+    message = routeErrorMessage(error.data, message)
   } else if (error instanceof Error) {
     message = error.message
   }

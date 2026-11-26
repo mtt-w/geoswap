@@ -5,6 +5,8 @@
 import { normalizeInput, removeWhitespace } from '../normalize'
 import { isValidOpenLocationCode } from '../openLocationCode'
 import type { CoordinateFormat } from '../types'
+import { hasMGRSAltitude } from './parseMGRS'
+import { hasUTMAltitude } from './parseUTM'
 
 export function detectFormat(input: string): CoordinateFormat {
   const normalized = normalizeInput(input)
@@ -45,6 +47,17 @@ export function detectFormat(input: string): CoordinateFormat {
   // Very specific format, check early
   if (normalized.toUpperCase().startsWith('POINT')) {
     return 'WKT'
+  }
+
+  // Grid formats with a trailing altitude are still grid inputs; detect them
+  // here so the grid parser can report ALTITUDE_NOT_ALLOWED instead of the
+  // input falling through to lat/lon parsing or having the altitude digits
+  // merged into a compact MGRS reference.
+  if (hasUTMAltitude(normalized)) {
+    return 'UTM'
+  }
+  if (hasMGRSAltitude(normalized)) {
+    return 'MGRS'
   }
 
   // 3. UTM - zone number + hemisphere/band + easting + northing

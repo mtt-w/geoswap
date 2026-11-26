@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AuthPage } from '@/components/auth'
 import { toaster } from '@/components/ui'
 import { authClient } from '@/lib/authClient'
+import { hasTier, normalizeTier, type Tier } from '@/lib/entitlements.server'
 import { isAuthEnabled } from '@/lib/featureFlags.server'
 import { getSession } from '@/lib/session.server'
 import {
@@ -12,15 +13,27 @@ import {
   Flex,
   Heading,
   Icon,
+  Link,
   Stack,
   Text
 } from '@chakra-ui/react'
-import { LuCreditCard, LuLogOut, LuPuzzle } from 'react-icons/lu'
+import {
+  LuCreditCard,
+  LuFileSpreadsheet,
+  LuLogOut,
+  LuPuzzle
+} from 'react-icons/lu'
 import { redirect, useNavigate, type MetaFunction } from 'react-router'
 
 import type { Route } from './+types/account'
 
 export const meta: MetaFunction = () => [{ title: 'Your account — GeoSwap' }]
+
+const tierLabels: Record<Tier, string> = {
+  free: 'Free',
+  pro: 'Pro',
+  team: 'Team'
+}
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   if (!(await isAuthEnabled(context.cloudflare.env, request))) {
@@ -33,11 +46,15 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     throw redirect('/login')
   }
 
+  const tier = normalizeTier(session.user.tier)
+
   return {
     user: {
       email: session.user.email,
-      name: session.user.name
-    }
+      name: session.user.name,
+      tier
+    },
+    canUseBulk: hasTier(tier, 'pro')
   }
 }
 
@@ -86,17 +103,47 @@ export default function Account({ loaderData }: Route.ComponentProps) {
 
         <Card.Root variant='subtle'>
           <Card.Body gap={4}>
+            <Box>
+              <Heading as='h2' size='sm'>
+                Bulk conversion
+              </Heading>
+              <Text color='fg.muted' fontSize='sm'>
+                {loaderData.canUseBulk
+                  ? 'Convert a CSV or GeoJSON file of up to 10,000 coordinates.'
+                  : 'Preview the first GeoSwap Pro workflow for CSV and GeoJSON files.'}
+              </Text>
+            </Box>
+            <Button justifyContent='flex-start' asChild variant='outline'>
+              <Link href='/bulk'>
+                <Icon>
+                  <LuFileSpreadsheet />
+                </Icon>
+                {loaderData.canUseBulk
+                  ? 'Open bulk conversion'
+                  : 'View bulk conversion'}
+              </Link>
+            </Button>
+          </Card.Body>
+        </Card.Root>
+
+        <Card.Root variant='subtle'>
+          <Card.Body gap={4}>
             <Flex alignItems='center' justifyContent='space-between' gap={3}>
               <Box>
                 <Heading as='h2' size='sm'>
                   Subscription
                 </Heading>
                 <Text color='fg.muted' fontSize='sm'>
-                  Pro subscriptions are not available yet.
+                  {loaderData.user.tier === 'free'
+                    ? 'Pro subscriptions are not available yet.'
+                    : 'Your beta access is active.'}
                 </Text>
               </Box>
-              <Badge colorPalette='gray' variant='subtle'>
-                Free
+              <Badge
+                colorPalette={loaderData.user.tier === 'free' ? 'gray' : 'lime'}
+                variant='subtle'
+              >
+                {tierLabels[loaderData.user.tier]}
               </Badge>
             </Flex>
             <Button justifyContent='flex-start' disabled variant='outline'>

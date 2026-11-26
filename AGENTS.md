@@ -138,6 +138,7 @@ Components and imports:
 - Use barrel exports (`index.ts`) for component folders.
 - Use the `@/` path alias for extension `src` imports.
 - Prefer Chakra UI v3 patterns already in the repo.
+- Use Chakra `Select` for dropdowns. Never use Chakra `NativeSelect`.
 - Chakra UI snippets live in `apps/extension/src/components/ui/`; add new snippets with `npm run chakra:add`.
 - Custom semantic colors include `blue`, `lime`, and `gray`; use Chakra's color palette system (`colorPalette`, semantic tokens, etc.).
 
@@ -209,3 +210,17 @@ Code style:
 
 - Keep formatting stable.
 - Only run `npm run format` when needed for touched files.
+
+## Agent skills
+
+### Issue tracker
+
+Track issues and specs in GitHub Issues for `designmatty/geoswap`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Use `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, and `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Use a single-context layout: root `GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.md`.

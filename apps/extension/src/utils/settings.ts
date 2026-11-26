@@ -1,3 +1,8 @@
+import { basicPrecisionPresets, type BasicPrecisionLevel } from '@geoswap/core'
+
+export { basicPrecisionPresets }
+export type { BasicPrecisionLevel }
+
 export const outputFormatOptions = [
   { key: 'decimalDegrees', label: 'Decimal Degrees' },
   { key: 'ddm', label: 'DDM' },
@@ -21,7 +26,6 @@ export type OutputFormatKey = (typeof outputFormatOptions)[number]['key']
 export type CoordinateOrderPreference = 'yx' | 'xy'
 export type OutputFormatSettings = Record<OutputFormatKey, boolean>
 export type PrecisionMode = 'basic' | 'advanced'
-export type BasicPrecisionLevel = 'low' | 'medium' | 'high'
 
 export interface AdvancedPrecisionSettings {
   decimal: number
@@ -72,50 +76,11 @@ export const defaultUserSettings: UserSettings = {
   outputFormats: defaultOutputFormats,
   precisionMode: 'basic',
   basicPrecision: 'medium',
-  advancedPrecision: {
-    decimal: 5,
-    dms: 1,
-    ddm: 3,
-    utm: 0,
-    mgrs: 10,
-    maidenhead: 12,
-    geohash: 10,
-    plusCode: 12,
-    ecef: 0
-  },
+  advancedPrecision: basicPrecisionPresets.medium,
   padDecimals: false,
   preserveAltitude: true,
   showDebugTools: true,
   enableProMode: true
-}
-
-export const basicPrecisionPresets: Record<
-  BasicPrecisionLevel,
-  AdvancedPrecisionSettings
-> = {
-  low: {
-    decimal: 3,
-    dms: 0,
-    ddm: 1,
-    utm: 0,
-    mgrs: 6,
-    maidenhead: 8,
-    geohash: 7,
-    plusCode: 8,
-    ecef: 0
-  },
-  medium: defaultUserSettings.advancedPrecision,
-  high: {
-    decimal: 7,
-    dms: 3,
-    ddm: 5,
-    utm: 2,
-    mgrs: 10,
-    maidenhead: 14,
-    geohash: 12,
-    plusCode: 15,
-    ecef: 2
-  }
 }
 
 export const advancedPrecisionOptions = [

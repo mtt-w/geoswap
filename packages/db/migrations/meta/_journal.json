@@ -8,6 +8,13 @@
       "when": 1783644368404,
       "tag": "0000_petite_luke_cage",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1785295897762,
+      "tag": "0001_mighty_power_pack",
+      "breakpoints": true
     }
   ]
 }

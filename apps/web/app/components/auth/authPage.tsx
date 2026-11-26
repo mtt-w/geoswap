@@ -8,7 +8,8 @@ import {
   Heading,
   Link,
   Stack,
-  Text
+  Text,
+  type ContainerProps
 } from '@chakra-ui/react'
 import { Link as RouterLink } from 'react-router'
 
@@ -16,10 +17,17 @@ interface AuthPageProps {
   children: ReactNode
   description: string
   footer?: ReactNode
+  maxWidth?: ContainerProps['maxWidth']
   title: string
 }
 
-const AuthPage = ({ children, description, footer, title }: AuthPageProps) => (
+const AuthPage = ({
+  children,
+  description,
+  footer,
+  maxWidth = 'md',
+  title
+}: AuthPageProps) => (
   <Box minHeight='100svh' background='bg.muted'>
     <Flex
       as='header'
@@ -40,7 +48,7 @@ const AuthPage = ({ children, description, footer, title }: AuthPageProps) => (
 
     <Container
       as='main'
-      maxWidth='md'
+      maxWidth={maxWidth}
       paddingX={4}
       paddingY={{ base: 8, md: 16 }}
     >

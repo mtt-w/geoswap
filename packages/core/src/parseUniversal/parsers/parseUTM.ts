@@ -10,6 +10,19 @@ import type { DecimalCoordinate, ParseError } from '../types'
 
 const UTM_BANDS = 'CDEFGHJKLMNPQRSTUVWX'
 const UTM_PATTERN = /^(\d{1,2})\s*([C-HJ-NP-X])\s+(\d+\.?\d*)\s+(\d+\.?\d*)$/i
+// UTM shape followed by a trailing altitude value, e.g. "17 N 589138 4477813 250m"
+const UTM_WITH_ALTITUDE_PATTERN =
+  /^(\d{1,2})\s*([C-HJ-NP-X])\s+(\d+\.?\d*)\s+(\d+\.?\d*)\s+[+-]?\d+\.?\d*\s*m?$/i
+
+/**
+ * True when the input is a UTM reference with a trailing altitude value.
+ * Requires a 5+ digit easting so lat/lon inputs are never claimed as UTM.
+ */
+export function hasUTMAltitude(input: string): boolean {
+  const match = normalizeInput(input).match(UTM_WITH_ALTITUDE_PATTERN)
+
+  return match !== null && match[3].split('.')[0].length >= 5
+}
 
 function latitudeBandToHemisphere(band: string): 'N' | 'S' {
   return band.toUpperCase() < 'N' ? 'S' : 'N'
@@ -33,6 +46,16 @@ export function parseUTM(
   input: string
 ): DecimalCoordinate | { error: ParseError } {
   const normalized = normalizeInput(input)
+
+  if (hasUTMAltitude(normalized)) {
+    return {
+      error: {
+        code: 'ALTITUDE_NOT_ALLOWED',
+        message:
+          'UTM is a 2D grid format and does not accept altitude. Remove the trailing altitude value.'
+      }
+    }
+  }
 
   // Pattern: zone, hemisphere or latitude band, easting, northing
   const match = normalized.match(UTM_PATTERN)

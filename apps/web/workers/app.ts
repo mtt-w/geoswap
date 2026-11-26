@@ -1,5 +1,7 @@
 import { createRequestHandler } from 'react-router'
 
+import { corsPreflightResponse } from '../app/lib/cors.server'
+
 declare global {
   interface Env {
     FLAGS?: Flagship
@@ -34,6 +36,13 @@ const requestHandler = createRequestHandler(
 
 export default {
   async fetch(request, env, ctx) {
+    if (
+      request.method === 'OPTIONS' &&
+      new URL(request.url).pathname === '/api/convert/bulk'
+    ) {
+      return corsPreflightResponse()
+    }
+
     return requestHandler(request, {
       cloudflare: { env, ctx }
     })
