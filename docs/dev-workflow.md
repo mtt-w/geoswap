@@ -58,6 +58,17 @@ scripts will live in `packages/db/scripts/` and be called from
 - **`node`/`npm` not on PATH** — the repo pins node via `mise.toml`; either
   install mise (scripts pick it up automatically) or install node 22.x
   yourself.
+- **Prettier flags every file on Windows** — the checkout predates
+  `.gitattributes` and has CRLF line endings. With a clean tree, run
+  `git rm -r -q --cached . && git reset -q --hard` to check it out again
+  as LF.
+- **`You must be logged in to use wrangler dev in remote mode`** — the
+  Flagship `FLAGS` binding is remote-only, so `script/server web` needs
+  `npx wrangler login` once per machine (rerun it if the token expires).
+- **`submit*` scripts can't find `.output/*.zip` on Windows** — npm ran
+  outside mise and fell back to cmd.exe, which doesn't expand globs. Use the
+  `script/` commands or `mise exec -- npm ...`, or put mise's shims on PATH as
+  described in the README.
 - **Type errors in `apps/extension` after clean checkout** — WXT's generated
   types are missing; `npm install` (postinstall runs `wxt prepare`) or
   `npm --workspace @geoswap/extension run prepare:wxt`.

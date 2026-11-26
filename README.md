@@ -46,7 +46,22 @@ and the `db:*` family below.
 
 Prerequisites: [mise](https://mise.jdx.dev/) (pins node 22) and Docker
 (for the web app's local database; extension-only work needs neither
-Docker nor any env setup).
+Docker nor any env setup). The web dev server also needs a one-time
+`npx wrangler login` per machine: the Flagship binding only runs remotely.
+
+On Windows, the same `./script/...` commands work from Git Bash or PowerShell
+(`script/*.ps1` hand off to Git Bash, since plain `bash` is usually WSL);
+Docker Desktop provides `docker`.
+`mise.toml` points npm at Git Bash there, so npm scripts get the same POSIX
+shell as on macOS/Linux (the `submit*` scripts rely on `*` globs). The
+`script/` commands pick this up automatically. For direct `npm`/`node` use,
+put mise's shims on PATH in `~/.bashrc` (`mise activate bash` writes
+Windows-style PATH entries that break Git Bash):
+
+```bash
+export PATH="$(cygpath -u "$LOCALAPPDATA")/mise/shims:$PATH"
+unalias node 2>/dev/null  # Git Bash's `winpty node.exe` alias bypasses the shim
+```
 
 ```bash
 git clone <repo> && cd geoswap
