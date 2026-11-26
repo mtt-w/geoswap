@@ -1,2 +1,7 @@
 [tools]
 node = "22.22.2"
+
+[env]
+# npm runs scripts with cmd.exe on Windows; use Git Bash so scripts get the same
+# POSIX shell (and glob expansion) as macOS/Linux. Empty elsewhere = npm default.
+npm_config_script_shell = '{% if os() == "windows" %}C:\Program Files\Git\bin\bash.exe{% endif %}'

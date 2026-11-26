@@ -1,0 +1,3 @@
+# Check out text files with LF on every OS. Prettier and the bash scripts in
+# script/ expect LF; without this, Windows' core.autocrlf=true yields CRLF.
+* text=auto eol=lf
