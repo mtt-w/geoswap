@@ -64,8 +64,9 @@ export const AppShell = ({
         <Box
           as='main'
           height={{ lg: 'calc(100dvh - {sizes.14})' }}
+          paddingTop={{ base: 6, md: 8 }}
+          paddingBottom={{ base: 4, md: 6 }}
           paddingX={{ base: 4, md: 6, lg: 8 }}
-          paddingY={{ base: 4, md: 6 }}
         >
           {children}
         </Box>

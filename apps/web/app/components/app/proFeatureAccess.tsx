@@ -1,7 +1,8 @@
 import {
   goldColor,
   proHighlightStyle,
-  raisedColor
+  raisedColor,
+  surfaceColor
 } from '@/components/landing/primitives'
 import type { Tier } from '@/lib/entitlements.server'
 import {
@@ -37,7 +38,16 @@ export const ProFeatureAccess = ({
   title,
   tier
 }: ProFeatureAccessProps) => (
-  <AppCard {...proHighlightStyle}>
+  // The landing Pro card's gold treatment, on an opaque surface and with a
+  // tighter glow: at this size the full landing glow washes the page.
+  <AppCard
+    {...proHighlightStyle}
+    backgroundColor={surfaceColor}
+    boxShadow={{
+      base: '0 16px 40px -32px {colors.yellow.600}',
+      _dark: '0 16px 40px -32px {colors.yellow.400}'
+    }}
+  >
     <AppCardHeader
       badge={<PlanBadge tier='pro' />}
       description={description}
@@ -62,6 +72,7 @@ export const ProFeatureAccess = ({
           </List.Root>
         </Stack>
         <Stack
+          alignSelf='start'
           gap={3}
           padding={5}
           fontSize='sm'

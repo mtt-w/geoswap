@@ -47,6 +47,7 @@ import { GeoJsonEntries } from './geoJsonEntries'
 import { ResultsTable } from './resultsTable'
 import { scrollShadows } from './scrollShadows'
 import { ChangeFileButton, UploadDropzone } from './uploadDropzone'
+import { useHorizontalOverflow } from './useHorizontalOverflow'
 import {
   activePreviewOutput,
   recordFields,
@@ -114,31 +115,31 @@ const FileError = ({
 )
 
 const FileTag = ({ file, inputCount }: { file: File; inputCount?: number }) => (
-  <Tag.Root css={fileTagWidths} size='lg' variant='surface'>
+  <Tag.Root css={fileTagWidths} size='md' variant='surface'>
     <Tag.StartElement>
       <LuFileSpreadsheet />
     </Tag.StartElement>
     <Tag.Label truncate>{file.name}</Tag.Label>
     {/* Outside the label so only the file name truncates. */}
     {inputCount === undefined ? null : (
-      <Span flexShrink={0} color='fg.muted' whiteSpace='nowrap'>
+      <Span flexShrink={0} color='fg.muted' fontSize='xs' whiteSpace='nowrap'>
         · {count(inputCount)} records
       </Span>
     )}
   </Tag.Root>
 )
 
-// Fixed per header width (a container query, so it also adapts when the app
+// Capped per header width (a container query, so it also adapts when the app
 // sidebar is expanded or collapsed) so a long file name truncates instead of
 // moving the rest of the header. On one line from 40rem; each width leaves
 // room for the title, Change file, and the widest status.
 const wideHeader = '@container (min-width: 40rem)'
 const fileTagWidths = {
-  width: 'calc(100% - 7.5rem)',
-  [wideHeader]: { width: '11rem' },
-  '@container (min-width: 46rem)': { width: '17rem' },
-  '@container (min-width: 52rem)': { width: '23rem' },
-  '@container (min-width: 60rem)': { width: '30rem' }
+  maxWidth: 'calc(100% - 7.5rem)',
+  [wideHeader]: { maxWidth: '11rem' },
+  '@container (min-width: 46rem)': { maxWidth: '17rem' },
+  '@container (min-width: 52rem)': { maxWidth: '23rem' },
+  '@container (min-width: 60rem)': { maxWidth: '30rem' }
 }
 
 /**
@@ -218,15 +219,14 @@ export const WorkbenchCenter = ({
   if (!file) {
     return (
       <Stack gap={4}>
-        <Flex as='header' alignItems='baseline' flexWrap='wrap' gap={3}>
+        {/* Same title block as PageHeader on the other app pages. */}
+        <Stack as='header' gap={2}>
           <Title />
-          <Text color='fg.muted' fontSize='sm'>
+          <Text maxWidth='2xl' color='fg.muted'>
             {description}
           </Text>
-          {fileError ? (
-            <FileError flexBasis='full' message={fileError} />
-          ) : null}
-        </Flex>
+          {fileError ? <FileError marginTop={2} message={fileError} /> : null}
+        </Stack>
         <UploadDropzone invalid={Boolean(fileError)} {...selection} />
       </Stack>
     )
@@ -375,6 +375,15 @@ const ReadyCenter = ({
     setFocus({ data, pageIndex: target.pageIndex, rowIndex })
   }
 
+  // The table scrolls sideways; say so in the summary while it overflows.
+  const table = useHorizontalOverflow<HTMLDivElement>(
+    [tab, output, columns.length, pageIndex, full ? 'full' : 'sample'].join()
+  )
+  const scrollHint =
+    tab === 'data' && output === 'csv' && table.overflowing
+      ? ' · Scroll sideways for more columns'
+      : ''
+
   const summary =
     tab === 'map' && mapPoints
       ? mapPoints.scope === 'full'
@@ -463,6 +472,7 @@ const ReadyCenter = ({
       </Stack>
 
       <Tabs.Content
+        ref={table.ref}
         value='data'
         overflow='auto'
         padding={0}
@@ -507,6 +517,7 @@ const ReadyCenter = ({
       >
         <Text color='fg.muted' fontSize='xs'>
           {summary}
+          {scrollHint}
         </Text>
         {full && pageWindow && tab === 'data' ? (
           <Pagination.Root

@@ -147,7 +147,7 @@ export const ResultsTable = ({
             <Table.Row
               key={row.id}
               ref={highlighted ? highlightRef : undefined}
-              background={highlighted ? 'blue.subtle' : undefined}
+              background={highlighted ? 'blue.subtle' : 'transparent'}
               data-row-index={entry.rowIndex}
             >
               {row.getAllCells().map((cell) => (

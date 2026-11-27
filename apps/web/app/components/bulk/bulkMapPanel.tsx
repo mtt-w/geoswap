@@ -24,11 +24,12 @@ import type { RecordField } from './workbenchModel'
 // only once the Map tab is opened.
 const BulkMap = lazy(() => import('./bulkMap'))
 
+// Marker colors, each labelled with the same axis chip as the table and popup.
 const legend = [
-  { color: 'blue.500', label: 'X,Y' },
-  { color: 'lime.500', label: 'Y,X' },
-  { color: 'gray.400', label: 'No pair order' }
-]
+  { color: 'blue.500', kind: 'xy' },
+  { color: 'lime.500', kind: 'yx' },
+  { color: 'gray.400', kind: 'n/a' }
+] as const
 
 const overlayStyles = {
   background: { base: 'white/85', _dark: 'gray.900/85' },
@@ -165,13 +166,19 @@ export const BulkMapPanel = ({
         {...overlayStyles}
       >
         {legend.map((item) => (
-          <HStack key={item.label} gap={1.5}>
+          <HStack key={item.kind} gap={1.5}>
             <Circle background={item.color} size={2.5} />
-            <Text>{item.label}</Text>
+            {item.kind === 'n/a' ? (
+              <Text>No pair order</Text>
+            ) : (
+              <AxisChip kind={item.kind} />
+            )}
           </HStack>
         ))}
+        {/* Points, not records: a record kept in both orders plots twice. */}
         <Text color='fg.muted'>
-          {plotted.toLocaleString('en-US')} plotted
+          {plotted.toLocaleString('en-US')} {plotted === 1 ? 'point' : 'points'}{' '}
+          plotted
           {map.unplottedCount > 0
             ? ` · ${map.unplottedCount.toLocaleString('en-US')} could not be plotted`
             : ''}

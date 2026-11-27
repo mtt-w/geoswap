@@ -69,7 +69,7 @@ const Pricing = () => (
                 line box matches the $0 price so the buttons stay aligned. */}
             <Span
               color={tier.availability === 'comingSoon' ? 'fg.muted' : 'fg'}
-              fontSize={tier.availability === 'comingSoon' ? '28px' : '46px'}
+              fontSize={tier.availability === 'comingSoon' ? '2xl' : '46px'}
               fontWeight='bold'
               lineHeight={tier.availability === 'comingSoon' ? '50px' : '1.08'}
               letterSpacing={

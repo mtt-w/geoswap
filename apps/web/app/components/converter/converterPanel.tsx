@@ -161,6 +161,14 @@ const InputBar = ({
   </Flex>
 )
 
+// Separates status items from sm up. Phones wrap the items with plain spacing
+// instead, so no line starts or ends on a dot.
+const StatusDot = () => (
+  <Span marginEnd={2.5} color='fg.subtle' hideBelow='sm'>
+    ·
+  </Span>
+)
+
 const StatusStrip = ({ submission }: { submission: ParseSubmittedResult }) => {
   const { parseResult, fallbackInfo } = submission
   const isError = 'error' in parseResult
@@ -178,7 +186,13 @@ const StatusStrip = ({ submission }: { submission: ParseSubmittedResult }) => {
           ? 'Read as Longitude, Latitude.'
           : 'Single grid reference; latitude/longitude order does not apply.'
   return (
-    <Flex alignItems='center' flexWrap='wrap' gap={2.5} fontSize='xs'>
+    <Flex
+      alignItems='center'
+      flexWrap='wrap'
+      rowGap={1}
+      columnGap={{ base: 3, sm: 2.5 }}
+      fontSize='xs'
+    >
       <Flex
         alignItems='center'
         gap={1.5}
@@ -190,29 +204,22 @@ const StatusStrip = ({ submission }: { submission: ParseSubmittedResult }) => {
         </Icon>
         {isError ? 'Invalid' : 'Valid coordinate'}
       </Flex>
-      {/* Each separator leads its item, so a wrapped line never ends on a dot. */}
       {fallbackInfo ? (
         <Text color='orange.fg'>
-          <Span marginEnd={2.5} color='fg.subtle'>
-            ·
-          </Span>
+          <StatusDot />
           Couldn&apos;t parse as{' '}
           {coordinateFormatLabels[fallbackInfo.selectedFormat]} — fell back to{' '}
           {coordinateFormatLabels[fallbackInfo.detectedFormat]}
         </Text>
       ) : (
         <Text color='fg.muted'>
-          <Span marginEnd={2.5} color='fg.subtle'>
-            ·
-          </Span>
+          <StatusDot />
           Detected <Span fontWeight='bold'>{detected}</Span>
         </Text>
       )}
       {!isError && (
         <Text color='fg.muted'>
-          <Span marginEnd={2.5} color='fg.subtle'>
-            ·
-          </Span>
+          <StatusDot />
           {note}
         </Text>
       )}
@@ -400,19 +407,18 @@ const SingleResult = ({
   )
 }
 
-const ReadingColumn = ({
+// One reading's heading, map, and location; its format rows render separately.
+const ReadingOverview = ({
   output,
   color,
   axis,
   heading,
-  rows,
   onFlip
 }: {
   output: ConversionOutput
   color: 'blue' | 'lime'
   axis: 'xy' | 'yx'
   heading: string
-  rows: ReturnType<typeof buildConverterResultRows>
   onFlip: () => void
 }) => {
   const { lat, lng } = output.decimal
@@ -430,7 +436,7 @@ const ReadingColumn = ({
         lat={lat}
         lng={lng}
         color={color}
-        height={150}
+        height={180}
         zoom={lat < -50 ? 3 : 10}
       />
       <CoordinateSummaryCards
@@ -440,7 +446,6 @@ const ReadingColumn = ({
         altitude={output.decimal.altitude}
         color={color}
       />
-      <RowList rows={rows} color={color} />
     </Flex>
   )
 }
@@ -490,22 +495,35 @@ const AmbiguousResult = ({
         </Alert.Title>
       </Alert.Root>
       <Flex flexDirection='column' gap={2.5}>
-        <SimpleGrid gap={3.5} columns={{ base: 1, md: 2 }}>
-          <ReadingColumn
+        {/* Both readings' maps come first, then both format lists: side by
+            side from md, and on phones the two locations stay together for
+            comparison before any formats. */}
+        <SimpleGrid
+          rowGap={{ base: 3.5, md: 2.5 }}
+          columnGap={3.5}
+          columns={{ base: 1, md: 2 }}
+        >
+          <ReadingOverview
             output={lngLat}
             color='blue'
             axis='xy'
             heading='Parsed as Longitude, Latitude'
-            rows={lngLatReading.rows.slice(0, AMBIGUOUS_VISIBLE_ROWS)}
             onFlip={lngLatReading.flip}
           />
-          <ReadingColumn
+          <ReadingOverview
             output={latLng}
             color='lime'
             axis='yx'
             heading='Parsed as Latitude, Longitude'
-            rows={latLngReading.rows.slice(0, AMBIGUOUS_VISIBLE_ROWS)}
             onFlip={latLngReading.flip}
+          />
+          <RowList
+            rows={lngLatReading.rows.slice(0, AMBIGUOUS_VISIBLE_ROWS)}
+            color='blue'
+          />
+          <RowList
+            rows={latLngReading.rows.slice(0, AMBIGUOUS_VISIBLE_ROWS)}
+            color='lime'
           />
         </SimpleGrid>
         {hiddenCount > 0 && (
