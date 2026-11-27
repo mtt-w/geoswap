@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react'
-import { toaster } from '@/components/ui'
 import {
   bulkOutputFormats,
   coordinateOutputOrders,
@@ -7,22 +6,23 @@ import {
   type BulkOutputFormat,
   type CoordinateOutputOrder
 } from '@/lib/bulk/constants'
+import { readBulkSampleSource, type BulkSampleSource } from '@/lib/bulk/sample'
 import type { CsvCoordinateMapping } from '@/lib/bulk/types'
 import { useForm } from '@tanstack/react-form'
 
 import {
-  bulkDownloadName,
   inspectBulkFile,
   recommendedCoordinateColumn,
   recommendedSeparateColumns,
   type BulkFileInspection
 } from './bulkFile'
 import {
+  bulkRequestOptions,
   defaultBulkFormValues,
-  selectedBulkFormats,
   validateBulkForm,
   type BulkFormatOption
 } from './bulkFormTypes'
+import type { BulkConvertRequest } from './workbenchModel'
 
 interface MappingValues {
   altitudeColumn: string
@@ -40,22 +40,14 @@ const emptyMappingValues: MappingValues = {
   longitudeColumn: ''
 }
 
-const downloadBlob = (blob: Blob, filename: string, revokeDelay = 1_000) => {
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-
-  link.href = url
-  link.download = filename
-  link.hidden = true
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), revokeDelay)
-}
-
-export function useBulkConversionForm(formatOptions: BulkFormatOption[]) {
+export function useBulkConversionForm(
+  formatOptions: BulkFormatOption[],
+  onConvert: (request: BulkConvertRequest) => Promise<void>
+) {
   const inspectionId = useRef(0)
   const [inspection, setInspection] = useState<BulkFileInspection | null>(null)
+  // The whole file, read once in the browser for the live sample preview.
+  const [source, setSource] = useState<BulkSampleSource | null>(null)
   const [error, setError] = useState('')
   const [isInspecting, setIsInspecting] = useState(false)
 
@@ -66,80 +58,14 @@ export function useBulkConversionForm(formatOptions: BulkFormatOption[]) {
       onChange: ({ value }) => validateBulkForm(value)
     },
     onSubmit: async ({ value }) => {
-      if (!value.file || !inspection) return
+      if (!value.file || !inspection || source?.status !== 'ready') return
 
-      setError('')
-
-      const completed: BulkOutputFormat[] = []
-      const formats = selectedBulkFormats(formatOptions, value.formatSelections)
-
-      try {
-        for (const output of value.outputs) {
-          const request = new FormData()
-          request.set('file', value.file)
-          request.set(
-            'options',
-            JSON.stringify({
-              fileType: inspection.fileType,
-              csvMapping:
-                inspection.fileType === 'csv'
-                  ? value.csvMappingType === 'single'
-                    ? {
-                        type: 'single',
-                        coordinateColumn: value.coordinateColumn
-                      }
-                    : {
-                        type: 'separate',
-                        latitudeColumn: value.latitudeColumn,
-                        longitudeColumn: value.longitudeColumn,
-                        ...(value.altitudeColumn
-                          ? { altitudeColumn: value.altitudeColumn }
-                          : {})
-                      }
-                  : undefined,
-              order: value.order,
-              formats,
-              precision: value.precision,
-              padDecimals: value.padDecimals,
-              errorRows: value.errorRows
-            })
-          )
-
-          const response = await fetch(`/api/convert/bulk?output=${output}`, {
-            method: 'POST',
-            body: request
-          })
-
-          if (!response.ok) {
-            const body = (await response.json().catch(() => null)) as {
-              error?: { message?: string }
-            } | null
-            const message = body?.error?.message ?? 'Conversion failed.'
-
-            throw new Error(
-              completed.length > 0
-                ? `${completed.map((item) => item.toUpperCase()).join(' and ')} downloaded, but ${output.toUpperCase()} failed: ${message}`
-                : message
-            )
-          }
-
-          downloadBlob(
-            await response.blob(),
-            bulkDownloadName(value.file.name, output)
-          )
-          completed.push(output)
-        }
-
-        toaster.create({
-          type: 'success',
-          title: 'Conversion complete',
-          description: `${completed.map((item) => item.toUpperCase()).join(' and ')} ready to download.`
-        })
-      } catch (caught) {
-        setError(
-          caught instanceof Error ? caught.message : 'Conversion failed.'
-        )
-      }
+      await onConvert({
+        file: value.file,
+        headers: source.headers,
+        options: bulkRequestOptions(value, inspection.fileType, formatOptions),
+        outputs: value.outputs
+      })
     }
   })
 
@@ -182,6 +108,7 @@ export function useBulkConversionForm(formatOptions: BulkFormatOption[]) {
     })
     setMappingValues(emptyMappingValues)
     setInspection(null)
+    setSource(null)
     setIsInspecting(false)
     setError(message)
   }
@@ -201,11 +128,16 @@ export function useBulkConversionForm(formatOptions: BulkFormatOption[]) {
     })
     setMappingValues(emptyMappingValues)
     setInspection(null)
+    setSource(null)
     setError('')
     setIsInspecting(true)
 
     try {
       const nextInspection = await inspectBulkFile(selected)
+      const nextSource = await readBulkSampleSource(
+        selected,
+        nextInspection.fileType
+      )
 
       if (inspectionId.current !== currentInspection) return
 
@@ -225,6 +157,7 @@ export function useBulkConversionForm(formatOptions: BulkFormatOption[]) {
         longitudeColumn: recommendedColumns.longitudeColumn
       })
       setInspection(nextInspection)
+      setSource(nextSource)
     } catch (caught) {
       if (inspectionId.current !== currentInspection) return
 
@@ -294,6 +227,7 @@ export function useBulkConversionForm(formatOptions: BulkFormatOption[]) {
     handleSelectedFile,
     inspection,
     isInspecting,
+    source,
     setError,
     setFormatChecked,
     setOutputChecked,

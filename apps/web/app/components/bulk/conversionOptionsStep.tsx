@@ -1,26 +1,31 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import { AxisChip, FmtTag } from '@/components/landing/primitives'
 import type { CoordinateOutputOrder } from '@/lib/bulk/constants'
 import type { OrderMode } from '@/lib/bulk/types'
 import {
   Box,
   Button,
+  Collapsible,
   Flex,
   HStack,
   RadioCard,
   SimpleGrid,
   Stack,
-  Text
+  Text,
+  Wrap
 } from '@chakra-ui/react'
 import type { BasicPrecisionLevel } from '@geoswap/core'
+import { LuChevronDown } from 'react-icons/lu'
 
 import {
   allFormatSelections,
+  selectedBulkFormats,
   type BulkFormatOption,
   type FormatSelections
 } from './bulkFormTypes'
 import { FormatSwitchCard } from './formatSwitchCard'
 import { FormattingOptions } from './formattingOptions'
-import { SectionCard } from './sectionCard'
+import { RailSection } from './railSection'
 
 interface ConversionOptionsStepProps {
   formatOptions: BulkFormatOption[]
@@ -125,98 +130,136 @@ export const ConversionOptionsStep = ({
       ? [...groups, { title: 'Other formats', formats: ungroupedFormats }]
       : groups
   }, [formatOptions])
+  const [formatsOpen, setFormatsOpen] = useState(false)
+  const selectedFormatTokens = selectedBulkFormats(
+    formatOptions,
+    formatSelections
+  )
   const selectedFormatCount = formatOptions.filter(
     ({ value }) => formatSelections[value] !== undefined
   ).length
 
   return (
-    <SectionCard
+    <RailSection
       description={
         showOrderOptions
           ? 'Choose how ambiguous coordinate pairs are handled and which conversions to include.'
           : 'Choose which converted coordinate formats to include.'
       }
-      step={3}
+      step={2}
       title='Choose conversions'
     >
-      <Stack gap={6}>
-        {showOrderOptions ? (
-          <RadioCard.Root
-            colorPalette='blue'
-            name='coordinateOrder'
-            onValueChange={(details) =>
-              onOrderChange(details.value as OrderMode)
-            }
-            value={order}
-            variant='surface'
-          >
-            <RadioCard.Label fontWeight='medium'>
-              Ambiguous coordinate handling
-            </RadioCard.Label>
-            <SimpleGrid gap={3} marginTop={2} columns={{ base: 1, md: 3 }}>
-              {orderOptions.map((option) => (
-                <RadioCard.Item key={option.value} value={option.value}>
-                  <RadioCard.ItemHiddenInput />
-                  <RadioCard.ItemControl height='full'>
-                    <RadioCard.ItemContent>
-                      <RadioCard.ItemText>{option.label}</RadioCard.ItemText>
-                      <RadioCard.ItemDescription>
-                        {option.description}
-                      </RadioCard.ItemDescription>
-                    </RadioCard.ItemContent>
-                    <RadioCard.ItemIndicator />
-                  </RadioCard.ItemControl>
-                </RadioCard.Item>
-              ))}
-            </SimpleGrid>
-          </RadioCard.Root>
-        ) : null}
+      {showOrderOptions ? (
+        <RadioCard.Root
+          colorPalette='blue'
+          name='coordinateOrder'
+          onValueChange={(details) => onOrderChange(details.value as OrderMode)}
+          value={order}
+          size='sm'
+          variant='surface'
+        >
+          <RadioCard.Label fontSize='sm' fontWeight='medium'>
+            Ambiguous coordinate handling
+          </RadioCard.Label>
+          <SimpleGrid gap={3} marginTop={2} columns={{ base: 1, md: 3, lg: 1 }}>
+            {orderOptions.map((option) => (
+              <RadioCard.Item key={option.value} value={option.value}>
+                <RadioCard.ItemHiddenInput />
+                <RadioCard.ItemControl height='full'>
+                  <RadioCard.ItemContent>
+                    <RadioCard.ItemText
+                      alignItems='center'
+                      display='flex'
+                      gap={2}
+                    >
+                      {option.label}
+                      {option.value === 'xy' ? null : <AxisChip kind='yx' />}
+                      {option.value === 'yx' ? null : <AxisChip kind='xy' />}
+                    </RadioCard.ItemText>
+                    <RadioCard.ItemDescription>
+                      {option.description}
+                    </RadioCard.ItemDescription>
+                  </RadioCard.ItemContent>
+                  <RadioCard.ItemIndicator />
+                </RadioCard.ItemControl>
+              </RadioCard.Item>
+            ))}
+          </SimpleGrid>
+        </RadioCard.Root>
+      ) : null}
 
-        <FormattingOptions
-          onPadDecimalsChange={onPadDecimalsChange}
-          onPrecisionChange={onPrecisionChange}
-          padDecimals={padDecimals}
-          precision={precision}
-        />
+      <FormattingOptions
+        onPadDecimalsChange={onPadDecimalsChange}
+        onPrecisionChange={onPrecisionChange}
+        padDecimals={padDecimals}
+        precision={precision}
+      />
 
-        <Box>
-          <Flex
-            alignItems={{ base: 'flex-start', sm: 'center' }}
-            justifyContent='space-between'
-            flexDirection={{ base: 'column', sm: 'row' }}
-            gap={2}
-            marginBottom={3}
-          >
-            <Box>
-              <Text fontWeight='medium'>Output formats</Text>
-              <Text color='fg.muted' fontSize='sm'>
-                {selectedFormatCount} of {formatOptions.length} selected
-              </Text>
-            </Box>
-            <HStack>
-              <Button
-                disabled={selectedFormatCount === formatOptions.length}
-                onClick={() =>
-                  onFormatSelectionsChange(allFormatSelections(formatOptions))
-                }
-                size='xs'
-                type='button'
-                variant='subtle'
-              >
-                Select all
+      <Collapsible.Root
+        onOpenChange={(details) => setFormatsOpen(details.open)}
+        open={formatsOpen}
+      >
+        <Flex
+          alignItems={{ base: 'flex-start', sm: 'center', lg: 'flex-start' }}
+          justifyContent='space-between'
+          flexDirection={{ base: 'column', sm: 'row', lg: 'column' }}
+          gap={2}
+          marginBottom={3}
+        >
+          <Box>
+            <Text fontSize='sm' fontWeight='medium'>
+              Output formats
+            </Text>
+            <Text color='fg.muted' fontSize='sm'>
+              {selectedFormatCount} of {formatOptions.length} selected
+            </Text>
+          </Box>
+          <HStack>
+            <Button
+              disabled={selectedFormatCount === formatOptions.length}
+              onClick={() =>
+                onFormatSelectionsChange(allFormatSelections(formatOptions))
+              }
+              size='xs'
+              type='button'
+              variant='subtle'
+            >
+              Select all
+            </Button>
+            <Button
+              disabled={selectedFormatCount === 0}
+              onClick={() => onFormatSelectionsChange({})}
+              size='xs'
+              type='button'
+              variant='subtle'
+            >
+              Deselect all
+            </Button>
+            <Collapsible.Trigger asChild>
+              <Button size='xs' type='button' variant='ghost'>
+                {formatsOpen ? 'Hide' : 'Edit'}
+                <Collapsible.Indicator
+                  transition='transform 0.2s'
+                  _open={{ transform: 'rotate(180deg)' }}
+                >
+                  <LuChevronDown />
+                </Collapsible.Indicator>
               </Button>
-              <Button
-                disabled={selectedFormatCount === 0}
-                onClick={() => onFormatSelectionsChange({})}
-                size='xs'
-                type='button'
-                variant='subtle'
-              >
-                Deselect all
-              </Button>
-            </HStack>
-          </Flex>
+            </Collapsible.Trigger>
+          </HStack>
+        </Flex>
 
+        {formatsOpen ? null : (
+          <Wrap gap={1.5}>
+            {selectedFormatTokens.map((token) => (
+              <FmtTag key={token} colorPalette='gray'>
+                {token.replace('_', ' ')}
+              </FmtTag>
+            ))}
+          </Wrap>
+        )}
+
+        <Collapsible.Content>
           <Stack gap={5}>
             {formatGroups.map((group) => (
               <Box key={group.title} as='section'>
@@ -230,7 +273,7 @@ export const ConversionOptionsStep = ({
                 >
                   {group.title}
                 </Text>
-                <SimpleGrid gap={2} columns={{ base: 2, mdDown: 1 }}>
+                <SimpleGrid gap={2} columns={{ base: 1, md: 2, lg: 1 }}>
                   {group.formats.map((format) => (
                     <FormatSwitchCard
                       format={format}
@@ -244,8 +287,8 @@ export const ConversionOptionsStep = ({
               </Box>
             ))}
           </Stack>
-        </Box>
-      </Stack>
-    </SectionCard>
+        </Collapsible.Content>
+      </Collapsible.Root>
+    </RailSection>
   )
 }

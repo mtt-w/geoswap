@@ -126,6 +126,14 @@ export function parseBulkOptions(rawOptions: string): BulkOptions {
     throw invalidOptions('The conversion options are not valid JSON.')
   }
 
+  return validateBulkOptions(value)
+}
+
+/**
+ * Validates options that are already a value. The client preview runs the
+ * same validation the route applies to the options it will submit.
+ */
+export function validateBulkOptions(value: unknown): BulkOptions {
   if (!isRecord(value)) {
     throw invalidOptions('Expected conversion options to be an object.')
   }

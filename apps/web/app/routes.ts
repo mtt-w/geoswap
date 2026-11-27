@@ -4,6 +4,8 @@ export default [
   index('views/home.tsx'),
   route('/login', 'views/login.tsx'),
   route('/signup', 'views/signup.tsx'),
+  route('/convert', 'views/convert.tsx'),
+  route('/history', 'views/history.tsx'),
   route('/account', 'views/account.tsx'),
   route('/bulk', 'views/bulk.tsx'),
   route('/api/health', 'api/health.ts'),

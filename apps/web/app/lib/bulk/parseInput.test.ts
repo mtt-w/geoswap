@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { parseInput } from './parseInput'
+import {
+  inputTableRecordCount,
+  mapInputTable,
+  parseInput,
+  readInputTable,
+  sliceInputTable
+} from './parseInput'
 import { BulkError } from './types'
 
 const csv = (body: string) =>
@@ -347,5 +353,72 @@ describe('parseInput — TXT', () => {
 
   it('throws empty_file when there are no coordinates', () => {
     expect(codeOf(() => txt('\n  \n'))).toBe('empty_file')
+  })
+})
+
+describe('input tables', () => {
+  const body =
+    'name,location,lat,lng\nA,29.97 31.13,29.97,31.13\nB,nope,bad,1\nC,1 2,1,2\n'
+  const single = { type: 'single', coordinateColumn: 'location' } as const
+  const separate = {
+    type: 'separate',
+    latitudeColumn: 'lat',
+    longitudeColumn: 'lng'
+  } as const
+
+  it('maps a read CSV exactly as parseInput does', () => {
+    const table = readInputTable(body, 'csv')
+
+    for (const csvMapping of [single, separate]) {
+      expect(mapInputTable(table, csvMapping)).toEqual(
+        parseInput(body, { fileType: 'csv', csvMapping })
+      )
+    }
+  })
+
+  it('maps a slice as the first rows of the whole file', () => {
+    const table = readInputTable(body, 'csv')
+    const slice = sliceInputTable(table, 2)
+
+    expect(inputTableRecordCount(table)).toBe(3)
+    expect(inputTableRecordCount(slice)).toBe(2)
+    expect(mapInputTable(slice, separate)).toEqual({
+      headers: ['name', 'location', 'lat', 'lng'],
+      rows: mapInputTable(table, separate).rows.slice(0, 2)
+    })
+  })
+
+  it('slices TXT and GeoJSON rows without copying them', () => {
+    const table = readInputTable('1 2\n3 4\n5 6', 'txt')
+    const slice = sliceInputTable(table, 2)
+
+    expect(mapInputTable(slice).rows).toHaveLength(2)
+    expect(mapInputTable(slice).rows[0]).toBe(mapInputTable(table).rows[0])
+  })
+
+  it('keeps request-level errors in the same stages', () => {
+    expect(codeOf(() => readInputTable('a,b\n"open', 'csv'))).toBe(
+      'invalid_csv'
+    )
+    expect(
+      codeOf(() =>
+        mapInputTable(readInputTable(body, 'csv'), {
+          type: 'single',
+          coordinateColumn: 'missing'
+        })
+      )
+    ).toBe('column_not_found')
+    expect(
+      codeOf(() =>
+        mapInputTable(readInputTable('name,location\n', 'csv'), single)
+      )
+    ).toBe('empty_file')
+    expect(codeOf(() => mapInputTable(readInputTable(body, 'csv')))).toBe(
+      'column_not_found'
+    )
+    // A missing mapping still wins over a malformed CSV in parseInput.
+    expect(codeOf(() => parseInput('a,b\n"open', { fileType: 'csv' }))).toBe(
+      'column_not_found'
+    )
   })
 })

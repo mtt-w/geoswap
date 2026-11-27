@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { alexandria, giza } from '@/components/landing/data'
 import {
   AxisChip,
@@ -42,10 +42,12 @@ import {
   LuCircleAlert,
   LuCircleCheck,
   LuGitCompareArrows,
+  LuMapPinned,
   LuWaves
 } from 'react-icons/lu'
 
 import { buildConverterResultRows, type AxisOrder } from './conversionRows'
+import { initialSubmission } from './converterState'
 
 const formatOptions = createListCollection({
   items: coordinateFormatOptions
@@ -60,12 +62,14 @@ const placeFor = (lat: number, lng: number) =>
   )?.place
 
 const InputBar = ({
+  autoFocus,
   value,
   onChange,
   selectedFormat,
   onFormatChange,
   onSubmit
 }: {
+  autoFocus?: boolean
   value: string
   onChange: (value: string) => void
   selectedFormat: CoordinateFormat
@@ -133,6 +137,7 @@ const InputBar = ({
         fontWeight='bold'
         border='none'
         aria-label='Coordinate input'
+        autoFocus={autoFocus}
         focusRing={'none'}
         onChange={(e) => onChange(e.target.value)}
         paddingInlineEnd='128px'
@@ -558,22 +563,62 @@ const ErrorResult = ({ error }: { error: ParseError }) => (
   </Flex>
 )
 
+const EmptyResult = () => (
+  <Flex
+    alignItems='center'
+    justifyContent='center'
+    flexDirection='column'
+    gap={2}
+    minHeight='220px'
+    marginTop={2}
+    padding={6}
+    textAlign='center'
+    border='1px dashed'
+    borderColor='border'
+    rounded='xl'
+  >
+    <Icon boxSize={6} color='fg.subtle'>
+      <LuMapPinned />
+    </Icon>
+    <Text fontSize='sm' fontWeight='semibold'>
+      Results appear after you convert
+    </Text>
+    <Text maxWidth='sm' color='fg.muted' fontSize='xs'>
+      You&apos;ll see the detected format, a map for each valid reading, and
+      every output format ready to copy.
+    </Text>
+  </Flex>
+)
+
 // Ambiguity reading icons, shown beside each interpretation in the bento.
 export const readingIcons = { land: LuBuilding2, ocean: LuWaves }
 
 export interface ConverterPanelProps {
   input: string
   maxRows?: number
+  // Parse `input` immediately (homepage demo). When false, `input` only fills
+  // the field and results wait for an explicit submit.
+  autoSubmit?: boolean
+  // Extra controls rendered below the input bar.
+  children?: ReactNode
+  // Focus the input on mount (signed-in Convert page only).
+  autoFocus?: boolean
 }
 
 // Live converter backed by @geoswap/core — the same parsing the extension
 // uses. Presets seed the input; any free-text coordinate converts for real.
-const ConverterPanel = ({ input, maxRows }: ConverterPanelProps) => {
+const ConverterPanel = ({
+  input,
+  maxRows,
+  autoSubmit = true,
+  children,
+  autoFocus
+}: ConverterPanelProps) => {
   const [selectedFormat, setSelectedFormat] = useState<CoordinateFormat>(() =>
     detectFormat(input)
   )
-  const [submission, setSubmission] = useState<ParseSubmittedResult>(() =>
-    parseWithFormatFallback(input, 'Unknown')
+  const [submission, setSubmission] = useState(() =>
+    initialSubmission(input, autoSubmit)
   )
 
   const form = useForm({
@@ -589,8 +634,8 @@ const ConverterPanel = ({ input, maxRows }: ConverterPanelProps) => {
   useEffect(() => {
     form.setFieldValue('coordinateInput', input)
     setSelectedFormat(detectFormat(input))
-    setSubmission(parseWithFormatFallback(input, 'Unknown'))
-  }, [form, input])
+    setSubmission(initialSubmission(input, autoSubmit))
+  }, [autoSubmit, form, input])
 
   const updateSelectedFormatFromInput = (input: string) => {
     if (!input.trim()) {
@@ -600,8 +645,6 @@ const ConverterPanel = ({ input, maxRows }: ConverterPanelProps) => {
     const format = detectFormat(input)
     setSelectedFormat(format === 'Unknown' ? 'DD' : format)
   }
-
-  const { parseResult } = submission
 
   return (
     <Flex
@@ -618,6 +661,7 @@ const ConverterPanel = ({ input, maxRows }: ConverterPanelProps) => {
       <form.Field name='coordinateInput'>
         {(field) => (
           <InputBar
+            autoFocus={autoFocus}
             value={field.state.value}
             onChange={(value) => {
               field.handleChange(value)
@@ -629,13 +673,22 @@ const ConverterPanel = ({ input, maxRows }: ConverterPanelProps) => {
           />
         )}
       </form.Field>
-      <StatusStrip submission={submission} />
-      {'error' in parseResult ? (
-        <ErrorResult error={parseResult.error} />
-      ) : 'interpretations' in parseResult ? (
-        <AmbiguousResult interpretations={parseResult.interpretations} />
+      {children}
+      {submission ? (
+        <>
+          <StatusStrip submission={submission} />
+          {'error' in submission.parseResult ? (
+            <ErrorResult error={submission.parseResult.error} />
+          ) : 'interpretations' in submission.parseResult ? (
+            <AmbiguousResult
+              interpretations={submission.parseResult.interpretations}
+            />
+          ) : (
+            <SingleResult output={submission.parseResult} maxRows={maxRows} />
+          )}
+        </>
       ) : (
-        <SingleResult output={parseResult} maxRows={maxRows} />
+        <EmptyResult />
       )}
     </Flex>
   )

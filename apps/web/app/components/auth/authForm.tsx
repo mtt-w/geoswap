@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { PasswordInput } from '@/components/ui'
+import { appEntryPath } from '@/lib/appEntry'
 import { authClient } from '@/lib/authClient'
 import { validateEmail, validateName, validatePassword } from '@/lib/authForm'
 import {
@@ -52,19 +53,19 @@ const AuthForm = ({ mode }: AuthFormProps) => {
               name: value.name.trim(),
               email: value.email.trim(),
               password: value.password,
-              callbackURL: '/account'
+              callbackURL: appEntryPath
             })
           : await authClient.signIn.email({
               email: value.email.trim(),
               password: value.password,
-              callbackURL: '/account'
+              callbackURL: appEntryPath
             })
 
         if (result.error) {
           throw new Error(result.error.message)
         }
 
-        navigate('/account')
+        navigate(appEntryPath)
       } catch (error) {
         setSubmitError(errorMessage(error))
       }
@@ -78,7 +79,7 @@ const AuthForm = ({ mode }: AuthFormProps) => {
     try {
       const result = await authClient.signIn.social({
         provider: 'google',
-        callbackURL: '/account'
+        callbackURL: appEntryPath
       })
 
       if (result.error) {

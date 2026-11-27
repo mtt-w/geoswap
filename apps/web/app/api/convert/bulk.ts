@@ -5,16 +5,19 @@ import {
   ROW_CAP,
   type BulkOutputFormat
 } from '@/lib/bulk/constants'
-import { convertRows } from '@/lib/bulk/convertRows'
-import { filterErrorRows } from '@/lib/bulk/filterErrorRows'
 import { parseBulkOptions } from '@/lib/bulk/options'
 import { parseInput } from '@/lib/bulk/parseInput'
-import { toCsv, toGeoJson } from '@/lib/bulk/serialize'
+import {
+  assertWithinRowCap,
+  bulkCsv,
+  bulkGeoJson,
+  convertBulkRows,
+  exportedBulkRows
+} from '@/lib/bulk/pipeline'
 import { BulkError } from '@/lib/bulk/types'
 import { withCors } from '@/lib/cors.server'
 import { requireTier } from '@/lib/entitlements.server'
 import { isAuthEnabled } from '@/lib/featureFlags.server'
-import { basicPrecisionPresets } from '@geoswap/core'
 
 import type { Route } from './+types/bulk'
 
@@ -178,28 +181,15 @@ export async function action({ request, context }: Route.ActionArgs) {
       csvMapping: options.csvMapping
     })
 
-    if (parsed.rows.length > ROW_CAP) {
-      throw new BulkError(
-        'row_cap_exceeded',
-        `This file has ${parsed.rows.length.toLocaleString()} rows; the limit is ${ROW_CAP.toLocaleString()}.`,
-        413,
-        { cap: ROW_CAP, rows: parsed.rows.length }
-      )
-    }
+    assertWithinRowCap(parsed.rows.length)
 
-    const convertedRows = convertRows(parsed, {
-      order: options.order,
-      formats: options.formats,
-      precision: options.precision,
-      padDecimals: options.padDecimals
-    })
-    const rows = filterErrorRows(convertedRows, options.errorRows)
+    const rows = exportedBulkRows(convertBulkRows(parsed, options), options)
 
     const stem = safeDownloadStem(file.name)
 
     if (output === 'geojson') {
       return withCors(
-        Response.json(toGeoJson(rows, parsed.headers, options.formats), {
+        Response.json(bulkGeoJson(rows, parsed.headers, options), {
           headers: {
             'Content-Type': 'application/geo+json',
             'Content-Disposition': `attachment; filename="${stem}-converted.geojson"`
@@ -209,18 +199,12 @@ export async function action({ request, context }: Route.ActionArgs) {
     }
 
     return withCors(
-      new Response(
-        toCsv(rows, parsed.headers, options.formats, {
-          decimalPrecision: basicPrecisionPresets[options.precision].decimal,
-          padDecimals: options.padDecimals
-        }),
-        {
-          headers: {
-            'Content-Type': 'text/csv; charset=utf-8',
-            'Content-Disposition': `attachment; filename="${stem}-converted.csv"`
-          }
+      new Response(bulkCsv(rows, parsed.headers, options), {
+        headers: {
+          'Content-Type': 'text/csv; charset=utf-8',
+          'Content-Disposition': `attachment; filename="${stem}-converted.csv"`
         }
-      )
+      })
     )
   } catch (error) {
     if (error instanceof BulkError) return errorResponse(error)

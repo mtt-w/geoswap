@@ -11,7 +11,7 @@ import {
 import { LuCheck } from 'react-icons/lu'
 
 import { pricingTiers } from './data'
-import { goldColor, raisedColor } from './primitives'
+import { goldColor, proHighlightStyle, raisedColor } from './primitives'
 import { Section, SectionHead } from './section'
 
 const Pricing = () => (
@@ -37,27 +37,7 @@ const Pricing = () => (
           borderColor='border'
           boxShadow='xs'
           rounded='lg'
-          // Pro is always gold — frosted glass over a gold tint, independent
-          // of the brand blue.
-          {...(tier.highlight && {
-            borderWidth: '1.5px',
-            borderColor: {
-              base: 'yellow.600/55',
-              _dark: 'yellow.400/55'
-            },
-            background: 'transparent',
-            backgroundImage: {
-              base: 'linear-gradient(0deg, {colors.yellow.600/13} 0%, {colors.white/40} 100%)',
-              _dark:
-                'linear-gradient(0deg, {colors.yellow.400/13} 0%, {colors.gray.800/26} 100%)'
-            },
-            backdropFilter: 'blur(16px) saturate(1.4)',
-            boxShadow: {
-              base: '0 24px 60px -28px {colors.yellow.600}, inset 0 1px 0 {colors.white/22}',
-              _dark:
-                '0 24px 60px -28px {colors.yellow.400}, inset 0 1px 0 {colors.white/22}'
-            }
-          })}
+          {...(tier.highlight && proHighlightStyle)}
         >
           <Flex alignItems='center' gap={2.5}>
             <Text fontSize='md' fontWeight='bold'>

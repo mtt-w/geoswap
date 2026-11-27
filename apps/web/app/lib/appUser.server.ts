@@ -1,0 +1,39 @@
+import { redirect } from 'react-router'
+
+import { normalizeTier, type Tier } from './entitlements.server'
+import { isAuthEnabled } from './featureFlags.server'
+import { getSession } from './session.server'
+import { parseSidebarCookie, type SidebarState } from './sidebarPreference'
+
+export interface AppUser {
+  email: string
+  name: string
+  tier: Tier
+  // Shell preference read from a cookie so SSR renders the right sidebar.
+  sidebar: SidebarState
+}
+
+// Guard for signed-in app pages: hidden (404) while the web-auth flag is off,
+// anonymous visitors go to /login, and signed-in users get a serializable
+// summary for the app shell.
+export async function requireAppUser(
+  request: Request,
+  env: Env
+): Promise<AppUser> {
+  if (!(await isAuthEnabled(env, request))) {
+    throw new Response('Not found', { status: 404 })
+  }
+
+  const session = await getSession(request, env)
+
+  if (!session) {
+    throw redirect('/login')
+  }
+
+  return {
+    email: session.user.email,
+    name: session.user.name,
+    tier: normalizeTier(session.user.tier),
+    sidebar: parseSidebarCookie(request.headers.get('Cookie'))
+  }
+}

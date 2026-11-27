@@ -86,8 +86,8 @@ export const FormatSwitchCard = ({
 
       {isOrdered ? (
         <Stack
-          direction={{ base: 'column', xl: 'row' }}
-          gap={{ base: 2, xl: 4 }}
+          direction={{ base: 'column', sm: 'row', lg: 'column' }}
+          gap={{ base: 2, sm: 4, lg: 2 }}
           borderTop='1px solid {colors.border}'
           paddingX={3}
           paddingY={2}

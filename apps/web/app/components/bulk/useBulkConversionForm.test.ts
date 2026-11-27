@@ -49,7 +49,10 @@ describe('bulk file selection validation', () => {
   ])(
     'enables submission after inspecting %s without changing options',
     async (filename, contents, mappingType) => {
-      const { form, handleSelectedFile } = useBulkConversionForm(formatOptions)
+      const { form, handleSelectedFile } = useBulkConversionForm(
+        formatOptions,
+        vi.fn()
+      )
 
       expect(form.state.canSubmit).toBe(false)
       await handleSelectedFile(new File([contents], filename))
@@ -62,7 +65,10 @@ describe('bulk file selection validation', () => {
   )
 
   it('disables submission again when the file is removed or rejected', async () => {
-    const { form, handleSelectedFile } = useBulkConversionForm(formatOptions)
+    const { form, handleSelectedFile } = useBulkConversionForm(
+      formatOptions,
+      vi.fn()
+    )
 
     await handleSelectedFile(
       new File(['coordinates\n29.9792 31.1342\n'], 'coordinates.csv')

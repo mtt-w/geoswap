@@ -1,186 +1,144 @@
-import { useState } from 'react'
-import { AuthPage } from '@/components/auth'
-import { toaster } from '@/components/ui'
-import { authClient } from '@/lib/authClient'
-import { hasTier, normalizeTier, type Tier } from '@/lib/entitlements.server'
-import { isAuthEnabled } from '@/lib/featureFlags.server'
-import { getSession } from '@/lib/session.server'
 import {
-  Badge,
-  Box,
-  Button,
-  Card,
-  Flex,
-  Heading,
-  Icon,
-  Link,
-  Stack,
-  Text
-} from '@chakra-ui/react'
+  AppCard,
+  AppCardHeader,
+  AppShell,
+  ComingSoonBadge,
+  PlanBadge,
+  useSignOut
+} from '@/components/app'
+import {
+  ExtensionInstallButton,
+  getPreferredExtensionStore
+} from '@/components/landing'
+import { requireAppUser } from '@/lib/appUser.server'
+import { Button, Card, DataList, SimpleGrid } from '@chakra-ui/react'
 import {
   LuCreditCard,
-  LuFileSpreadsheet,
+  LuGem,
   LuLogOut,
-  LuPuzzle
+  LuPuzzle,
+  LuUserRound
 } from 'react-icons/lu'
-import { redirect, useNavigate, type MetaFunction } from 'react-router'
+import { Link, type MetaFunction } from 'react-router'
 
 import type { Route } from './+types/account'
 
 export const meta: MetaFunction = () => [{ title: 'Your account — GeoSwap' }]
 
-const tierLabels: Record<Tier, string> = {
-  free: 'Free',
-  pro: 'Pro',
-  team: 'Team'
-}
-
 export async function loader({ request, context }: Route.LoaderArgs) {
-  if (!(await isAuthEnabled(context.cloudflare.env, request))) {
-    throw new Response('Not found', { status: 404 })
-  }
-
-  const session = await getSession(request, context.cloudflare.env)
-
-  if (!session) {
-    throw redirect('/login')
-  }
-
-  const tier = normalizeTier(session.user.tier)
-
   return {
-    user: {
-      email: session.user.email,
-      name: session.user.name,
-      tier
-    },
-    canUseBulk: hasTier(tier, 'pro')
+    user: await requireAppUser(request, context.cloudflare.env),
+    preferredStore: getPreferredExtensionStore(
+      request.headers.get('user-agent')
+    )
   }
 }
 
 export default function Account({ loaderData }: Route.ComponentProps) {
-  const navigate = useNavigate()
-  const { refetch: refetchSession } = authClient.useSession()
-  const [isSigningOut, setIsSigningOut] = useState(false)
-
-  const signOut = async () => {
-    setIsSigningOut(true)
-
-    try {
-      const result = await authClient.signOut()
-
-      if (result.error) {
-        throw new Error(result.error.message)
-      }
-
-      await refetchSession()
-      navigate('/', { replace: true })
-    } catch {
-      toaster.create({
-        type: 'error',
-        title: 'Could not sign out',
-        description: 'Please try again.'
-      })
-      setIsSigningOut(false)
-    }
-  }
+  const { user, preferredStore } = loaderData
+  const { isSigningOut, signOut } = useSignOut()
+  const isFree = user.tier === 'free'
 
   return (
-    <AuthPage
-      title='Your account'
-      description='Manage your GeoSwap profile and connected products.'
+    <AppShell
+      description='Your GeoSwap profile, plan, and connected products.'
+      title='Account'
+      user={user}
     >
-      <Stack gap={6}>
-        <Box>
-          <Text color='fg.muted' fontSize='sm'>
-            Signed in as
-          </Text>
-          <Heading as='h2' marginTop={1} size='md'>
-            {loaderData.user.name}
-          </Heading>
-          <Text color='fg.muted'>{loaderData.user.email}</Text>
-        </Box>
+      <SimpleGrid gap={{ base: 6, md: 8 }} columns={{ base: 1, xl: 3 }}>
+        <AppCard gridColumn={{ xl: 'span 3' }}>
+          <AppCardHeader
+            description='The name and email on your GeoSwap account.'
+            icon={LuUserRound}
+            title='Profile'
+          />
+          <Card.Body>
+            <DataList.Root
+              flexDirection={{ base: 'column', sm: 'row' }}
+              columnGap={16}
+              orientation='vertical'
+              size='md'
+            >
+              <DataList.Item>
+                <DataList.ItemLabel>Name</DataList.ItemLabel>
+                <DataList.ItemValue>{user.name}</DataList.ItemValue>
+              </DataList.Item>
+              <DataList.Item>
+                <DataList.ItemLabel>Email</DataList.ItemLabel>
+                <DataList.ItemValue wordBreak='break-all'>
+                  {user.email}
+                </DataList.ItemValue>
+              </DataList.Item>
+            </DataList.Root>
+          </Card.Body>
+          <Card.Footer>
+            <Button
+              loading={isSigningOut}
+              onClick={signOut}
+              size='sm'
+              variant='outline'
+            >
+              <LuLogOut />
+              Sign out
+            </Button>
+          </Card.Footer>
+        </AppCard>
 
-        <Card.Root variant='subtle'>
-          <Card.Body gap={4}>
-            <Box>
-              <Heading as='h2' size='sm'>
-                Bulk conversion
-              </Heading>
-              <Text color='fg.muted' fontSize='sm'>
-                {loaderData.canUseBulk
-                  ? 'Convert a CSV or GeoJSON file of up to 10,000 coordinates.'
-                  : 'Preview the first GeoSwap Pro workflow for CSV and GeoJSON files.'}
-              </Text>
-            </Box>
-            <Button justifyContent='flex-start' asChild variant='outline'>
-              <Link href='/bulk'>
-                <Icon>
-                  <LuFileSpreadsheet />
-                </Icon>
-                {loaderData.canUseBulk
-                  ? 'Open bulk conversion'
-                  : 'View bulk conversion'}
+        <AppCard>
+          <AppCardHeader
+            badge={<PlanBadge tier={user.tier} />}
+            description={
+              isFree
+                ? 'You’re on the Free plan. Pro subscriptions aren’t available yet.'
+                : 'Your Pro beta access is active.'
+            }
+            icon={LuGem}
+            title='Plan'
+          />
+          <Card.Footer marginTop='auto' paddingTop={6}>
+            <Button asChild size='sm' variant='outline'>
+              <Link to='/bulk'>
+                {isFree ? 'See what Pro includes' : 'Open bulk conversion'}
               </Link>
             </Button>
-          </Card.Body>
-        </Card.Root>
+          </Card.Footer>
+        </AppCard>
 
-        <Card.Root variant='subtle'>
-          <Card.Body gap={4}>
-            <Flex alignItems='center' justifyContent='space-between' gap={3}>
-              <Box>
-                <Heading as='h2' size='sm'>
-                  Subscription
-                </Heading>
-                <Text color='fg.muted' fontSize='sm'>
-                  {loaderData.user.tier === 'free'
-                    ? 'Pro subscriptions are not available yet.'
-                    : 'Your beta access is active.'}
-                </Text>
-              </Box>
-              <Badge
-                colorPalette={loaderData.user.tier === 'free' ? 'gray' : 'lime'}
-                variant='subtle'
-              >
-                {tierLabels[loaderData.user.tier]}
-              </Badge>
-            </Flex>
-            <Button justifyContent='flex-start' disabled variant='outline'>
-              <Icon>
-                <LuCreditCard />
-              </Icon>
-              Billing portal — coming soon
+        <AppCard>
+          <AppCardHeader
+            badge={<ComingSoonBadge />}
+            description='Payment details and invoices will be managed here once subscriptions launch.'
+            icon={LuCreditCard}
+            title='Billing'
+          />
+          <Card.Footer marginTop='auto' paddingTop={6}>
+            <Button disabled size='sm' variant='ghost'>
+              <LuCreditCard />
+              Manage billing
             </Button>
-          </Card.Body>
-        </Card.Root>
+          </Card.Footer>
+        </AppCard>
 
-        <Card.Root variant='subtle'>
-          <Card.Body gap={4}>
-            <Box>
-              <Heading as='h2' size='sm'>
-                Browser extension
-              </Heading>
-              <Text color='fg.muted' fontSize='sm'>
-                Account linking will be available with the extension auth flow.
-              </Text>
-            </Box>
-            <Button justifyContent='flex-start' disabled variant='outline'>
-              <Icon>
-                <LuPuzzle />
-              </Icon>
-              Connect extension — coming soon
+        <AppCard>
+          <AppCardHeader
+            badge={<ComingSoonBadge />}
+            description='Link the GeoSwap extension to this account to sync your settings and lookups.'
+            icon={LuPuzzle}
+            title='Browser extension'
+          />
+          <Card.Footer flexWrap='wrap' marginTop='auto' paddingTop={6}>
+            <ExtensionInstallButton
+              size='sm'
+              store={preferredStore}
+              variant='outline'
+            />
+            <Button disabled size='sm' variant='ghost'>
+              <LuPuzzle />
+              Connect extension
             </Button>
-          </Card.Body>
-        </Card.Root>
-
-        <Button loading={isSigningOut} onClick={signOut} variant='ghost'>
-          <Icon>
-            <LuLogOut />
-          </Icon>
-          Sign out
-        </Button>
-      </Stack>
-    </AuthPage>
+          </Card.Footer>
+        </AppCard>
+      </SimpleGrid>
+    </AppShell>
   )
 }
