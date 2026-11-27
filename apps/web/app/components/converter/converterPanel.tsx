@@ -16,12 +16,12 @@ import {
   Grid,
   Icon,
   Input,
-  InputGroup,
   Portal,
   Select,
   SimpleGrid,
   Span,
-  Text
+  Text,
+  type ButtonProps
 } from '@chakra-ui/react'
 import {
   axisForOrder,
@@ -38,6 +38,7 @@ import type {
 } from '@geoswap/core'
 import { useForm } from '@tanstack/react-form'
 import {
+  LuArrowLeftRight,
   LuBuilding2,
   LuCircleAlert,
   LuCircleCheck,
@@ -76,11 +77,15 @@ const InputBar = ({
   onFormatChange: (format: CoordinateFormat) => void
   onSubmit: () => void
 }) => (
+  // Below sm the input takes the first row and the format and submit controls
+  // share the second, so a long coordinate never runs under the select.
   <Flex
     as='form'
     alignItems='center'
-    gap={2}
-    background={'bg.muted'}
+    flexWrap={{ base: 'wrap', sm: 'nowrap' }}
+    gap={{ base: 1, sm: 2 }}
+    paddingBottom={{ base: 1, sm: 0 }}
+    background='bg.muted'
     border='1px solid {colors.border}'
     _focusWithin={{
       borderColor: 'blue.border'
@@ -90,62 +95,60 @@ const InputBar = ({
       onSubmit()
     }}
     paddingInlineEnd={1}
+    paddingInlineStart={{ base: 1, sm: 0 }}
     rounded='md'
   >
-    <InputGroup
-      flex={1}
-      minWidth={0}
-      endElement={
-        <Select.Root
-          collection={formatOptions}
-          size='xs'
-          width='120px'
-          value={selectedFormat !== 'Unknown' ? [selectedFormat] : []}
-          onValueChange={(e) => onFormatChange(e.value[0] as CoordinateFormat)}
-          positioning={{ placement: 'bottom-end' }}
-        >
-          <Select.Control>
-            <Select.Trigger rounded='md' background={raisedColor}>
-              <Select.ValueText
-                placeholder='Format'
-                fontFamily='mono'
-                fontWeight='bold'
-              />
-            </Select.Trigger>
-            <Select.IndicatorGroup>
-              <Select.Indicator />
-            </Select.IndicatorGroup>
-          </Select.Control>
-          <Portal>
-            <Select.Positioner>
-              <Select.Content>
-                {formatOptions.items.map((format) => (
-                  <Select.Item item={format} key={format.value}>
-                    {format.label}
-                    <Select.ItemIndicator />
-                  </Select.Item>
-                ))}
-              </Select.Content>
-            </Select.Positioner>
-          </Portal>
-        </Select.Root>
-      }
-      endElementProps={{ paddingInlineEnd: 0 }}
+    <Input
+      flex={{ base: '1 1 100%', sm: 1 }}
+      fontFamily='mono'
+      fontWeight='bold'
+      border='none'
+      aria-label='Coordinate input'
+      autoFocus={autoFocus}
+      focusRing='none'
+      onChange={(e) => onChange(e.target.value)}
+      placeholder='Paste a coordinate…'
+      spellCheck='false'
+      value={value}
+    />
+    <Select.Root
+      collection={formatOptions}
+      size='xs'
+      flex={{ base: 1, sm: 'none' }}
+      width={{ sm: '10rem' }}
+      value={selectedFormat !== 'Unknown' ? [selectedFormat] : []}
+      onValueChange={(e) => onFormatChange(e.value[0] as CoordinateFormat)}
+      positioning={{ placement: 'bottom-end' }}
     >
-      <Input
-        fontFamily='mono'
-        fontWeight='bold'
-        border='none'
-        aria-label='Coordinate input'
-        autoFocus={autoFocus}
-        focusRing={'none'}
-        onChange={(e) => onChange(e.target.value)}
-        paddingInlineEnd='128px'
-        placeholder='Paste a coordinate…'
-        spellCheck='false'
-        value={value}
-      />
-    </InputGroup>
+      <Select.Control>
+        <Select.Trigger
+          rounded='md'
+          background={raisedColor}
+          aria-label='Coordinate format'
+        >
+          <Select.ValueText
+            placeholder='Format'
+            fontFamily='mono'
+            fontWeight='bold'
+          />
+        </Select.Trigger>
+        <Select.IndicatorGroup>
+          <Select.Indicator />
+        </Select.IndicatorGroup>
+      </Select.Control>
+      <Portal>
+        <Select.Positioner>
+          <Select.Content>
+            {formatOptions.items.map((format) => (
+              <Select.Item item={format} key={format.value}>
+                {format.label}
+                <Select.ItemIndicator />
+              </Select.Item>
+            ))}
+          </Select.Content>
+        </Select.Positioner>
+      </Portal>
+    </Select.Root>
     <Button
       colorPalette='blue'
       disabled={!value.trim()}
@@ -187,26 +190,31 @@ const StatusStrip = ({ submission }: { submission: ParseSubmittedResult }) => {
         </Icon>
         {isError ? 'Invalid' : 'Valid coordinate'}
       </Flex>
-      <Span color='fg.subtle'>·</Span>
-
+      {/* Each separator leads its item, so a wrapped line never ends on a dot. */}
       {fallbackInfo ? (
-        <>
-          <Text color='orange.fg'>
-            Couldn&apos;t parse as{' '}
-            {coordinateFormatLabels[fallbackInfo.selectedFormat]} — fell back to{' '}
-            {coordinateFormatLabels[fallbackInfo.detectedFormat]}
-          </Text>
-        </>
+        <Text color='orange.fg'>
+          <Span marginEnd={2.5} color='fg.subtle'>
+            ·
+          </Span>
+          Couldn&apos;t parse as{' '}
+          {coordinateFormatLabels[fallbackInfo.selectedFormat]} — fell back to{' '}
+          {coordinateFormatLabels[fallbackInfo.detectedFormat]}
+        </Text>
       ) : (
         <Text color='fg.muted'>
+          <Span marginEnd={2.5} color='fg.subtle'>
+            ·
+          </Span>
           Detected <Span fontWeight='bold'>{detected}</Span>
         </Text>
       )}
       {!isError && (
-        <>
-          <Span color='fg.subtle'>·</Span>
-          <Text color='fg.muted'>{note}</Text>
-        </>
+        <Text color='fg.muted'>
+          <Span marginEnd={2.5} color='fg.subtle'>
+            ·
+          </Span>
+          {note}
+        </Text>
       )}
     </Flex>
   )
@@ -305,6 +313,18 @@ const RowList = ({
   </Flex>
 )
 
+// Swaps the X/Y order of the output rows. Subtle so the Convert button stays
+// the only solid action in the panel.
+const FlipButton = ({
+  color,
+  ...props
+}: ButtonProps & { color: 'blue' | 'lime' }) => (
+  <Button colorPalette={color} size='2xs' variant='subtle' {...props}>
+    <LuArrowLeftRight />
+    Flip coordinates
+  </Button>
+)
+
 const SingleResult = ({
   output,
   maxRows
@@ -344,20 +364,15 @@ const SingleResult = ({
         />
       </Flex>
       <Box>
-        <Flex justifyContent='flex-end' marginBottom={2}>
-          <Button
-            width={'full'}
-            borderRadius='full'
-            colorPalette={color}
-            onClick={() =>
-              setAxisOrder((current) => (current === 'yx' ? 'xy' : 'yx'))
-            }
-            paddingY={1}
-            size='2xs'
-          >
-            Flip Coordinates
-          </Button>
-        </Flex>
+        <FlipButton
+          color={color}
+          onClick={() =>
+            setAxisOrder((current) => (current === 'yx' ? 'xy' : 'yx'))
+          }
+          display='flex'
+          marginBottom={2}
+          marginLeft='auto'
+        />
         <Flex flexDirection='column' gap={2}>
           <RowList rows={visibleRows} color={color} />
           {hiddenRows.length > 0 && (
@@ -403,12 +418,13 @@ const ReadingColumn = ({
   const { lat, lng } = output.decimal
   const place = placeFor(lat, lng)
   return (
-    <Flex flexDirection='column' gap={2.5} minWidth={0}>
+    <Flex flexDirection='column' gap={2.5}>
       <Flex alignItems='center' gap={2}>
         <AxisChip kind={axis} />
         <Text color={`${color}.fg`} fontSize='xs' fontWeight='semibold'>
           {heading}
         </Text>
+        <FlipButton color={color} onClick={onFlip} marginLeft='auto' />
       </Flex>
       <MapPanel
         lat={lat}
@@ -424,19 +440,6 @@ const ReadingColumn = ({
         altitude={output.decimal.altitude}
         color={color}
       />
-      <Flex justifyContent='flex-end'>
-        <Button
-          width={'full'}
-          height='auto'
-          borderRadius='full'
-          colorPalette={color}
-          onClick={onFlip}
-          paddingY={1}
-          size='xs'
-        >
-          Flip Coordinates
-        </Button>
-      </Flex>
       <RowList rows={rows} color={color} />
     </Flex>
   )
@@ -471,21 +474,20 @@ const AmbiguousResult = ({
   return (
     <Flex flexDirection='column' gap={3.5}>
       <Alert.Root
-        status='warning'
-        variant='surface'
-        colorPalette='orange'
+        status='info'
+        variant='subtle'
+        colorPalette='blue'
+        alignItems='center'
         paddingX={3.5}
-        paddingY={3}
+        paddingY={2}
         rounded='md'
       >
-        <Alert.Indicator color='orange.fg' boxSize={4.5} marginTop={0.5}>
+        <Alert.Indicator boxSize={4}>
           <LuGitCompareArrows />
         </Alert.Indicator>
-        <Alert.Content gap={0}>
-          <Alert.Title fontWeight='bold' fontSize='sm'>
-            The provided coordinates could be parsed two ways
-          </Alert.Title>
-        </Alert.Content>
+        <Alert.Title fontWeight='semibold' fontSize='sm'>
+          The provided coordinates could be parsed two ways
+        </Alert.Title>
       </Alert.Root>
       <Flex flexDirection='column' gap={2.5}>
         <SimpleGrid gap={3.5} columns={{ base: 1, md: 2 }}>
@@ -583,7 +585,7 @@ const EmptyResult = () => (
     <Text fontSize='sm' fontWeight='semibold'>
       Results appear after you convert
     </Text>
-    <Text maxWidth='sm' color='fg.muted' fontSize='xs'>
+    <Text maxWidth='sm' color='fg.muted' fontSize='sm'>
       You&apos;ll see the detected format, a map for each valid reading, and
       every output format ready to copy.
     </Text>

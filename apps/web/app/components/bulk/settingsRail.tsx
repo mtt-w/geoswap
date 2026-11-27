@@ -18,6 +18,7 @@ import {
   LuSlidersHorizontal
 } from 'react-icons/lu'
 
+import { scrollShadows } from './scrollShadows'
 import type { BulkWorkbenchResults } from './workbenchModel'
 
 const outputLabels: Record<BulkOutputFormat, string> = {
@@ -170,6 +171,7 @@ export const SettingsRail = ({ children, ...actions }: SettingsRailProps) => (
       flex={1}
       overflowY={{ lg: 'auto' }}
       paddingBottom={{ base: actions.fileLoaded ? 40 : 0, lg: 0 }}
+      css={scrollShadows('y')}
     >
       {children}
     </Box>

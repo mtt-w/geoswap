@@ -28,14 +28,13 @@ const fileChangeHandler =
     onSelectedFile(details.acceptedFiles[0] ?? null)
   }
 
-// The empty workbench: one large drop zone filling the center column.
+// The empty workbench: a generous drop zone at the top of the center column.
 export const UploadDropzone = ({
   invalid,
   ...selection
 }: FileSelectionProps & { invalid: boolean }) => (
   <FileUpload.Root
     accept={bulkFileAccept}
-    height='full'
     invalid={invalid}
     maxFileSize={MAX_FILE_BYTES}
     maxFiles={1}
@@ -43,9 +42,10 @@ export const UploadDropzone = ({
   >
     <FileUpload.HiddenInput aria-label='Coordinate file' />
     <FileUpload.Dropzone
-      flex={1}
       gap={4}
       width='full'
+      minHeight='22rem'
+      paddingY={16}
       background={surfaceColor}
       borderWidth='2px'
       borderColor='border'

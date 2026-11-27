@@ -1,5 +1,4 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { surfaceColor } from '@/components/landing/primitives'
 import { bulkOutputFormats, type BulkOutputFormat } from '@/lib/bulk/constants'
 import type { BulkConversionView } from '@/lib/bulk/conversionState'
 import type { BulkOptions } from '@/lib/bulk/options'
@@ -26,6 +25,7 @@ import {
   SegmentGroup,
   Skeleton,
   Spacer,
+  Span,
   Spinner,
   Stack,
   Status,
@@ -45,6 +45,7 @@ import {
 import { BulkMapPanel } from './bulkMapPanel'
 import { GeoJsonEntries } from './geoJsonEntries'
 import { ResultsTable } from './resultsTable'
+import { scrollShadows } from './scrollShadows'
 import { ChangeFileButton, UploadDropzone } from './uploadDropzone'
 import {
   activePreviewOutput,
@@ -67,11 +68,13 @@ const centerHeight = { base: 'calc(100dvh - 14.5rem)', lg: 'full' }
 
 const count = (value: number) => value.toLocaleString('en-US')
 
+// Matches PageHeader's title from md, so every sidebar page shares one title.
 const Title = (props: HeadingProps) => (
   <Heading
     as='h1'
-    fontSize={{ base: 'xl', md: '2xl' }}
+    fontSize={{ base: 'xl', md: '3xl' }}
     fontWeight='bold'
+    lineHeight='1.1'
     letterSpacing='-0.02em'
     {...props}
   >
@@ -115,23 +118,27 @@ const FileTag = ({ file, inputCount }: { file: File; inputCount?: number }) => (
     <Tag.StartElement>
       <LuFileSpreadsheet />
     </Tag.StartElement>
-    <Tag.Label truncate>
-      {file.name}
-      {inputCount === undefined ? '' : ` · ${count(inputCount)} records`}
-    </Tag.Label>
+    <Tag.Label truncate>{file.name}</Tag.Label>
+    {/* Outside the label so only the file name truncates. */}
+    {inputCount === undefined ? null : (
+      <Span flexShrink={0} color='fg.muted' whiteSpace='nowrap'>
+        · {count(inputCount)} records
+      </Span>
+    )}
   </Tag.Root>
 )
 
-// Fixed per breakpoint (sized to the center at each width) so a long file
-// name truncates instead of moving the rest of the header.
-// Sized to the header's own width (a container query), so it also adapts
-// when the app sidebar is expanded or collapsed. On one line from 34rem.
-const wideHeader = '@container (min-width: 34rem)'
+// Fixed per header width (a container query, so it also adapts when the app
+// sidebar is expanded or collapsed) so a long file name truncates instead of
+// moving the rest of the header. On one line from 40rem; each width leaves
+// room for the title, Change file, and the widest status.
+const wideHeader = '@container (min-width: 40rem)'
 const fileTagWidths = {
   width: 'calc(100% - 7.5rem)',
   [wideHeader]: { width: '11rem' },
-  '@container (min-width: 40rem)': { width: '14rem' },
-  '@container (min-width: 52rem)': { width: '20rem' }
+  '@container (min-width: 46rem)': { width: '17rem' },
+  '@container (min-width: 52rem)': { width: '23rem' },
+  '@container (min-width: 60rem)': { width: '30rem' }
 }
 
 /**
@@ -181,11 +188,11 @@ const ConversionStatus = ({
   view.mode === 'converting' ? (
     <HStack gap={2} gridArea='status' color='fg.muted' fontSize='sm'>
       <Spinner size='xs' />
-      Converting all records
+      Converting…
     </HStack>
   ) : (
     <Status.Root gridArea='status' colorPalette={full ? 'blue' : 'gray'}>
-      <Status.Indicator />
+      <Status.Indicator background={full ? undefined : 'fg.subtle'} />
       {full ? 'Full results' : 'Live sample'}
     </Status.Root>
   )
@@ -210,7 +217,7 @@ export const WorkbenchCenter = ({
 
   if (!file) {
     return (
-      <Grid gridGap={4} gridTemplateRows='auto 1fr' height={centerHeight}>
+      <Stack gap={4}>
         <Flex as='header' alignItems='baseline' flexWrap='wrap' gap={3}>
           <Title />
           <Text color='fg.muted' fontSize='sm'>
@@ -221,7 +228,7 @@ export const WorkbenchCenter = ({
           ) : null}
         </Flex>
         <UploadDropzone invalid={Boolean(fileError)} {...selection} />
-      </Grid>
+      </Stack>
     )
   }
 
@@ -342,6 +349,14 @@ const ReadyCenter = ({
     [full, pageIndex, preview]
   )
   const mapPoints = workbenchMapPoints(view, preview)
+  // From lg a plain CSV sample (at most ten one-line rows) is short enough to
+  // size the card to its rows, with the summary right below it. Full results,
+  // GeoJSON, and preview-only error notices keep filling the column.
+  const fitsSample =
+    !full &&
+    tab === 'data' &&
+    output === 'csv' &&
+    preview.omittedErrorCount === 0
 
   const fieldsForRow = (rowIndex: number) =>
     full
@@ -382,7 +397,10 @@ const ReadyCenter = ({
       value={tab}
       variant='enclosed'
       gridGap={3}
-      gridTemplateRows='auto 1fr auto'
+      gridTemplateRows={{
+        base: 'auto 1fr auto',
+        lg: fitsSample ? 'auto auto 1fr' : 'auto 1fr auto'
+      }}
       height={centerHeight}
       _horizontal={{ display: 'grid' }}
     >
@@ -448,9 +466,9 @@ const ReadyCenter = ({
         value='data'
         overflow='auto'
         padding={0}
-        background={surfaceColor}
         borderWidth='1px'
         borderColor='border'
+        css={scrollShadows('x')}
         rounded='lg'
       >
         {output === 'csv' ? (
@@ -484,6 +502,7 @@ const ReadyCenter = ({
         alignItems='center'
         justifyContent='space-between'
         flexWrap='wrap'
+        alignSelf='start'
         gap={2}
       >
         <Text color='fg.muted' fontSize='xs'>

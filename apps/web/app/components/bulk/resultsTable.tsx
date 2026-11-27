@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { FmtTag } from '@/components/landing/primitives'
+import { AxisChip, FmtTag } from '@/components/landing/primitives'
 import type {
   BulkCsvRowEntry,
   BulkOmittedErrorEntry,
@@ -20,11 +20,10 @@ export type ResultsTableEntry = BulkCsvRowEntry | BulkOmittedErrorEntry
 const features = tableFeatures({})
 const helper = createColumnHelper<typeof features, ResultsTableEntry>()
 
-const interpretationPalettes: Record<Interpretation, 'blue' | 'lime' | 'gray'> =
-  { xy: 'blue', yx: 'lime', 'n/a': 'gray' }
+const interpretations: Interpretation[] = ['xy', 'yx', 'n/a']
 
 const isInterpretation = (value: string): value is Interpretation =>
-  value in interpretationPalettes
+  (interpretations as string[]).includes(value)
 
 interface ResultsTableProps {
   /** The export's CSV header row, in order. */
@@ -64,14 +63,14 @@ export const ResultsTable = ({
               cell: ({ getValue }) => {
                 const value = getValue()
 
-                // The exported value itself, tinted to match the map legend.
-                return index === interpretationIndex &&
-                  isInterpretation(value) ? (
-                  <FmtTag colorPalette={interpretationPalettes[value]}>
-                    {value}
-                  </FmtTag>
+                if (index !== interpretationIndex || !isInterpretation(value))
+                  return value
+
+                // The same axis chips as the converter and the map legend.
+                return value === 'n/a' ? (
+                  <FmtTag colorPalette='gray'>n/a</FmtTag>
                 ) : (
-                  value
+                  <AxisChip kind={value} />
                 )
               }
             }
@@ -112,7 +111,7 @@ export const ResultsTable = ({
             maxWidth: '18rem',
             overflow: 'hidden',
             fontFamily: 'mono',
-            fontSize: 'xs',
+            fontSize: 'sm',
             textOverflow: 'ellipsis',
             whiteSpace: 'nowrap'
           },

@@ -6,7 +6,7 @@ import { ExtensionInstallButton } from './extensionInstallButton'
 import type { ExtensionStore } from './extensionStore'
 
 const links = [
-  { label: 'Try Geoswap', href: '#try' },
+  { label: 'Try GeoSwap', href: '#try' },
   { label: 'Features', href: '#features' },
   { label: 'Pricing', href: '#pricing' }
 ]
@@ -39,7 +39,7 @@ const LandingNav = ({
       height='60px'
       paddingRight={3}
       paddingLeft={5}
-      background={{ base: 'white/80', _dark: 'gray.900/75' }}
+      background={{ base: 'white/90', _dark: 'gray.900/90' }}
       border='1px solid'
       borderColor='border'
       pointerEvents='auto'

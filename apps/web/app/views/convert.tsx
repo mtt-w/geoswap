@@ -32,13 +32,27 @@ export default function Convert({ loaderData }: Route.ComponentProps) {
         autoSubmit={false}
         input={example.value}
       >
-        <Flex alignItems='center' flexWrap='wrap' gap={2} paddingTop={1}>
-          <Text color='fg.subtle' fontSize='xs' fontWeight='semibold'>
+        {/* One swipeable row on phones; wraps once there is room. */}
+        <Flex
+          alignItems='center'
+          flexWrap={{ base: 'nowrap', md: 'wrap' }}
+          gap={2}
+          overflowX={{ base: 'auto', md: 'visible' }}
+          paddingTop={1}
+          scrollbar='hidden'
+        >
+          <Text
+            flexShrink={0}
+            color='fg.muted'
+            fontSize='xs'
+            fontWeight='semibold'
+          >
             Try an example
           </Text>
           {demoPresets.map((preset) => (
             <Button
               key={preset.tab}
+              flexShrink={0}
               fontFamily='mono'
               aria-label={`Use ${preset.tab} example ${preset.raw}`}
               onClick={() =>

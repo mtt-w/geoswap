@@ -151,7 +151,13 @@ const Footer = ({ preferredStore }: { preferredStore: ExtensionStore }) => (
             interpretation on a map. No account needed; parsing runs in your
             browser.
           </Text>
-          <Group gap={3} marginTop={7}>
+          <Group
+            alignItems='stretch'
+            flexDirection={{ base: 'column', sm: 'row' }}
+            gap={3}
+            width={{ base: 'full', sm: 'auto' }}
+            marginTop={7}
+          >
             <Button
               color='gray.900'
               asChild

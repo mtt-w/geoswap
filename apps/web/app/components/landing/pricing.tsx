@@ -56,7 +56,7 @@ const Pricing = () => (
               </Badge>
             )}
           </Flex>
-          <Text minHeight='38px' marginTop={1.5} color='fg.muted' fontSize='sm'>
+          <Text minHeight='2lh' marginTop={1.5} color='fg.muted' fontSize='sm'>
             {tier.blurb}
           </Text>
           <Flex
@@ -65,14 +65,13 @@ const Pricing = () => (
             marginTop={3.5}
             marginBottom={5}
           >
+            {/* An unpriced tier reads as a muted status, not a price; its
+                line box matches the $0 price so the buttons stay aligned. */}
             <Span
-              fontSize={
-                tier.availability === 'comingSoon'
-                  ? { base: '34px', md: '38px' }
-                  : '46px'
-              }
+              color={tier.availability === 'comingSoon' ? 'fg.muted' : 'fg'}
+              fontSize={tier.availability === 'comingSoon' ? '28px' : '46px'}
               fontWeight='bold'
-              lineHeight='1.08'
+              lineHeight={tier.availability === 'comingSoon' ? '50px' : '1.08'}
               letterSpacing={
                 tier.availability === 'comingSoon' ? '0' : '-0.035em'
               }
