@@ -47,10 +47,16 @@ const controlPanel = {
 const worldView = { longitude: 20, latitude: 20, zoom: 1 }
 const singleZoom = 9
 
+// Room for the pin labels, which hang off the pins: A's up and to the left,
+// B's down and to the right.
+const labelRoom = { x: 110, y: 48 }
+// A pair spans at most this tall, so it never crowds a tall map.
+const pairMaxSpan = 220
+
 const fitReadings = (
   map: MapRef,
   readings: HeroReading[],
-  cardHeight: number,
+  card: HTMLElement | null,
   duration = 0
 ) => {
   const [a, b] = readings
@@ -62,22 +68,32 @@ const fitReadings = (
     return
   }
   const { clientWidth: width, clientHeight: height } = map.getContainer()
+  const cardRight = card ? card.offsetLeft + card.offsetWidth : 0
+  const cardBottom = card ? card.offsetTop + card.offsetHeight : 0
   const wideMap = width >= 800
-  // Fit below the card on narrow screens, and allow for both marker labels.
-  const side = Math.min(120, Math.floor(width / 3))
+  const side = Math.min(labelRoom.x, Math.floor(width / 4))
+  // Wide maps centre the pair, labels included, in the space right of the
+  // card and midway down the map. Narrow maps centre it below the card.
   const padding = wideMap
-    ? {
-        top: b ? Math.round(height * 0.27) : 72,
-        right: b ? 200 : 80,
-        bottom: b ? Math.round(height * 0.44) : 80,
-        left: b ? 340 : 80
-      }
+    ? b
+      ? {
+          top: 72,
+          right: 56 + labelRoom.x,
+          bottom: 72,
+          left: cardRight + labelRoom.x
+        }
+      : { top: 72, right: 80, bottom: 80, left: 80 }
     : {
-        top: Math.min(cardHeight + 48, height - 82),
+        top: Math.min(cardBottom + labelRoom.y, height - 120),
         right: side,
-        bottom: 72,
+        bottom: labelRoom.y,
         left: side
       }
+  const spare = height - padding.top - padding.bottom - pairMaxSpan
+  if (b && spare > 0) {
+    padding.top += Math.floor(spare / 2)
+    padding.bottom += Math.ceil(spare / 2)
+  }
   const other = b ?? a
 
   map.fitBounds(
@@ -158,7 +174,7 @@ const ReadingsMap = ({
 
   const fit = useCallback(() => {
     if (mapRef.current) {
-      fitReadings(mapRef.current, readings, cardRef.current?.offsetHeight ?? 0)
+      fitReadings(mapRef.current, readings, cardRef.current)
     }
   }, [cardRef, readings])
 
@@ -168,12 +184,7 @@ const ReadingsMap = ({
   useEffect(() => {
     const reading = focus && readings[focus.index]
     if (mapRef.current && reading) {
-      fitReadings(
-        mapRef.current,
-        [reading],
-        cardRef.current?.offsetHeight ?? 0,
-        900
-      )
+      fitReadings(mapRef.current, [reading], cardRef.current, 900)
     }
   }, [cardRef, focus, readings])
 
@@ -310,7 +321,7 @@ const ReadingsMap = ({
                       fitReadings(
                         mapRef.current,
                         readings,
-                        cardRef.current?.offsetHeight ?? 0,
+                        cardRef.current,
                         900
                       )
                     }
