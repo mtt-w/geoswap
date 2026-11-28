@@ -62,7 +62,7 @@ const Footer = ({ preferredStore }: { preferredStore: ExtensionStore }) => {
           flex={{ base: '1 1 100%', lg: '1 1 360px' }}
           gap={10}
         >
-          <Flex flexDirection='column' gap={2.5} maxWidth='320px'>
+          <Flex flexDirection='column' gap={2.5} maxWidth='320px' color={'fg'}>
             <Logo
               alignSelf='flex-start'
               height='18px'
