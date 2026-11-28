@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { liveFeed } from '@/components/landing/data'
 import { readThemeRgb } from '@/components/landing/dither'
 import { useColorMode } from '@/components/ui'
-import { Box, Flex, Span } from '@chakra-ui/react'
+import { Box, Flex, Span, type BoxProps } from '@chakra-ui/react'
 
 type Rgb = [number, number, number]
 
@@ -23,7 +23,7 @@ const FallbackGlobe = () => (
 // cobe WebGL globe that spins slowly and labels each example conversion as
 // its marker comes round to the front. cobe is dynamically imported on the
 // client; offline it degrades to the CSS globe. Follows the color mode.
-const LiveGlobe = () => {
+const LiveGlobe = (props: BoxProps) => {
   const canvasHostRef = useRef<HTMLDivElement>(null)
   const [loaded, setLoaded] = useState(false)
   const { colorMode } = useColorMode()
@@ -175,6 +175,7 @@ const LiveGlobe = () => {
       maxWidth='520px'
       aspectRatio='1 / 1'
       marginX='auto'
+      {...props}
     >
       {!loaded && <FallbackGlobe />}
       <Box ref={canvasHostRef} width='full' height='full' aria-hidden />

@@ -1,4 +1,5 @@
 import { alsoUsedBy, useCases } from '@/components/landing/data'
+import { pageColor } from '@/components/landing/primitives'
 import {
   MicroLabel,
   Section,
@@ -11,11 +12,15 @@ const UseCases = () => (
     <SectionHeading marginBottom={10} maxWidth='560px'>
       For people who work with coordinates for a living.
     </SectionHeading>
+    {/* The 1px gap over a border-coloured grid draws the dividers. */}
     <SimpleGrid
-      gridTemplateColumns='repeat(auto-fit, minmax(min(100%, 300px), 1fr))'
+      gap='1px'
+      overflow='hidden'
+      background='border'
+      borderWidth='1px'
       borderColor='border'
-      borderTopWidth='1px'
-      borderLeftWidth='1px'
+      columns={{ base: 1, md: 2, xl: 4 }}
+      rounded='lg'
     >
       {useCases.map((useCase, index) => (
         <Flex
@@ -24,9 +29,7 @@ const UseCases = () => (
           gap={2.5}
           minHeight='160px'
           padding={7}
-          borderColor='border'
-          borderRightWidth='1px'
-          borderBottomWidth='1px'
+          background={pageColor}
         >
           <MicroLabel>{String(index + 1).padStart(2, '0')}</MicroLabel>
           <Heading as='h3' marginTop={2} fontSize='17px' fontWeight='semibold'>

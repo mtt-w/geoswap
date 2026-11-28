@@ -1,3 +1,4 @@
+import { inFormatOrder } from '@/components/landing/heroConverterState'
 import { buildConversionRows, parseUniversal } from '@geoswap/core'
 import type { ConversionRow } from '@geoswap/core'
 
@@ -8,7 +9,7 @@ export const buildGizaRows = (): ConversionRow[] => {
   if ('error' in result || 'interpretations' in result) return []
   const point = result.geojson
   const geometry = point.type === 'Feature' ? point.geometry : point
-  return buildConversionRows(result).map((row) =>
+  return inFormatOrder(buildConversionRows(result)).map((row) =>
     row.abbr === 'JSON' ? { ...row, value: JSON.stringify(geometry) } : row
   )
 }

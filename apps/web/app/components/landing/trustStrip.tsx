@@ -5,12 +5,13 @@ import { Flex, Heading, SimpleGrid, Text } from '@chakra-ui/react'
 const TrustStrip = () => (
   <Section
     aria-label='How GeoSwap reports results'
-    innerProps={{ paddingTop: '56px', paddingBottom: '96px' }}
+    // The hero supplies the space above the hairline, so its dither reaches it.
+    innerProps={{ paddingY: 0, paddingBottom: '96px' }}
   >
     <SimpleGrid
-      gridTemplateColumns='repeat(auto-fit, minmax(min(100%, 240px), 1fr))'
       borderColor='border'
       borderTopWidth='1px'
+      columns={{ base: 1, sm: 2, lg: 4 }}
     >
       {trustItems.map((item) => (
         <Flex

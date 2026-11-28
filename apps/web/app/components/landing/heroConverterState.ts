@@ -1,6 +1,12 @@
+import {
+  buildConverterResultRows,
+  type AxisOrder,
+  type ConverterResultRow
+} from '@/components/converter/conversionRows'
 import { alexandria, demoPresets, giza } from '@/components/landing/data'
 import {
   axisForOrder,
+  buildConversionRows,
   coordinateFormatLabels,
   detectFormat,
   formatNumberPrecision,
@@ -8,6 +14,7 @@ import {
 } from '@geoswap/core'
 import type {
   ConversionOutput,
+  ConversionRow,
   CoordinateFormat,
   ParseSubmittedResult
 } from '@geoswap/core'
@@ -108,3 +115,76 @@ export const readingsNote = ({
         : 'Axis order does not apply, so there is one reading.'
   return `${lead}${order}`
 }
+
+// The 16 conversion rows in the given axis order, as the Flip button sets it.
+// The pair formats come from the signed-in converter's rows, so both flip the
+// same way, and Decimal Degrees is labelled with its order.
+// A conversion row plus the axis badge the previous demo showed (Y, X / X, Y),
+// so the order of each value is visible at a glance.
+export type HeroRow = ConversionRow & { badge?: string }
+
+// The extension's result groups: order-dependent pairs (what Flip swaps),
+// grid references, geocodes, then geocentric and geometry forms. Read in
+// sequence they are the previous demo's order, shared by the converter and
+// the Formats table.
+export const formatGroups = [
+  ['DD', 'DDM', 'DMS', 'PDDM', 'PDMS'],
+  ['UTM', 'MGRS', 'USNG'],
+  ['GRID', 'GEO', 'PLUS', 'GARS', 'GEOREF'],
+  ['ECEF', 'JSON', 'WKT']
+]
+const formatRowOrder = formatGroups.flat()
+
+export const inFormatOrder = <Row extends ConversionRow>(rows: Row[]) =>
+  [...rows].sort(
+    (a, b) => formatRowOrder.indexOf(a.abbr) - formatRowOrder.indexOf(b.abbr)
+  )
+
+export const groupFormatRows = <Row extends ConversionRow>(rows: Row[]) =>
+  formatGroups.map((abbrs) => rows.filter((row) => abbrs.includes(row.abbr)))
+
+export const heroConversionRows = (
+  output: ConversionOutput,
+  axisOrder: AxisOrder
+): HeroRow[] => {
+  const ordered = Object.fromEntries(
+    buildConverterResultRows(output, axisOrder).map((row) => [row.label, row])
+  )
+  const pairs: Record<string, ConverterResultRow> = {
+    DD: ordered[
+      axisOrder === 'yx' ? 'Latitude, Longitude' : 'Longitude, Latitude'
+    ],
+    DMS: ordered['Deg Min Sec (DMS)'],
+    DDM: ordered['Deg Dec Min (DDM)'],
+    PDDM: ordered['Packed DDM'],
+    PDMS: ordered['Packed DMS'],
+    ECEF: ordered['ECEF']
+  }
+  return inFormatOrder(buildConversionRows(output)).map((row) => {
+    const pair = pairs[row.abbr]
+    if (!pair) return row
+    return {
+      ...row,
+      label: row.abbr === 'DD' ? pair.label : row.label,
+      badge: pair.badge,
+      value: pair.value
+    }
+  })
+}
+
+// Latitude and longitude on their own, for pasting into separate fields.
+// Always latitude first: Flip only reorders values that hold both.
+export const heroAxisRows = ({ decimal }: ConversionOutput): HeroRow[] => [
+  {
+    label: 'Latitude',
+    abbr: 'LAT',
+    badge: 'Y',
+    value: formatNumberPrecision(decimal.lat, 6, false)
+  },
+  {
+    label: 'Longitude',
+    abbr: 'LNG',
+    badge: 'X',
+    value: formatNumberPrecision(decimal.lng, 6, false)
+  }
+]

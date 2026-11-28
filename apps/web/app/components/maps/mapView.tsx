@@ -141,4 +141,5 @@ const MapView = ({ lat, lng, zoom, color, colorMode }: MapViewProps) => {
   )
 }
 
+export { MarkerIndicator, type Position }
 export default MapView

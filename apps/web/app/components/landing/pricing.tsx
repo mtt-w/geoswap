@@ -26,10 +26,7 @@ const Pricing = () => (
     <Text marginBottom={10} color='fg.muted'>
       The converter is free. Pro and Team are on the way.
     </Text>
-    <SimpleGrid
-      gap={4}
-      gridTemplateColumns='repeat(auto-fit, minmax(min(100%, 280px), 1fr))'
-    >
+    <SimpleGrid gap={4} columns={{ base: 1, lg: 3 }}>
       {pricingTiers.map((tier) => (
         <Flex
           key={tier.name}

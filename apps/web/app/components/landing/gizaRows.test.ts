@@ -1,4 +1,9 @@
 import { buildGizaRows, gizaRows } from '@/components/landing/gizaRows'
+import {
+  heroConversionRows,
+  readingsFor,
+  submitHeroInput
+} from '@/components/landing/heroConverterState'
 import { parseUniversal } from '@geoswap/core'
 import { describe, expect, it } from 'vitest'
 
@@ -7,6 +12,20 @@ describe('giza format rows', () => {
     expect(gizaRows).toHaveLength(16)
     expect(new Set(gizaRows.map((row) => row.label)).size).toBe(16)
     expect(new Set(gizaRows.map((row) => row.abbr)).size).toBe(16)
+  })
+
+  it('uses the same order as the hero converter', () => {
+    expect(gizaRows.map((row) => row.abbr)).toEqual(
+      heroConversionRows(
+        readingsFor(submitHeroInput('29.9794 N, 31.1342 E'))[0].output,
+        'yx'
+      ).map((row) => row.abbr)
+    )
+    expect(gizaRows.slice(0, 3).map((row) => row.abbr)).toEqual([
+      'DD',
+      'DDM',
+      'DMS'
+    ])
   })
 
   it('has a non-empty value for every row', () => {

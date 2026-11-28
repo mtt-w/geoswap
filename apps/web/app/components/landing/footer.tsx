@@ -1,8 +1,8 @@
+import { DitherBackdrop } from '@/components/landing/ditherBackdrop'
 import {
   extensionStores,
   type ExtensionStore
 } from '@/components/landing/extensionStore'
-import { FooterDither } from '@/components/landing/footerDither'
 import { LiveGlobe } from '@/components/landing/liveGlobe'
 import { pageColor } from '@/components/landing/primitives'
 import { Logo } from '@/components/ui'
@@ -42,7 +42,7 @@ const Footer = ({ preferredStore }: { preferredStore: ExtensionStore }) => {
       borderColor='border'
       borderTopWidth='1px'
     >
-      <FooterDither />
+      <DitherBackdrop />
       <Flex
         position='relative'
         alignItems='center'
@@ -50,13 +50,18 @@ const Footer = ({ preferredStore }: { preferredStore: ExtensionStore }) => {
         flexWrap='wrap'
         gap={12}
         maxWidth='1280px'
+        paddingTop={16}
+        paddingBottom={{ base: 0, lg: 16 }}
         color='fg.muted'
         fontSize='sm'
         marginX='auto'
         paddingX={6}
-        paddingY={16}
       >
-        <Flex flexDirection='column' flex='1 1 360px' gap={10}>
+        <Flex
+          flexDirection='column'
+          flex={{ base: '1 1 100%', lg: '1 1 360px' }}
+          gap={10}
+        >
           <Flex flexDirection='column' gap={2.5} maxWidth='320px'>
             <Logo
               alignSelf='flex-start'
@@ -104,7 +109,11 @@ const Footer = ({ preferredStore }: { preferredStore: ExtensionStore }) => {
             © 2026 GeoSwap · Latitude −90° – 90° · Longitude −180° – 180°
           </Text>
         </Flex>
-        <LiveGlobe />
+        {/* Stacked below the links, the globe sinks halfway under the footer's
+            bottom edge. Its width is min(520px, 100%), so half of that up. */}
+        <LiveGlobe
+          marginBottom={{ base: 'calc(min(520px, 100%) / -2)', lg: 0 }}
+        />
       </Flex>
     </Box>
   )

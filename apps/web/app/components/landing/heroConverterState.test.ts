@@ -1,6 +1,9 @@
 import {
   defaultHeroSample,
   formatHintFor,
+  groupFormatRows,
+  heroAxisRows,
+  heroConversionRows,
   heroSamples,
   readingsFor,
   readingsNote,
@@ -151,5 +154,82 @@ describe('readingsNote', () => {
     expect('error' in submission.parseResult).toBe(true)
     if (!('error' in submission.parseResult)) return
     expect(readingsNote(submission)).toBe(submission.parseResult.error.message)
+  })
+})
+
+describe('heroConversionRows', () => {
+  const [reading] = readingsFor(submitHeroInput(sample('Decimal')))
+  const valueOf = (axis: 'xy' | 'yx', abbr: string) =>
+    heroConversionRows(reading.output, axis).find((row) => row.abbr === abbr)
+
+  it('keeps all 16 formats and labels decimal degrees with its order', () => {
+    expect(heroConversionRows(reading.output, 'yx')).toHaveLength(16)
+    expect(valueOf('yx', 'DD')).toMatchObject({
+      label: 'Latitude, Longitude',
+      value: '29.9794, 31.1342'
+    })
+  })
+
+  it('flips the pair formats and leaves grid formats alone', () => {
+    expect(valueOf('xy', 'DD')).toMatchObject({
+      label: 'Longitude, Latitude',
+      value: '31.1342, 29.9794'
+    })
+    expect(valueOf('xy', 'DMS')?.value).toMatch(/^31° .* E, 29° .* N$/)
+    expect(valueOf('xy', 'MGRS')).toEqual(valueOf('yx', 'MGRS'))
+  })
+
+  it('lists the formats in the previous demo order', () => {
+    expect(
+      heroConversionRows(reading.output, 'yx').map((row) => row.abbr)
+    ).toEqual([
+      'DD',
+      'DDM',
+      'DMS',
+      'PDDM',
+      'PDMS',
+      'UTM',
+      'MGRS',
+      'USNG',
+      'GRID',
+      'GEO',
+      'PLUS',
+      'GARS',
+      'GEOREF',
+      'ECEF',
+      'JSON',
+      'WKT'
+    ])
+  })
+
+  it('badges each value with its axis order', () => {
+    expect(valueOf('yx', 'DD')?.badge).toBe('Y, X')
+    expect(valueOf('xy', 'DMS')?.badge).toBe('X, Y')
+    expect(valueOf('yx', 'ECEF')?.badge).toBe('X, Y, Z')
+    expect(valueOf('yx', 'MGRS')?.badge).toBeUndefined()
+  })
+})
+
+describe('heroAxisRows', () => {
+  const [reading] = readingsFor(submitHeroInput(sample('Decimal')))
+
+  it('gives latitude and longitude as separate values, latitude first', () => {
+    expect(heroAxisRows(reading.output)).toEqual([
+      { label: 'Latitude', abbr: 'LAT', badge: 'Y', value: '29.9794' },
+      { label: 'Longitude', abbr: 'LNG', badge: 'X', value: '31.1342' }
+    ])
+  })
+})
+
+describe('groupFormatRows', () => {
+  it("splits the 16 formats into the extension's four groups, in order", () => {
+    const [reading] = readingsFor(submitHeroInput(sample('Decimal')))
+    const groups = groupFormatRows(heroConversionRows(reading.output, 'yx'))
+    expect(groups.map((rows) => rows.map((row) => row.abbr))).toEqual([
+      ['DD', 'DDM', 'DMS', 'PDDM', 'PDMS'],
+      ['UTM', 'MGRS', 'USNG'],
+      ['GRID', 'GEO', 'PLUS', 'GARS', 'GEOREF'],
+      ['ECEF', 'JSON', 'WKT']
+    ])
   })
 })

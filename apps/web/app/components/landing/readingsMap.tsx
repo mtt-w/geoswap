@@ -1,18 +1,48 @@
-import { useCallback, useEffect, useRef, type RefObject } from 'react'
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import type { HeroReading } from '@/components/landing/heroConverterState'
+import { MarkerIndicator, type Position } from '@/components/maps/mapView'
 import type { ColorMode } from '@/components/ui'
-import { Flex, IconButton, Span, useChakraContext } from '@chakra-ui/react'
+import {
+  Flex,
+  IconButton,
+  Portal,
+  Span,
+  Tooltip,
+  useChakraContext,
+  type FlexProps
+} from '@chakra-ui/react'
 import { geoswapLightMapStyle } from '@geoswap/ui/map-styles'
-import { LuMinus, LuPlus } from 'react-icons/lu'
-import Map, { Layer, Marker, Source, type MapRef } from 'react-map-gl/maplibre'
+import { LuMinus, LuPlus, LuScan } from 'react-icons/lu'
+import Map, {
+  Layer,
+  Marker,
+  Source,
+  type MapEvent,
+  type MapRef
+} from 'react-map-gl/maplibre'
+
+// A request to centre on one reading. The count changes on every click, so
+// picking the already-selected reading again still recentres.
+export type MapFocus = { index: number; count: number }
 
 interface ReadingsMapProps {
   cardRef: RefObject<HTMLDivElement | null>
   readings: HeroReading[]
   selected: number
+  focus: MapFocus | null
   onSelect: (index: number) => void
   colorMode: ColorMode
 }
+
+// The bordered panel behind the map's control buttons. Shared so the zoom
+// pair and the fit button come out the same size.
+const controlPanel = {
+  overflow: 'hidden',
+  background: 'bg.panel',
+  border: '1px solid',
+  borderColor: 'border.emphasized',
+  rounded: 'md'
+} satisfies FlexProps
 
 const worldView = { longitude: 20, latitude: 20, zoom: 1 }
 const singleZoom = 9
@@ -20,7 +50,8 @@ const singleZoom = 9
 const fitReadings = (
   map: MapRef,
   readings: HeroReading[],
-  cardHeight: number
+  cardHeight: number,
+  duration = 0
 ) => {
   const [a, b] = readings
   if (!a) {
@@ -54,7 +85,7 @@ const fitReadings = (
       [Math.min(a.lng, other.lng), Math.min(a.lat, other.lat)],
       [Math.max(a.lng, other.lng), Math.max(a.lat, other.lat)]
     ],
-    { padding, maxZoom: singleZoom, duration: 0 }
+    { padding, maxZoom: singleZoom, duration }
   )
 }
 
@@ -104,6 +135,7 @@ const ReadingsMap = ({
   cardRef,
   readings,
   selected,
+  focus,
   onSelect,
   colorMode
 }: ReadingsMapProps) => {
@@ -132,6 +164,37 @@ const ReadingsMap = ({
 
   useEffect(fit, [fit])
 
+  // Picking a reading in the card eases the map in to centre on its marker.
+  useEffect(() => {
+    const reading = focus && readings[focus.index]
+    if (mapRef.current && reading) {
+      fitReadings(
+        mapRef.current,
+        [reading],
+        cardRef.current?.offsetHeight ?? 0,
+        900
+      )
+    }
+  }, [cardRef, focus, readings])
+
+  // Where each offscreen reading projects to, so its indicator can sit at the
+  // nearest map edge. Judged by screen position rather than map bounds: on the
+  // globe a marker on the far side still draws (faintly) inside the map, so
+  // it only counts as offscreen once it projects outside the container.
+  // Only re-renders when a position actually changes.
+  const [offscreen, setOffscreen] = useState<Position[]>([])
+  const trackOffscreen = ({ target }: MapEvent) => {
+    const { clientWidth: width, clientHeight: height } = target.getContainer()
+    const next = readings.map(({ lng, lat }) => {
+      const { x, y } = target.project([lng, lat])
+      const onScreen = x >= 0 && x <= width && y >= 0 && y <= height
+      return onScreen ? null : { x: Math.round(x), y: Math.round(y) }
+    })
+    setOffscreen((current) =>
+      JSON.stringify(current) === JSON.stringify(next) ? current : next
+    )
+  }
+
   return (
     <>
       <Map
@@ -147,7 +210,11 @@ const ReadingsMap = ({
         attributionControl={false}
         cooperativeGestures
         onLoad={fit}
+        onRender={trackOffscreen}
         onResize={fit}
+        // MapLibre 5's globe: curved when zoomed out, and it eases into flat
+        // Mercator as you zoom in.
+        projection='globe'
       >
         {swapLine && (
           <Source id='axis-swap' type='geojson' data={swapLine}>
@@ -177,45 +244,92 @@ const ReadingsMap = ({
             }}
             longitude={reading.lng}
             latitude={reading.lat}
-            onClick={() => onSelect(index)}
+            onClick={() => {
+              onSelect(index)
+              // Recentre on the pin, keeping whatever zoom the user is at.
+              mapRef.current?.easeTo({
+                center: [reading.lng, reading.lat],
+                duration: 600
+              })
+            }}
             style={{ zIndex: index === selected ? 2 : 1 }}
           >
             <ReadingMarker reading={reading} isSelected={index === selected} />
           </Marker>
         ))}
       </Map>
+      {readings.map((reading, index) => (
+        <MarkerIndicator
+          key={reading.letter}
+          color={reading.color}
+          onClick={fit}
+          position={offscreen[index] ?? null}
+        />
+      ))}
       <Flex
         position='absolute'
         zIndex={2}
         top={{ base: 3, md: 4 }}
         right={{ base: 3, md: 4 }}
+        alignItems='center'
         flexDirection='column'
-        overflow='hidden'
-        background='bg.panel'
-        border='1px solid'
-        borderColor='border.emphasized'
-        rounded='md'
+        gap={2}
       >
-        <IconButton
-          borderColor='border.emphasized'
-          borderBottom='1px solid'
-          aria-label='Zoom in'
-          onClick={() => mapRef.current?.zoomIn()}
-          rounded='none'
-          size='sm'
-          variant='ghost'
-        >
-          <LuPlus />
-        </IconButton>
-        <IconButton
-          aria-label='Zoom out'
-          onClick={() => mapRef.current?.zoomOut()}
-          rounded='none'
-          size='sm'
-          variant='ghost'
-        >
-          <LuMinus />
-        </IconButton>
+        <Flex flexDirection='column' {...controlPanel}>
+          <IconButton
+            borderBottomColor='border'
+            aria-label='Zoom in'
+            focusVisibleRing='inside'
+            onClick={() => mapRef.current?.zoomIn()}
+            rounded='none'
+            size={{ base: 'xs', md: '2xs' }}
+            variant='ghost'
+          >
+            <LuPlus />
+          </IconButton>
+          <IconButton
+            aria-label='Zoom out'
+            focusVisibleRing='inside'
+            onClick={() => mapRef.current?.zoomOut()}
+            rounded='none'
+            size={{ base: 'xs', md: '2xs' }}
+            variant='ghost'
+          >
+            <LuMinus />
+          </IconButton>
+        </Flex>
+        {b ? (
+          <Flex {...controlPanel}>
+            <Tooltip.Root openDelay={300} positioning={{ placement: 'left' }}>
+              <Tooltip.Trigger asChild>
+                <IconButton
+                  aria-label='Zoom to fit both readings'
+                  focusVisibleRing='inside'
+                  onClick={() => {
+                    if (mapRef.current) {
+                      fitReadings(
+                        mapRef.current,
+                        readings,
+                        cardRef.current?.offsetHeight ?? 0,
+                        900
+                      )
+                    }
+                  }}
+                  rounded='none'
+                  size={{ base: 'xs', md: '2xs' }}
+                  variant='ghost'
+                >
+                  <LuScan />
+                </IconButton>
+              </Tooltip.Trigger>
+              <Portal>
+                <Tooltip.Positioner>
+                  <Tooltip.Content>Zoom to fit both readings</Tooltip.Content>
+                </Tooltip.Positioner>
+              </Portal>
+            </Tooltip.Root>
+          </Flex>
+        ) : null}
       </Flex>
     </>
   )

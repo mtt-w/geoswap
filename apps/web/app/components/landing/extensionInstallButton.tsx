@@ -44,4 +44,4 @@ const ExtensionInstallButton = ({
   )
 }
 
-export { ExtensionInstallButton }
+export { ExtensionInstallButton, storeIcons }
