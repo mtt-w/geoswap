@@ -234,6 +234,7 @@ const Hero = ({ preferredStore }: { preferredStore: ExtensionStore }) => {
         id='try'
         marginX='auto'
         paddingX={2}
+        scrollMarginTop='24'
       >
         <FormatMarquee onSelect={selectExample} />
         <ConverterPanel

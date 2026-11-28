@@ -1,4 +1,5 @@
 import { AuthForm, AuthPage } from '@/components/auth'
+import { appEntryPath } from '@/lib/appEntry'
 import { isAuthEnabled } from '@/lib/featureFlags.server'
 import { getSession } from '@/lib/session.server'
 import { Link as ChakraLink, Text } from '@chakra-ui/react'
@@ -16,7 +17,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const session = await getSession(request, context.cloudflare.env)
 
   if (session) {
-    throw redirect('/account')
+    throw redirect(appEntryPath)
   }
 
   return null

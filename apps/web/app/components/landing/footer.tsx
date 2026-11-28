@@ -11,6 +11,7 @@ import {
   Icon,
   Link,
   SimpleGrid,
+  Span,
   Text
 } from '@chakra-ui/react'
 import type { IconType } from 'react-icons'
@@ -54,6 +55,25 @@ const badges: [IconType, string][] = [
 
 // Bold dark footer — final CTA + live globe over a pronounced brand-gradient
 // glow rising from the bottom. Always dark, in both color modes.
+const footerFormats = [
+  'Decimal Degrees',
+  'DDM',
+  'Packed DDM',
+  'DMS',
+  'Packed DMS',
+  'UTM',
+  'MGRS',
+  'USNG',
+  'Maidenhead',
+  'Geohash',
+  'Plus Code',
+  'GARS',
+  'GEOREF',
+  'ECEF',
+  'GeoJSON',
+  'WKT'
+]
+
 const Footer = ({ preferredStore }: { preferredStore: ExtensionStore }) => (
   <Box
     as='footer'
@@ -151,7 +171,13 @@ const Footer = ({ preferredStore }: { preferredStore: ExtensionStore }) => (
             interpretation on a map. No account needed; parsing runs in your
             browser.
           </Text>
-          <Group gap={3} marginTop={7}>
+          <Group
+            alignItems='stretch'
+            flexDirection={{ base: 'column', sm: 'row' }}
+            gap={3}
+            width={{ base: 'full', sm: 'auto' }}
+            marginTop={7}
+          >
             <Button
               color='gray.900'
               asChild
@@ -268,23 +294,36 @@ const Footer = ({ preferredStore }: { preferredStore: ExtensionStore }) => (
           >
             Formats
           </Text>
-          <Flex flexDirection='column' gap={2.5}>
-            <Text color='whiteAlpha.700' fontSize='sm' lineHeight={'2'}>
-              Decimal Degrees · DDM · Packed DDM · DMS · Packed DMS · UTM · MGRS
-              · USNG · Maidenhead · Geohash · Plus Code · GARS · GEOREF · ECEF ·
-              GeoJSON · WKT
-            </Text>
+          {/* One unbreakable item per format, so a name never splits and no
+              line starts or ends on a separator. */}
+          <Flex
+            flexWrap='wrap'
+            rowGap={1.5}
+            columnGap={3.5}
+            color='whiteAlpha.700'
+            fontSize='sm'
+          >
+            {footerFormats.map((format) => (
+              <Span key={format} whiteSpace='nowrap'>
+                {format}
+              </Span>
+            ))}
           </Flex>
         </GridItem>
       </SimpleGrid>
-      <Text
+      <Flex
+        flexWrap='wrap'
+        rowGap={1}
+        columnGap={5}
         marginTop={9}
         color='whiteAlpha.500'
         fontFamily='mono'
         fontSize='xs'
       >
-        © 2026 GeoSwap · Latitude −90°…90° · Longitude −180°…180°
-      </Text>
+        <Span whiteSpace='nowrap'>© 2026 GeoSwap</Span>
+        <Span whiteSpace='nowrap'>Latitude −90°…90°</Span>
+        <Span whiteSpace='nowrap'>Longitude −180°…180°</Span>
+      </Flex>
     </Box>
   </Box>
 )

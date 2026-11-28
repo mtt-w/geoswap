@@ -13,7 +13,7 @@ import {
 
 import type { BulkFileInspection } from './bulkFile'
 import { CsvColumnSelect } from './csvColumnSelect'
-import { SectionCard } from './sectionCard'
+import { RailSection } from './railSection'
 
 interface CoordinateMappingStepProps {
   altitudeColumn: string
@@ -56,7 +56,7 @@ export const CoordinateMappingStep = ({
   )
 
   return (
-    <SectionCard
+    <RailSection
       description={
         inspection.fileType === 'csv'
           ? 'Choose one combined coordinate column or map latitude and longitude separately.'
@@ -64,11 +64,11 @@ export const CoordinateMappingStep = ({
             ? 'Each line of the text file is read as one complete coordinate.'
             : 'GeoJSON Point geometry already uses standardized X,Y order.'
       }
-      step={2}
+      step={1}
       title='Map the coordinate data'
     >
       {inspection.fileType === 'csv' ? (
-        <Stack gap={5}>
+        <>
           <RadioCard.Root
             colorPalette='blue'
             name='csvMappingType'
@@ -78,12 +78,17 @@ export const CoordinateMappingStep = ({
               )
             }
             value={csvMappingType}
+            size='sm'
             variant='surface'
           >
-            <RadioCard.Label fontWeight='medium'>
+            <RadioCard.Label fontSize='sm' fontWeight='medium'>
               Coordinate layout
             </RadioCard.Label>
-            <SimpleGrid gap={3} marginTop={2} columns={{ base: 1, md: 2 }}>
+            <SimpleGrid
+              gap={3}
+              marginTop={2}
+              columns={{ base: 1, md: 2, lg: 1 }}
+            >
               <RadioCard.Item value='single'>
                 <RadioCard.ItemHiddenInput />
                 <RadioCard.ItemControl height='full'>
@@ -151,7 +156,7 @@ export const CoordinateMappingStep = ({
             </Stack>
           ) : (
             <Stack gap={4}>
-              <SimpleGrid gap={4} columns={{ base: 1, md: 3 }}>
+              <SimpleGrid gap={4} columns={{ base: 1, md: 3, lg: 1 }}>
                 <CsvColumnSelect
                   collection={headerCollection}
                   label='Latitude column'
@@ -220,7 +225,7 @@ export const CoordinateMappingStep = ({
               ) : null}
             </Stack>
           )}
-        </Stack>
+        </>
       ) : inspection.fileType === 'txt' ? (
         <Alert.Root status='info' variant='subtle'>
           <Alert.Indicator />
@@ -244,6 +249,6 @@ export const CoordinateMappingStep = ({
           </Alert.Content>
         </Alert.Root>
       )}
-    </SectionCard>
+    </RailSection>
   )
 }

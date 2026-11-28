@@ -11,7 +11,7 @@ import {
 import { LuCheck } from 'react-icons/lu'
 
 import { pricingTiers } from './data'
-import { goldColor, raisedColor } from './primitives'
+import { goldColor, proHighlightStyle, raisedColor } from './primitives'
 import { Section, SectionHead } from './section'
 
 const Pricing = () => (
@@ -37,27 +37,7 @@ const Pricing = () => (
           borderColor='border'
           boxShadow='xs'
           rounded='lg'
-          // Pro is always gold — frosted glass over a gold tint, independent
-          // of the brand blue.
-          {...(tier.highlight && {
-            borderWidth: '1.5px',
-            borderColor: {
-              base: 'yellow.600/55',
-              _dark: 'yellow.400/55'
-            },
-            background: 'transparent',
-            backgroundImage: {
-              base: 'linear-gradient(0deg, {colors.yellow.600/13} 0%, {colors.white/40} 100%)',
-              _dark:
-                'linear-gradient(0deg, {colors.yellow.400/13} 0%, {colors.gray.800/26} 100%)'
-            },
-            backdropFilter: 'blur(16px) saturate(1.4)',
-            boxShadow: {
-              base: '0 24px 60px -28px {colors.yellow.600}, inset 0 1px 0 {colors.white/22}',
-              _dark:
-                '0 24px 60px -28px {colors.yellow.400}, inset 0 1px 0 {colors.white/22}'
-            }
-          })}
+          {...(tier.highlight && proHighlightStyle)}
         >
           <Flex alignItems='center' gap={2.5}>
             <Text fontSize='md' fontWeight='bold'>
@@ -76,7 +56,7 @@ const Pricing = () => (
               </Badge>
             )}
           </Flex>
-          <Text minHeight='38px' marginTop={1.5} color='fg.muted' fontSize='sm'>
+          <Text minHeight='2lh' marginTop={1.5} color='fg.muted' fontSize='sm'>
             {tier.blurb}
           </Text>
           <Flex
@@ -85,14 +65,13 @@ const Pricing = () => (
             marginTop={3.5}
             marginBottom={5}
           >
+            {/* An unpriced tier reads as a muted status, not a price; its
+                line box matches the $0 price so the buttons stay aligned. */}
             <Span
-              fontSize={
-                tier.availability === 'comingSoon'
-                  ? { base: '34px', md: '38px' }
-                  : '46px'
-              }
+              color={tier.availability === 'comingSoon' ? 'fg.muted' : 'fg'}
+              fontSize={tier.availability === 'comingSoon' ? '2xl' : '46px'}
               fontWeight='bold'
-              lineHeight='1.08'
+              lineHeight={tier.availability === 'comingSoon' ? '50px' : '1.08'}
               letterSpacing={
                 tier.availability === 'comingSoon' ? '0' : '-0.035em'
               }

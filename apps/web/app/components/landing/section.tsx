@@ -6,7 +6,14 @@ import { SectionTag } from './primitives'
 // Section band + centered container. The page keeps one flat background, so
 // sections separate purely through their intros.
 const Section = ({ children, ...rest }: BoxProps) => (
-  <Box as='section' paddingY={{ base: '72px', md: '104px' }} {...rest}>
+  // In-page links (#features, #pricing) land with the intro clear of the
+  // floating nav.
+  <Box
+    as='section'
+    paddingY={{ base: '56px', md: '80px' }}
+    scrollMarginTop='14'
+    {...rest}
+  >
     <Box maxWidth='1200px' marginX='auto' paddingX={{ base: 5, md: 8 }}>
       {children}
     </Box>

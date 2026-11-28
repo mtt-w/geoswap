@@ -7,10 +7,11 @@ import {
   type CoordinateOutputOrder,
   type ErrorRowMode
 } from '@/lib/bulk/constants'
+import type { BulkOptions } from '@/lib/bulk/options'
 import type { CsvCoordinateMapping, OrderMode } from '@/lib/bulk/types'
 import type { BasicPrecisionLevel } from '@geoswap/core'
 
-import { bulkInputFileType } from './bulkFile'
+import { bulkInputFileType, type BulkInputFileType } from './bulkFile'
 
 export interface BulkFormatOption {
   label: string
@@ -77,6 +78,36 @@ export const selectedBulkFormats = (
       ? selection.map((outputOrder) => formatToken(value, outputOrder))
       : [value]
   })
+
+/**
+ * The options object sent to /api/convert/bulk. The live preview, the
+ * request, and the conversion fingerprint all use this one value.
+ */
+export const bulkRequestOptions = (
+  values: BulkFormValues,
+  fileType: BulkInputFileType,
+  formatOptions: BulkFormatOption[]
+): BulkOptions => ({
+  fileType,
+  csvMapping:
+    fileType === 'csv'
+      ? values.csvMappingType === 'single'
+        ? { type: 'single', coordinateColumn: values.coordinateColumn }
+        : {
+            type: 'separate',
+            latitudeColumn: values.latitudeColumn,
+            longitudeColumn: values.longitudeColumn,
+            ...(values.altitudeColumn
+              ? { altitudeColumn: values.altitudeColumn }
+              : {})
+          }
+      : undefined,
+  order: values.order,
+  formats: selectedBulkFormats(formatOptions, values.formatSelections),
+  precision: values.precision,
+  padDecimals: values.padDecimals,
+  errorRows: values.errorRows
+})
 
 export const separateColumnsAreDistinct = ({
   altitudeColumn,

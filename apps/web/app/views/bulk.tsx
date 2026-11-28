@@ -1,84 +1,99 @@
-import { AuthPage } from '@/components/auth'
-import { BulkConversionForm } from '@/components/bulk'
+import { AppShell, ProFeatureAccess } from '@/components/app'
+import { BulkWorkbench } from '@/components/bulk'
+import { requireAppUser } from '@/lib/appUser.server'
 import { allFormatOptions } from '@/lib/bulk/convertRows'
-import { requireTier } from '@/lib/entitlements.server'
-import { isAuthEnabled } from '@/lib/featureFlags.server'
+import { hasTier } from '@/lib/entitlements.server'
 import { routeErrorMessage } from '@/lib/routeError'
-import { Alert, Button, Stack } from '@chakra-ui/react'
-import {
-  isRouteErrorResponse,
-  Link,
-  redirect,
-  type MetaFunction
-} from 'react-router'
+import { Alert, Button, Flex } from '@chakra-ui/react'
+import { LuFileSpreadsheet } from 'react-icons/lu'
+import { isRouteErrorResponse, Link, type MetaFunction } from 'react-router'
 
 import type { Route } from './+types/bulk'
 
 export const meta: MetaFunction = () => [{ title: 'Bulk conversion — GeoSwap' }]
 
+const title = 'Bulk conversion'
+const description =
+  'Convert up to 10,000 coordinates while keeping every original field.'
+
 export async function loader({ request, context }: Route.LoaderArgs) {
-  if (!(await isAuthEnabled(context.cloudflare.env, request))) {
-    throw new Response('Not found', { status: 404 })
+  const user = await requireAppUser(request, context.cloudflare.env)
+
+  // The destination is visible to every signed-in user; only Pro/Team get the
+  // workbench. /api/convert/bulk enforces the same tier independently.
+  if (!hasTier(user.tier, 'pro')) {
+    return { user, access: 'upgrade' as const }
   }
 
-  try {
-    await requireTier(request, context.cloudflare.env, 'pro')
-  } catch (error) {
-    if (error instanceof Response && error.status === 401) {
-      throw redirect('/login')
-    }
-
-    throw error
-  }
-
-  return { formatOptions: allFormatOptions }
+  return { user, access: 'granted' as const, formatOptions: allFormatOptions }
 }
 
 export default function Bulk({ loaderData }: Route.ComponentProps) {
+  if (loaderData.access === 'upgrade') {
+    return (
+      <AppShell description={description} title={title} user={loaderData.user}>
+        <ProFeatureAccess
+          description='Upload a CSV or GeoJSON file and convert every coordinate in it at once.'
+          features={[
+            'Convert up to 10,000 coordinates per file',
+            'Map coordinate columns from CSV or GeoJSON',
+            'Choose output formats, precision, and axis order',
+            'Download results as CSV or GeoJSON with every original field'
+          ]}
+          icon={LuFileSpreadsheet}
+          tier={loaderData.user.tier}
+          title='Bulk conversion is a Pro feature'
+        />
+      </AppShell>
+    )
+  }
+
   return (
-    <AuthPage
-      description='Convert up to 10,000 coordinates while keeping every original field.'
-      maxWidth='5xl'
-      title='Bulk conversion'
-    >
-      <BulkConversionForm formatOptions={loaderData.formatOptions} />
-    </AuthPage>
+    <BulkWorkbench
+      description={description}
+      formatOptions={loaderData.formatOptions}
+      title={title}
+      user={loaderData.user}
+    />
   )
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  // Keep the route hidden while web auth is disabled: defer 404s to the root
+  // boundary so /bulk looks like any other unknown page.
+  if (isRouteErrorResponse(error) && error.status === 404) {
+    throw error
+  }
+
   const status = isRouteErrorResponse(error) ? error.status : 500
-  const isTierRequired = status === 403
-  const title = isTierRequired
-    ? 'Bulk conversion is a Pro feature'
-    : 'Bulk conversion is unavailable'
-  const description = isTierRequired
-    ? 'Your account does not currently include bulk conversion.'
-    : 'The bulk conversion page could not be loaded.'
+  const fallback = 'The bulk conversion page could not be loaded.'
   const message = isRouteErrorResponse(error)
-    ? routeErrorMessage(error.data, description)
+    ? routeErrorMessage(error.data, fallback)
     : error instanceof Error
       ? error.message
-      : description
+      : fallback
 
   return (
-    <AuthPage description={description} title={title}>
-      <Stack gap={4}>
-        <Alert.Root status={isTierRequired ? 'info' : 'error'} variant='subtle'>
-          <Alert.Indicator />
-          <Alert.Content>
-            <Alert.Title>
-              {isTierRequired
-                ? 'Pro or Team access required'
-                : `Error ${status}`}
-            </Alert.Title>
-            <Alert.Description>{message}</Alert.Description>
-          </Alert.Content>
-        </Alert.Root>
-        <Button asChild colorPalette='blue'>
-          <Link to='/account'>Back to your account</Link>
+    <AppShell description={description} title={title}>
+      <Alert.Root status='error' variant='subtle' rounded='xl'>
+        <Alert.Indicator />
+        <Alert.Content>
+          <Alert.Title>
+            Bulk conversion is unavailable (error {status})
+          </Alert.Title>
+          <Alert.Description>{message}</Alert.Description>
+        </Alert.Content>
+      </Alert.Root>
+      <Flex flexWrap='wrap' gap={3}>
+        <Button asChild colorPalette='blue' size='sm'>
+          <Link reloadDocument to='/bulk'>
+            Try again
+          </Link>
         </Button>
-      </Stack>
-    </AuthPage>
+        <Button asChild size='sm' variant='outline'>
+          <Link to='/convert'>Back to Convert</Link>
+        </Button>
+      </Flex>
+    </AppShell>
   )
 }

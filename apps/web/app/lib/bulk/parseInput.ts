@@ -49,7 +49,21 @@ const mappedNumber = (
   return value
 }
 
-function parseCsv(text: string, mapping: CsvCoordinateMapping): ParsedInput {
+/** A parsed CSV before any coordinate mapping is applied. */
+export interface CsvTable {
+  headers: string[]
+  records: Record<string, string>[]
+}
+
+/**
+ * Input read once per file. CSV keeps its raw records so a mapping change only
+ * re-maps records; TXT and GeoJSON have no mapping and are parsed in full.
+ */
+export type InputTable =
+  | ({ fileType: 'csv' } & CsvTable)
+  | { fileType: 'txt' | 'geojson'; input: ParsedInput }
+
+function readCsv(text: string): CsvTable {
   const parsed = Papa.parse<Record<string, string>>(text, {
     header: true,
     skipEmptyLines: true,
@@ -82,8 +96,13 @@ function parseCsv(text: string, mapping: CsvCoordinateMapping): ParsedInput {
     )
   }
 
-  const headers = parsed.meta.fields ?? []
+  return { headers: parsed.meta.fields ?? [], records: parsed.data }
+}
 
+function mapCsv(
+  { headers, records }: CsvTable,
+  mapping: CsvCoordinateMapping
+): ParsedInput {
   const mappedColumns =
     mapping.type === 'single'
       ? [mapping.coordinateColumn]
@@ -105,7 +124,7 @@ function parseCsv(text: string, mapping: CsvCoordinateMapping): ParsedInput {
     )
   }
 
-  const rows: InputRow[] = parsed.data.map((record) => {
+  const rows: InputRow[] = records.map((record) => {
     const original = Object.fromEntries(
       headers.map((header) => [header, record[header] ?? ''])
     )
@@ -288,25 +307,64 @@ function parseGeoJson(text: string): ParsedInput {
   return { headers, rows }
 }
 
+const missingCsvMapping = () =>
+  new BulkError(
+    'column_not_found',
+    'No CSV coordinate mapping was selected.',
+    422
+  )
+
+/** Reads and validates a whole file; request-level errors throw BulkError. */
+export function readInputTable(
+  text: string,
+  fileType: ParseInputOptions['fileType']
+): InputTable {
+  if (fileType === 'csv') return { fileType, ...readCsv(text) }
+
+  return {
+    fileType,
+    input: fileType === 'geojson' ? parseGeoJson(text) : parseTxt(text)
+  }
+}
+
+/** The table's first `limit` records, for a bounded sample of the input. */
+export function sliceInputTable(table: InputTable, limit: number): InputTable {
+  if (table.fileType === 'csv') {
+    return { ...table, records: table.records.slice(0, limit) }
+  }
+
+  return {
+    ...table,
+    input: { ...table.input, rows: table.input.rows.slice(0, limit) }
+  }
+}
+
+export const inputTableRecordCount = (table: InputTable) =>
+  table.fileType === 'csv' ? table.records.length : table.input.rows.length
+
+/** Applies the CSV coordinate mapping; TXT and GeoJSON pass through. */
+export function mapInputTable(
+  table: InputTable,
+  csvMapping?: CsvCoordinateMapping
+): ParsedInput {
+  if (table.fileType !== 'csv') return table.input
+  if (!csvMapping) throw missingCsvMapping()
+
+  return mapCsv(table, csvMapping)
+}
+
 export function parseInput(
   text: string,
   options: ParseInputOptions
 ): ParsedInput {
-  if (options.fileType === 'geojson') {
-    return parseGeoJson(text)
+  // Checked before reading, as before, so a missing mapping wins over a
+  // malformed CSV.
+  if (options.fileType === 'csv' && !options.csvMapping) {
+    throw missingCsvMapping()
   }
 
-  if (options.fileType === 'txt') {
-    return parseTxt(text)
-  }
-
-  if (!options.csvMapping) {
-    throw new BulkError(
-      'column_not_found',
-      'No CSV coordinate mapping was selected.',
-      422
-    )
-  }
-
-  return parseCsv(text, options.csvMapping)
+  return mapInputTable(
+    readInputTable(text, options.fileType),
+    options.csvMapping
+  )
 }

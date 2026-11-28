@@ -16,7 +16,8 @@ export function uniqueColumnName(base: string, taken: string[]): string {
   return `${base}_${suffix}`
 }
 
-function generatedColumnNames(
+/** Generated column/property names, keyed by base name or format key. */
+export function generatedColumnNames(
   headers: string[],
   formatColumns: FormatColumn[],
   includeDecimalColumns = false
@@ -45,16 +46,8 @@ function generatedColumnNames(
   return names
 }
 
-export function toCsv(
-  rows: OutputRow[],
-  headers: string[],
-  formats: string[],
-  options: {
-    decimalPrecision?: number
-    padDecimals?: boolean
-  } = {}
-): string {
-  const { decimalPrecision = 6, padDecimals = false } = options
+/** The CSV header row, in order, and the generated names it uses. */
+export function csvColumns(headers: string[], formats: string[]) {
   const formatColumns = formatColumnsFor(formats)
   const names = generatedColumnNames(headers, formatColumns, true)
   const columns = [
@@ -66,6 +59,21 @@ export function toCsv(
     names.error,
     ...formatColumns.map(({ key }) => names[key])
   ]
+
+  return { columns, formatColumns, names }
+}
+
+export function toCsv(
+  rows: OutputRow[],
+  headers: string[],
+  formats: string[],
+  options: {
+    decimalPrecision?: number
+    padDecimals?: boolean
+  } = {}
+): string {
+  const { decimalPrecision = 6, padDecimals = false } = options
+  const { columns, formatColumns, names } = csvColumns(headers, formats)
 
   const records = rows.map((row) => {
     const record: Record<string, unknown> = {}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { alexandria, giza } from '@/components/landing/data'
 import {
   AxisChip,
@@ -16,12 +16,12 @@ import {
   Grid,
   Icon,
   Input,
-  InputGroup,
   Portal,
   Select,
   SimpleGrid,
   Span,
-  Text
+  Text,
+  type ButtonProps
 } from '@chakra-ui/react'
 import {
   axisForOrder,
@@ -38,14 +38,17 @@ import type {
 } from '@geoswap/core'
 import { useForm } from '@tanstack/react-form'
 import {
+  LuArrowLeftRight,
   LuBuilding2,
   LuCircleAlert,
   LuCircleCheck,
   LuGitCompareArrows,
+  LuMapPinned,
   LuWaves
 } from 'react-icons/lu'
 
 import { buildConverterResultRows, type AxisOrder } from './conversionRows'
+import { initialSubmission } from './converterState'
 
 const formatOptions = createListCollection({
   items: coordinateFormatOptions
@@ -60,23 +63,29 @@ const placeFor = (lat: number, lng: number) =>
   )?.place
 
 const InputBar = ({
+  autoFocus,
   value,
   onChange,
   selectedFormat,
   onFormatChange,
   onSubmit
 }: {
+  autoFocus?: boolean
   value: string
   onChange: (value: string) => void
   selectedFormat: CoordinateFormat
   onFormatChange: (format: CoordinateFormat) => void
   onSubmit: () => void
 }) => (
+  // Below sm the input takes the first row and the format and submit controls
+  // share the second, so a long coordinate never runs under the select.
   <Flex
     as='form'
     alignItems='center'
-    gap={2}
-    background={'bg.muted'}
+    flexWrap={{ base: 'wrap', sm: 'nowrap' }}
+    gap={{ base: 1, sm: 2 }}
+    paddingBottom={{ base: 1, sm: 0 }}
+    background='bg.muted'
     border='1px solid {colors.border}'
     _focusWithin={{
       borderColor: 'blue.border'
@@ -86,61 +95,60 @@ const InputBar = ({
       onSubmit()
     }}
     paddingInlineEnd={1}
+    paddingInlineStart={{ base: 1, sm: 0 }}
     rounded='md'
   >
-    <InputGroup
-      flex={1}
-      minWidth={0}
-      endElement={
-        <Select.Root
-          collection={formatOptions}
-          size='xs'
-          width='120px'
-          value={selectedFormat !== 'Unknown' ? [selectedFormat] : []}
-          onValueChange={(e) => onFormatChange(e.value[0] as CoordinateFormat)}
-          positioning={{ placement: 'bottom-end' }}
-        >
-          <Select.Control>
-            <Select.Trigger rounded='md' background={raisedColor}>
-              <Select.ValueText
-                placeholder='Format'
-                fontFamily='mono'
-                fontWeight='bold'
-              />
-            </Select.Trigger>
-            <Select.IndicatorGroup>
-              <Select.Indicator />
-            </Select.IndicatorGroup>
-          </Select.Control>
-          <Portal>
-            <Select.Positioner>
-              <Select.Content>
-                {formatOptions.items.map((format) => (
-                  <Select.Item item={format} key={format.value}>
-                    {format.label}
-                    <Select.ItemIndicator />
-                  </Select.Item>
-                ))}
-              </Select.Content>
-            </Select.Positioner>
-          </Portal>
-        </Select.Root>
-      }
-      endElementProps={{ paddingInlineEnd: 0 }}
+    <Input
+      flex={{ base: '1 1 100%', sm: 1 }}
+      fontFamily='mono'
+      fontWeight='bold'
+      border='none'
+      aria-label='Coordinate input'
+      autoFocus={autoFocus}
+      focusRing='none'
+      onChange={(e) => onChange(e.target.value)}
+      placeholder='Paste a coordinate…'
+      spellCheck='false'
+      value={value}
+    />
+    <Select.Root
+      collection={formatOptions}
+      size='xs'
+      flex={{ base: 1, sm: 'none' }}
+      width={{ sm: '10rem' }}
+      value={selectedFormat !== 'Unknown' ? [selectedFormat] : []}
+      onValueChange={(e) => onFormatChange(e.value[0] as CoordinateFormat)}
+      positioning={{ placement: 'bottom-end' }}
     >
-      <Input
-        fontFamily='mono'
-        fontWeight='bold'
-        border='none'
-        aria-label='Coordinate input'
-        focusRing={'none'}
-        onChange={(e) => onChange(e.target.value)}
-        paddingInlineEnd='128px'
-        placeholder='Paste a coordinate…'
-        spellCheck='false'
-        value={value}
-      />
-    </InputGroup>
+      <Select.Control>
+        <Select.Trigger
+          rounded='md'
+          background={raisedColor}
+          aria-label='Coordinate format'
+        >
+          <Select.ValueText
+            placeholder='Format'
+            fontFamily='mono'
+            fontWeight='bold'
+          />
+        </Select.Trigger>
+        <Select.IndicatorGroup>
+          <Select.Indicator />
+        </Select.IndicatorGroup>
+      </Select.Control>
+      <Portal>
+        <Select.Positioner>
+          <Select.Content>
+            {formatOptions.items.map((format) => (
+              <Select.Item item={format} key={format.value}>
+                {format.label}
+                <Select.ItemIndicator />
+              </Select.Item>
+            ))}
+          </Select.Content>
+        </Select.Positioner>
+      </Portal>
+    </Select.Root>
     <Button
       colorPalette='blue'
       disabled={!value.trim()}
@@ -151,6 +159,14 @@ const InputBar = ({
       Convert
     </Button>
   </Flex>
+)
+
+// Separates status items from sm up. Phones wrap the items with plain spacing
+// instead, so no line starts or ends on a dot.
+const StatusDot = () => (
+  <Span marginEnd={2.5} color='fg.subtle' hideBelow='sm'>
+    ·
+  </Span>
 )
 
 const StatusStrip = ({ submission }: { submission: ParseSubmittedResult }) => {
@@ -170,7 +186,13 @@ const StatusStrip = ({ submission }: { submission: ParseSubmittedResult }) => {
           ? 'Read as Longitude, Latitude.'
           : 'Single grid reference; latitude/longitude order does not apply.'
   return (
-    <Flex alignItems='center' flexWrap='wrap' gap={2.5} fontSize='xs'>
+    <Flex
+      alignItems='center'
+      flexWrap='wrap'
+      rowGap={1}
+      columnGap={{ base: 3, sm: 2.5 }}
+      fontSize='xs'
+    >
       <Flex
         alignItems='center'
         gap={1.5}
@@ -182,26 +204,24 @@ const StatusStrip = ({ submission }: { submission: ParseSubmittedResult }) => {
         </Icon>
         {isError ? 'Invalid' : 'Valid coordinate'}
       </Flex>
-      <Span color='fg.subtle'>·</Span>
-
       {fallbackInfo ? (
-        <>
-          <Text color='orange.fg'>
-            Couldn&apos;t parse as{' '}
-            {coordinateFormatLabels[fallbackInfo.selectedFormat]} — fell back to{' '}
-            {coordinateFormatLabels[fallbackInfo.detectedFormat]}
-          </Text>
-        </>
+        <Text color='orange.fg'>
+          <StatusDot />
+          Couldn&apos;t parse as{' '}
+          {coordinateFormatLabels[fallbackInfo.selectedFormat]} — fell back to{' '}
+          {coordinateFormatLabels[fallbackInfo.detectedFormat]}
+        </Text>
       ) : (
         <Text color='fg.muted'>
+          <StatusDot />
           Detected <Span fontWeight='bold'>{detected}</Span>
         </Text>
       )}
       {!isError && (
-        <>
-          <Span color='fg.subtle'>·</Span>
-          <Text color='fg.muted'>{note}</Text>
-        </>
+        <Text color='fg.muted'>
+          <StatusDot />
+          {note}
+        </Text>
       )}
     </Flex>
   )
@@ -300,6 +320,18 @@ const RowList = ({
   </Flex>
 )
 
+// Swaps the X/Y order of the output rows. Subtle so the Convert button stays
+// the only solid action in the panel.
+const FlipButton = ({
+  color,
+  ...props
+}: ButtonProps & { color: 'blue' | 'lime' }) => (
+  <Button colorPalette={color} size='2xs' variant='subtle' {...props}>
+    <LuArrowLeftRight />
+    Flip coordinates
+  </Button>
+)
+
 const SingleResult = ({
   output,
   maxRows
@@ -339,20 +371,15 @@ const SingleResult = ({
         />
       </Flex>
       <Box>
-        <Flex justifyContent='flex-end' marginBottom={2}>
-          <Button
-            width={'full'}
-            borderRadius='full'
-            colorPalette={color}
-            onClick={() =>
-              setAxisOrder((current) => (current === 'yx' ? 'xy' : 'yx'))
-            }
-            paddingY={1}
-            size='2xs'
-          >
-            Flip Coordinates
-          </Button>
-        </Flex>
+        <FlipButton
+          color={color}
+          onClick={() =>
+            setAxisOrder((current) => (current === 'yx' ? 'xy' : 'yx'))
+          }
+          display='flex'
+          marginBottom={2}
+          marginLeft='auto'
+        />
         <Flex flexDirection='column' gap={2}>
           <RowList rows={visibleRows} color={color} />
           {hiddenRows.length > 0 && (
@@ -380,36 +407,36 @@ const SingleResult = ({
   )
 }
 
-const ReadingColumn = ({
+// One reading's heading, map, and location; its format rows render separately.
+const ReadingOverview = ({
   output,
   color,
   axis,
   heading,
-  rows,
   onFlip
 }: {
   output: ConversionOutput
   color: 'blue' | 'lime'
   axis: 'xy' | 'yx'
   heading: string
-  rows: ReturnType<typeof buildConverterResultRows>
   onFlip: () => void
 }) => {
   const { lat, lng } = output.decimal
   const place = placeFor(lat, lng)
   return (
-    <Flex flexDirection='column' gap={2.5} minWidth={0}>
+    <Flex flexDirection='column' gap={2.5}>
       <Flex alignItems='center' gap={2}>
         <AxisChip kind={axis} />
         <Text color={`${color}.fg`} fontSize='xs' fontWeight='semibold'>
           {heading}
         </Text>
+        <FlipButton color={color} onClick={onFlip} marginLeft='auto' />
       </Flex>
       <MapPanel
         lat={lat}
         lng={lng}
         color={color}
-        height={150}
+        height={180}
         zoom={lat < -50 ? 3 : 10}
       />
       <CoordinateSummaryCards
@@ -419,20 +446,6 @@ const ReadingColumn = ({
         altitude={output.decimal.altitude}
         color={color}
       />
-      <Flex justifyContent='flex-end'>
-        <Button
-          width={'full'}
-          height='auto'
-          borderRadius='full'
-          colorPalette={color}
-          onClick={onFlip}
-          paddingY={1}
-          size='xs'
-        >
-          Flip Coordinates
-        </Button>
-      </Flex>
-      <RowList rows={rows} color={color} />
     </Flex>
   )
 }
@@ -466,39 +479,51 @@ const AmbiguousResult = ({
   return (
     <Flex flexDirection='column' gap={3.5}>
       <Alert.Root
-        status='warning'
-        variant='surface'
-        colorPalette='orange'
+        status='info'
+        variant='subtle'
+        colorPalette='blue'
+        alignItems='center'
         paddingX={3.5}
-        paddingY={3}
+        paddingY={2}
         rounded='md'
       >
-        <Alert.Indicator color='orange.fg' boxSize={4.5} marginTop={0.5}>
+        <Alert.Indicator boxSize={4}>
           <LuGitCompareArrows />
         </Alert.Indicator>
-        <Alert.Content gap={0}>
-          <Alert.Title fontWeight='bold' fontSize='sm'>
-            The provided coordinates could be parsed two ways
-          </Alert.Title>
-        </Alert.Content>
+        <Alert.Title fontWeight='semibold' fontSize='sm'>
+          The provided coordinates could be parsed two ways
+        </Alert.Title>
       </Alert.Root>
       <Flex flexDirection='column' gap={2.5}>
-        <SimpleGrid gap={3.5} columns={{ base: 1, md: 2 }}>
-          <ReadingColumn
+        {/* Both readings' maps come first, then both format lists: side by
+            side from md, and on phones the two locations stay together for
+            comparison before any formats. */}
+        <SimpleGrid
+          rowGap={{ base: 3.5, md: 2.5 }}
+          columnGap={3.5}
+          columns={{ base: 1, md: 2 }}
+        >
+          <ReadingOverview
             output={lngLat}
             color='blue'
             axis='xy'
             heading='Parsed as Longitude, Latitude'
-            rows={lngLatReading.rows.slice(0, AMBIGUOUS_VISIBLE_ROWS)}
             onFlip={lngLatReading.flip}
           />
-          <ReadingColumn
+          <ReadingOverview
             output={latLng}
             color='lime'
             axis='yx'
             heading='Parsed as Latitude, Longitude'
-            rows={latLngReading.rows.slice(0, AMBIGUOUS_VISIBLE_ROWS)}
             onFlip={latLngReading.flip}
+          />
+          <RowList
+            rows={lngLatReading.rows.slice(0, AMBIGUOUS_VISIBLE_ROWS)}
+            color='blue'
+          />
+          <RowList
+            rows={latLngReading.rows.slice(0, AMBIGUOUS_VISIBLE_ROWS)}
+            color='lime'
           />
         </SimpleGrid>
         {hiddenCount > 0 && (
@@ -558,22 +583,62 @@ const ErrorResult = ({ error }: { error: ParseError }) => (
   </Flex>
 )
 
+const EmptyResult = () => (
+  <Flex
+    alignItems='center'
+    justifyContent='center'
+    flexDirection='column'
+    gap={2}
+    minHeight='220px'
+    marginTop={2}
+    padding={6}
+    textAlign='center'
+    border='1px dashed'
+    borderColor='border'
+    rounded='xl'
+  >
+    <Icon boxSize={6} color='fg.subtle'>
+      <LuMapPinned />
+    </Icon>
+    <Text fontSize='sm' fontWeight='semibold'>
+      Results appear after you convert
+    </Text>
+    <Text maxWidth='sm' color='fg.muted' fontSize='sm'>
+      You&apos;ll see the detected format, a map for each valid reading, and
+      every output format ready to copy.
+    </Text>
+  </Flex>
+)
+
 // Ambiguity reading icons, shown beside each interpretation in the bento.
 export const readingIcons = { land: LuBuilding2, ocean: LuWaves }
 
 export interface ConverterPanelProps {
   input: string
   maxRows?: number
+  // Parse `input` immediately (homepage demo). When false, `input` only fills
+  // the field and results wait for an explicit submit.
+  autoSubmit?: boolean
+  // Extra controls rendered below the input bar.
+  children?: ReactNode
+  // Focus the input on mount (signed-in Convert page only).
+  autoFocus?: boolean
 }
 
 // Live converter backed by @geoswap/core — the same parsing the extension
 // uses. Presets seed the input; any free-text coordinate converts for real.
-const ConverterPanel = ({ input, maxRows }: ConverterPanelProps) => {
+const ConverterPanel = ({
+  input,
+  maxRows,
+  autoSubmit = true,
+  children,
+  autoFocus
+}: ConverterPanelProps) => {
   const [selectedFormat, setSelectedFormat] = useState<CoordinateFormat>(() =>
     detectFormat(input)
   )
-  const [submission, setSubmission] = useState<ParseSubmittedResult>(() =>
-    parseWithFormatFallback(input, 'Unknown')
+  const [submission, setSubmission] = useState(() =>
+    initialSubmission(input, autoSubmit)
   )
 
   const form = useForm({
@@ -589,8 +654,8 @@ const ConverterPanel = ({ input, maxRows }: ConverterPanelProps) => {
   useEffect(() => {
     form.setFieldValue('coordinateInput', input)
     setSelectedFormat(detectFormat(input))
-    setSubmission(parseWithFormatFallback(input, 'Unknown'))
-  }, [form, input])
+    setSubmission(initialSubmission(input, autoSubmit))
+  }, [autoSubmit, form, input])
 
   const updateSelectedFormatFromInput = (input: string) => {
     if (!input.trim()) {
@@ -600,8 +665,6 @@ const ConverterPanel = ({ input, maxRows }: ConverterPanelProps) => {
     const format = detectFormat(input)
     setSelectedFormat(format === 'Unknown' ? 'DD' : format)
   }
-
-  const { parseResult } = submission
 
   return (
     <Flex
@@ -618,6 +681,7 @@ const ConverterPanel = ({ input, maxRows }: ConverterPanelProps) => {
       <form.Field name='coordinateInput'>
         {(field) => (
           <InputBar
+            autoFocus={autoFocus}
             value={field.state.value}
             onChange={(value) => {
               field.handleChange(value)
@@ -629,13 +693,22 @@ const ConverterPanel = ({ input, maxRows }: ConverterPanelProps) => {
           />
         )}
       </form.Field>
-      <StatusStrip submission={submission} />
-      {'error' in parseResult ? (
-        <ErrorResult error={parseResult.error} />
-      ) : 'interpretations' in parseResult ? (
-        <AmbiguousResult interpretations={parseResult.interpretations} />
+      {children}
+      {submission ? (
+        <>
+          <StatusStrip submission={submission} />
+          {'error' in submission.parseResult ? (
+            <ErrorResult error={submission.parseResult.error} />
+          ) : 'interpretations' in submission.parseResult ? (
+            <AmbiguousResult
+              interpretations={submission.parseResult.interpretations}
+            />
+          ) : (
+            <SingleResult output={submission.parseResult} maxRows={maxRows} />
+          )}
+        </>
       ) : (
-        <SingleResult output={parseResult} maxRows={maxRows} />
+        <EmptyResult />
       )}
     </Flex>
   )

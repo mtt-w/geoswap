@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { parseBulkOptions } from './options'
+import { parseBulkOptions, validateBulkOptions } from './options'
 import { BulkError } from './types'
 
 const validOptions = {
@@ -168,5 +168,22 @@ describe('parseBulkOptions', () => {
         })
       )
     ).toBe('invalid_request')
+  })
+})
+
+describe('validateBulkOptions', () => {
+  it('validates an options value exactly as parseBulkOptions does', () => {
+    const value = {
+      ...validOptions,
+      csvMapping: { type: 'single', coordinateColumn: ' location ' }
+    }
+
+    expect(validateBulkOptions(value)).toEqual(
+      parseBulkOptions(JSON.stringify(value))
+    )
+    expect(codeOf(() => validateBulkOptions({ ...value, formats: [] }))).toBe(
+      'invalid_request'
+    )
+    expect(codeOf(() => validateBulkOptions(null))).toBe('invalid_request')
   })
 })

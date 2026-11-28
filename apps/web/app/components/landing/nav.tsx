@@ -6,7 +6,7 @@ import { ExtensionInstallButton } from './extensionInstallButton'
 import type { ExtensionStore } from './extensionStore'
 
 const links = [
-  { label: 'Try Geoswap', href: '#try' },
+  { label: 'Try GeoSwap', href: '#try' },
   { label: 'Features', href: '#features' },
   { label: 'Pricing', href: '#pricing' }
 ]
@@ -21,12 +21,12 @@ const LandingNav = ({
 }) => (
   <Flex
     position='sticky'
-    zIndex={'docked'}
+    zIndex='docked'
     top={0}
-    alignItems={'center'}
+    alignItems='center'
     justifyContent='center'
-    flexDirection={'column'}
-    margin={'auto'}
+    flexDirection='column'
+    margin='auto'
     paddingTop={4}
     paddingX={5}
   >
@@ -39,7 +39,7 @@ const LandingNav = ({
       height='60px'
       paddingRight={3}
       paddingLeft={5}
-      background={{ base: 'white/80', _dark: 'gray.900/75' }}
+      background={{ base: 'white/90', _dark: 'gray.900/90' }}
       border='1px solid'
       borderColor='border'
       pointerEvents='auto'
@@ -47,7 +47,11 @@ const LandingNav = ({
       rounded='xl'
     >
       <Link display='flex' color='fg' aria-label='GeoSwap home' href='/'>
-        <Logo height='22px' width='auto' marginTop={1} />
+        <Logo
+          height={{ base: '18px', sm: '22px' }}
+          width='auto'
+          marginTop={1}
+        />
       </Link>
 
       <HStack gap={3} marginLeft={2} hideBelow='lg'>
@@ -66,13 +70,14 @@ const LandingNav = ({
       </HStack>
       <Spacer />
       <ExtensionInstallButton
+        hideBelow='md'
         label='Install Extension'
         store={preferredStore}
         size='xs'
         variant='outline'
       />
       {authEnabled ? <AuthButton /> : null}
-      <ColorModeButton size={'xs'} />
+      <ColorModeButton size='xs' />
     </Flex>
   </Flex>
 )

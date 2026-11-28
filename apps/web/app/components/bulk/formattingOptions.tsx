@@ -1,12 +1,11 @@
 import {
-  Box,
   createListCollection,
   Field,
   Portal,
   Select,
   SimpleGrid,
-  Switch,
-  Text
+  Span,
+  Switch
 } from '@chakra-ui/react'
 import type { BasicPrecisionLevel } from '@geoswap/core'
 
@@ -32,7 +31,7 @@ export const FormattingOptions = ({
   precision
 }: FormattingOptionsProps) => {
   return (
-    <SimpleGrid gap={4} columns={{ base: 1, md: 2 }}>
+    <SimpleGrid gap={4} columns={{ base: 1, md: 2, lg: 1 }}>
       <Field.Root>
         <Field.Label>Output precision</Field.Label>
         <Select.Root
@@ -84,15 +83,20 @@ export const FormattingOptions = ({
         }
       >
         <Switch.HiddenInput />
-        <Switch.Label cursor='pointer' flex={1}>
-          <Box as='span' display='block'>
-            <Text as='span' display='block' fontWeight='medium'>
-              Pad decimal places
-            </Text>
-            <Text as='span' display='block' color='fg.muted' fontSize='sm'>
-              Shows trailing zeros up to the selected precision.
-            </Text>
-          </Box>
+        <Switch.Label
+          flexDirection='column'
+          display='flex'
+          flex={1}
+          gap={0.5}
+          lineHeight='short'
+          cursor='pointer'
+        >
+          <Span fontSize='sm' fontWeight='medium'>
+            Pad decimal places
+          </Span>
+          <Span color='fg.muted' fontSize='sm' fontWeight='normal'>
+            Shows trailing zeros up to the selected precision.
+          </Span>
         </Switch.Label>
         <Switch.Control />
       </Switch.Root>
