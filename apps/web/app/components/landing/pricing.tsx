@@ -1,89 +1,72 @@
+import { pricingTiers } from '@/components/landing/data'
+import { goldColor, proHighlightStyle } from '@/components/landing/primitives'
 import {
-  Badge,
-  Box,
+  MicroLabel,
+  Section,
+  SectionHeading
+} from '@/components/landing/section'
+import {
   Button,
   Flex,
+  Heading,
   Icon,
+  List,
   SimpleGrid,
-  Span,
   Text
 } from '@chakra-ui/react'
 import { LuCheck } from 'react-icons/lu'
 
-import { pricingTiers } from './data'
-import { goldColor, proHighlightStyle, raisedColor } from './primitives'
-import { Section, SectionHead } from './section'
-
 const Pricing = () => (
-  <Section id='pricing'>
-    <SectionHead
-      tag='Pricing'
-      lead='Core parsing and conversion run in your browser. Pro and Team are coming soon with bulk tools, exports, and shared settings.'
-      marginX='auto'
-      maxWidth='640px'
-      marginBottom={12}
-      textAlign='center'
+  <Section id='pricing' borderTop='1px solid' borderColor='border'>
+    <SectionHeading marginBottom={3}>Pricing</SectionHeading>
+    <Text marginBottom={10} color='fg.muted'>
+      The converter is free. Pro and Team are on the way.
+    </Text>
+    <SimpleGrid
+      gap={4}
+      gridTemplateColumns='repeat(auto-fit, minmax(min(100%, 280px), 1fr))'
     >
-      Start free. Upgrade when you need more.
-    </SectionHead>
-    <SimpleGrid alignItems='stretch' gap={4.5} columns={{ base: 1, lg: 3 }}>
       {pricingTiers.map((tier) => (
         <Flex
           key={tier.name}
           flexDirection='column'
+          gap={4}
           padding={7}
-          background={raisedColor}
           border='1px solid'
-          borderColor='border'
-          boxShadow='xs'
+          borderColor={
+            tier.highlight ? proHighlightStyle.borderColor : 'border'
+          }
           rounded='lg'
-          {...(tier.highlight && proHighlightStyle)}
         >
-          <Flex alignItems='center' gap={2.5}>
-            <Text fontSize='md' fontWeight='bold'>
+          <Flex alignItems='center' justifyContent='space-between'>
+            <Heading as='h3' fontSize='md' fontWeight='semibold'>
               {tier.name}
-            </Text>
-            {tier.highlight && (
-              <Badge
-                fontFamily='mono'
-                fontWeight='bold'
-                textTransform='uppercase'
-                colorPalette='yellow'
-                size='xs'
-                variant='subtle'
-              >
-                Most popular
-              </Badge>
-            )}
+            </Heading>
+            <MicroLabel
+              color={tier.highlight ? goldColor : 'fg.muted'}
+              fontSize='11px'
+            >
+              {tier.availability === 'comingSoon' ? 'Coming soon' : 'Available'}
+            </MicroLabel>
           </Flex>
-          <Text minHeight='2lh' marginTop={1.5} color='fg.muted' fontSize='sm'>
+          {/* An unpriced tier shares the $0 line box so the CTAs stay aligned. */}
+          <Text
+            color={tier.availability === 'comingSoon' ? 'fg.muted' : 'fg'}
+            fontSize='32px'
+            fontWeight='semibold'
+            lineHeight='1.2'
+            letterSpacing='-0.02em'
+          >
+            {tier.price}
+          </Text>
+          <Text
+            minHeight={{ md: '3em' }}
+            color='fg.muted'
+            fontSize='sm'
+            lineHeight='1.5'
+          >
             {tier.blurb}
           </Text>
-          <Flex
-            alignItems='baseline'
-            gap={1.5}
-            marginTop={3.5}
-            marginBottom={5}
-          >
-            {/* An unpriced tier reads as a muted status, not a price; its
-                line box matches the $0 price so the buttons stay aligned. */}
-            <Span
-              color={tier.availability === 'comingSoon' ? 'fg.muted' : 'fg'}
-              fontSize={tier.availability === 'comingSoon' ? '2xl' : '46px'}
-              fontWeight='bold'
-              lineHeight={tier.availability === 'comingSoon' ? '50px' : '1.08'}
-              letterSpacing={
-                tier.availability === 'comingSoon' ? '0' : '-0.035em'
-              }
-            >
-              {tier.price}
-            </Span>
-            {tier.unit && (
-              <Span color='fg.subtle' fontFamily='mono' fontSize='sm'>
-                {tier.unit}
-              </Span>
-            )}
-          </Flex>
           {tier.availability === 'comingSoon' ? (
             <Button
               width='full'
@@ -98,39 +81,31 @@ const Pricing = () => (
             <Button
               width='full'
               asChild
-              colorPalette={tier.highlight ? 'yellow' : 'gray'}
+              colorPalette='blue'
               rounded='md'
-              variant={tier.highlight ? 'solid' : 'outline'}
+              variant='solid'
             >
-              <a href='#cta'>{tier.cta}</a>
+              <a href='#converter'>{tier.cta}</a>
             </Button>
           )}
-          <Box
-            height='1px'
-            marginTop={6}
-            marginBottom={4.5}
-            background='border'
-          />
-          <Flex flexDirection='column' gap={3}>
+          <List.Root gap={2.5} marginTop={2} fontSize='sm' listStyle='none'>
             {tier.features.map((feature) => (
-              <Flex
-                key={feature}
-                alignItems='flex-start'
-                gap={2.5}
-                fontSize='sm'
-              >
-                <Icon
+              <List.Item key={feature} alignItems='flex-start' gap={2.5}>
+                <List.Indicator
+                  asChild
                   flex='none'
-                  boxSize={4}
-                  marginTop={0.5}
-                  color={tier.highlight ? goldColor : 'fg.muted'}
+                  boxSize={3.5}
+                  marginTop={1}
+                  color={tier.highlight ? goldColor : 'fg'}
                 >
-                  <LuCheck />
-                </Icon>
-                <Text lineHeight='1.4'>{feature}</Text>
-              </Flex>
+                  <Icon>
+                    <LuCheck />
+                  </Icon>
+                </List.Indicator>
+                {feature}
+              </List.Item>
             ))}
-          </Flex>
+          </List.Root>
         </Flex>
       ))}
     </SimpleGrid>

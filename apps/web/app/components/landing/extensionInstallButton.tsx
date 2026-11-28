@@ -6,6 +6,7 @@ import { extensionStores, type ExtensionStore } from './extensionStore'
 
 type ExtensionInstallButtonProps = Omit<ButtonProps, 'asChild' | 'children'> & {
   label?: string
+  showIcon?: boolean
   store: ExtensionStore
 }
 
@@ -16,6 +17,7 @@ const storeIcons = {
 
 const ExtensionInstallButton = ({
   label,
+  showIcon = true,
   store,
   ...buttonProps
 }: ExtensionInstallButtonProps) => {
@@ -31,9 +33,11 @@ const ExtensionInstallButton = ({
         target='_blank'
         variant={'plain'}
       >
-        <Icon>
-          <StoreIcon />
-        </Icon>{' '}
+        {showIcon && (
+          <Icon>
+            <StoreIcon />
+          </Icon>
+        )}
         {label ?? `Install for ${storeDetails.browserName}`}
       </Link>
     </Button>

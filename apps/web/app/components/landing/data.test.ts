@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest'
 
 import {
   alexandria,
+  alsoUsedBy,
   ambiguityExample,
-  bentoFeatures,
   demoPresets,
   formatExamples,
   geoJsonFeatureExample,
@@ -134,16 +134,31 @@ describe('landing marketing content', () => {
     expect(ids.size).toBe(liveFeed.length)
   })
 
-  it('has six use cases and four trust items', () => {
-    expect(useCases).toHaveLength(6)
+  it('has eight use cases with unique names, and four trust items', () => {
+    expect(useCases).toHaveLength(8)
+    expect(new Set(useCases.map((u) => u.who)).size).toBe(8)
+    expect(alsoUsedBy).toHaveLength(5)
     expect(trustItems).toHaveLength(4)
+  })
+
+  it('keeps the Pro list aligned with the documented Pro features', () => {
+    const pro = pricingTiers.find((tier) => tier.name === 'Pro')
+    const copy = pro?.features.join(' ') ?? ''
+    for (const feature of [
+      /reverse geocoding/i,
+      /history/i,
+      /bulk/i,
+      /map mode/i,
+      /popover/i,
+      /PROJ4JS/,
+      /advanced coordinate formats/i
+    ]) {
+      expect(copy).toMatch(feature)
+    }
   })
 
   it('describes supported formats without claiming every system', () => {
     const copy = [
-      ...bentoFeatures.map(
-        ({ title, description }) => `${title} ${description}`
-      ),
       ...trustItems.map(({ title, description }) => `${title} ${description}`)
     ].join(' ')
 
