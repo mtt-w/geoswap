@@ -1,46 +1,48 @@
-import type { ReactNode } from 'react'
 import { Box, Heading, Text, type BoxProps } from '@chakra-ui/react'
 
-import { SectionTag } from './primitives'
-
-// Section band + centered container. The page keeps one flat background, so
-// sections separate purely through their intros.
-const Section = ({ children, ...rest }: BoxProps) => (
-  // In-page links (#features, #pricing) land with the intro clear of the
-  // floating nav.
-  <Box
-    as='section'
-    paddingY={{ base: '56px', md: '80px' }}
-    scrollMarginTop='14'
-    {...rest}
-  >
-    <Box maxWidth='1200px' marginX='auto' paddingX={{ base: 5, md: 8 }}>
+// Full-width band (hairlines go on this element) with a centered 1280px
+// container inside. The page keeps one flat background, so sections separate
+// purely through hairline rules.
+const Section = ({
+  children,
+  innerProps,
+  ...rest
+}: BoxProps & { innerProps?: BoxProps }) => (
+  // In-page links (#formats, #pricing) land clear of the sticky nav.
+  <Box as='section' scrollMarginTop='14' {...rest}>
+    <Box
+      maxWidth='1280px'
+      marginX='auto'
+      paddingX={6}
+      paddingY={{ base: '64px', md: '96px' }}
+      {...innerProps}
+    >
       {children}
     </Box>
   </Box>
 )
 
-const SectionHead = ({
-  tag,
-  lead,
-  children,
-  ...rest
-}: BoxProps & { tag: string; lead: string; children: ReactNode }) => (
-  <Box maxWidth='720px' {...rest}>
-    <SectionTag>{tag}</SectionTag>
-    <Heading
-      as='h2'
-      marginTop={4}
-      fontSize={{ base: '32px', md: '44px', lg: '52px' }}
-      fontWeight='bold'
-      lineHeight='1'
-    >
-      {children}
-    </Heading>
-    <Text marginTop={4} color='fg.muted' fontSize={{ base: 'md', md: 'lg' }}>
-      {lead}
-    </Text>
-  </Box>
+// Mono uppercase micro-label ("FORMATS", "ALSO USED BY").
+const MicroLabel = (props: BoxProps) => (
+  <Text
+    color='fg.muted'
+    fontFamily='mono'
+    fontSize='xs'
+    letterSpacing='0.04em'
+    textTransform='uppercase'
+    {...props}
+  />
 )
 
-export { Section, SectionHead }
+const SectionHeading = (props: BoxProps) => (
+  <Heading
+    as='h2'
+    fontSize={{ base: '30px', md: '36px' }}
+    fontWeight='semibold'
+    lineHeight='1.1'
+    letterSpacing='-0.03em'
+    {...props}
+  />
+)
+
+export { MicroLabel, Section, SectionHeading }

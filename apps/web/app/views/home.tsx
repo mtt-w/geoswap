@@ -1,16 +1,16 @@
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 import {
-  Accuracy,
-  Features,
   Footer,
+  Formats,
   getPreferredExtensionStore,
   Hero,
   LandingNav,
   Pricing,
-  surfaceColor,
+  TrustStrip,
   UseCases
 } from '@/components/landing'
+import { pageColor } from '@/components/landing/primitives'
 import { isAuthEnabled } from '@/lib/featureFlags.server'
 import { Box } from '@chakra-ui/react'
 import type { MetaFunction } from 'react-router'
@@ -22,7 +22,7 @@ export const meta: MetaFunction = () => [
   {
     name: 'description',
     content:
-      'GeoSwap parses freeform text, detects the format, and converts between the coordinate systems you actually use — DD, DMS, UTM, MGRS and more.'
+      'Paste coordinates in any format and GeoSwap detects it, shows both lat/lng and lng/lat readings when the order is ambiguous, and converts to 16 formats including DD, DMS, UTM and MGRS.'
   }
 ]
 
@@ -37,16 +37,16 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 
 export default function Home({ loaderData }: Route.ComponentProps) {
   return (
-    <Box minHeight='100svh' background={surfaceColor} scrollBehavior='smooth'>
+    <Box minHeight='100svh' background={pageColor} scrollBehavior='smooth'>
       <LandingNav
         authEnabled={loaderData.authEnabled}
         preferredStore={loaderData.preferredStore}
       />
       <Hero preferredStore={loaderData.preferredStore} />
-      <Features />
+      <TrustStrip />
+      <Formats />
       <UseCases />
       <Pricing />
-      <Accuracy />
       <Footer preferredStore={loaderData.preferredStore} />
     </Box>
   )

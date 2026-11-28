@@ -1,18 +1,3 @@
-import type { IconType } from 'react-icons'
-import {
-  LuBug,
-  LuFlaskConical,
-  LuLandmark,
-  LuLayers,
-  LuMap,
-  LuMapPin,
-  LuRadio,
-  LuRepeat,
-  LuSatellite,
-  LuScanSearch,
-  LuShieldCheck
-} from 'react-icons/lu'
-
 // Pre-canned (but accurate) conversions + all homepage copy. All demo samples
 // resolve to the SAME point at the Great Pyramid of Giza, expressed in
 // different notations except the flipped one, which is the ambiguity showcase.
@@ -194,92 +179,60 @@ export const formatExamples: FormatExample[] = [
   { name: 'WKT', abbr: 'WKT', value: 'POINT (31.1342 29.9794)' }
 ]
 
-export interface BentoFeature {
-  icon: IconType
-  tier?: 'free' | 'pro'
-  title: string
-  description: string
-}
-
-export const bentoFeatures: BentoFeature[] = [
-  {
-    icon: LuScanSearch,
-    tier: 'free',
-    title: 'Format detection',
-    description:
-      'Paste a supported coordinate. GeoSwap identifies the notation as you type.'
-  },
-  {
-    icon: LuShieldCheck,
-    tier: 'free',
-    title: 'Range validation',
-    description:
-      'Checks latitude and longitude ranges and explains invalid values.'
-  },
-  {
-    icon: LuRepeat,
-    title: 'Supported output formats',
-    description:
-      'DD, DDM, packed DDM, DMS, packed DMS, UTM, MGRS, USNG, Maidenhead, Geohash, Plus Code, GARS, GEOREF, ECEF, GeoJSON, and WKT.'
-  },
-  {
-    icon: LuMap,
-    title: 'Map preview',
-    description:
-      'A map marker helps confirm the interpreted location before you use or share the result.'
-  },
-  {
-    icon: LuMapPin,
-    tier: 'pro',
-    title: 'Reverse geocoding',
-    description:
-      'Adds a nearby place name to help confirm the coordinate location.'
-  }
-]
-
 export interface UseCase {
-  icon: IconType
   who: string
   description: string
 }
 
 export const useCases: UseCase[] = [
   {
-    icon: LuLayers,
     who: 'GIS analysts',
     description:
       'Clean a messy coordinate column to one consistent format before it touches the basemap.'
   },
   {
-    icon: LuBug,
     who: 'Developers',
     description:
-      'Sanity-check a location payload — is that lng,lat or lat,lng? — without writing a script.'
+      'Sanity-check a location payload, lng,lat or lat,lng, without writing a script.'
   },
   {
-    icon: LuLandmark,
     who: 'Government teams',
     description:
       'Convert between standard systems: MGRS for the field, DD for the database, UTM for the survey.'
   },
   {
-    icon: LuRadio,
     who: 'Field operations',
     description:
       'Validate a coordinate reads to the right place before anyone acts on it.'
   },
   {
-    icon: LuSatellite,
     who: 'Imagery & tasking',
     description:
       'Confirm a collection or tasking location across grid and geodetic systems at a glance.'
   },
   {
-    icon: LuFlaskConical,
     who: 'Researchers',
     description:
       'Normalise sample coordinates from field notes into something a mapping tool will accept.'
+  },
+  {
+    who: 'AI workflows',
+    description:
+      'Check coordinates from AI-generated responses before copying them into a map or dataset.'
+  },
+  {
+    who: 'Geocachers',
+    description:
+      'Cache listings come in DDM, your GPS wants something else. Paste the listing and get every format at once.'
   }
+]
+
+export const alsoUsedBy = [
+  'Pilots & sailors',
+  'Amateur radio operators',
+  'OSINT & journalists',
+  'Search & rescue',
+  'Surveyors & engineers'
 ]
 
 export interface PricingTier {
@@ -371,7 +324,7 @@ export const trustItems: TrustItem[] = [
   {
     title: 'Ambiguity shown clearly',
     description:
-      'When both coordinate orders are valid, GeoSwap shows both interpretations for comparison.'
+      'When both coordinate orders are valid, both readings land on the same map for comparison.'
   },
   {
     title: 'Built for real workflows',

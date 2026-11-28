@@ -1,250 +1,88 @@
-import { useState } from 'react'
-import { ConverterPanel } from '@/components/converter'
-import {
-  Badge,
-  Box,
-  Button,
-  Flex,
-  Group,
-  Heading,
-  Icon,
-  Text,
-  VStack
-} from '@chakra-ui/react'
-import { keyframes } from '@emotion/react'
-import {
-  LuChevronsDown,
-  LuRepeat,
-  LuScanSearch,
-  LuScanText
-} from 'react-icons/lu'
+import { DitherBackdrop } from '@/components/landing/ditherBackdrop'
+import { ExtensionInstallButton } from '@/components/landing/extensionInstallButton'
+import type { ExtensionStore } from '@/components/landing/extensionStore'
+import { HeroConverter } from '@/components/landing/heroConverter'
+import { primaryButtonStyle } from '@/components/landing/primitives'
+import { Box, Button, Flex, Heading, Text } from '@chakra-ui/react'
 
-import { formatExamples } from './data'
-import { ExtensionInstallButton } from './extensionInstallButton'
-import type { ExtensionStore } from './extensionStore'
-import { FmtTag, raisedColor } from './primitives'
-
-// Half the duplicated track plus half the card gap, per the design.
-const marqueeScroll = keyframes`
-  from { transform: translateX(0); }
-  to { transform: translateX(calc(-50% - 7px)); }
-`
-
-// Infinite scrolling marquee — one point, every notation. The card set is
-// duplicated for a seamless loop; pauses on hover and collapses to a static
-// wrap when the user prefers reduced motion.
-const FormatMarqueeCard = ({
-  format,
-  duplicate,
-  onSelect
-}: {
-  format: (typeof formatExamples)[number]
-  duplicate?: boolean
-  onSelect: (value: string) => void
-}) => (
-  <Box
-    flex='none'
-    minWidth='232px'
-    textAlign='left'
-    background={raisedColor}
-    border='1px solid'
-    borderColor='border'
-    boxShadow='xs'
-    _hover={{ borderColor: 'blue.solid' }}
-    transition='border-color 160ms ease'
-    aria-hidden={duplicate || undefined}
-    backdropFilter={'blur(10px)'}
-    onClick={(event) => {
-      const selection = event.currentTarget.ownerDocument
-        .getSelection()
-        ?.toString()
-        .trim()
-      if (selection) return
-      onSelect(format.inputValue ?? format.value)
-    }}
-    paddingX={5}
-    paddingY={4}
-    rounded='lg'
-  >
-    <Flex alignItems='center' gap={2} marginBottom={2.5}>
-      <FmtTag textTransform='uppercase'>{format.abbr}</FmtTag>
-      <Text color='fg.subtle' fontSize='xs' fontWeight='semibold'>
-        {format.name}
-      </Text>
-    </Flex>
-    <Text
-      fontFamily='mono'
-      fontSize='sm'
-      fontWeight='semibold'
-      whiteSpace='nowrap'
-    >
-      {format.value}
-    </Text>
-  </Box>
-)
-
-const FormatMarquee = ({ onSelect }: { onSelect: (value: string) => void }) => (
-  <Box
-    position='relative'
-    overflow='hidden'
-    width='100vw'
-    _motionReduce={{ maskImage: 'none', width: 'auto', marginInline: 0 }}
-    css={{
-      '&:hover [data-marquee-track]': { animationPlayState: 'paused' }
-    }}
-    marginInline='calc(50% - 50vw)'
-    maskImage='linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent)'
-    paddingY={1.5}
-  >
-    <Flex
-      gap={3.5}
-      width='max-content'
-      animation={`${marqueeScroll} 56s linear infinite`}
-      _motionReduce={{
-        animation: 'none',
-        flexWrap: 'wrap',
-        width: 'full',
-        justifyContent: 'center',
-        '& [aria-hidden=true]': { display: 'none' }
-      }}
-      data-marquee-track
-    >
-      {[...formatExamples, ...formatExamples].map((format, index) => (
-        <FormatMarqueeCard
-          key={index}
-          format={format}
-          duplicate={index >= formatExamples.length}
-          onSelect={onSelect}
-        />
-      ))}
-    </Flex>
-  </Box>
-)
-
-const Hero = ({ preferredStore }: { preferredStore: ExtensionStore }) => {
-  const [selectedExample, setSelectedExample] = useState({
-    value: formatExamples[0].value,
-    version: 0
-  })
-  const selectExample = (value: string) => {
-    setSelectedExample((current) => ({
-      value,
-      version: current.version + 1
-    }))
-  }
-
-  return (
+const Hero = ({ preferredStore }: { preferredStore: ExtensionStore }) => (
+  <Box as='section' position='relative' id='top'>
+    {/* The footer's dither, flipped: densest under the nav and fading out
+        above the trust strip's hairline. The 72px dark band matches the
+        footer's at its top edge, though the hero is much taller. */}
+    <DitherBackdrop densest='top' edgeGap={72} />
     <Box
-      as='section'
-      overflow='hidden'
-      paddingTop={{ base: 12, md: 12 }}
-      paddingBottom={16}
-      id='top'
+      position='relative'
+      maxWidth='1280px'
+      paddingTop={{ base: 10, md: '72px' }}
+      paddingBottom={{ base: '56px', md: '96px' }}
+      marginX='auto'
+      paddingX={6}
     >
-      {/* soft brand glow behind the headline */}
-      <Box
-        position='absolute'
-        top='-180px'
-        left='50%'
-        width='100%'
-        maxWidth={'1200px'}
-        height='1020px'
-        backgroundImage='radial-gradient(closest-side, {colors.blue.500}, transparent 70%), radial-gradient(closest-side at 70% 60%, {colors.purple.500}, transparent 70%)'
-        opacity={{ base: 0.25, _dark: 0.6 }}
-        transform='translateX(-50%)'
-        pointerEvents='none'
-        aria-hidden
-        filter='blur(90px)'
-        rounded='full'
-      />
-
-      <VStack
-        position='relative'
-        maxWidth='1200px'
-        textAlign='center'
-        marginX='auto'
-        paddingX={{ base: 5, md: 8 }}
+      <Flex
+        alignItems='flex-start'
+        justifyContent='space-between'
+        flexWrap='wrap'
+        gap={{ base: 5, md: 8 }}
+        paddingBottom={{ base: 7, md: 10 }}
       >
         <Heading
           as='h1'
-          fontSize={{ base: '44px', md: '60px' }}
-          fontWeight='bold'
-          lineHeight={1}
-          marginX='auto'
+          flex='1 1 560px'
+          maxWidth='720px'
+          fontSize={{ base: '34px', sm: '44px', md: '56px' }}
+          fontWeight='semibold'
+          lineHeight='1.04'
+          letterSpacing='-0.035em'
         >
-          A smarter coordinate converter for maps, GIS &amp; location workflows
+          Enter coordinates.
+          <br />
+          Convert to 16 formats.
         </Heading>
-        <Group gap={4} marginTop={6} hideBelow={'md'}>
-          <Badge
-            fontFamily={'mono'}
-            fontWeight='bold'
-            size={'lg'}
-            variant='surface'
+        <Flex
+          flexDirection='column'
+          flex='1 1 360px'
+          gap={{ base: 4, md: 5 }}
+          maxWidth='440px'
+        >
+          <Text
+            color='fg.muted'
+            fontSize={{ base: 'md', md: '17px' }}
+            lineHeight='1.55'
           >
-            <Icon color={'blue.solid'}>
-              <LuScanText />
-            </Icon>
-            Parses freeform coordinates
-          </Badge>
-          <Badge
-            fontFamily={'mono'}
-            fontWeight='bold'
-            size={'lg'}
-            variant='surface'
-          >
-            <Icon color={'blue.solid'}>
-              <LuScanSearch />
-            </Icon>
-            Auto detects the format
-          </Badge>
-          <Badge
-            fontFamily={'mono'}
-            fontWeight='bold'
-            size={'lg'}
-            variant='surface'
-          >
-            <Icon color={'blue.solid'}>
-              <LuRepeat />
-            </Icon>
-            Converts between systems
-          </Badge>
-        </Group>
-        <Flex justifyContent='center' flexWrap='wrap' gap={3} marginTop={8}>
-          <Button asChild colorPalette='blue' rounded='md' size='lg'>
-            <a href='#try'>
-              Try GeoSwap free{' '}
-              <Icon>
-                <LuChevronsDown />
-              </Icon>
-            </a>
-          </Button>
-          <ExtensionInstallButton
-            store={preferredStore}
-            rounded='md'
-            size='lg'
-            variant='outline'
-          />
+            A smarter coordinate converter for maps, GIS and location workflows.
+            Paste coordinates however you have them. GeoSwap detects the format
+            and converts between systems.
+          </Text>
+          <Flex flexWrap='wrap' gap={2}>
+            <ExtensionInstallButton
+              paddingX={{ base: 3.5, sm: 5 }}
+              fontSize={{ base: 'sm', sm: 'md' }}
+              colorPalette='blue'
+              css={primaryButtonStyle}
+              label='Add to browser, free'
+              rounded='md'
+              showIcon={false}
+              size='lg'
+              store={preferredStore}
+            />
+            <Button
+              fontSize={{ base: 'sm', sm: 'md' }}
+              borderColor='border'
+              asChild
+              paddingX={{ base: 3.5, sm: 5 }}
+              rounded='md'
+              size='lg'
+              variant='outline'
+            >
+              <a href='#converter'>Try the converter</a>
+            </Button>
+          </Flex>
         </Flex>
-      </VStack>
-      <VStack
-        position={'relative'}
-        gap={6}
-        maxWidth='940px'
-        marginTop={8}
-        id='try'
-        marginX='auto'
-        paddingX={2}
-        scrollMarginTop='24'
-      >
-        <FormatMarquee onSelect={selectExample} />
-        <ConverterPanel
-          key={selectedExample.version}
-          input={selectedExample.value}
-          maxRows={5}
-        />
-      </VStack>
+      </Flex>
+      <HeroConverter />
     </Box>
-  )
-}
+  </Box>
+)
 
 export { Hero }
