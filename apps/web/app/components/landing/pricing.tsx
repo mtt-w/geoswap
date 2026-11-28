@@ -1,5 +1,9 @@
 import { pricingTiers } from '@/components/landing/data'
-import { goldColor, proHighlightStyle } from '@/components/landing/primitives'
+import {
+  goldColor,
+  primaryButtonStyle,
+  proHighlightStyle
+} from '@/components/landing/primitives'
 import {
   MicroLabel,
   Section,
@@ -82,6 +86,7 @@ const Pricing = () => (
               width='full'
               asChild
               colorPalette='blue'
+              css={primaryButtonStyle}
               rounded='md'
               variant='solid'
             >

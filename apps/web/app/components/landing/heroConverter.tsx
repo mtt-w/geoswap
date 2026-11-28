@@ -1,39 +1,47 @@
 import { lazy, Suspense, useRef, useState } from 'react'
 import {
   defaultHeroSample,
-  detectedFormatLabel,
+  formatHintFor,
   heroSamples,
   readingsFor,
   readingsNote,
   submitHeroInput,
   type HeroReading
 } from '@/components/landing/heroConverterState'
+import { pageColor, primaryButtonStyle } from '@/components/landing/primitives'
 import { useColorMode } from '@/components/ui'
 import {
-  Badge,
   Box,
   Button,
   chakra,
   ClientOnly,
   Clipboard,
+  createListCollection,
   Flex,
   Icon,
   Input,
   InputGroup,
+  Portal,
+  Select,
   Skeleton,
   Span,
   Text
 } from '@chakra-ui/react'
-import { buildConversionRows } from '@geoswap/core'
+import {
+  buildConversionRows,
+  coordinateFormatOptions,
+  type CoordinateFormat
+} from '@geoswap/core'
 import { MapAttributionInfoTip } from '@geoswap/ui'
 import { LuSearch } from 'react-icons/lu'
 
 const ReadingsMap = lazy(() => import('@/components/landing/readingsMap'))
 const inputId = 'hero-coordinate-input'
 const errorId = 'hero-coordinate-error'
+const formatOptions = createListCollection({ items: coordinateFormatOptions })
 
-const convertInput = (input: string) => {
-  const submission = submitHeroInput(input)
+const convertInput = (input: string, format?: CoordinateFormat) => {
+  const submission = submitHeroInput(input, format)
   return {
     input: input.trim(),
     readings: readingsFor(submission),
@@ -48,9 +56,10 @@ const ConverterToolbar = ({
 }: {
   submittedInput: string
   hasError: boolean
-  onConvert: (input: string) => void
+  onConvert: (input: string, format: CoordinateFormat) => void
 }) => {
   const [input, setInput] = useState(defaultHeroSample.raw)
+  const [format, setFormat] = useState(() => formatHintFor(input))
   const invalid = hasError && input.trim() === submittedInput
 
   return (
@@ -60,33 +69,21 @@ const ConverterToolbar = ({
       flexWrap='wrap'
       gap={{ base: 2, md: 3 }}
       padding={3}
-      background='bg.subtle'
+      background={{ base: 'bg.subtle', _dark: 'gray.900' }}
       borderColor='border'
       borderBottomWidth={1}
       onSubmit={(event) => {
         event.preventDefault()
-        onConvert(input)
+        onConvert(input, format)
       }}
     >
-      <chakra.label
-        flex={{ base: '1 1 100%', sm: 'none' }}
-        color='fg.muted'
-        fontFamily='mono'
-        fontSize='2xs'
-        letterSpacing='0.06em'
-        textTransform='uppercase'
-        htmlFor={inputId}
-        paddingStart={1}
-      >
-        Input
-      </chakra.label>
       <Flex
         alignItems='center'
         flexWrap={{ base: 'wrap', sm: 'nowrap' }}
         flex='1 1 360px'
         gap={1.5}
         padding={1}
-        background='bg'
+        background={pageColor}
         borderWidth={1}
         borderColor='border.emphasized'
         _focusWithin={{ borderColor: 'blue.solid' }}
@@ -105,36 +102,61 @@ const ConverterToolbar = ({
             border={0}
             aria-describedby={invalid ? errorId : undefined}
             aria-invalid={invalid || undefined}
+            aria-label='Coordinate input'
             autoComplete='off'
             focusRing='none'
             id={inputId}
-            onChange={(event) => setInput(event.target.value)}
+            onChange={(event) => {
+              setInput(event.target.value)
+              setFormat(formatHintFor(event.target.value))
+            }}
             placeholder='Paste coordinates'
             size='sm'
             spellCheck={false}
             value={input}
           />
         </InputGroup>
-        <Badge
+        <Select.Root
           flexShrink={0}
+          width='10rem'
           marginStart={{ base: 2, sm: 0 }}
-          color={invalid ? 'red.fg' : 'fg.muted'}
-          fontFamily='mono'
-          fontWeight='medium'
-          aria-label='Detected format'
-          role='status'
-          size='sm'
-          variant='outline'
+          collection={formatOptions}
+          onValueChange={(event) =>
+            setFormat(event.value[0] as CoordinateFormat)
+          }
+          positioning={{ placement: 'bottom-end' }}
+          size='xs'
+          value={format === 'Unknown' ? [] : [format]}
         >
-          {/* The typing hint can guess a format the parser then rejects, so a
-              failed submit shows that instead of the stale guess. */}
-          {invalid
-            ? 'Not recognised'
-            : detectedFormatLabel(input) || 'Auto detect'}
-        </Badge>
+          <Select.Control>
+            <Select.Trigger
+              borderColor='border.emphasized'
+              aria-label='Coordinate format'
+              rounded='sm'
+            >
+              <Select.ValueText fontFamily='mono' placeholder='Auto detect' />
+            </Select.Trigger>
+            <Select.IndicatorGroup>
+              <Select.Indicator />
+            </Select.IndicatorGroup>
+          </Select.Control>
+          <Portal>
+            <Select.Positioner>
+              <Select.Content>
+                {formatOptions.items.map((option) => (
+                  <Select.Item key={option.value} item={option}>
+                    {option.label}
+                    <Select.ItemIndicator />
+                  </Select.Item>
+                ))}
+              </Select.Content>
+            </Select.Positioner>
+          </Portal>
+        </Select.Root>
         <Button
           marginStart={{ base: 'auto', sm: 0 }}
           colorPalette='blue'
+          css={primaryButtonStyle}
           disabled={!input.trim()}
           rounded='sm'
           size='xs'
@@ -155,8 +177,10 @@ const ConverterToolbar = ({
               _hover={{ background: active ? 'fg/85' : 'bg.muted' }}
               aria-pressed={active}
               onClick={() => {
+                const hint = formatHintFor(raw)
                 setInput(raw)
-                onConvert(raw)
+                setFormat(hint)
+                onConvert(raw, hint)
               }}
               paddingX={{ base: 2, sm: 3 }}
               rounded='sm'
@@ -204,7 +228,7 @@ const ConversionsRail = ({ reading }: { reading: HeroReading }) => (
       position='sticky'
       zIndex={1}
       top={0}
-      background='bg.subtle'
+      background={{ base: 'bg.subtle', _dark: 'gray.900' }}
       borderColor='border'
       borderBottomWidth={1}
       paddingX={4}
@@ -290,7 +314,7 @@ const HeroConverter = () => {
     <Box
       as='section'
       overflow='hidden'
-      background='bg'
+      background={pageColor}
       borderWidth={1}
       borderColor='border'
       aria-label='Live converter'
@@ -301,8 +325,8 @@ const HeroConverter = () => {
       <ConverterToolbar
         hasError={!readings.length}
         submittedInput={result.input}
-        onConvert={(value) => {
-          setResult(convertInput(value))
+        onConvert={(value, format) => {
+          setResult(convertInput(value, format))
           setSelected(0)
         }}
       />

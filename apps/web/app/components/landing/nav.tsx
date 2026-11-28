@@ -1,6 +1,7 @@
 import { AuthButton } from '@/components/auth'
 import { ExtensionInstallButton } from '@/components/landing/extensionInstallButton'
 import type { ExtensionStore } from '@/components/landing/extensionStore'
+import { primaryButtonStyle } from '@/components/landing/primitives'
 import { ColorModeButton, Logo } from '@/components/ui'
 import { Box, Flex, HStack, Link } from '@chakra-ui/react'
 
@@ -23,7 +24,7 @@ const LandingNav = ({
     position='sticky'
     zIndex='docked'
     top={0}
-    background='bg/90'
+    background={{ base: 'bg/90', _dark: 'gray.950/90' }}
     borderColor='border'
     borderBottomWidth={1}
     backdropFilter='blur(16px)'
@@ -73,6 +74,7 @@ const LandingNav = ({
         {authEnabled ? <AuthButton /> : null}
         <ExtensionInstallButton
           colorPalette='blue'
+          css={primaryButtonStyle}
           label='Add to browser'
           paddingX={{ base: 2, sm: 3.5 }}
           rounded='md'

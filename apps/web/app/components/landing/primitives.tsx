@@ -93,3 +93,16 @@ export const proHighlightStyle = {
       '0 24px 60px -28px {colors.yellow.400}, inset 0 1px 0 {colors.white/22}'
   }
 } satisfies SystemStyleObject
+
+// Primary (solid blue) buttons: a hairline edge a step darker than the fill
+// and a soft top highlight, so they read as raised rather than flat.
+export const primaryButtonStyle = {
+  borderWidth: '1px',
+  borderColor: 'blue.700',
+  boxShadow: 'inset 0 1px 0 {colors.white/25}'
+} satisfies SystemStyleObject
+
+// The landing page canvas. Chakra's dark `bg` is a neutral black, which
+// clashes with the slate panels and the navy basemap, so dark mode uses the
+// darkest slate instead.
+export const pageColor = { base: 'bg', _dark: 'gray.950' }

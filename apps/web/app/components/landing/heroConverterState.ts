@@ -6,7 +6,11 @@ import {
   formatNumberPrecision,
   parseWithFormatFallback
 } from '@geoswap/core'
-import type { ConversionOutput, ParseSubmittedResult } from '@geoswap/core'
+import type {
+  ConversionOutput,
+  CoordinateFormat,
+  ParseSubmittedResult
+} from '@geoswap/core'
 
 export interface HeroReading {
   letter: 'A' | 'B'
@@ -25,17 +29,20 @@ export { demoPresets as heroSamples }
 export const defaultHeroSample =
   demoPresets.find((sample) => sample.ambiguous) ?? demoPresets[0]
 
-// The live format hint shown while typing. Display only: it never parses.
-export const detectedFormatLabel = (input: string) =>
-  input.trim() ? coordinateFormatLabels[detectFormat(input)] : ''
-
-// Submit-time parse. The detected format is the selection, and if it fails
-// while auto-detection succeeds the fallback is reported, as in the
-// signed-in converter.
-export const submitHeroInput = (input: string): ParseSubmittedResult => {
-  const trimmed = input.trim()
-  return parseWithFormatFallback(trimmed, detectFormat(trimmed))
+// The format select follows the input while typing, as in the signed-in
+// converter. Display only: it never parses.
+export const formatHintFor = (input: string): CoordinateFormat => {
+  if (!input.trim()) return 'Unknown'
+  const format = detectFormat(input)
+  return format === 'Unknown' ? 'DD' : format
 }
+
+// Submit-time parse with the selected format. If that fails while
+// auto-detection succeeds, the fallback is reported.
+export const submitHeroInput = (
+  input: string,
+  format: CoordinateFormat = formatHintFor(input)
+): ParseSubmittedResult => parseWithFormatFallback(input.trim(), format)
 
 // No reverse geocoder here (that's Pro), so only the demo points get a name.
 const placeFor = (lat: number, lng: number) =>

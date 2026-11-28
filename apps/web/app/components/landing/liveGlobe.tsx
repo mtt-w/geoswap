@@ -8,14 +8,6 @@ type Rgb = [number, number, number]
 
 const normalizeRgb = ([r, g, b]: Rgb): Rgb => [r / 255, g / 255, b / 255]
 
-const cycleMs = 3200
-const radians = (degrees: number) => (degrees * Math.PI) / 180
-
-// Signed shortest rotation from angle `from` to angle `to`.
-const shortestTurn = (from: number, to: number) =>
-  ((((to - from + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) -
-  Math.PI
-
 // CSS fallback globe, shown until cobe loads (and permanently if it can't).
 const FallbackGlobe = () => (
   <Box
@@ -28,29 +20,13 @@ const FallbackGlobe = () => (
   />
 )
 
-// cobe WebGL globe that turns to each example conversion in the feed and
-// labels it. cobe is dynamically imported on the client; offline it degrades
-// to the CSS globe. Follows the color mode.
+// cobe WebGL globe that spins slowly and labels each example conversion as
+// its marker comes round to the front. cobe is dynamically imported on the
+// client; offline it degrades to the CSS globe. Follows the color mode.
 const LiveGlobe = () => {
   const canvasHostRef = useRef<HTMLDivElement>(null)
-  const [index, setIndex] = useState(0)
   const [loaded, setLoaded] = useState(false)
   const { colorMode } = useColorMode()
-  const targetRef = useRef(liveFeed[0])
-  const active = liveFeed[index]
-
-  useEffect(() => {
-    targetRef.current = active
-  }, [active])
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const id = setInterval(
-      () => setIndex((i) => (i + 1) % liveFeed.length),
-      cycleMs
-    )
-    return () => clearInterval(id)
-  }, [])
 
   useEffect(() => {
     const host = canvasHostRef.current
@@ -69,12 +45,8 @@ const LiveGlobe = () => {
     ).matches
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
     let width = host.clientWidth
-    // Face the point the active label belongs to.
-    const focusOf = (item: (typeof liveFeed)[number]) => ({
-      phi: -radians(item.lng) - Math.PI / 2,
-      theta: radians(item.lat) * 0.6
-    })
-    let { phi, theta } = focusOf(targetRef.current)
+    let phi = 0
+    const theta = 0.28
     ;(async () => {
       try {
         const { default: createGlobe } = await import('cobe')
@@ -152,15 +124,11 @@ const LiveGlobe = () => {
             subtree: true
           })
         }
-        // cobe v2 has no internal loop: each update() renders one frame. Ease
-        // toward the active item's location unless motion is reduced.
+        // cobe v2 has no internal loop: each update() renders one frame.
+        // Spin unless motion is reduced.
         const render = () => {
-          if (!reduceMotion) {
-            const focus = focusOf(targetRef.current)
-            phi += shortestTurn(phi, focus.phi) * 0.04
-            theta += (focus.theta - theta) * 0.04
-          }
-          globe?.update({ phi, theta })
+          if (!reduceMotion) phi += 0.0008
+          globe?.update({ phi })
           if (!reduceMotion) frame = requestAnimationFrame(render)
         }
         if (reduceMotion) {
@@ -173,7 +141,7 @@ const LiveGlobe = () => {
           visibilityObserver.observe(host)
         }
         // COBE uploads its map texture asynchronously and leaves redraws to callers.
-        textureRefresh = setTimeout(() => globe?.update({ phi, theta }), 250)
+        textureRefresh = setTimeout(() => globe?.update({ phi }), 250)
         resizeObserver = new ResizeObserver(() => {
           const nextWidth = host.clientWidth
           if (nextWidth === width || !nextWidth) return
@@ -210,37 +178,40 @@ const LiveGlobe = () => {
     >
       {!loaded && <FallbackGlobe />}
       <Box ref={canvasHostRef} width='full' height='full' aria-hidden />
-      <Flex
-        key={active.id}
-        position='absolute'
-        zIndex={1}
-        alignItems='center'
-        gap={2}
-        fontFamily='mono'
-        fontSize='11px'
-        background='bg.panel'
-        border='1px solid'
-        borderColor='border'
-        boxShadow='xs'
-        transform='translate(-50%, -8px)'
-        whiteSpace='nowrap'
-        pointerEvents='none'
-        aria-hidden
-        paddingX={2.5}
-        paddingY={1.5}
-        rounded='md'
-        style={{
-          positionAnchor: `--cobe-${active.id}`,
-          bottom: 'anchor(top)',
-          left: 'anchor(center)',
-          opacity: `var(--cobe-visible-${active.id}, 0)`
-        }}
-      >
-        <Span color='blue.fg' fontWeight='semibold' letterSpacing='0.04em'>
-          {active.format}
-        </Span>
-        <Span>{active.coordinate}</Span>
-      </Flex>
+      {liveFeed.map((item) => (
+        <Flex
+          key={item.id}
+          position='absolute'
+          zIndex={1}
+          alignItems='center'
+          gap={2}
+          fontFamily='mono'
+          fontSize='11px'
+          background='bg.panel'
+          border='1px solid'
+          borderColor='border'
+          boxShadow='xs'
+          transform='translate(-50%, -8px)'
+          whiteSpace='nowrap'
+          pointerEvents='none'
+          transition='opacity 350ms ease'
+          aria-hidden
+          paddingX={2.5}
+          paddingY={1.5}
+          rounded='md'
+          style={{
+            positionAnchor: `--cobe-${item.id}`,
+            bottom: 'anchor(top)',
+            left: 'anchor(center)',
+            opacity: `var(--cobe-visible-${item.id}, 0)`
+          }}
+        >
+          <Span color='blue.fg' fontWeight='semibold' letterSpacing='0.04em'>
+            {item.format}
+          </Span>
+          <Span>{item.coordinate}</Span>
+        </Flex>
+      ))}
     </Box>
   )
 }

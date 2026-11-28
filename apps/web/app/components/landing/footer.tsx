@@ -4,6 +4,7 @@ import {
 } from '@/components/landing/extensionStore'
 import { FooterDither } from '@/components/landing/footerDither'
 import { LiveGlobe } from '@/components/landing/liveGlobe'
+import { pageColor } from '@/components/landing/primitives'
 import { Logo } from '@/components/ui'
 import { Box, Flex, Link, Text } from '@chakra-ui/react'
 
@@ -37,7 +38,7 @@ const Footer = ({ preferredStore }: { preferredStore: ExtensionStore }) => {
       as='footer'
       position='relative'
       overflow='hidden'
-      background='bg'
+      background={pageColor}
       borderColor='border'
       borderTopWidth='1px'
     >

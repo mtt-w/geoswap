@@ -1,6 +1,6 @@
 import {
   defaultHeroSample,
-  detectedFormatLabel,
+  formatHintFor,
   heroSamples,
   readingsFor,
   readingsNote,
@@ -33,15 +33,34 @@ describe('hero converter samples', () => {
   })
 })
 
-describe('detectedFormatLabel', () => {
-  it('names the format while typing without parsing', () => {
-    expect(detectedFormatLabel(sample('MGRS'))).toBe('MGRS')
-    expect(detectedFormatLabel(sample('DMS'))).toBe('Deg Min Sec')
+describe('formatHintFor', () => {
+  it('follows the input while typing without parsing', () => {
+    expect(formatHintFor(sample('MGRS'))).toBe('MGRS')
+    expect(formatHintFor(sample('DMS'))).toBe('DMS')
   })
 
-  it('is blank for empty input and Unknown for junk', () => {
-    expect(detectedFormatLabel('   ')).toBe('')
-    expect(detectedFormatLabel('???')).toBe('Unknown')
+  it('clears for empty input and defaults junk to decimal degrees', () => {
+    expect(formatHintFor('   ')).toBe('Unknown')
+    expect(formatHintFor('???')).toBe('DD')
+  })
+})
+
+describe('submitHeroInput', () => {
+  it('parses with the chosen format', () => {
+    const { parseResult, fallbackInfo } = submitHeroInput(
+      sample('MGRS'),
+      'MGRS'
+    )
+    expect(fallbackInfo).toBeUndefined()
+    expect('error' in parseResult).toBe(false)
+  })
+
+  it('falls back to the detected format when the chosen one fails', () => {
+    const { fallbackInfo } = submitHeroInput(sample('MGRS'), 'DD')
+    expect(fallbackInfo).toMatchObject({
+      selectedFormat: 'DD',
+      detectedFormat: 'MGRS'
+    })
   })
 })
 

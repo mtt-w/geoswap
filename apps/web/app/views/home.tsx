@@ -10,6 +10,7 @@ import {
   TrustStrip,
   UseCases
 } from '@/components/landing'
+import { pageColor } from '@/components/landing/primitives'
 import { isAuthEnabled } from '@/lib/featureFlags.server'
 import { Box } from '@chakra-ui/react'
 import type { MetaFunction } from 'react-router'
@@ -36,7 +37,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 
 export default function Home({ loaderData }: Route.ComponentProps) {
   return (
-    <Box minHeight='100svh' background='bg' scrollBehavior='smooth'>
+    <Box minHeight='100svh' background={pageColor} scrollBehavior='smooth'>
       <LandingNav
         authEnabled={loaderData.authEnabled}
         preferredStore={loaderData.preferredStore}
