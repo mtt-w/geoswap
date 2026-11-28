@@ -18,7 +18,7 @@ export interface HeroReading {
   order: 'Lat, Lng' | 'Lng, Lat'
   lat: number
   lng: number
-  // Display coordinate, always latitude first.
+  // Display coordinate in the reading's own order, so it matches the input.
   coordinate: string
   place: string
   output: ConversionOutput
@@ -56,13 +56,17 @@ const toReading = (
   letter: HeroReading['letter']
 ): HeroReading => {
   const { lat, lng } = output.decimal
+  const lngFirst = axisForOrder(output.order) === 'xy'
+  const [first, second] = (lngFirst ? [lng, lat] : [lat, lng]).map((value) =>
+    formatNumberPrecision(value, 6, false)
+  )
   return {
     letter,
     color: letter === 'A' ? 'blue' : 'lime',
-    order: axisForOrder(output.order) === 'xy' ? 'Lng, Lat' : 'Lat, Lng',
+    order: lngFirst ? 'Lng, Lat' : 'Lat, Lng',
     lat,
     lng,
-    coordinate: `${formatNumberPrecision(lat, 6, false)}, ${formatNumberPrecision(lng, 6, false)}`,
+    coordinate: `${first}, ${second}`,
     place: placeFor(lat, lng) ?? `Reading ${letter}`,
     output
   }

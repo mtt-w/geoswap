@@ -79,9 +79,17 @@ describe('readingsFor', () => {
       letter: 'B',
       color: 'lime',
       order: 'Lng, Lat',
-      coordinate: '29.9794, 31.1342',
+      coordinate: '31.1342, 29.9794',
       place: 'Great Pyramid of Giza, Egypt'
     })
+  })
+
+  it('shows each reading in its own order, so both match the input', () => {
+    const readings = readingsFor(submitHeroInput('12, 22'))
+
+    expect(
+      readings.map(({ order, coordinate }) => `${order}: ${coordinate}`)
+    ).toEqual(['Lat, Lng: 12, 22', 'Lng, Lat: 12, 22'])
   })
 
   it('returns one reading for an unambiguous input', () => {
