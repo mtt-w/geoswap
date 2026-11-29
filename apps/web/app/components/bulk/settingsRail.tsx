@@ -148,20 +148,20 @@ interface SettingsRailProps extends RailActionsProps {
   children: ReactNode
 }
 
-// "Conversion settings": a header level with the top bar, scrolling
-// sections, and the actions pinned to the foot.
+// "Conversion settings": a compact title row under the page's header bar,
+// scrolling sections, and the actions pinned to the foot.
 export const SettingsRail = ({ children, ...actions }: SettingsRailProps) => (
   <>
     <Flex
       alignItems='center'
       flexShrink={0}
-      height='14'
+      height='11'
       borderBottom='1px solid {colors.border}'
       id={railHeaderId}
       paddingX={5}
       scrollMarginTop='14'
     >
-      <Heading as='h2' size='sm'>
+      <Heading as='h2' fontSize='13px' fontWeight='semibold'>
         Conversion settings
       </Heading>
     </Flex>

@@ -69,7 +69,9 @@ const toReading = (
   )
   return {
     letter,
-    color: letter === 'A' ? 'blue' : 'lime',
+    // Lat, Lng (Y, X) readings are lime and Lng, Lat (X, Y) blue, matching
+    // the axis chips everywhere else.
+    color: lngFirst ? 'blue' : 'lime',
     order: lngFirst ? 'Lng, Lat' : 'Lat, Lng',
     lat,
     lng,

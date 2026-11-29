@@ -1,43 +1,34 @@
 import type { ReactNode } from 'react'
-import { Flex, Heading, Stack, Text } from '@chakra-ui/react'
+import { Flex, Heading } from '@chakra-ui/react'
 
 export interface PageHeaderProps {
   actions?: ReactNode
   badge?: ReactNode
-  description: string
   title: string
 }
 
-export const PageHeader = ({
-  actions,
-  badge,
-  description,
-  title
-}: PageHeaderProps) => (
+// The slim bar across the top of the page panel: the page title, an optional
+// status badge, and page actions on the right.
+export const PageHeader = ({ actions, badge, title }: PageHeaderProps) => (
   <Flex
     as='header'
-    alignItems={{ base: 'flex-start', md: 'flex-end' }}
-    justifyContent='space-between'
-    flexDirection={{ base: 'column', md: 'row' }}
-    gap={4}
+    alignItems='center'
+    flexShrink={0}
+    gap={2.5}
+    minHeight='12'
+    borderColor='border'
+    borderBottomWidth={1}
+    paddingX={{ base: 4, md: 5 }}
+    paddingY={2}
   >
-    <Stack gap={2}>
-      <Flex alignItems='center' flexWrap='wrap' rowGap={1} columnGap={3}>
-        <Heading
-          as='h1'
-          fontSize={{ base: '2xl', md: '3xl' }}
-          fontWeight='bold'
-          lineHeight='1.1'
-          letterSpacing='-0.02em'
-        >
-          {title}
-        </Heading>
-        {badge}
+    <Heading as='h1' fontSize='sm' fontWeight='semibold' lineHeight='1.2'>
+      {title}
+    </Heading>
+    {badge}
+    {actions ? (
+      <Flex alignItems='center' gap={2} marginStart='auto'>
+        {actions}
       </Flex>
-      <Text maxWidth='2xl' color='fg.muted'>
-        {description}
-      </Text>
-    </Stack>
-    {actions}
+    ) : null}
   </Flex>
 )

@@ -68,19 +68,27 @@ describe('submitHeroInput', () => {
 })
 
 describe('readingsFor', () => {
+  it('colours readings by axis order: Lat, Lng lime and Lng, Lat blue', () => {
+    const [latFirst] = readingsFor(submitHeroInput('31.1342 N, 29.9794 W'))
+    const [lngFirst] = readingsFor(submitHeroInput('29.9794 W, 31.1342 N'))
+
+    expect(latFirst).toMatchObject({ order: 'Lat, Lng', color: 'lime' })
+    expect(lngFirst).toMatchObject({ order: 'Lng, Lat', color: 'blue' })
+  })
+
   it('plots both orders of an ambiguous pair, latitude first as A', () => {
     const [a, b] = readingsFor(submitHeroInput(sample('Ambiguous')))
 
     expect(a).toMatchObject({
       letter: 'A',
-      color: 'blue',
+      color: 'lime',
       order: 'Lat, Lng',
       coordinate: '31.1342, 29.9794',
       place: 'Alexandria, Egypt'
     })
     expect(b).toMatchObject({
       letter: 'B',
-      color: 'lime',
+      color: 'blue',
       order: 'Lng, Lat',
       coordinate: '31.1342, 29.9794',
       place: 'Great Pyramid of Giza, Egypt'

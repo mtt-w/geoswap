@@ -54,7 +54,8 @@ describe('/bulk loader', () => {
         email: 'free@example.com',
         name: 'Tester',
         tier: 'free',
-        sidebar: 'expanded'
+        sidebar: 'expanded',
+        extensionStore: 'chrome'
       },
       access: 'upgrade'
     })

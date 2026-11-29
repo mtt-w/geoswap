@@ -1,6 +1,6 @@
 import { AppShell } from '@/components/app'
 import type { AppUser } from '@/lib/appUser.server'
-import { Text } from '@chakra-ui/react'
+import { Box, Text } from '@chakra-ui/react'
 import { useStore } from '@tanstack/react-form'
 
 import {
@@ -28,7 +28,7 @@ const rejectedFileMessage =
   'Choose a CSV, TXT, or GeoJSON file no larger than 10MB.'
 
 // The bulk workbench: the upload, live sample preview, and full results fill
-// the center; conversion settings and actions sit in the right-hand rail.
+// the content; conversion settings and actions sit in the left-hand rail.
 export const BulkWorkbench = ({
   description,
   formatOptions,
@@ -152,22 +152,30 @@ export const BulkWorkbench = ({
       description={description}
       fill
       rail={rail}
+      railPlacement='start'
       title={title}
       user={user}
     >
-      <WorkbenchCenter
-        description={description}
-        file={values.file}
-        fileError={error}
-        headers={source?.status === 'ready' ? source.headers : []}
-        inputCount={inputCount}
-        isInspecting={isInspecting}
-        options={options}
-        outputs={values.outputs}
-        preview={preview}
-        view={view}
-        {...selection}
-      />
+      <Box
+        height={{ lg: 'full' }}
+        paddingTop={{ base: 5, md: 6 }}
+        paddingBottom={{ base: 4, md: 6 }}
+        paddingX={{ base: 4, md: 6 }}
+      >
+        <WorkbenchCenter
+          description={description}
+          file={values.file}
+          fileError={error}
+          headers={source?.status === 'ready' ? source.headers : []}
+          inputCount={inputCount}
+          isInspecting={isInspecting}
+          options={options}
+          outputs={values.outputs}
+          preview={preview}
+          view={view}
+          {...selection}
+        />
+      </Box>
     </AppShell>
   )
 }

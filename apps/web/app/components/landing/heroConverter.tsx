@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState } from 'react'
+import { lazy, Suspense, useRef, useState, type ReactNode } from 'react'
 import noiseImage from '@/assets/noise.png'
 import type { AxisOrder } from '@/components/converter/conversionRows'
 import {
@@ -51,7 +51,9 @@ const inputId = 'hero-coordinate-input'
 const errorId = 'hero-coordinate-error'
 const formatOptions = createListCollection({ items: coordinateFormatOptions })
 
-const convertInput = (input: string, format?: CoordinateFormat) => {
+export type ConvertedInput = ReturnType<typeof convertInput>
+
+export const convertInput = (input: string, format?: CoordinateFormat) => {
   const submission = submitHeroInput(input, format)
   return {
     input: input.trim(),
@@ -393,8 +395,9 @@ const ConversionsRail = ({ reading }: { reading: HeroReading }) => {
       flexShrink={0}
       overflowY='auto'
       width={{ lg: '340px' }}
-      maxHeight='620px'
+      maxHeight={{ base: '620px', lg: 'none' }}
       paddingBottom={1.5}
+      background={pageColor}
       aria-label='Conversions'
       paddingX={1.5}
       tabIndex={0}
@@ -485,10 +488,26 @@ const ConversionsRail = ({ reading }: { reading: HeroReading }) => {
   )
 }
 
-const HeroConverter = () => {
-  const [result, setResult] = useState(() =>
-    convertInput(defaultHeroSample.raw)
-  )
+interface ReadingsWorkspaceProps {
+  result: ConvertedInput
+  // The map's height below lg; from lg the workspace takes the lg height and
+  // the map and rail sit side by side.
+  height: { base: string; md: string; lg: string }
+  // Shown in the readings card while there is no input yet.
+  placeholder?: ReactNode
+  // Off when the map fills its page, so a plain scroll zooms it.
+  scrollLock?: boolean
+}
+
+// The map with the readings card, and the conversions rail beside it. Shared
+// by the homepage converter and the signed-in Convert page. Remount it with a
+// new key for each result to reset the selected reading.
+export const ReadingsWorkspace = ({
+  result,
+  height,
+  placeholder,
+  scrollLock = true
+}: ReadingsWorkspaceProps) => {
   const [selected, setSelected] = useState(0)
   const [focus, setFocus] = useState<MapFocus | null>(null)
   const cardRef = useRef<HTMLDivElement>(null)
@@ -496,7 +515,211 @@ const HeroConverter = () => {
   const { readings, note } = result
   const activeReading = readings[selected]
   const ambiguous = readings.length === 2
+  const waiting = !result.input && placeholder
   const fallback = <Skeleton position='absolute' inset={0} />
+
+  return (
+    <Flex
+      flexDirection={{ base: 'column', lg: 'row' }}
+      height={{ lg: height.lg }}
+    >
+      {/* Isolated so MapLibre's z-index 99999 "Ctrl + scroll" overlay stays
+            inside the map instead of covering the sticky nav. The overlay is
+            restyled to match the readings card. */}
+      <Box
+        position='relative'
+        flex='1 1 auto'
+        overflow='hidden'
+        height={{ base: height.base, md: height.md, lg: 'auto' }}
+        background='bg.subtle'
+        borderColor='border'
+        borderRightWidth={{ lg: activeReading ? 1 : 0 }}
+        borderBottomWidth={{ base: activeReading ? 1 : 0, lg: 0 }}
+        css={{
+          '& .maplibregl-cooperative-gesture-screen': {
+            background: 'bg/60',
+            backdropFilter: 'blur(2px)',
+            fontFamily: 'body',
+            fontSize: 'sm'
+          },
+          '& .maplibregl-desktop-message, & .maplibregl-mobile-message': {
+            color: 'fg',
+            fontWeight: 'medium',
+            background: 'bg.panel',
+            borderWidth: '1px',
+            borderColor: 'border.emphasized',
+            rounded: 'lg',
+            boxShadow: 'md',
+            paddingX: 3.5,
+            paddingY: 2
+          }
+        }}
+        isolation='isolate'
+      >
+        <Box
+          ref={cardRef}
+          position='absolute'
+          zIndex={3}
+          top={{ base: 3, md: 4 }}
+          left={{ base: 3, md: 4 }}
+          overflow='hidden'
+          width='300px'
+          maxWidth='calc(100% - 68px)'
+          background='bg.panel'
+          borderWidth={1}
+          borderColor='border.emphasized'
+          rounded='lg'
+        >
+          {waiting ? (
+            placeholder
+          ) : (
+            <>
+              <Flex
+                alignItems='center'
+                justifyContent='space-between'
+                gap={2}
+                fontSize='sm'
+                fontWeight='medium'
+                borderColor='border.muted'
+                borderBottomWidth={1}
+                paddingX={3}
+                paddingY={2.5}
+              >
+                {ambiguous
+                  ? '2 valid readings'
+                  : activeReading
+                    ? '1 reading'
+                    : 'No readings'}
+                <Span
+                  color={
+                    ambiguous
+                      ? 'lime.fg'
+                      : activeReading
+                        ? 'green.fg'
+                        : 'red.fg'
+                  }
+                  fontFamily='mono'
+                  fontSize='xs'
+                  letterSpacing='0.04em'
+                >
+                  {ambiguous
+                    ? 'AMBIGUOUS'
+                    : activeReading
+                      ? 'VALID'
+                      : 'INVALID'}
+                </Span>
+              </Flex>
+              {readings.map((reading, index) => (
+                <chakra.button
+                  key={reading.letter}
+                  alignItems='flex-start'
+                  display='flex'
+                  gap={2.5}
+                  width='full'
+                  textAlign='start'
+                  background={
+                    selected === index ? readingTint(reading) : undefined
+                  }
+                  borderBottomWidth={1}
+                  borderColor='border.muted'
+                  cursor='pointer'
+                  _hover={{ background: readingTint(reading) }}
+                  aria-pressed={index === selected}
+                  focusRingColor={`${reading.color}.solid`}
+                  focusVisibleRing='inside'
+                  onClick={() => {
+                    setSelected(index)
+                    setFocus((current) => ({
+                      index,
+                      count: (current?.count ?? 0) + 1
+                    }))
+                  }}
+                  paddingX={3}
+                  paddingY={2}
+                  type='button'
+                >
+                  <ReadingDot color={reading.color} marginTop={1.5} />
+                  <Span
+                    gap={0.5}
+                    display='grid'
+                    fontSize='sm'
+                    fontWeight='medium'
+                  >
+                    {reading.place}
+                    <Span
+                      color='fg.muted'
+                      fontFamily='mono'
+                      fontSize='xs'
+                      fontWeight='normal'
+                    >
+                      {reading.letter} · {reading.order} · {reading.coordinate}
+                    </Span>
+                  </Span>
+                </chakra.button>
+              ))}
+              {/* On small screens the footnote would bury the map, so only an
+                error message keeps it there. */}
+              <Text
+                color='fg.muted'
+                fontSize='xs'
+                hideBelow={activeReading ? 'md' : undefined}
+                id={activeReading ? undefined : errorId}
+                paddingX={3}
+                paddingY={2.5}
+                role={activeReading ? undefined : 'alert'}
+              >
+                {note}
+              </Text>
+            </>
+          )}
+        </Box>
+        <ClientOnly fallback={fallback}>
+          <Suspense fallback={fallback}>
+            <ReadingsMap
+              cardRef={cardRef}
+              colorMode={colorMode}
+              focus={focus}
+              readings={readings}
+              selected={selected}
+              onSelect={setSelected}
+              scrollLock={scrollLock}
+            />
+          </Suspense>
+        </ClientOnly>
+        <Text
+          position='absolute'
+          bottom={1.5}
+          left={2}
+          color='fg.muted'
+          fontFamily='mono'
+          fontSize='2xs'
+          background='bg.panel'
+          pointerEvents='none'
+          paddingX={1.5}
+          paddingY={0.5}
+          rounded='sm'
+        >
+          WGS 84 · EPSG:4326
+        </Text>
+        <MapAttributionInfoTip />
+      </Box>
+      {activeReading ? (
+        <ConversionsRail
+          key={`${result.input}:${activeReading.letter}`}
+          reading={activeReading}
+        />
+      ) : null}
+    </Flex>
+  )
+}
+
+const HeroConverter = () => {
+  const [result, setResult] = useState(() =>
+    convertInput(defaultHeroSample.raw)
+  )
+  // Bumped on every conversion, so the workspace resets even when the same
+  // input is converted again.
+  const [conversion, setConversion] = useState(0)
 
   return (
     <Box
@@ -511,187 +734,18 @@ const HeroConverter = () => {
       scrollMarginTop='80px'
     >
       <ConverterToolbar
-        hasError={!readings.length}
+        hasError={!result.readings.length}
         submittedInput={result.input}
         onConvert={(value, format) => {
           setResult(convertInput(value, format))
-          setSelected(0)
-          setFocus(null)
+          setConversion((count) => count + 1)
         }}
       />
-      <Flex flexDirection={{ base: 'column', lg: 'row' }}>
-        {/* Isolated so MapLibre's z-index 99999 "Ctrl + scroll" overlay stays
-            inside the map instead of covering the sticky nav. The overlay is
-            restyled to match the readings card. */}
-        <Box
-          position='relative'
-          flex='1 1 auto'
-          overflow='hidden'
-          height={{ base: '420px', md: '500px', lg: '620px' }}
-          background='bg.subtle'
-          borderColor='border'
-          borderRightWidth={{ lg: activeReading ? 1 : 0 }}
-          borderBottomWidth={{ base: activeReading ? 1 : 0, lg: 0 }}
-          css={{
-            '& .maplibregl-cooperative-gesture-screen': {
-              background: 'bg/60',
-              backdropFilter: 'blur(2px)',
-              fontFamily: 'body',
-              fontSize: 'sm'
-            },
-            '& .maplibregl-desktop-message, & .maplibregl-mobile-message': {
-              color: 'fg',
-              fontWeight: 'medium',
-              background: 'bg.panel',
-              borderWidth: '1px',
-              borderColor: 'border.emphasized',
-              rounded: 'lg',
-              boxShadow: 'md',
-              paddingX: 3.5,
-              paddingY: 2
-            }
-          }}
-          isolation='isolate'
-        >
-          <Box
-            ref={cardRef}
-            position='absolute'
-            zIndex={3}
-            top={{ base: 3, md: 4 }}
-            left={{ base: 3, md: 4 }}
-            overflow='hidden'
-            width='300px'
-            maxWidth='calc(100% - 68px)'
-            background='bg.panel'
-            borderWidth={1}
-            borderColor='border.emphasized'
-            rounded='lg'
-          >
-            <Flex
-              alignItems='center'
-              justifyContent='space-between'
-              gap={2}
-              fontSize='sm'
-              fontWeight='medium'
-              borderColor='border.muted'
-              borderBottomWidth={1}
-              paddingX={3}
-              paddingY={2.5}
-            >
-              {ambiguous
-                ? '2 valid readings'
-                : activeReading
-                  ? '1 reading'
-                  : 'No readings'}
-              <Span
-                color={
-                  ambiguous ? 'lime.fg' : activeReading ? 'green.fg' : 'red.fg'
-                }
-                fontFamily='mono'
-                fontSize='xs'
-                letterSpacing='0.04em'
-              >
-                {ambiguous ? 'AMBIGUOUS' : activeReading ? 'VALID' : 'INVALID'}
-              </Span>
-            </Flex>
-            {readings.map((reading, index) => (
-              <chakra.button
-                key={reading.letter}
-                alignItems='flex-start'
-                display='flex'
-                gap={2.5}
-                width='full'
-                textAlign='start'
-                background={
-                  selected === index ? readingTint(reading) : undefined
-                }
-                borderBottomWidth={1}
-                borderColor='border.muted'
-                cursor='pointer'
-                _hover={{ background: readingTint(reading) }}
-                aria-pressed={index === selected}
-                focusRingColor={`${reading.color}.solid`}
-                focusVisibleRing='inside'
-                onClick={() => {
-                  setSelected(index)
-                  setFocus((current) => ({
-                    index,
-                    count: (current?.count ?? 0) + 1
-                  }))
-                }}
-                paddingX={3}
-                paddingY={2}
-                type='button'
-              >
-                <ReadingDot color={reading.color} marginTop={1.5} />
-                <Span
-                  gap={0.5}
-                  display='grid'
-                  fontSize='sm'
-                  fontWeight='medium'
-                >
-                  {reading.place}
-                  <Span
-                    color='fg.muted'
-                    fontFamily='mono'
-                    fontSize='xs'
-                    fontWeight='normal'
-                  >
-                    {reading.letter} · {reading.order} · {reading.coordinate}
-                  </Span>
-                </Span>
-              </chakra.button>
-            ))}
-            {/* On small screens the footnote would bury the map, so only an
-                error message keeps it there. */}
-            <Text
-              color='fg.muted'
-              fontSize='xs'
-              hideBelow={activeReading ? 'md' : undefined}
-              id={activeReading ? undefined : errorId}
-              paddingX={3}
-              paddingY={2.5}
-              role={activeReading ? undefined : 'alert'}
-            >
-              {note}
-            </Text>
-          </Box>
-          <ClientOnly fallback={fallback}>
-            <Suspense fallback={fallback}>
-              <ReadingsMap
-                cardRef={cardRef}
-                colorMode={colorMode}
-                focus={focus}
-                readings={readings}
-                selected={selected}
-                onSelect={setSelected}
-              />
-            </Suspense>
-          </ClientOnly>
-          <Text
-            position='absolute'
-            bottom={1.5}
-            left={2}
-            color='fg.muted'
-            fontFamily='mono'
-            fontSize='2xs'
-            background='bg.panel'
-            pointerEvents='none'
-            paddingX={1.5}
-            paddingY={0.5}
-            rounded='sm'
-          >
-            WGS 84 · EPSG:4326
-          </Text>
-          <MapAttributionInfoTip />
-        </Box>
-        {activeReading ? (
-          <ConversionsRail
-            key={`${result.input}:${activeReading.letter}`}
-            reading={activeReading}
-          />
-        ) : null}
-      </Flex>
+      <ReadingsWorkspace
+        key={conversion}
+        height={{ base: '420px', md: '500px', lg: '620px' }}
+        result={result}
+      />
     </Box>
   )
 }

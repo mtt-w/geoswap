@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import type { HeroReading } from '@/components/landing/heroConverterState'
-import { MarkerIndicator, type Position } from '@/components/maps/mapView'
+import { MarkerIndicator, type Position } from '@/components/maps'
 import type { ColorMode } from '@/components/ui'
 import {
   Flex,
@@ -32,6 +32,9 @@ interface ReadingsMapProps {
   focus: MapFocus | null
   onSelect: (index: number) => void
   colorMode: ColorMode
+  // Ctrl + scroll to zoom, so a map in a scrolling page doesn't trap the
+  // wheel. A map that fills its page can zoom on a plain scroll.
+  scrollLock?: boolean
 }
 
 // The bordered panel behind the map's control buttons. Shared so the zoom
@@ -45,6 +48,11 @@ const controlPanel = {
 } satisfies FlexProps
 
 const worldView = { longitude: 20, latitude: 20, zoom: 1 }
+
+// With nothing to show, the globe just overfills the map's height so it
+// reads as close up on any screen. The globe is about 163px across at zoom
+// 0 and doubles with each zoom level.
+const emptyZoom = (height: number) => Math.log2((height * 1.15) / 163)
 const singleZoom = 9
 
 // Room for the pin labels, which hang off the pins: A's up and to the left,
@@ -63,7 +71,7 @@ const fitReadings = (
   if (!a) {
     map.jumpTo({
       center: [worldView.longitude, worldView.latitude],
-      zoom: worldView.zoom
+      zoom: emptyZoom(map.getContainer().clientHeight)
     })
     return
   }
@@ -153,7 +161,8 @@ const ReadingsMap = ({
   selected,
   focus,
   onSelect,
-  colorMode
+  colorMode,
+  scrollLock = true
 }: ReadingsMapProps) => {
   const mapRef = useRef<MapRef>(null)
   const { token } = useChakraContext()
@@ -219,7 +228,7 @@ const ReadingsMap = ({
             : geoswapLightMapStyle
         }
         attributionControl={false}
-        cooperativeGestures
+        cooperativeGestures={scrollLock}
         onLoad={fit}
         onRender={trackOffscreen}
         onResize={fit}

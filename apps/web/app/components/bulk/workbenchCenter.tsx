@@ -18,7 +18,6 @@ import {
   ButtonGroup,
   Flex,
   Grid,
-  Heading,
   HStack,
   IconButton,
   Pagination,
@@ -31,8 +30,7 @@ import {
   Status,
   Tabs,
   Tag,
-  Text,
-  type HeadingProps
+  Text
 } from '@chakra-ui/react'
 import {
   LuChevronLeft,
@@ -68,20 +66,6 @@ const outputLabels: Record<BulkOutputFormat, string> = {
 const centerHeight = { base: 'calc(100dvh - 14.5rem)', lg: 'full' }
 
 const count = (value: number) => value.toLocaleString('en-US')
-
-// Matches PageHeader's title from md, so every sidebar page shares one title.
-const Title = (props: HeadingProps) => (
-  <Heading
-    as='h1'
-    fontSize={{ base: 'xl', md: '3xl' }}
-    fontWeight='bold'
-    lineHeight='1.1'
-    letterSpacing='-0.02em'
-    {...props}
-  >
-    Bulk conversion
-  </Heading>
-)
 
 interface FileSelection {
   onRejectedFile: () => void
@@ -131,8 +115,8 @@ const FileTag = ({ file, inputCount }: { file: File; inputCount?: number }) => (
 
 // Capped per header width (a container query, so it also adapts when the app
 // sidebar is expanded or collapsed) so a long file name truncates instead of
-// moving the rest of the header. On one line from 40rem; each width leaves
-// room for the title, Change file, and the widest status.
+// moving the rest of the header. Each width leaves room for Change file and
+// the widest status.
 const wideHeader = '@container (min-width: 40rem)'
 const fileTagWidths = {
   maxWidth: 'calc(100% - 7.5rem)',
@@ -143,8 +127,10 @@ const fileTagWidths = {
 }
 
 /**
- * The first header row: title, file, and status. A grid with fixed tracks, so
- * no control changes row when the file name, outputs, or status change.
+ * The first header row: the file and the status, on one line from 40rem and
+ * stacked below. The page title lives in the panel's header bar. A grid with
+ * fixed tracks, so no control moves when the file name, outputs, or status
+ * change.
  */
 const HeaderRow = ({
   file,
@@ -162,15 +148,14 @@ const HeaderRow = ({
     gridRowGap={2}
     gridColumnGap={3}
     css={{
-      gridTemplateColumns: '1fr auto',
-      gridTemplateAreas: '"title status" "file file"',
+      gridTemplateColumns: '1fr',
+      gridTemplateAreas: '"file" "status"',
       [wideHeader]: {
-        gridTemplateColumns: 'auto 1fr auto',
-        gridTemplateAreas: '"title file status"'
+        gridTemplateColumns: '1fr auto',
+        gridTemplateAreas: '"file status"'
       }
     }}
   >
-    <Title gridArea='title' whiteSpace='nowrap' />
     <HStack gap={2} gridArea='file'>
       <FileTag file={file} inputCount={inputCount} />
       <ChangeFileButton {...selection} />
@@ -219,10 +204,9 @@ export const WorkbenchCenter = ({
   if (!file) {
     return (
       <Stack gap={4}>
-        {/* Same title block as PageHeader on the other app pages. */}
+        {/* The introduction other pages get from the app shell. */}
         <Stack as='header' gap={2}>
-          <Title />
-          <Text maxWidth='2xl' color='fg.muted'>
+          <Text maxWidth='2xl' color='fg.muted' fontSize='sm'>
             {description}
           </Text>
           {fileError ? <FileError marginTop={2} message={fileError} /> : null}

@@ -1,3 +1,7 @@
+import {
+  getPreferredExtensionStore,
+  type ExtensionStore
+} from '@/components/landing/extensionStore'
 import { redirect } from 'react-router'
 
 import { normalizeTier, type Tier } from './entitlements.server'
@@ -11,6 +15,8 @@ export interface AppUser {
   tier: Tier
   // Shell preference read from a cookie so SSR renders the right sidebar.
   sidebar: SidebarState
+  // The extension store for this browser, for the sidebar's install link.
+  extensionStore: ExtensionStore
 }
 
 // Guard for signed-in app pages: hidden (404) while the web-auth flag is off,
@@ -34,6 +40,9 @@ export async function requireAppUser(
     email: session.user.email,
     name: session.user.name,
     tier: normalizeTier(session.user.tier),
-    sidebar: parseSidebarCookie(request.headers.get('Cookie'))
+    sidebar: parseSidebarCookie(request.headers.get('Cookie')),
+    extensionStore: getPreferredExtensionStore(
+      request.headers.get('user-agent')
+    )
   }
 }
