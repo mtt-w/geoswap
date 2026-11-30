@@ -1,5 +1,6 @@
 import {
   defaultHeroSample,
+  fallbackNote,
   formatHintFor,
   groupFormatRows,
   heroAxisRows,
@@ -68,19 +69,27 @@ describe('submitHeroInput', () => {
 })
 
 describe('readingsFor', () => {
+  it('colours readings by axis order: Lat, Lng lime and Lng, Lat blue', () => {
+    const [latFirst] = readingsFor(submitHeroInput('31.1342 N, 29.9794 W'))
+    const [lngFirst] = readingsFor(submitHeroInput('29.9794 W, 31.1342 N'))
+
+    expect(latFirst).toMatchObject({ order: 'Lat, Lng', color: 'lime' })
+    expect(lngFirst).toMatchObject({ order: 'Lng, Lat', color: 'blue' })
+  })
+
   it('plots both orders of an ambiguous pair, latitude first as A', () => {
     const [a, b] = readingsFor(submitHeroInput(sample('Ambiguous')))
 
     expect(a).toMatchObject({
       letter: 'A',
-      color: 'blue',
+      color: 'lime',
       order: 'Lat, Lng',
       coordinate: '31.1342, 29.9794',
       place: 'Alexandria, Egypt'
     })
     expect(b).toMatchObject({
       letter: 'B',
-      color: 'lime',
+      color: 'blue',
       order: 'Lng, Lat',
       coordinate: '31.1342, 29.9794',
       place: 'Great Pyramid of Giza, Egypt'
@@ -143,9 +152,16 @@ describe('readingsNote', () => {
     const submission = parseWithFormatFallback(sample('Ambiguous'), 'MGRS')
 
     expect(readingsFor(submission)).toHaveLength(2)
-    expect(readingsNote(submission)).toBe(
-      "Couldn't read this as MGRS, so it was read as Decimal Degrees. Both orders are in range, so both readings are plotted. Pick the one you meant."
+    expect(fallbackNote(submission)).toBe(
+      "Couldn't read this as MGRS, so it was read as Decimal Degrees."
     )
+    expect(readingsNote(submission)).toBe(
+      'Both orders are in range, so both readings are plotted. Pick the one you meant.'
+    )
+  })
+
+  it('has no fallback warning when the chosen format fits', () => {
+    expect(fallbackNote(submitHeroInput(sample('Decimal')))).toBeNull()
   })
 
   it('passes the parser error message through', () => {

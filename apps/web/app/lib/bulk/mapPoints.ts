@@ -116,3 +116,102 @@ export function bulkPointBounds(
     [east, north]
   ]
 }
+
+/** Wider than this and a fitted box would wrap around the globe. */
+const globeSpanDegrees = 90
+
+const radians = Math.PI / 180
+
+/**
+ * Whether points spread so wide that the map should show them as a globe
+ * faced toward their spherical mean, rather than fit their box: a box's
+ * middle can sit on the far side from every point.
+ */
+export const spansGlobe = ([[west, south], [east, north]]: BulkPointBounds) =>
+  east - west > globeSpanDegrees || north - south > globeSpanDegrees
+
+/**
+ * The point on the globe facing the most of these [lng, lat] positions: the
+ * direction of their mean unit vector. Null when they balance around the
+ * globe and face no side.
+ */
+export function sphericalMean(
+  positions: Array<[number, number]>
+): [number, number] | null {
+  let x = 0
+  let y = 0
+  let z = 0
+
+  for (const [lng, lat] of positions) {
+    const cosLat = Math.cos(lat * radians)
+
+    x += cosLat * Math.cos(lng * radians)
+    y += cosLat * Math.sin(lng * radians)
+    z += Math.sin(lat * radians)
+  }
+
+  if (Math.hypot(x, y, z) < 1e-9) return null
+
+  return [Math.atan2(y, x) / radians, Math.atan2(z, Math.hypot(x, y)) / radians]
+}
+
+/**
+ * Where the map first looks. Points within a region fit their bounds; points
+ * spread around the world face the globe toward their spherical mean.
+ */
+export function bulkPointView(
+  points: BulkPointCollection
+): { bounds: BulkPointBounds } | { center: [number, number] } | null {
+  const bounds = bulkPointBounds(points)
+
+  if (!bounds) return null
+  if (!spansGlobe(bounds)) return { bounds }
+
+  const [[west, south], [east, north]] = bounds
+
+  return {
+    center: sphericalMean(
+      points.features.map(
+        ({ geometry }) => geometry.coordinates as [number, number]
+      )
+    ) ?? [(west + east) / 2, (south + north) / 2]
+  }
+}
+
+// MapLibre's world is 512px wide at zoom 0, doubling with each zoom level.
+const worldSize = 512
+
+const mercatorX = (lng: number) => (lng + 180) / 360
+const mercatorY = (lat: number) =>
+  (180 - Math.log(Math.tan(Math.PI / 4 + (lat * radians) / 2)) / radians) / 360
+
+/**
+ * The centre and zoom that fit [lng, lat] positions within a width × height
+ * of screen, in Mercator. Independent of the current view, unlike MapLibre's
+ * globe cameraForBounds, which drifts when the positions are far from where
+ * the map is looking. Infinite zoom for a single spot: clamp it.
+ */
+export function mercatorFit(
+  positions: Array<[number, number]>,
+  { height, width }: { height: number; width: number }
+): { center: [number, number]; zoom: number } {
+  const xs = positions.map(([lng]) => mercatorX(lng))
+  const ys = positions.map(([, lat]) => mercatorY(lat))
+  const [west, east] = [Math.min(...xs), Math.max(...xs)]
+  const [north, south] = [Math.min(...ys), Math.max(...ys)]
+  const x = (west + east) / 2
+  const y = (north + south) / 2
+
+  return {
+    center: [
+      x * 360 - 180,
+      Math.atan(Math.exp((180 - y * 360) * radians)) / radians / 0.5 - 90
+    ],
+    zoom: Math.log2(
+      Math.min(
+        width / ((east - west) * worldSize),
+        height / ((south - north) * worldSize)
+      )
+    )
+  }
+}

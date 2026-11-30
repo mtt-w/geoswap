@@ -4,8 +4,8 @@ import {
   type SidebarState
 } from '@/lib/sidebarPreference'
 
-export const expandedSidebarWidth = '248px'
-export const collapsedSidebarWidth = '68px'
+export const expandedSidebarWidth = '232px'
+export const collapsedSidebarWidth = '56px'
 
 /**
  * Whether the sidebar is collapsed. 'belowXl' collapses it below the xl

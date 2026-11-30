@@ -1,13 +1,10 @@
 import type { Tier } from '@/lib/entitlements.server'
 import type { IconType } from 'react-icons'
-import {
-  LuFileSpreadsheet,
-  LuHistory,
-  LuRepeat,
-  LuUserRound
-} from 'react-icons/lu'
+import { LuFileSpreadsheet, LuHistory, LuRepeat } from 'react-icons/lu'
 
 export interface AppDestination {
+  // The sidebar section the destination sits under.
+  group: AppDestinationGroup
   icon: IconType
   label: string
   // 'pro' destinations are visible to everyone but tagged for Free users.
@@ -15,16 +12,25 @@ export interface AppDestination {
   to: string
 }
 
+export const appDestinationGroups = ['Tools', 'Library'] as const
+export type AppDestinationGroup = (typeof appDestinationGroups)[number]
+
 export const appDestinations: AppDestination[] = [
-  { icon: LuRepeat, label: 'Convert', to: '/convert' },
+  { group: 'Tools', icon: LuRepeat, label: 'Convert', to: '/convert' },
   {
+    group: 'Tools',
     icon: LuFileSpreadsheet,
     label: 'Bulk conversion',
     status: 'pro',
     to: '/bulk'
   },
-  { icon: LuHistory, label: 'History', status: 'comingSoon', to: '/history' },
-  { icon: LuUserRound, label: 'Account', to: '/account' }
+  {
+    group: 'Library',
+    icon: LuHistory,
+    label: 'History',
+    status: 'comingSoon',
+    to: '/history'
+  }
 ]
 
 export type DestinationTag = 'comingSoon' | 'pro'

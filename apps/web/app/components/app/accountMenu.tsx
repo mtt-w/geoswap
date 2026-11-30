@@ -11,6 +11,7 @@ import {
 import { LuLogOut, LuUserRound } from 'react-icons/lu'
 import { Link } from 'react-router'
 
+import { chromeHoverColor } from './appColors'
 import { PlanBadge } from './planBadge'
 import {
   byCollapse,
@@ -52,24 +53,26 @@ export const AccountMenu = ({
       <Menu.Trigger asChild>
         <Button
           justifyContent={byCollapse(collapsed, 'center', 'flex-start')}
-          gap={2.5}
-          height='auto'
-          margin={3}
+          gap={2}
+          width={byCollapse(collapsed, '9', 'auto')}
+          height={byCollapse(collapsed, '9', 'auto')}
+          margin={byCollapse(collapsed, 2.5, 2)}
           textAlign='left'
+          _hover={{ background: chromeHoverColor }}
           aria-label='Account menu'
           loading={isSigningOut}
           paddingX={byCollapse(collapsed, 0, 2)}
-          paddingY={2}
-          rounded='lg'
+          paddingY={1.5}
+          rounded='md'
           variant='ghost'
         >
-          <Avatar.Root colorPalette='blue' size='sm' variant='subtle'>
+          <Avatar.Root colorPalette='blue' size='xs' variant='subtle'>
             <Avatar.Fallback name={user.name} />
           </Avatar.Root>
           {collapsed === true ? null : (
             <>
-              <Stack gap={0} width='116px' hideBelow={expandedOnly}>
-                <Text fontSize='sm' fontWeight='semibold' truncate>
+              <Stack gap={0} width='120px' hideBelow={expandedOnly}>
+                <Text fontSize='13px' fontWeight='medium' truncate>
                   {user.name}
                 </Text>
                 <Text

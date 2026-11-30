@@ -1,0 +1,91 @@
+import type { RefObject } from 'react'
+import { Tooltip } from '@/components/ui'
+import { Flex, IconButton, type FlexProps } from '@chakra-ui/react'
+import { LuMinus, LuPlus, LuScan } from 'react-icons/lu'
+import type { MapRef } from 'react-map-gl/maplibre'
+
+// The bordered panel behind the map's control buttons. Shared so the zoom
+// pair and the fit button come out the same size.
+const controlPanel = {
+  overflow: 'hidden',
+  background: 'bg.panel',
+  border: '1px solid',
+  borderColor: 'border.emphasized',
+  rounded: 'md'
+} satisfies FlexProps
+
+const buttonStyle = {
+  focusVisibleRing: 'inside',
+  rounded: 'none',
+  size: { base: 'xs', md: '2xs' },
+  variant: 'ghost'
+} as const
+
+interface MapZoomControlsProps extends FlexProps {
+  // The fit button, shown when there is something to fit.
+  fit?: { label: string; onFit: () => void }
+  mapRef: RefObject<MapRef | null>
+  // Before either zoom button moves the map.
+  onZoom?: () => void
+  // The side the fit button's tooltip opens on, away from the map's edge.
+  tooltipPlacement: 'left' | 'right'
+}
+
+// Zoom in and out, and zoom to fit, stacked over a map's corner.
+export const MapZoomControls = ({
+  fit,
+  mapRef,
+  onZoom,
+  tooltipPlacement,
+  ...rest
+}: MapZoomControlsProps) => (
+  <Flex
+    position='absolute'
+    zIndex={2}
+    alignItems='center'
+    flexDirection='column'
+    gap={2}
+    {...rest}
+  >
+    <Flex flexDirection='column' {...controlPanel}>
+      <IconButton
+        borderBottomColor='border'
+        aria-label='Zoom in'
+        onClick={() => {
+          onZoom?.()
+          mapRef.current?.zoomIn()
+        }}
+        {...buttonStyle}
+      >
+        <LuPlus />
+      </IconButton>
+      <IconButton
+        aria-label='Zoom out'
+        onClick={() => {
+          onZoom?.()
+          mapRef.current?.zoomOut()
+        }}
+        {...buttonStyle}
+      >
+        <LuMinus />
+      </IconButton>
+    </Flex>
+    {fit ? (
+      <Flex {...controlPanel}>
+        <Tooltip
+          content={fit.label}
+          openDelay={300}
+          positioning={{ placement: tooltipPlacement }}
+        >
+          <IconButton
+            aria-label={fit.label}
+            onClick={fit.onFit}
+            {...buttonStyle}
+          >
+            <LuScan />
+          </IconButton>
+        </Tooltip>
+      </Flex>
+    ) : null}
+  </Flex>
+)

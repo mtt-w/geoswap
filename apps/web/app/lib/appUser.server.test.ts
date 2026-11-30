@@ -59,7 +59,26 @@ describe('requireAppUser', () => {
       email: 'pro@example.com',
       name: 'Pro User',
       tier: 'pro',
-      sidebar: 'expanded'
+      sidebar: 'expanded',
+      extensionStore: 'chrome'
+    })
+  })
+
+  it('points Firefox users at the Firefox add-on', async () => {
+    isAuthEnabled.mockResolvedValueOnce(true)
+    getSession.mockResolvedValueOnce({
+      user: { email: 'a@example.com', name: 'A', tier: 'pro' }
+    })
+
+    const firefox = new Request('https://geoswap.io/convert', {
+      headers: {
+        'user-agent':
+          'Mozilla/5.0 (Windows NT 10.0; rv:140.0) Gecko/20100101 Firefox/140.0'
+      }
+    })
+
+    await expect(requireAppUser(firefox, env)).resolves.toMatchObject({
+      extensionStore: 'firefox'
     })
   })
 

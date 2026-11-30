@@ -13,12 +13,12 @@ const byPath = (to: string) => {
 }
 
 describe('app destinations', () => {
-  it('lists the four signed-in destinations in order', () => {
+  // Account lives in the account menu, so the sidebar doesn't repeat it.
+  it('lists the three signed-in tools in order', () => {
     expect(appDestinations.map(({ to }) => to)).toEqual([
       '/convert',
       '/bulk',
-      '/history',
-      '/account'
+      '/history'
     ])
   })
 
@@ -37,9 +37,16 @@ describe('app destinations', () => {
     expect(destinationTag(byPath('/history'))).toBe('comingSoon')
   })
 
-  it('leaves Convert and Account untagged', () => {
+  it('leaves Convert untagged', () => {
     expect(destinationTag(byPath('/convert'), 'free')).toBeNull()
-    expect(destinationTag(byPath('/account'), 'free')).toBeNull()
+  })
+})
+
+describe('destination groups', () => {
+  it('groups the destinations under the sidebar sections in order', () => {
+    expect(
+      appDestinations.map(({ group, label }) => `${group}: ${label}`)
+    ).toEqual(['Tools: Convert', 'Tools: Bulk conversion', 'Library: History'])
   })
 })
 

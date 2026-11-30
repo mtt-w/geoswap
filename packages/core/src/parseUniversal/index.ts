@@ -51,7 +51,8 @@ import type {
 
 const UTM_MIN_LAT = -80
 const UTM_MAX_LAT = 84
-const UTM_UNSUPPORTED_VALUE = 'Not supported (outside UTM limits)'
+/** What UTM, MGRS, and USNG hold for a point outside the UTM latitudes. */
+export const UTM_UNSUPPORTED_VALUE = 'Not supported (outside UTM limits)'
 
 function isWithinUtmLimits(lat: number): boolean {
   return lat >= UTM_MIN_LAT && lat <= UTM_MAX_LAT

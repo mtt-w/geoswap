@@ -17,7 +17,8 @@ import {
   bulkGeoJsonPage,
   bulkPageOfRow,
   bulkPageWindow,
-  readBulkFullResults
+  readBulkFullResults,
+  type BulkFullResults
 } from './results'
 import type { OrderMode, OutputRow } from './types'
 
@@ -29,6 +30,7 @@ const options = (overrides: Partial<BulkOptions> = {}): BulkOptions => ({
   precision: 'medium',
   padDecimals: false,
   errorRows: 'all',
+  formatErrors: 'reason',
   ...overrides
 })
 
@@ -65,9 +67,19 @@ function exportFor(text: string, bulkOptions: BulkOptions) {
     headers: parsed.headers,
     csv: bulkCsv(rows, parsed.headers, bulkOptions),
     geojson: JSON.stringify(bulkGeoJson(rows, parsed.headers, bulkOptions)),
+    pointCount: rows.filter((row) => row.decimal).length,
     truth: rows.map((row) => sources.get(row.original))
   }
 }
+
+// The points as plotted, without the row and record they were numbered by.
+const pointsOf = (map: BulkFullResults['map']) =>
+  map.points.features.map(({ geometry, properties }) => ({
+    geometry,
+    interpretation: properties.interpretation,
+    latitude: properties.latitude,
+    longitude: properties.longitude
+  }))
 
 describe('readBulkFullResults', () => {
   it.each(
@@ -78,9 +90,12 @@ describe('readBulkFullResults', () => {
     'recovers source records for $order / $errorRows',
     ({ order, errorRows }) => {
       const bulkOptions = options({ order, errorRows })
-      const { headers, csv, geojson, truth } = exportFor(csvText, bulkOptions)
+      const { headers, csv, geojson, pointCount, truth } = exportFor(
+        csvText,
+        bulkOptions
+      )
 
-      for (const responses of [{ csv }, { geojson }, { csv, geojson }]) {
+      for (const responses of [{ csv }, { csv, geojson }]) {
         const results = readBulkFullResults(responses, {
           headers,
           options: bulkOptions
@@ -91,6 +106,18 @@ describe('readBulkFullResults', () => {
           errorRows === 'none' ? truth.map(() => undefined) : truth
         )
       }
+
+      // GeoJSON alone holds only the rows with a point, so an input whose
+      // readings all failed leaves no trace and records cannot be recovered.
+      const fromGeoJson = readBulkFullResults(
+        { geojson },
+        { headers, options: bulkOptions }
+      )
+
+      expect(fromGeoJson.rowCount).toBe(pointCount)
+      expect(fromGeoJson.sourceIndexes).toEqual(
+        Array.from({ length: pointCount }, () => undefined)
+      )
     }
   )
 
@@ -163,7 +190,10 @@ describe('readBulkFullResults', () => {
       }
     })
     expect(fromBoth.map).toEqual(fromCsv.map)
-    expect(fromGeoJson.map).toEqual(fromCsv.map)
+    // GeoJSON alone has only the points, numbered by feature: the same
+    // points, with nothing left unplotted.
+    expect(fromGeoJson.map.unplottedCount).toBe(0)
+    expect(pointsOf(fromGeoJson.map)).toEqual(pointsOf(fromCsv.map))
   })
 
   it('derives identical points from either download', () => {
@@ -174,7 +204,7 @@ describe('readBulkFullResults', () => {
         const read = (responses: { csv?: string; geojson?: string }) =>
           readBulkFullResults(responses, { headers, options: bulkOptions }).map
 
-        expect(read({ geojson })).toEqual(read({ csv }))
+        expect(pointsOf(read({ geojson }))).toEqual(pointsOf(read({ csv })))
         expect(read({ csv, geojson })).toEqual(read({ csv }))
       }
     }
@@ -262,12 +292,24 @@ describe('paging', () => {
     const csvRows = bulkCsvPage(results, window)
     const features = bulkGeoJsonPage(results, window)
 
+    // The page's error rows have no feature.
+    const withPoints = csvRows.filter(
+      (row) => results.geojson?.featureIndexes[row.rowIndex] !== undefined
+    )
+
     expect(csvRows.map((row) => row.rowIndex)).toEqual([4, 5, 6, 7])
     expect(csvRows[0].cells).toEqual(results.csv?.rows[4])
-    expect(features.map((feature) => feature.sourceIndex)).toEqual(
-      csvRows.map((row) => row.sourceIndex)
+    expect(withPoints.length).toBeLessThan(csvRows.length)
+    expect(
+      features.map(({ rowIndex, sourceIndex }) => [rowIndex, sourceIndex])
+    ).toEqual(
+      withPoints.map(({ rowIndex, sourceIndex }) => [rowIndex, sourceIndex])
     )
-    expect(JSON.parse(features[0].json)).toEqual(results.geojson?.features[4])
+    expect(JSON.parse(features[0].json)).toEqual(
+      results.geojson?.features[
+        results.geojson.featureIndexes[features[0].rowIndex] ?? -1
+      ]
+    )
     expect(bulkCsvPage({ ...results, csv: undefined }, window)).toEqual([])
   })
 })
@@ -335,7 +377,11 @@ describe('at the supported limits', () => {
     // Only the requested page is materialized and formatted.
     expect(lastPage.pageIndex).toBe(399)
     expect(csvPage).toHaveLength(BULK_PAGE_SIZE)
-    expect(featurePage).toHaveLength(BULK_PAGE_SIZE)
+    expect(featurePage).toHaveLength(
+      csvPage.filter(
+        (row) => results.geojson?.featureIndexes[row.rowIndex] !== undefined
+      ).length
+    )
     // About 55ms locally; the bound leaves ample headroom for CI.
     expect(elapsed).toBeLessThan(1_000)
   })

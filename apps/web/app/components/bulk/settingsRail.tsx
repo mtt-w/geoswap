@@ -1,15 +1,19 @@
-import type { ReactNode } from 'react'
-import { surfaceColor } from '@/components/landing/primitives'
+import { useRef, type ReactNode, type Ref } from 'react'
+import {
+  primaryButtonStyle,
+  surfaceColor
+} from '@/components/landing/primitives'
 import type { BulkOutputFormat } from '@/lib/bulk/constants'
 import type { BulkConversionView } from '@/lib/bulk/conversionState'
 import {
   Alert,
   Box,
   Button,
+  CloseButton,
+  Drawer,
   Flex,
-  Heading,
-  Stack,
-  Text
+  Portal,
+  Stack
 } from '@chakra-ui/react'
 import {
   LuArrowRightLeft,
@@ -18,6 +22,7 @@ import {
   LuSlidersHorizontal
 } from 'react-icons/lu'
 
+import { RailPortalContext } from './railSection'
 import { scrollShadows } from './scrollShadows'
 import type { BulkWorkbenchResults } from './workbenchModel'
 
@@ -28,48 +33,47 @@ const outputLabels: Record<BulkOutputFormat, string> = {
 
 interface RailActionsProps {
   canConvert: boolean
-  /** Below lg the action bar appears only once there is a file to convert. */
-  fileLoaded: boolean
-  inputCount?: number
   isSubmitting: boolean
   onConvert: () => void
   onDownload: (output: BulkOutputFormat) => void
+  // Below lg: opens the settings drawer, from a button beside the actions.
+  onOpenSettings?: () => void
+  ref?: Ref<HTMLDivElement>
   outputs: BulkOutputFormat[]
   view: BulkConversionView<BulkWorkbenchResults>
 }
 
-// The explicit, server-authorized conversion and its downloads, pinned to the
-// rail's foot (and to the viewport's foot below lg, where the rail stacks).
-const railHeaderId = 'conversion-settings'
-
-const RailActions = ({
+// The explicit, server-authorized conversion and its downloads: at the rail's
+// foot from lg, and at the foot of the page below it, with Settings beside.
+export const RailActions = ({
   canConvert,
-  fileLoaded,
-  inputCount,
   isSubmitting,
   onConvert,
   onDownload,
+  onOpenSettings,
   outputs,
+  ref,
   view
 }: RailActionsProps) => {
   const converting = isSubmitting || view.mode === 'converting'
-  // Once converted, downloading is the next step; until then (or once the
-  // parameters change) converting is.
+  // Converted, with the settings unchanged since: downloading is all that is
+  // left, so Convert file steps aside until a setting changes.
   const complete = view.mode === 'complete'
 
   return (
+    // Sticky at the bottom, so long results below lg never push it out of
+    // view; in the rail from lg it sits at the rail's foot anyway.
     <Stack
-      position={{ base: 'fixed', lg: 'static' }}
+      ref={ref}
+      position='sticky'
       zIndex='docked'
       bottom={0}
+      flexShrink={0}
       gap={2.5}
-      display={{ base: fileLoaded ? 'flex' : 'none', lg: 'flex' }}
       background={surfaceColor}
       borderTop='1px solid {colors.border}'
-      boxShadow={{ base: 'lg', lg: 'none' }}
-      insetX={{ base: 0, lg: 'auto' }}
-      paddingX={5}
-      paddingY={4}
+      paddingX={2.5}
+      paddingY={{ base: 3, lg: 4 }}
     >
       {view.error ? (
         <Alert.Root size='sm' status='error' variant='subtle'>
@@ -91,55 +95,42 @@ const RailActions = ({
           </Alert.Content>
         </Alert.Root>
       ) : null}
-      <Button
-        colorPalette='blue'
-        disabled={!canConvert || converting}
-        loading={converting}
-        loadingText='Converting…'
-        onClick={onConvert}
-        variant={complete ? 'outline' : 'solid'}
-      >
-        <LuArrowRightLeft />
-        Convert file
-      </Button>
       <Flex gap={2}>
-        <Button
-          hideFrom='lg'
-          onClick={() =>
-            document
-              .getElementById(railHeaderId)
-              ?.scrollIntoView({ behavior: 'smooth' })
-          }
-          size='sm'
-          variant='ghost'
-        >
-          <LuSlidersHorizontal />
-          Settings
-        </Button>
-        {outputs.map((output) => (
+        {onOpenSettings ? (
+          <Button onClick={onOpenSettings} variant='outline'>
+            <LuSlidersHorizontal />
+            Settings
+          </Button>
+        ) : null}
+        {complete ? (
+          outputs.map((output) => (
+            <Button
+              key={output}
+              flex={1}
+              colorPalette='blue'
+              css={primaryButtonStyle}
+              disabled={!view.canDownload || !view.results?.downloads[output]}
+              onClick={() => onDownload(output)}
+            >
+              <LuDownload />
+              {outputLabels[output]}
+            </Button>
+          ))
+        ) : (
           <Button
-            key={output}
             flex={1}
             colorPalette='blue'
-            disabled={!view.canDownload || !view.results?.downloads[output]}
-            onClick={() => onDownload(output)}
-            size='sm'
-            variant={complete ? 'solid' : 'outline'}
+            css={primaryButtonStyle}
+            disabled={!canConvert || converting}
+            loading={converting}
+            loadingText='Converting…'
+            onClick={onConvert}
           >
-            <LuDownload />
-            {outputLabels[output]}
+            <LuArrowRightLeft />
+            Convert file
           </Button>
-        ))}
+        )}
       </Flex>
-      <Text color='fg.muted' fontSize='xs' textAlign='center'>
-        {view.mode === 'complete'
-          ? 'Converted. The downloads match the results.'
-          : view.parametersChanged
-            ? 'Parameters changed. Convert again to refresh the downloads.'
-            : inputCount === undefined
-              ? 'Upload a file to convert it.'
-              : `Converts all ${inputCount.toLocaleString('en-US')} records on GeoSwap's servers.`}
-      </Text>
     </Stack>
   )
 }
@@ -148,33 +139,74 @@ interface SettingsRailProps extends RailActionsProps {
   children: ReactNode
 }
 
-// "Conversion settings": a header level with the top bar, scrolling
-// sections, and the actions pinned to the foot.
+// From lg: the conversion settings as a scrolling rail, with the actions at
+// its foot. The region is labelled for screen readers instead of a header.
 export const SettingsRail = ({ children, ...actions }: SettingsRailProps) => (
   <>
-    <Flex
-      alignItems='center'
-      flexShrink={0}
-      height='14'
-      borderBottom='1px solid {colors.border}'
-      id={railHeaderId}
-      paddingX={5}
-      scrollMarginTop='14'
-    >
-      <Heading as='h2' size='sm'>
-        Conversion settings
-      </Heading>
-    </Flex>
     {/* The scroll container itself is the flex item, so it can shrink to the
         rail's remaining height without any min-size override. */}
     <Box
       flex={1}
-      overflowY={{ lg: 'auto' }}
-      paddingBottom={{ base: actions.fileLoaded ? 40 : 0, lg: 0 }}
+      overflowY='auto'
+      aria-label='Conversion settings'
       css={scrollShadows('y')}
+      role='region'
     >
       {children}
     </Box>
     <RailActions {...actions} />
   </>
 )
+
+// Below lg: the same settings in a bottom drawer, opened from the action bar.
+// Their select menus open inside the drawer, so they layer above it.
+export const SettingsDrawer = ({
+  children,
+  onOpenChange,
+  open
+}: {
+  children: ReactNode
+  onOpenChange: (open: boolean) => void
+  open: boolean
+}) => {
+  const contentRef = useRef<HTMLDivElement>(null)
+
+  return (
+    <Drawer.Root
+      onOpenChange={(details) => onOpenChange(details.open)}
+      open={open}
+      placement='bottom'
+    >
+      <Portal>
+        <Drawer.Backdrop />
+        <Drawer.Positioner>
+          <Drawer.Content
+            ref={contentRef}
+            maxHeight='85dvh'
+            background={surfaceColor}
+            roundedTop='l3'
+          >
+            <Drawer.Header
+              borderBottom='1px solid {colors.border}'
+              paddingY={3}
+              paddingStart={5}
+              paddingEnd={3}
+            >
+              <Drawer.Title flex={1} fontSize='sm'>
+                Conversion settings
+              </Drawer.Title>
+              <Drawer.CloseTrigger asChild position='static'>
+                <CloseButton size='sm' />
+              </Drawer.CloseTrigger>
+            </Drawer.Header>
+            <Drawer.Body padding={0} css={scrollShadows('y')}>
+              <RailPortalContext.Provider value={contentRef}>
+                {children}
+              </RailPortalContext.Provider>
+            </Drawer.Body>
+          </Drawer.Content>
+        </Drawer.Positioner>
+      </Portal>
+    </Drawer.Root>
+  )
+}

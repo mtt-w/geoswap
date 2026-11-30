@@ -1,30 +1,27 @@
-import { lazy, Suspense } from 'react'
-import { AxisChip, FmtTag, sunkenColor } from '@/components/landing/primitives'
+import { lazy, Suspense, useRef } from 'react'
+import { AxisChip, sunkenColor } from '@/components/landing/primitives'
+import { cooperativeGestureStyles } from '@/components/maps'
 import { useColorMode } from '@/components/ui'
 import type { BulkMapPoints } from '@/lib/bulk/mapPoints'
 import {
   Box,
-  Button,
   Circle,
   ClientOnly,
   Flex,
   HStack,
   Skeleton,
-  Span,
-  Stack,
   Text
 } from '@chakra-ui/react'
 import { MapAttributionInfoTip } from '@geoswap/ui'
-import { LuTableProperties } from 'react-icons/lu'
 
-import type { SelectedBulkPoint } from './bulkMap'
+import type { RecordLinkTargets } from './recordLinks'
 import type { RecordField } from './workbenchModel'
 
 // maplibre touches browser APIs, so the map is lazy-loaded client-side and
 // only once the Map tab is opened.
 const BulkMap = lazy(() => import('./bulkMap'))
 
-// Marker colors, each labelled with the same axis chip as the table and popup.
+// Marker colors, each labelled with the same axis chip as the table.
 const legend = [
   { color: 'blue.500', kind: 'xy' },
   { color: 'lime.500', kind: 'yx' },
@@ -41,126 +38,75 @@ const overlayStyles = {
 
 interface BulkMapPanelProps {
   fieldsForRow: (rowIndex: number) => RecordField[]
+  // The row in focus across the views: its point is listed in the drawer.
+  focusedRow: number | null
+  links: RecordLinkTargets
   map: BulkMapPoints
-  onViewRow: (rowIndex: number) => void
+  onFocusRow: (rowIndex: number | null) => void
+  // Which records the points come from, badged in the bottom corner.
+  scope: string
 }
 
-const PointDetails = ({
-  fields,
-  onViewRow,
-  point
-}: {
-  fields: RecordField[]
-  onViewRow: (rowIndex: number) => void
-  point: SelectedBulkPoint
-}) => (
-  <Stack gap={3} padding={3}>
-    <HStack gap={2}>
-      {point.interpretation === 'n/a' ? (
-        <FmtTag colorPalette='gray'>n/a</FmtTag>
-      ) : (
-        <AxisChip kind={point.interpretation} />
-      )}
-      <Text fontSize='sm' fontWeight='semibold'>
-        {point.sourceIndex === undefined
-          ? 'Source record'
-          : `Record ${(point.sourceIndex + 1).toLocaleString('en-US')}`}
-      </Text>
-    </HStack>
-    <Text fontFamily='mono' fontSize='sm'>
-      {point.latitude}, {point.longitude}
-    </Text>
-    {fields.length > 0 ? (
-      // One truncated line per field; the popup's max width bounds them.
-      <Stack as='dl' gap={1} fontSize='xs'>
-        {fields.slice(0, 5).map((field) => (
-          <Text key={field.name} truncate>
-            <Span as='dt' display='inline' color='fg.muted'>
-              {field.name}
-            </Span>{' '}
-            <Span as='dd' display='inline' fontFamily='mono'>
-              {field.value || '—'}
-            </Span>
-          </Text>
-        ))}
-      </Stack>
-    ) : null}
-    <Button
-      colorPalette='blue'
-      onClick={() => onViewRow(point.rowIndex)}
-      size='xs'
-      variant='outline'
-    >
-      <LuTableProperties />
-      View row
-    </Button>
-  </Stack>
-)
-
+// The map fills its panel, with its zoom controls in the top corner, its
+// legend along the bottom, and the scope in the bottom corner, like the
+// Convert page's datum badge.
 export const BulkMapPanel = ({
   fieldsForRow,
+  focusedRow,
+  links,
   map,
-  onViewRow
+  onFocusRow,
+  scope
 }: BulkMapPanelProps) => {
   const { colorMode } = useColorMode()
+  const panelRef = useRef<HTMLDivElement>(null)
   const fallback = <Skeleton position='absolute' inset={0} />
   const plotted = map.points.features.length
 
   return (
+    // Isolated, so MapLibre's two-finger overlay stays inside the map.
     <Box
+      ref={panelRef}
       position='relative'
+      flex={1}
       overflow='hidden'
-      height='full'
       background={sunkenColor}
-      borderWidth='1px'
-      borderColor='border'
-      css={{
-        '& .maplibregl-popup-content': {
-          padding: 0,
-          color: 'fg',
-          background: 'bg.panel',
-          borderWidth: '1px',
-          borderColor: 'border',
-          borderRadius: 'lg',
-          boxShadow: 'lg'
-        },
-        '& .maplibregl-popup-anchor-bottom .maplibregl-popup-tip': {
-          borderTopColor: 'bg.panel'
-        },
-        '& .maplibregl-popup-close-button': {
-          color: 'fg.muted',
-          fontSize: 'md',
-          paddingX: 2
-        }
-      }}
-      rounded='lg'
+      // A container, so the legend can place itself by the map's own width.
+      css={{ ...cooperativeGestureStyles, containerType: 'inline-size' }}
+      isolation='isolate'
     >
       <ClientOnly fallback={fallback}>
         <Suspense fallback={fallback}>
           <BulkMap
             key={colorMode}
             colorMode={colorMode}
+            container={panelRef}
+            focusedRow={focusedRow}
+            links={links}
+            onFocusRow={onFocusRow}
             points={map.points}
-            renderPopup={(point) => (
-              <PointDetails
-                fields={fieldsForRow(point.rowIndex)}
-                onViewRow={onViewRow}
-                point={point}
-              />
-            )}
+            recordName={(rowIndex) =>
+              fieldsForRow(rowIndex).find((field) => field.value)?.value
+            }
           />
         </Suspense>
       </ClientOnly>
+      {/* Centred along the bottom, between the scope badge and the map
+          credits. Where the map is too narrow for all three in a row, it
+          sits above them instead. */}
       <Flex
         position='absolute'
         zIndex={3}
-        top={2}
-        left={2}
+        bottom={1.5}
+        justifyContent='center'
         flexWrap='wrap'
         rowGap={1}
         columnGap={3}
-        maxWidth='calc(100% - 1rem)'
+        width='fit-content'
         fontSize='xs'
+        css={{ '@container (max-width: 920px)': { bottom: 9 } }}
+        insetX={2}
+        marginX='auto'
         paddingX={2.5}
         paddingY={1.5}
         {...overlayStyles}
@@ -184,6 +130,22 @@ export const BulkMapPanel = ({
             : ''}
         </Text>
       </Flex>
+      <Text
+        position='absolute'
+        zIndex={3}
+        bottom={1.5}
+        left={2}
+        color='fg.muted'
+        fontFamily='mono'
+        fontSize='2xs'
+        background='bg.panel'
+        pointerEvents='none'
+        paddingX={1.5}
+        paddingY={0.5}
+        rounded='sm'
+      >
+        {scope}
+      </Text>
       <MapAttributionInfoTip />
     </Box>
   )

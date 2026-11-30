@@ -25,8 +25,12 @@ import {
 } from './bulkFormTypes'
 import {
   activePreviewOutput,
+  activeResultsTab,
+  chooseResultsTab,
   entryNumbering,
   recordFields,
+  recordPairs,
+  recordStripes,
   rowRangeLabel,
   runBulkConversion,
   viewRowTarget,
@@ -115,7 +119,8 @@ describe('bulkRequestOptions', () => {
       formats: ['DD_XY', 'MGRS'],
       precision: 'medium',
       padDecimals: false,
-      errorRows: 'none'
+      errorRows: 'none',
+      formatErrors: 'reason'
     })
     expect(
       bulkRequestOptions(formValues(), 'geojson', formatOptions).csvMapping
@@ -171,7 +176,8 @@ describe('runBulkConversion', () => {
     expect(fetcher).toHaveBeenCalledTimes(2)
     expect(results.full.rowCount).toBe(6)
     expect(results.full.csv?.rows).toHaveLength(6)
-    expect(results.full.geojson?.features).toHaveLength(6)
+    // Only the rows with a point are GeoJSON features.
+    expect(results.full.geojson?.features).toHaveLength(3)
     expect(results.downloads.csv?.type).toBe('text/csv;charset=utf-8')
     expect(await results.downloads.csv?.text()).toContain(
       'name,location,latitude,longitude,interpretation'
@@ -198,6 +204,25 @@ describe('output switching', () => {
     // Deselecting the chosen output falls back to the one that remains.
     expect(activePreviewOutput(['csv'], 'geojson')).toBe('csv')
     expect(activePreviewOutput(['geojson'], null)).toBe('geojson')
+  })
+
+  it('switches between the outputs and the map in one control', () => {
+    const start = { output: null, map: false }
+    const onMap = chooseResultsTab(start, 'map')
+    const onGeoJson = chooseResultsTab(onMap, 'geojson')
+
+    expect(activeResultsTab(['csv', 'geojson'], start)).toBe('csv')
+    expect(activeResultsTab(['csv', 'geojson'], onMap)).toBe('map')
+    expect(activeResultsTab(['csv', 'geojson'], onGeoJson)).toBe('geojson')
+    // Leaving the map returns to the output that was showing.
+    expect(
+      activeResultsTab(['csv', 'geojson'], {
+        ...chooseResultsTab(onGeoJson, 'map'),
+        map: false
+      })
+    ).toBe('geojson')
+    // A deselected output falls back to the one that remains.
+    expect(activeResultsTab(['csv'], onGeoJson)).toBe('csv')
   })
 })
 
@@ -230,14 +255,12 @@ describe('map scope and source-row links', () => {
     expect(workbenchMapPoints({ results: null }, null)).toBeNull()
   })
 
-  it('sends View row to the Data tab page holding the row', () => {
+  it('sends View row to the data page holding the row', () => {
     expect(viewRowTarget(5, 'sample')).toEqual({
-      tab: 'data',
       pageIndex: 0,
       rowIndex: 5
     })
     expect(viewRowTarget(BULK_PAGE_SIZE * 2 + 3, 'full')).toEqual({
-      tab: 'data',
       pageIndex: 2,
       rowIndex: BULK_PAGE_SIZE * 2 + 3
     })
@@ -246,15 +269,17 @@ describe('map scope and source-row links', () => {
 
   it('identifies a point’s source record by its exported fields', async () => {
     const { full } = await runBulkConversion(
-      request({ outputs: ['geojson'] }),
+      request({ outputs: ['csv', 'geojson'] }),
       serverFetch()
     )
     const point = full.map.points.features[1]
+    const featureIndex =
+      full.geojson?.featureIndexes[point.properties.rowIndex] ?? -1
 
     expect(point.properties).toMatchObject({ rowIndex: 1, sourceIndex: 0 })
     expect(
       recordFields(['name', 'location'], {
-        feature: full.geojson?.features[point.properties.rowIndex]
+        feature: full.geojson?.features[featureIndex]
       })
     ).toEqual([
       { name: 'name', value: 'Giza' },
@@ -302,5 +327,50 @@ describe('entryNumbering', () => {
 
     expect(numbering.label).toBe('Row')
     expect(numbering.numberOf({ rowIndex: 4 })).toBe(5)
+  })
+})
+
+describe('recordStripes', () => {
+  it('shades alternate records, both readings of a record alike', () => {
+    expect(
+      recordStripes([
+        { rowIndex: 0, sourceIndex: 0 },
+        { rowIndex: 1, sourceIndex: 0 },
+        { sourceIndex: 1 },
+        { rowIndex: 2, sourceIndex: 1 },
+        { rowIndex: 3, sourceIndex: 2 }
+      ])
+    ).toEqual([false, false, true, true, false])
+  })
+
+  it('bands each row alone when source records are unknown', () => {
+    expect(
+      recordStripes([{ rowIndex: 0 }, { rowIndex: 1 }, { rowIndex: 2 }])
+    ).toEqual([false, true, false])
+  })
+})
+
+describe('recordPairs', () => {
+  const row = (sourceIndex?: number) => ({ kind: 'row', sourceIndex })
+
+  it('marks the two readings of a record, side by side', () => {
+    expect(recordPairs([row(0), row(0), row(1), row(2), row(2)])).toEqual([
+      'first',
+      'second',
+      undefined,
+      'first',
+      'second'
+    ])
+  })
+
+  it('pairs nothing where records are unknown or a reading was omitted', () => {
+    expect(
+      recordPairs([
+        row(),
+        row(),
+        row(3),
+        { kind: 'omitted-error', sourceIndex: 3 }
+      ])
+    ).toEqual([undefined, undefined, undefined, undefined])
   })
 })

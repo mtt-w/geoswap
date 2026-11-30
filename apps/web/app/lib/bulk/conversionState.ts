@@ -40,6 +40,7 @@ export function bulkConversionFingerprint({
     options.precision,
     options.padDecimals,
     options.errorRows,
+    options.formatErrors,
     [...outputs].sort()
   ])
 }

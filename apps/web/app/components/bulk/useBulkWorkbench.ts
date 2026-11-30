@@ -75,6 +75,7 @@ export function useBulkWorkbench(formatOptions: BulkFormatOption[]) {
       values.coordinateColumn,
       values.csvMappingType,
       values.errorRows,
+      values.formatErrors,
       values.formatSelections,
       values.latitudeColumn,
       values.longitudeColumn,

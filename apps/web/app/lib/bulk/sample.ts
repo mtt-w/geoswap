@@ -157,6 +157,7 @@ export function previewBulkSample(
   const csvEntries: BulkCsvPreviewEntry[] = []
   const geoJsonEntries: BulkGeoJsonPreviewEntry[] = []
   let rowIndex = 0
+  let featureIndex = 0
 
   for (const row of converted) {
     const sourceIndex = sourceIndexes.get(row.original) ?? 0
@@ -170,8 +171,8 @@ export function previewBulkSample(
         errorRows: options.errorRows
       }
 
+      // The GeoJSON never holds error rows, so only the CSV explains them.
       csvEntries.push(omitted)
-      geoJsonEntries.push(omitted)
       continue
     }
 
@@ -181,12 +182,15 @@ export function previewBulkSample(
       sourceIndex,
       cells: cells[rowIndex]
     })
-    geoJsonEntries.push({
-      kind: 'feature',
-      rowIndex,
-      sourceIndex,
-      json: formattedFeature(features[rowIndex])
-    })
+    if (row.decimal) {
+      geoJsonEntries.push({
+        kind: 'feature',
+        rowIndex,
+        sourceIndex,
+        json: formattedFeature(features[featureIndex])
+      })
+      featureIndex++
+    }
     rowIndex++
   }
 

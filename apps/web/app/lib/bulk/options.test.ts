@@ -30,7 +30,7 @@ describe('parseBulkOptions', () => {
       parse({
         csvMapping: { type: 'single', coordinateColumn: ' location ' }
       })
-    ).toEqual({ ...validOptions, errorRows: 'all' })
+    ).toEqual({ ...validOptions, errorRows: 'all', formatErrors: 'reason' })
   })
 
   it.each(['all', 'failed-inputs', 'none'])(
@@ -43,6 +43,16 @@ describe('parseBulkOptions', () => {
   it('rejects malformed error-row modes', () => {
     for (const errorRows of [null, true, 'skip', [], {}]) {
       expect(codeOf(() => parse({ errorRows }))).toBe('invalid_request')
+    }
+  })
+
+  it.each(['reason', 'blank'])('accepts the %s format-error mode', (mode) => {
+    expect(parse({ formatErrors: mode }).formatErrors).toBe(mode)
+  })
+
+  it('rejects malformed format-error modes', () => {
+    for (const formatErrors of [null, true, 'hide', [], {}]) {
+      expect(codeOf(() => parse({ formatErrors }))).toBe('invalid_request')
     }
   })
 
