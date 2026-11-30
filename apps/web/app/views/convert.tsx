@@ -8,6 +8,7 @@ import {
   ReadingsWorkspace
 } from '@/components/landing/heroConverter'
 import { formatHintFor } from '@/components/landing/heroConverterState'
+import { useMobileScrollLock } from '@/components/maps'
 import { requireAppUser } from '@/lib/appUser.server'
 import {
   createListCollection,
@@ -135,6 +136,8 @@ export default function Convert({ loaderData }: Route.ComponentProps) {
   }>({ input, format: formatHintFor(input) })
   const format = choice.input === input ? choice.format : formatHintFor(input)
   const result = convertInput(input, format)
+  // Below lg the page scrolls past the map, so the map takes two fingers.
+  const scrollLock = useMobileScrollLock()
 
   return (
     <AppShell
@@ -153,10 +156,11 @@ export default function Convert({ loaderData }: Route.ComponentProps) {
     >
       <ReadingsWorkspace
         key={`${input}:${format}`}
+        fillsPage
         height={{ base: '420px', md: '520px', lg: 'full' }}
         placeholder={<Examples />}
         result={result}
-        scrollLock={false}
+        scrollLock={scrollLock}
       />
     </AppShell>
   )

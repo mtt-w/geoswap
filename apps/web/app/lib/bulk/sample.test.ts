@@ -20,6 +20,7 @@ const csvOptions = (overrides: Partial<BulkOptions> = {}): BulkOptions => ({
   precision: 'medium',
   padDecimals: false,
   errorRows: 'all',
+  formatErrors: 'reason',
   ...overrides
 })
 
@@ -229,11 +230,9 @@ describe('createBulkSamplePreviewer', () => {
       'omitted-error',
       'omitted-error'
     ])
+    // The GeoJSON never holds error rows, so it has nothing to explain.
     expect(preview.geojson.entries.map((entry) => entry.kind)).toEqual([
-      'feature',
-      'omitted-error',
-      'omitted-error',
-      'omitted-error'
+      'feature'
     ])
     expect(omittedEntries(preview).map((entry) => entry.sourceIndex)).toEqual([
       0, 1, 1

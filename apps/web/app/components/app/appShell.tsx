@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useCallback, type ReactNode } from 'react'
 import type { AppUser } from '@/lib/appUser.server'
 import { Box, Flex, Stack, Text } from '@chakra-ui/react'
 
@@ -25,6 +25,11 @@ export interface AppShellProps extends PageHeaderProps {
   rail?: ReactNode
   /** Which side of the content the rail sits on from lg up. */
   railPlacement?: 'start' | 'end'
+  /**
+   * Below lg, stick the page header under the top bar. Its height is shared
+   * as --page-header-height, for anything sticky to sit beneath it.
+   */
+  stickyHeader?: boolean
   user?: AppUser
 }
 
@@ -40,15 +45,25 @@ export const AppShell = ({
   fill = false,
   rail,
   railPlacement = 'end',
+  stickyHeader = false,
   user,
   ...header
 }: AppShellProps) => {
-  // A page with a rail collapses the sidebar below xl (in CSS, without
-  // touching the saved preference) to keep its content usable.
-  const sidebar = useSidebarState(user?.sidebar, {
-    autoCollapseBelowXl: Boolean(rail)
-  })
+  // Collapsed only when the user collapses it; below lg it is a drawer.
+  const sidebar = useSidebarState(user?.sidebar)
   const start = railPlacement === 'start'
+  // Shares the sticky header's height with the panel, without re-rendering.
+  const measureHeader = useCallback((header: HTMLDivElement | null) => {
+    if (!header) return
+    const observer = new ResizeObserver(() =>
+      header.parentElement?.style.setProperty(
+        '--page-header-height',
+        `${header.offsetHeight}px`
+      )
+    )
+    observer.observe(header)
+    return () => observer.disconnect()
+  }, [])
   // A start rail comes first in the document, so it is also first for
   // keyboard users; below lg it still stacks after the content.
   const railColumn = rail ? (
@@ -85,10 +100,16 @@ export const AppShell = ({
         sidebarCollapsed={sidebar.collapse}
         user={user}
       />
+      {/* Below lg the panel is at least the viewport under the top bar, so a
+          short page still fills the screen and a fill page can stretch. */}
       <Flex
         flexDirection='column'
         overflow={{ lg: 'hidden' }}
         height={{ lg: 'calc(100dvh - {sizes.12} - {spacing.2})' }}
+        minHeight={{
+          base: 'calc(100dvh - {sizes.12} - {spacing.2})',
+          lg: 'auto'
+        }}
         marginStart={{ base: 2, lg: 0 }}
         marginEnd={2}
         marginBottom={2}
@@ -98,14 +119,26 @@ export const AppShell = ({
         boxShadow='xs'
         rounded='xl'
       >
-        <PageHeader {...header} />
+        <PageHeader
+          ref={stickyHeader ? measureHeader : undefined}
+          {...header}
+          leadWidth={rail && start ? railWidth : undefined}
+          sticky={stickyHeader}
+        />
         <Flex
           flexDirection={{ base: 'column', lg: 'row' }}
           flex={1}
           overflow={{ lg: 'hidden' }}
         >
           {start ? railColumn : null}
-          <Box as='main' flex={1} overflowY={{ lg: 'auto' }}>
+          {/* A fill page's content is a column it can stretch to fill. */}
+          <Box
+            as='main'
+            flexDirection='column'
+            flex={1}
+            display={fill ? 'flex' : undefined}
+            overflowY={{ lg: 'auto' }}
+          >
             {fill ? (
               children
             ) : (

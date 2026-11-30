@@ -183,13 +183,15 @@ describe('sample preview parity with the bulk route', () => {
       // Same columns, in order, and the export's first rows, cell for cell.
       expect(preview.csv.columns).toEqual(columns)
       expect(rows.map((row) => row.cells)).toEqual(cells.slice(0, sampled))
-      expect(
-        preview.geojson.entries.flatMap((entry) =>
-          entry.kind === 'feature' ? [entry.json] : []
-        )
-      ).toEqual(
+      // GeoJSON holds only the rows with a point: the preview's features
+      // are the export's first features, in order.
+      const previewFeatures = preview.geojson.entries.flatMap((entry) =>
+        entry.kind === 'feature' ? [entry.json] : []
+      )
+
+      expect(previewFeatures).toEqual(
         features
-          .slice(0, sampled)
+          .slice(0, previewFeatures.length)
           .map((feature) => JSON.stringify(feature, null, 2))
       )
 

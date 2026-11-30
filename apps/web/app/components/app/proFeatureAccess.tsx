@@ -1,5 +1,6 @@
 import {
   goldColor,
+  primaryButtonStyle,
   proHighlightStyle,
   raisedColor,
   surfaceColor
@@ -95,7 +96,7 @@ export const ProFeatureAccess = ({
       </SimpleGrid>
     </Card.Body>
     <Card.Footer flexWrap='wrap'>
-      <Button asChild colorPalette='blue' size='sm'>
+      <Button asChild colorPalette='blue' css={primaryButtonStyle} size='sm'>
         <Link to='/convert'>Convert a coordinate</Link>
       </Button>
       <Button asChild size='sm' variant='outline'>

@@ -1,5 +1,6 @@
 import {
   defaultHeroSample,
+  fallbackNote,
   formatHintFor,
   groupFormatRows,
   heroAxisRows,
@@ -151,9 +152,16 @@ describe('readingsNote', () => {
     const submission = parseWithFormatFallback(sample('Ambiguous'), 'MGRS')
 
     expect(readingsFor(submission)).toHaveLength(2)
-    expect(readingsNote(submission)).toBe(
-      "Couldn't read this as MGRS, so it was read as Decimal Degrees. Both orders are in range, so both readings are plotted. Pick the one you meant."
+    expect(fallbackNote(submission)).toBe(
+      "Couldn't read this as MGRS, so it was read as Decimal Degrees."
     )
+    expect(readingsNote(submission)).toBe(
+      'Both orders are in range, so both readings are plotted. Pick the one you meant.'
+    )
+  })
+
+  it('has no fallback warning when the chosen format fits', () => {
+    expect(fallbackNote(submitHeroInput(sample('Decimal')))).toBeNull()
   })
 
   it('passes the parser error message through', () => {

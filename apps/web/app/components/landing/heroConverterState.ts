@@ -94,21 +94,29 @@ export const readingsFor = ({
   return [toReading(parseResult, 'A')]
 }
 
+// When the chosen format didn't fit and another was used instead: shown as
+// a warning, apart from the footnote, so it catches the eye.
+export const fallbackNote = ({
+  parseResult,
+  fallbackInfo
+}: ParseSubmittedResult) =>
+  fallbackInfo && !('error' in parseResult)
+    ? `Couldn't read this as ${coordinateFormatLabels[fallbackInfo.selectedFormat]}, so it was read as ${coordinateFormatLabels[fallbackInfo.detectedFormat]}.`
+    : null
+
 // The footnote under the readings list: why there is one reading or two.
+// After a fallback the warning already names the format read.
 export const readingsNote = ({
   parseResult,
   fallbackInfo
 }: ParseSubmittedResult) => {
   if ('error' in parseResult) return parseResult.error.message
-  const fallback = fallbackInfo
-    ? `Couldn't read this as ${coordinateFormatLabels[fallbackInfo.selectedFormat]}, so it was read as ${coordinateFormatLabels[fallbackInfo.detectedFormat]}. `
-    : ''
   if ('interpretations' in parseResult) {
-    return `${fallback}Both orders are in range, so both readings are plotted. Pick the one you meant.`
+    return 'Both orders are in range, so both readings are plotted. Pick the one you meant.'
   }
-  const lead =
-    fallback ||
-    `Detected ${coordinateFormatLabels[parseResult.detectedFormat]}. `
+  const lead = fallbackInfo
+    ? ''
+    : `Detected ${coordinateFormatLabels[parseResult.detectedFormat]}. `
   const order =
     parseResult.order === 'lat,lng'
       ? 'Read as latitude, longitude.'

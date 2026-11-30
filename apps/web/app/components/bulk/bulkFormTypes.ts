@@ -5,7 +5,8 @@ import {
   isOrderedPairFormat,
   type BulkOutputFormat,
   type CoordinateOutputOrder,
-  type ErrorRowMode
+  type ErrorRowMode,
+  type FormatErrorMode
 } from '@/lib/bulk/constants'
 import type { BulkOptions } from '@/lib/bulk/options'
 import type { CsvCoordinateMapping, OrderMode } from '@/lib/bulk/types'
@@ -35,6 +36,7 @@ export interface BulkFormValues {
   outputs: BulkOutputFormat[]
   padDecimals: boolean
   errorRows: ErrorRowMode
+  formatErrors: FormatErrorMode
   precision: BasicPrecisionLevel
 }
 
@@ -62,6 +64,7 @@ export const defaultBulkFormValues = (
   outputs: ['csv'],
   padDecimals: false,
   errorRows: 'all',
+  formatErrors: 'reason',
   precision: 'medium'
 })
 
@@ -106,7 +109,8 @@ export const bulkRequestOptions = (
   formats: selectedBulkFormats(formatOptions, values.formatSelections),
   precision: values.precision,
   padDecimals: values.padDecimals,
-  errorRows: values.errorRows
+  errorRows: values.errorRows,
+  formatErrors: values.formatErrors
 })
 
 export const separateColumnsAreDistinct = ({

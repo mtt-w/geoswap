@@ -9,6 +9,9 @@ export const MAX_REQUEST_BYTES = MAX_FILE_BYTES + 64 * 1024
 export const bulkOutputFormats = ['csv', 'geojson'] as const
 export const errorRowModes = ['all', 'failed-inputs', 'none'] as const
 export type ErrorRowMode = (typeof errorRowModes)[number]
+/** What a cell holds when its format cannot represent the point. */
+export const formatErrorModes = ['reason', 'blank'] as const
+export type FormatErrorMode = (typeof formatErrorModes)[number]
 export const coordinateOutputOrders = ['yx', 'xy'] as const
 export const orderedPairFormats = ['DD', 'DMS', 'DDM', 'PDDM', 'PDMS'] as const
 

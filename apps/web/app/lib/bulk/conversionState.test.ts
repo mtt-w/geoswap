@@ -26,6 +26,7 @@ const inputs = (
     precision: 'medium',
     padDecimals: false,
     errorRows: 'all',
+    formatErrors: 'reason',
     ...overrides
   },
   outputs
@@ -53,6 +54,7 @@ describe('bulkConversionFingerprint', () => {
       inputs({ precision: 'high' }),
       inputs({ padDecimals: true }),
       inputs({ errorRows: 'none' }),
+      inputs({ formatErrors: 'blank' }),
       inputs({ csvMapping: { type: 'single', coordinateColumn: 'other' } }),
       inputs({
         csvMapping: {
@@ -71,6 +73,7 @@ describe('bulkConversionFingerprint', () => {
   it('ignores object key order and output selection order', () => {
     const { options } = inputs()
     const reordered = {
+      formatErrors: options.formatErrors,
       errorRows: options.errorRows,
       padDecimals: options.padDecimals,
       precision: options.precision,

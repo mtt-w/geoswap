@@ -1,6 +1,6 @@
 import { formatNumberPrecision } from '@geoswap/core'
-import { point } from '@turf/helpers'
-import type { Feature, FeatureCollection, Point } from 'geojson'
+import { featureCollection, point } from '@turf/helpers'
+import type { FeatureCollection, Point } from 'geojson'
 import Papa from 'papaparse'
 
 import { formatColumnsFor, type FormatColumn } from './constants'
@@ -109,45 +109,41 @@ export function toCsv(
   return Papa.unparse({ fields: columns, data: records }, { newline: '\n' })
 }
 
+/**
+ * The GeoJSON download: one point feature per row with a coordinate. A row
+ * that failed to convert has no geometry to give, so it is left out; the CSV
+ * download keeps it, with its error.
+ */
 export function toGeoJson(
   rows: OutputRow[],
   headers: string[],
   formats: string[]
-): FeatureCollection<Point | null> {
+): FeatureCollection<Point> {
   const formatColumns = formatColumnsFor(formats)
   const names = generatedColumnNames(headers, formatColumns)
 
-  const features = rows.map((row) => {
-    const properties: Record<string, unknown> = { ...row.original }
+  return featureCollection(
+    rows.flatMap((row) => {
+      if (!row.decimal) return []
 
-    properties[names.interpretation] = row.interpretation
-    properties[names.status] = row.status
-    properties[names.error] = row.error
+      const properties: Record<string, unknown> = { ...row.original }
 
-    for (const { key } of formatColumns) {
-      properties[names[key]] = row.formats[key] ?? ''
-    }
+      properties[names.interpretation] = row.interpretation
+      properties[names.status] = row.status
+      properties[names.error] = row.error
 
-    if (!row.decimal) {
-      // Keep failed rows in the output rather than silently dropping them.
-      return {
-        type: 'Feature',
-        geometry: null,
-        properties
-      } as Feature<Point | null>
-    }
+      for (const { key } of formatColumns) {
+        properties[names[key]] = row.formats[key] ?? ''
+      }
 
-    const { lat, lng, altitude } = row.decimal
+      const { lat, lng, altitude } = row.decimal
 
-    return point(
-      altitude === undefined ? [lng, lat] : [lng, lat, altitude],
-      properties
-    ) as Feature<Point | null>
-  })
-
-  // Built directly rather than via turf's featureCollection(): that helper
-  // types geometry as non-nullable, but our failed rows legitimately carry a
-  // null geometry (see the branch above). The explicit return type below
-  // gives this object literal the contextual typing it needs, with no cast.
-  return { type: 'FeatureCollection', features }
+      return [
+        point(
+          altitude === undefined ? [lng, lat] : [lng, lat, altitude],
+          properties
+        )
+      ]
+    })
+  )
 }

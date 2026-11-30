@@ -1,4 +1,7 @@
+import { useContext } from 'react'
 import { Field, Portal, Select, type ListCollection } from '@chakra-ui/react'
+
+import { fieldLabelStyle, RailPortalContext } from './railSection'
 
 interface ColumnOption {
   label: string
@@ -28,11 +31,12 @@ export const CsvColumnSelect = ({
 }: CsvColumnSelectProps) => {
   return (
     <Field.Root required={!optional}>
-      <Field.Label>{label}</Field.Label>
+      <Field.Label {...fieldLabelStyle}>{label}</Field.Label>
       <Select.Root
         collection={collection}
         name={name}
         onValueChange={(details) => onValueChange(details.value[0] ?? '')}
+        size='sm'
         value={value ? [value] : []}
       >
         <Select.HiddenSelect />
@@ -45,7 +49,7 @@ export const CsvColumnSelect = ({
             <Select.Indicator />
           </Select.IndicatorGroup>
         </Select.Control>
-        <Portal>
+        <Portal container={useContext(RailPortalContext)}>
           <Select.Positioner>
             <Select.Content>
               {collection.items.map((item) => (
@@ -58,7 +62,9 @@ export const CsvColumnSelect = ({
           </Select.Positioner>
         </Portal>
       </Select.Root>
-      {helperText ? <Field.HelperText>{helperText}</Field.HelperText> : null}
+      {helperText ? (
+        <Field.HelperText fontSize='xs'>{helperText}</Field.HelperText>
+      ) : null}
     </Field.Root>
   )
 }

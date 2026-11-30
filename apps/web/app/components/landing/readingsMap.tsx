@@ -1,18 +1,15 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import type { HeroReading } from '@/components/landing/heroConverterState'
-import { MarkerIndicator, type Position } from '@/components/maps'
-import type { ColorMode } from '@/components/ui'
 import {
-  Flex,
-  IconButton,
-  Portal,
-  Span,
-  Tooltip,
-  useChakraContext,
-  type FlexProps
-} from '@chakra-ui/react'
+  globeFillZoom,
+  MapZoomControls,
+  MarkerIndicator,
+  paddingWithinMap,
+  type Position
+} from '@/components/maps'
+import type { ColorMode } from '@/components/ui'
+import { Span, useChakraContext } from '@chakra-ui/react'
 import { geoswapLightMapStyle } from '@geoswap/ui/map-styles'
-import { LuMinus, LuPlus, LuScan } from 'react-icons/lu'
 import Map, {
   Layer,
   Marker,
@@ -37,22 +34,8 @@ interface ReadingsMapProps {
   scrollLock?: boolean
 }
 
-// The bordered panel behind the map's control buttons. Shared so the zoom
-// pair and the fit button come out the same size.
-const controlPanel = {
-  overflow: 'hidden',
-  background: 'bg.panel',
-  border: '1px solid',
-  borderColor: 'border.emphasized',
-  rounded: 'md'
-} satisfies FlexProps
-
 const worldView = { longitude: 20, latitude: 20, zoom: 1 }
 
-// With nothing to show, the globe just overfills the map's height so it
-// reads as close up on any screen. The globe is about 163px across at zoom
-// 0 and doubles with each zoom level.
-const emptyZoom = (height: number) => Math.log2((height * 1.15) / 163)
 const singleZoom = 9
 
 // Room for the pin labels, which hang off the pins: A's up and to the left,
@@ -71,11 +54,22 @@ const fitReadings = (
   if (!a) {
     map.jumpTo({
       center: [worldView.longitude, worldView.latitude],
-      zoom: emptyZoom(map.getContainer().clientHeight)
+      // With nothing to show, the globe overfills the map, close up.
+      zoom: globeFillZoom(map.getContainer().clientHeight)
     })
     return
   }
   const { clientWidth: width, clientHeight: height } = map.getContainer()
+  // Not laid out yet: nothing to fit to.
+  if (width === 0 || height === 0) return
+  // MapLibre fits within its own idea of the map's size, which only catches
+  // up with the container on its next resize. A layout change (phone to
+  // desktop) re-renders and refits before then, so catch it up first. Only
+  // when they differ: resize() fires the resize event, which refits.
+  const canvas = map.getCanvas()
+  if (canvas.clientWidth !== width || canvas.clientHeight !== height) {
+    map.resize()
+  }
   const cardRight = card ? card.offsetLeft + card.offsetWidth : 0
   const cardBottom = card ? card.offsetTop + card.offsetHeight : 0
   const wideMap = width >= 800
@@ -109,7 +103,11 @@ const fitReadings = (
       [Math.min(a.lng, other.lng), Math.min(a.lat, other.lat)],
       [Math.max(a.lng, other.lng), Math.max(a.lat, other.lat)]
     ],
-    { padding, maxZoom: singleZoom, duration }
+    {
+      padding: paddingWithinMap(padding, width, height),
+      maxZoom: singleZoom,
+      duration
+    }
   )
 }
 
@@ -228,6 +226,9 @@ const ReadingsMap = ({
             : geoswapLightMapStyle
         }
         attributionControl={false}
+        // Pinned to its container rather than sized as a percentage of it,
+        // so it fills a container whose height comes from flex layout.
+        style={{ position: 'absolute', inset: 0 }}
         cooperativeGestures={scrollLock}
         onLoad={fit}
         onRender={trackOffscreen}
@@ -286,71 +287,24 @@ const ReadingsMap = ({
           position={offscreen[index] ?? null}
         />
       ))}
-      <Flex
-        position='absolute'
-        zIndex={2}
+      <MapZoomControls
         top={{ base: 3, md: 4 }}
         right={{ base: 3, md: 4 }}
-        alignItems='center'
-        flexDirection='column'
-        gap={2}
-      >
-        <Flex flexDirection='column' {...controlPanel}>
-          <IconButton
-            borderBottomColor='border'
-            aria-label='Zoom in'
-            focusVisibleRing='inside'
-            onClick={() => mapRef.current?.zoomIn()}
-            rounded='none'
-            size={{ base: 'xs', md: '2xs' }}
-            variant='ghost'
-          >
-            <LuPlus />
-          </IconButton>
-          <IconButton
-            aria-label='Zoom out'
-            focusVisibleRing='inside'
-            onClick={() => mapRef.current?.zoomOut()}
-            rounded='none'
-            size={{ base: 'xs', md: '2xs' }}
-            variant='ghost'
-          >
-            <LuMinus />
-          </IconButton>
-        </Flex>
-        {b ? (
-          <Flex {...controlPanel}>
-            <Tooltip.Root openDelay={300} positioning={{ placement: 'left' }}>
-              <Tooltip.Trigger asChild>
-                <IconButton
-                  aria-label='Zoom to fit both readings'
-                  focusVisibleRing='inside'
-                  onClick={() => {
-                    if (mapRef.current) {
-                      fitReadings(
-                        mapRef.current,
-                        readings,
-                        cardRef.current,
-                        900
-                      )
-                    }
-                  }}
-                  rounded='none'
-                  size={{ base: 'xs', md: '2xs' }}
-                  variant='ghost'
-                >
-                  <LuScan />
-                </IconButton>
-              </Tooltip.Trigger>
-              <Portal>
-                <Tooltip.Positioner>
-                  <Tooltip.Content>Zoom to fit both readings</Tooltip.Content>
-                </Tooltip.Positioner>
-              </Portal>
-            </Tooltip.Root>
-          </Flex>
-        ) : null}
-      </Flex>
+        fit={
+          b
+            ? {
+                label: 'Zoom to fit both readings',
+                onFit: () => {
+                  if (mapRef.current) {
+                    fitReadings(mapRef.current, readings, cardRef.current, 900)
+                  }
+                }
+              }
+            : undefined
+        }
+        mapRef={mapRef}
+        tooltipPlacement='left'
+      />
     </>
   )
 }

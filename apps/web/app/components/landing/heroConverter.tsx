@@ -3,6 +3,7 @@ import noiseImage from '@/assets/noise.png'
 import type { AxisOrder } from '@/components/converter/conversionRows'
 import {
   defaultHeroSample,
+  fallbackNote,
   formatHintFor,
   groupFormatRows,
   heroAxisRows,
@@ -21,7 +22,8 @@ import {
 } from '@/components/landing/primitives'
 // Type-only, so the lazy-loaded map chunk is not pulled in eagerly.
 import type { MapFocus } from '@/components/landing/readingsMap'
-import { useColorMode } from '@/components/ui'
+import { cooperativeGestureStyles } from '@/components/maps'
+import { Tooltip, useColorMode } from '@/components/ui'
 import {
   Badge,
   Box,
@@ -58,7 +60,8 @@ export const convertInput = (input: string, format?: CoordinateFormat) => {
   return {
     input: input.trim(),
     readings: readingsFor(submission),
-    note: readingsNote(submission)
+    note: readingsNote(submission),
+    fallback: fallbackNote(submission)
   }
 }
 
@@ -338,9 +341,11 @@ const CopyRow = ({
               </Badge>
             )}
           </Span>
-          <Span fontFamily='mono' title={row.value} truncate>
-            {row.value}
-          </Span>
+          <Tooltip content={row.value}>
+            <Span fontFamily='mono' truncate>
+              {row.value}
+            </Span>
+          </Tooltip>
         </Span>
         <Clipboard.Context>
           {({ copied }) => (
@@ -383,7 +388,15 @@ const stackCorners = (index: number, count: number): Corners => ({
   borderBottomRadius: index === count - 1 ? 'xl' : 'none'
 })
 
-const ConversionsRail = ({ reading }: { reading: HeroReading }) => {
+const ConversionsRail = ({
+  flowsBelowLg = false,
+  reading
+}: {
+  // Below lg, part of the page's own scroll rather than a box of its own,
+  // with its header sticking under the app's top bar.
+  flowsBelowLg?: boolean
+  reading: HeroReading
+}) => {
   const [axisOrder, setAxisOrder] = useState<AxisOrder>('yx')
   const axisRows = heroAxisRows(reading.output)
   const [pairRows, ...otherGroups] = groupFormatRows(
@@ -393,9 +406,9 @@ const ConversionsRail = ({ reading }: { reading: HeroReading }) => {
     <Box
       as='aside'
       flexShrink={0}
-      overflowY='auto'
+      overflowY={{ base: flowsBelowLg ? 'visible' : 'auto', lg: 'auto' }}
       width={{ lg: '340px' }}
-      maxHeight={{ base: '620px', lg: 'none' }}
+      maxHeight={{ base: flowsBelowLg ? 'none' : '620px', lg: 'none' }}
       paddingBottom={1.5}
       background={pageColor}
       aria-label='Conversions'
@@ -407,7 +420,9 @@ const ConversionsRail = ({ reading }: { reading: HeroReading }) => {
       <Flex
         position='sticky'
         zIndex={1}
-        top={0}
+        // 12: the signed-in top bar's height (the app's chromeRowHeight),
+        // not imported, to keep app code out of the homepage bundle.
+        top={{ base: flowsBelowLg ? 12 : 0, lg: 0 }}
         alignItems='center'
         gap={2}
         color='fg.muted'
@@ -497,12 +512,17 @@ interface ReadingsWorkspaceProps {
   placeholder?: ReactNode
   // Off when the map fills its page, so a plain scroll zooms it.
   scrollLock?: boolean
+  // The workspace is the whole page (the signed-in Convert page). Below lg
+  // the map fills the screen until there is a reading, and the conversions
+  // then flow on in the page rather than scrolling in a box of their own.
+  fillsPage?: boolean
 }
 
 // The map with the readings card, and the conversions rail beside it. Shared
 // by the homepage converter and the signed-in Convert page. Remount it with a
 // new key for each result to reset the selected reading.
 export const ReadingsWorkspace = ({
+  fillsPage = false,
   result,
   height,
   placeholder,
@@ -512,7 +532,7 @@ export const ReadingsWorkspace = ({
   const [focus, setFocus] = useState<MapFocus | null>(null)
   const cardRef = useRef<HTMLDivElement>(null)
   const { colorMode } = useColorMode()
-  const { readings, note } = result
+  const { fallback: fallbackWarning, note, readings } = result
   const activeReading = readings[selected]
   const ambiguous = readings.length === 2
   const waiting = !result.input && placeholder
@@ -521,6 +541,7 @@ export const ReadingsWorkspace = ({
   return (
     <Flex
       flexDirection={{ base: 'column', lg: 'row' }}
+      flex={fillsPage ? 1 : undefined}
       height={{ lg: height.lg }}
     >
       {/* Isolated so MapLibre's z-index 99999 "Ctrl + scroll" overlay stays
@@ -530,30 +551,16 @@ export const ReadingsWorkspace = ({
         position='relative'
         flex='1 1 auto'
         overflow='hidden'
-        height={{ base: height.base, md: height.md, lg: 'auto' }}
+        height={
+          fillsPage && waiting
+            ? 'auto'
+            : { base: height.base, md: height.md, lg: 'auto' }
+        }
         background='bg.subtle'
         borderColor='border'
         borderRightWidth={{ lg: activeReading ? 1 : 0 }}
         borderBottomWidth={{ base: activeReading ? 1 : 0, lg: 0 }}
-        css={{
-          '& .maplibregl-cooperative-gesture-screen': {
-            background: 'bg/60',
-            backdropFilter: 'blur(2px)',
-            fontFamily: 'body',
-            fontSize: 'sm'
-          },
-          '& .maplibregl-desktop-message, & .maplibregl-mobile-message': {
-            color: 'fg',
-            fontWeight: 'medium',
-            background: 'bg.panel',
-            borderWidth: '1px',
-            borderColor: 'border.emphasized',
-            rounded: 'lg',
-            boxShadow: 'md',
-            paddingX: 3.5,
-            paddingY: 2
-          }
-        }}
+        css={cooperativeGestureStyles}
         isolation='isolate'
       >
         <Box
@@ -657,6 +664,21 @@ export const ReadingsWorkspace = ({
                   </Span>
                 </chakra.button>
               ))}
+              {/* A format fallback is a warning, in orange, at every size. */}
+              {fallbackWarning ? (
+                <Text
+                  color='orange.fg'
+                  fontSize='xs'
+                  fontWeight='medium'
+                  borderColor='border.muted'
+                  borderBottomWidth={1}
+                  paddingX={3}
+                  paddingY={2}
+                  role='status'
+                >
+                  {fallbackWarning}
+                </Text>
+              ) : null}
               {/* On small screens the footnote would bury the map, so only an
                 error message keeps it there. */}
               <Text
@@ -706,6 +728,7 @@ export const ReadingsWorkspace = ({
       {activeReading ? (
         <ConversionsRail
           key={`${result.input}:${activeReading.letter}`}
+          flowsBelowLg={fillsPage}
           reading={activeReading}
         />
       ) : null}

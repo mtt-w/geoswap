@@ -29,10 +29,17 @@ export interface BulkFullResponses {
 }
 
 export interface BulkFullResults {
-  /** Exported rows; CSV data rows and GeoJSON features are the same rows. */
+  /** Exported rows; the CSV holds every one, GeoJSON only those with a point. */
   rowCount: number
   csv?: { columns: string[]; rows: string[][] }
-  geojson?: { features: BulkExportFeature[] }
+  /**
+   * The GeoJSON features, and each exported row's feature index: undefined
+   * for an error row, which has no feature.
+   */
+  geojson?: {
+    featureIndexes: (number | undefined)[]
+    features: BulkExportFeature[]
+  }
   /**
    * Source input record per exported row. Known whenever every input keeps at
    * least one row ('all' and 'failed-inputs'); undefined for 'none', where
@@ -238,10 +245,6 @@ export function readBulkFullResults(
       ? undefined
       : readGeoJsonResponse(responses.geojson)
 
-  if (csv && features && csv.rows.length !== features.length) {
-    throw resultMismatch('the CSV and GeoJSON row counts differ.')
-  }
-
   const { interpretation: interpretationProperty } = generatedColumnNames(
     headers,
     formatColumnsFor(options.formats)
@@ -254,22 +257,37 @@ export function readBulkFullResults(
         featureRow(feature, interpretationProperty, headers, options)
       )
 
+  // Each row with a point has the next feature; error rows have none.
+  let featureCount = 0
+  const featureIndexes = rows.map((row) =>
+    row.position ? featureCount++ : undefined
+  )
+
+  if (features && featureCount !== features.length) {
+    throw resultMismatch('the CSV and GeoJSON row counts differ.')
+  }
+
   if (
     csv &&
-    features?.some(
-      ({ properties }, index) =>
-        properties[interpretationProperty] !== rows[index].interpretation
+    features &&
+    rows.some(
+      (row, index) =>
+        featureIndexes[index] !== undefined &&
+        features[featureIndexes[index]].properties[interpretationProperty] !==
+          row.interpretation
     )
   ) {
     throw resultMismatch('the CSV and GeoJSON rows differ.')
   }
 
-  const sourceIndexes = sourceIndexesFor(rows, options.errorRows)
+  // GeoJSON alone holds no error rows, so an input whose readings all failed
+  // leaves no trace there, and source records cannot be recovered.
+  const sourceIndexes = sourceIndexesFor(rows, csv ? options.errorRows : 'none')
 
   return {
     rowCount: rows.length,
     ...(csv ? { csv: { columns: csv.columns, rows: csv.rows } } : {}),
-    ...(features ? { geojson: { features } } : {}),
+    ...(features ? { geojson: { featureIndexes, features } } : {}),
     sourceIndexes,
     map: bulkMapPoints(
       rows.map((row, rowIndex) => ({
@@ -329,7 +347,10 @@ export function bulkCsvPage(
   }))
 }
 
-/** GeoJSON features for one page only; only these are formatted. */
+/**
+ * GeoJSON features for one page of exported rows only; only these are
+ * formatted. The page's error rows have no feature, so it may hold fewer.
+ */
 export function bulkGeoJsonPage(
   results: BulkFullResults,
   window: BulkPageWindow
@@ -338,10 +359,18 @@ export function bulkGeoJsonPage(
 
   if (!geojson) return []
 
-  return pageRowIndexes(window).map((rowIndex) => ({
-    kind: 'feature',
-    rowIndex,
-    sourceIndex: results.sourceIndexes[rowIndex],
-    json: JSON.stringify(geojson.features[rowIndex], null, 2)
-  }))
+  return pageRowIndexes(window).flatMap((rowIndex) => {
+    const featureIndex = geojson.featureIndexes[rowIndex]
+
+    return featureIndex === undefined
+      ? []
+      : [
+          {
+            kind: 'feature' as const,
+            rowIndex,
+            sourceIndex: results.sourceIndexes[rowIndex],
+            json: JSON.stringify(geojson.features[featureIndex], null, 2)
+          }
+        ]
+  })
 }

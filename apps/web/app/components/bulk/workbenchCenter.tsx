@@ -1,5 +1,6 @@
-import { useMemo, useState, type ReactNode } from 'react'
-import { bulkOutputFormats, type BulkOutputFormat } from '@/lib/bulk/constants'
+import { useMemo, useState } from 'react'
+import { surfaceColor } from '@/components/landing/primitives'
+import type { BulkOutputFormat } from '@/lib/bulk/constants'
 import type { BulkConversionView } from '@/lib/bulk/conversionState'
 import type { BulkOptions } from '@/lib/bulk/options'
 import {
@@ -15,39 +16,34 @@ import type {
 import { csvColumns } from '@/lib/bulk/serialize'
 import {
   Alert,
+  Button,
   ButtonGroup,
+  EmptyState,
   Flex,
-  Grid,
-  HStack,
   IconButton,
   Pagination,
-  SegmentGroup,
   Skeleton,
-  Spacer,
   Span,
-  Spinner,
   Stack,
-  Status,
   Tabs,
   Tag,
   Text
 } from '@chakra-ui/react'
 import {
+  LuCheckCheck,
   LuChevronLeft,
   LuChevronRight,
   LuFileSpreadsheet,
-  LuMap,
-  LuTable2
+  LuListChecks
 } from 'react-icons/lu'
 
 import { BulkMapPanel } from './bulkMapPanel'
 import { GeoJsonEntries } from './geoJsonEntries'
+import { resultsTabs, type RecordLinkTargets } from './recordLinks'
 import { ResultsTable } from './resultsTable'
 import { scrollShadows } from './scrollShadows'
-import { ChangeFileButton, UploadDropzone } from './uploadDropzone'
-import { useHorizontalOverflow } from './useHorizontalOverflow'
+import { UploadDropzone } from './uploadDropzone'
 import {
-  activePreviewOutput,
   recordFields,
   rowRangeLabel,
   viewRowTarget,
@@ -56,14 +52,8 @@ import {
   type BulkWorkbenchResults
 } from './workbenchModel'
 
-const outputLabels: Record<BulkOutputFormat, string> = {
-  csv: 'CSV',
-  geojson: 'GeoJSON'
-}
-
-// From lg the shell gives the center a definite height; below lg the center
-// takes most of the viewport and the settings follow it.
-const centerHeight = { base: 'calc(100dvh - 14.5rem)', lg: 'full' }
+// The center stretches to fill the content column, which the shell sizes:
+// the viewport under the header, less the action bar below lg.
 
 const count = (value: number) => value.toLocaleString('en-US')
 
@@ -73,15 +63,18 @@ interface FileSelection {
 }
 
 interface WorkbenchCenterProps extends FileSelection {
-  description: string
   file: File | null
   fileError: string
   headers: string[]
-  inputCount?: number
   isInspecting: boolean
+  onSelectAllFormats: () => void
+  // Switches the results view, for a record link.
+  onShowTab: (tab: BulkResultsTab) => void
   options: BulkOptions | null
+  // The files being built; a view of a file that is off cannot be linked to.
   outputs: BulkOutputFormat[]
   preview: BulkSamplePreview | null
+  tab: BulkResultsTab
   view: BulkConversionView<BulkWorkbenchResults>
 }
 
@@ -98,136 +91,90 @@ const FileError = ({
   </Alert.Root>
 )
 
-const FileTag = ({ file, inputCount }: { file: File; inputCount?: number }) => (
-  <Tag.Root css={fileTagWidths} size='md' variant='surface'>
+// The open file, shown in the page header beside the title, as tall as the
+// buttons beside it. Its close button clears the file, back to the upload.
+export const FileTag = ({
+  file,
+  inputCount,
+  onRemove
+}: {
+  file: File
+  inputCount?: number
+  onRemove: () => void
+}) => (
+  <Tag.Root
+    // Narrower from lg, where it shares one header row with the title and
+    // the view tabs.
+    maxWidth={{
+      base: '14rem',
+      sm: '18rem',
+      lg: '10rem',
+      xl: '18rem',
+      '2xl': '26rem'
+    }}
+    rounded='l2'
+    size='xl'
+    variant='surface'
+  >
     <Tag.StartElement>
       <LuFileSpreadsheet />
     </Tag.StartElement>
-    <Tag.Label truncate>{file.name}</Tag.Label>
+    <Tag.Label textStyle='xs' truncate>
+      {file.name}
+    </Tag.Label>
     {/* Outside the label so only the file name truncates. */}
     {inputCount === undefined ? null : (
       <Span flexShrink={0} color='fg.muted' fontSize='xs' whiteSpace='nowrap'>
         · {count(inputCount)} records
       </Span>
     )}
+    <Tag.EndElement>
+      <Tag.CloseTrigger aria-label='Remove file' onClick={onRemove} />
+    </Tag.EndElement>
   </Tag.Root>
 )
-
-// Capped per header width (a container query, so it also adapts when the app
-// sidebar is expanded or collapsed) so a long file name truncates instead of
-// moving the rest of the header. Each width leaves room for Change file and
-// the widest status.
-const wideHeader = '@container (min-width: 40rem)'
-const fileTagWidths = {
-  maxWidth: 'calc(100% - 7.5rem)',
-  [wideHeader]: { maxWidth: '11rem' },
-  '@container (min-width: 46rem)': { maxWidth: '17rem' },
-  '@container (min-width: 52rem)': { maxWidth: '23rem' },
-  '@container (min-width: 60rem)': { maxWidth: '30rem' }
-}
-
-/**
- * The first header row: the file and the status, on one line from 40rem and
- * stacked below. The page title lives in the panel's header bar. A grid with
- * fixed tracks, so no control moves when the file name, outputs, or status
- * change.
- */
-const HeaderRow = ({
-  file,
-  inputCount,
-  selection,
-  status
-}: {
-  file: File
-  inputCount?: number
-  selection: FileSelection
-  status: ReactNode
-}) => (
-  <Grid
-    alignItems='center'
-    gridRowGap={2}
-    gridColumnGap={3}
-    css={{
-      gridTemplateColumns: '1fr',
-      gridTemplateAreas: '"file" "status"',
-      [wideHeader]: {
-        gridTemplateColumns: '1fr auto',
-        gridTemplateAreas: '"file status"'
-      }
-    }}
-  >
-    <HStack gap={2} gridArea='file'>
-      <FileTag file={file} inputCount={inputCount} />
-      <ChangeFileButton {...selection} />
-    </HStack>
-    {status}
-  </Grid>
-)
-
-const ConversionStatus = ({
-  full,
-  view
-}: {
-  full: boolean
-  view: BulkConversionView<BulkWorkbenchResults>
-}) =>
-  view.mode === 'converting' ? (
-    <HStack gap={2} gridArea='status' color='fg.muted' fontSize='sm'>
-      <Spinner size='xs' />
-      Converting…
-    </HStack>
-  ) : (
-    <Status.Root gridArea='status' colorPalette={full ? 'blue' : 'gray'}>
-      <Status.Indicator background={full ? undefined : 'fg.subtle'} />
-      {full ? 'Full results' : 'Live sample'}
-    </Status.Root>
-  )
 
 // The center column: an upload drop zone until a file is chosen, then the
 // live sample preview, which becomes the full results after conversion.
 export const WorkbenchCenter = ({
-  description,
   file,
   fileError,
   headers,
-  inputCount,
   isInspecting,
   onRejectedFile,
+  onSelectAllFormats,
   onSelectedFile,
+  onShowTab,
   options,
   outputs,
   preview,
+  tab,
   view
 }: WorkbenchCenterProps) => {
   const selection = { onRejectedFile, onSelectedFile }
 
   if (!file) {
     return (
-      <Stack gap={4}>
-        {/* The introduction other pages get from the app shell. */}
-        <Stack as='header' gap={2}>
-          <Text maxWidth='2xl' color='fg.muted' fontSize='sm'>
-            {description}
-          </Text>
-          {fileError ? <FileError marginTop={2} message={fileError} /> : null}
-        </Stack>
+      <Flex flexDirection='column' flex={1} gap={4}>
+        {fileError ? <FileError message={fileError} /> : null}
         <UploadDropzone invalid={Boolean(fileError)} {...selection} />
-      </Stack>
+      </Flex>
+    )
+  }
+
+  if (!isInspecting && options?.formats.length === 0) {
+    return (
+      <Flex flexDirection='column' flex={1} gap={4}>
+        {fileError ? <FileError message={fileError} /> : null}
+        <NoFormats onSelectAllFormats={onSelectAllFormats} />
+      </Flex>
     )
   }
 
   if (isInspecting || !preview || !options || preview.status === 'error') {
     return (
-      <Grid gridGap={4} gridTemplateRows='auto 1fr' height={centerHeight}>
-        <Stack as='header' gap={3} css={{ containerType: 'inline-size' }}>
-          <HeaderRow
-            file={file}
-            inputCount={inputCount}
-            selection={selection}
-            status={null}
-          />
-          {fileError ? <FileError message={fileError} /> : null}
-        </Stack>
+      <Flex flexDirection='column' flex={1} gap={4}>
+        {fileError ? <FileError message={fileError} /> : null}
         {preview?.status === 'error' && !isInspecting ? (
           <Alert.Root
             alignSelf='start'
@@ -248,56 +195,143 @@ export const WorkbenchCenter = ({
             </Alert.Content>
           </Alert.Root>
         ) : (
-          <Skeleton rounded='lg' />
+          <Skeleton flex={1} rounded='lg' />
         )}
-      </Grid>
+      </Flex>
     )
   }
 
   return (
     <ReadyCenter
-      file={file}
       fileError={fileError}
       headers={headers}
-      inputCount={inputCount}
+      onShowTab={onShowTab}
       options={options}
       outputs={outputs}
       preview={preview}
+      tab={tab}
       view={view}
-      {...selection}
     />
   )
 }
 
-interface ReadyCenterProps extends FileSelection {
-  file: File
+// With every format off there is nothing to preview or convert: say so in
+// the center, with a quick way back to all of them.
+const NoFormats = ({
+  onSelectAllFormats
+}: {
+  onSelectAllFormats: () => void
+}) => (
+  <EmptyState.Root
+    alignItems='center'
+    justifyContent='center'
+    flex={1}
+    display='flex'
+    size='sm'
+  >
+    <EmptyState.Content>
+      <EmptyState.Indicator
+        boxSize={10}
+        color='fg.muted'
+        background='bg.panel'
+        borderWidth='1px'
+        borderColor='border'
+        shadow='xs'
+        rounded='l2'
+        textStyle='lg'
+      >
+        <LuListChecks />
+      </EmptyState.Indicator>
+      <Stack alignItems='center' gap={1} textAlign='center'>
+        <EmptyState.Title>No output formats selected</EmptyState.Title>
+        <EmptyState.Description maxWidth='xs'>
+          Choose at least one format under Formats to preview the conversion.
+        </EmptyState.Description>
+      </Stack>
+      <Button onClick={onSelectAllFormats} size='xs' variant='outline'>
+        <LuCheckCheck />
+        Select all formats
+      </Button>
+    </EmptyState.Content>
+  </EmptyState.Root>
+)
+
+// Until the file is converted, the results shown are the live sample: a thin
+// orange rule along the top of the content says so, with a tab hanging from
+// it. Sticky, and no height of its own, so it stays in view without moving
+// anything below it.
+export const PreviewingNotice = ({ changed }: { changed: boolean }) => (
+  <Flex
+    position='sticky'
+    zIndex={3}
+    // Below lg the page scrolls under the sticky app bar and page header;
+    // stick just below them.
+    top={{ base: 'calc({sizes.12} + var(--page-header-height, 0px))', lg: 0 }}
+    alignItems='flex-start'
+    justifyContent='center'
+    height={0}
+    _before={{
+      content: '""',
+      position: 'absolute',
+      top: 0,
+      insetX: 0,
+      height: '2px',
+      background: 'orange.400'
+    }}
+    pointerEvents='none'
+    role='status'
+  >
+    <Text
+      color='orange.950'
+      fontSize='2xs'
+      fontWeight='semibold'
+      background='orange.300'
+      borderBottomRadius='sm'
+      paddingX={2}
+      paddingY={0.5}
+    >
+      {changed
+        ? 'Parameters changed: Previewing live sample'
+        : 'Previewing live sample'}
+    </Text>
+  </Flex>
+)
+
+interface ReadyCenterProps {
   fileError: string
   headers: string[]
-  inputCount?: number
+  onShowTab: (tab: BulkResultsTab) => void
   options: BulkOptions
   outputs: BulkOutputFormat[]
   preview: BulkSamplePreviewResult
+  tab: BulkResultsTab
   view: BulkConversionView<BulkWorkbenchResults>
 }
 
+// The CSV table and GeoJSON cards fill the pane edge to edge, as the map
+// does, and scroll, with shadows at the cut edges.
+const dataPanelStyle = {
+  flex: 1,
+  overflow: 'auto',
+  padding: 0,
+  css: scrollShadows('x')
+} satisfies Omit<Tabs.ContentProps, 'value'>
+
 const ReadyCenter = ({
-  file,
   fileError,
   headers,
-  inputCount,
+  onShowTab,
   options,
   outputs,
   preview,
-  view,
-  ...selection
+  tab,
+  view
 }: ReadyCenterProps) => {
-  const [tab, setTab] = useState<BulkResultsTab>('data')
-  const [chosenOutput, setChosenOutput] = useState<BulkOutputFormat | null>(
-    null
-  )
   const full = view.results?.full ?? null
-  // Page and highlighted row belong to the data currently shown; new full
-  // results or a new sample start again from the first page.
+  // The page, and the record row in focus, belong to the data currently
+  // shown; new full results or a new sample start again from the first page.
+  // The focused row is shared by all three views: highlighted in the CSV and
+  // GeoJSON, and selected, with its popup open, on the map.
   const data = full ?? preview
   const [focus, setFocus] = useState({
     data,
@@ -307,7 +341,6 @@ const ReadyCenter = ({
   const { pageIndex, rowIndex: highlightedRow } =
     focus.data === data ? focus : { pageIndex: 0, rowIndex: null }
 
-  const output = activePreviewOutput(outputs, chosenOutput)
   const pageWindow = full ? bulkPageWindow(full.rowCount, pageIndex) : null
   const columns = full?.csv?.columns ?? preview.csv.columns
   const interpretationIndex = columns.indexOf(
@@ -333,14 +366,15 @@ const ReadyCenter = ({
     [full, pageIndex, preview]
   )
   const mapPoints = workbenchMapPoints(view, preview)
-  // From lg a plain CSV sample (at most ten one-line rows) is short enough to
-  // size the card to its rows, with the summary right below it. Full results,
-  // GeoJSON, and preview-only error notices keep filling the column.
-  const fitsSample =
-    !full &&
-    tab === 'data' &&
-    output === 'csv' &&
-    preview.omittedErrorCount === 0
+  const plottedRows = useMemo(
+    () =>
+      new Set(
+        mapPoints?.map.points.features.map(
+          ({ properties }) => properties.rowIndex
+        )
+      ),
+    [mapPoints?.map]
+  )
 
   const fieldsForRow = (rowIndex: number) =>
     full
@@ -348,162 +382,135 @@ const ReadyCenter = ({
           headers,
           full.csv
             ? { cells: full.csv.rows[rowIndex] }
-            : { feature: full.geojson?.features[rowIndex] }
+            : {
+                feature:
+                  full.geojson?.features[
+                    full.geojson.featureIndexes[rowIndex] ?? -1
+                  ]
+              }
         )
       : recordFields(headers, { cells: sampleRows[rowIndex]?.cells })
 
-  const viewRow = (rowIndex: number) => {
-    const target = viewRowTarget(rowIndex, full ? 'full' : 'sample')
+  // Focuses a row (or clears the focus) and turns to the page that holds it.
+  const focusRow = (rowIndex: number | null) =>
+    setFocus({
+      data,
+      pageIndex:
+        rowIndex === null
+          ? pageIndex
+          : viewRowTarget(rowIndex, full ? 'full' : 'sample').pageIndex,
+      rowIndex
+    })
 
-    setTab(target.tab)
-    setFocus({ data, pageIndex: target.pageIndex, rowIndex })
+  // A record link: the same row, in another view.
+  const links: RecordLinkTargets = {
+    // Only a row with a point is on the map, or a feature in the GeoJSON.
+    canShow: (target, rowIndex) =>
+      target === 'csv' || plottedRows.has(rowIndex),
+    onShow: (target, rowIndex) => {
+      focusRow(rowIndex)
+      onShowTab(target)
+    },
+    tabs: resultsTabs.flatMap(({ value }) =>
+      value !== tab && (value === 'map' || outputs.includes(value))
+        ? [value]
+        : []
+    )
   }
 
-  // The table scrolls sideways; say so in the summary while it overflows.
-  const table = useHorizontalOverflow<HTMLDivElement>(
-    [tab, output, columns.length, pageIndex, full ? 'full' : 'sample'].join()
-  )
-  const scrollHint =
-    tab === 'data' && output === 'csv' && table.overflowing
-      ? ' · Scroll sideways for more columns'
-      : ''
+  // The map fills the content edge to edge, as on the Convert page.
+  if (tab === 'map') {
+    return (
+      <Flex flexDirection='column' flex={1}>
+        {fileError ? <FileError margin={4} message={fileError} /> : null}
+        <Tabs.Content
+          value='map'
+          flexDirection='column'
+          flex={1}
+          display='flex'
+          padding={0}
+        >
+          {mapPoints ? (
+            <BulkMapPanel
+              key={mapPoints.scope}
+              fieldsForRow={fieldsForRow}
+              focusedRow={highlightedRow}
+              links={links}
+              map={mapPoints.map}
+              onFocusRow={focusRow}
+              scope={
+                mapPoints.scope === 'full'
+                  ? 'Every result in the converted file'
+                  : `Sample · first ${count(preview.sampledInputCount)} records`
+              }
+            />
+          ) : null}
+        </Tabs.Content>
+      </Flex>
+    )
+  }
 
   const summary =
-    tab === 'map' && mapPoints
-      ? mapPoints.scope === 'full'
-        ? 'Every successful result in the converted file.'
-        : `Successful results for the first ${count(preview.sampledInputCount)} records.`
-      : full && pageWindow
-        ? `${rowRangeLabel(pageWindow, full.rowCount)} · from ${count(preview.inputCount)} records`
-        : `Expected output for the first ${count(preview.sampledInputCount)} of ${count(preview.inputCount)} records · ${count(preview.exportedRowCount)} ${preview.exportedRowCount === 1 ? 'row' : 'rows'}${
-            preview.omittedErrorCount > 0
-              ? ` · ${count(preview.omittedErrorCount)} preview-only`
-              : ''
-          }`
-
+    full && pageWindow
+      ? `${rowRangeLabel(pageWindow, full.rowCount)} · from ${count(preview.inputCount)} records`
+      : `Expected output for the first ${count(preview.sampledInputCount)} of ${count(preview.inputCount)} records · ${count(preview.exportedRowCount)} ${preview.exportedRowCount === 1 ? 'row' : 'rows'}${
+          preview.omittedErrorCount > 0
+            ? ` · ${count(preview.omittedErrorCount)} preview-only`
+            : ''
+        }`
   return (
-    <Tabs.Root
-      lazyMount
-      onValueChange={(details) => setTab(details.value as BulkResultsTab)}
-      size='sm'
-      unmountOnExit
-      value={tab}
-      variant='enclosed'
-      gridGap={3}
-      gridTemplateRows={{
-        base: 'auto 1fr auto',
-        lg: fitsSample ? 'auto auto 1fr' : 'auto 1fr auto'
-      }}
-      height={centerHeight}
-      _horizontal={{ display: 'grid' }}
-    >
-      <Stack as='header' gap={3} css={{ containerType: 'inline-size' }}>
-        <HeaderRow
-          file={file}
-          inputCount={inputCount}
-          selection={selection}
-          status={<ConversionStatus full={full !== null} view={view} />}
-        />
-        {/* The toolbar keeps both controls in place: the output switch is
-            always rendered, hidden on the Map tab, with unselected outputs
-            disabled rather than removed. */}
-        <Flex alignItems='center' gap={3}>
-          <Tabs.List>
-            <Tabs.Trigger value='data'>
-              <LuTable2 />
-              Data
-            </Tabs.Trigger>
-            <Tabs.Trigger value='map'>
-              <LuMap />
-              Map
-            </Tabs.Trigger>
-          </Tabs.List>
-          <Spacer />
-          <SegmentGroup.Root
-            visibility={tab === 'map' ? 'hidden' : 'visible'}
-            aria-label='Preview output'
-            onValueChange={(details) =>
-              setChosenOutput(details.value as BulkOutputFormat)
-            }
-            size='sm'
-            value={output}
-          >
-            <SegmentGroup.Indicator />
-            <SegmentGroup.Items
-              items={bulkOutputFormats.map((value) => ({
-                value,
-                label: outputLabels[value],
-                disabled: !outputs.includes(value)
-              }))}
-            />
-          </SegmentGroup.Root>
-        </Flex>
-        {fileError ? <FileError message={fileError} /> : null}
-        {view.parametersChanged && !full ? (
-          <Alert.Root size='sm' status='warning' variant='subtle'>
-            <Alert.Indicator />
-            <Alert.Content>
-              <Alert.Title>
-                Parameters changed since the last conversion
-              </Alert.Title>
-              <Alert.Description>
-                Showing the live sample again. Convert the file to refresh the
-                full results and downloads.
-              </Alert.Description>
-            </Alert.Content>
-          </Alert.Root>
-        ) : null}
-      </Stack>
+    // The tabs' root wraps the whole workbench, so their list can sit in the
+    // page header; this only stacks the panel and its summary. The summary
+    // follows the rows, and stays in view once they outgrow the pane.
+    <Flex flexDirection='column' flex={1} maxHeight='full'>
+      {fileError ? <FileError margin={4} message={fileError} /> : null}
 
-      <Tabs.Content
-        ref={table.ref}
-        value='data'
-        overflow='auto'
-        padding={0}
-        borderWidth='1px'
-        borderColor='border'
-        css={scrollShadows('x')}
-        rounded='lg'
-      >
-        {output === 'csv' ? (
-          <ResultsTable
-            columns={columns}
-            entries={csvEntries}
-            highlightedRow={highlightedRow}
-            interpretationIndex={interpretationIndex}
-          />
-        ) : (
-          <GeoJsonEntries
-            entries={geoJsonEntries}
-            highlightedRow={highlightedRow}
-          />
-        )}
+      <Tabs.Content value='csv' {...dataPanelStyle}>
+        <ResultsTable
+          columns={columns}
+          entries={csvEntries}
+          highlightedRow={highlightedRow}
+          interpretationIndex={interpretationIndex}
+          links={links}
+        />
       </Tabs.Content>
 
-      <Tabs.Content value='map' padding={0}>
-        {mapPoints ? (
-          <BulkMapPanel
-            key={mapPoints.scope}
-            fieldsForRow={fieldsForRow}
-            map={mapPoints.map}
-            onViewRow={viewRow}
-          />
-        ) : null}
+      {/* The features are cards already, so they keep the pane's inset. */}
+      <Tabs.Content
+        value='geojson'
+        flex={1}
+        overflow='auto'
+        padding={{ base: 4, md: 6 }}
+      >
+        <GeoJsonEntries
+          entries={geoJsonEntries}
+          highlightedRow={highlightedRow}
+          links={links}
+        />
       </Tabs.Content>
 
       <Flex
         as='footer'
+        // Stays in view while the page scrolls past long results: at the
+        // bottom, just above the action bar when that sits there too.
+        position='sticky'
+        zIndex={2}
+        bottom='var(--bulk-actions-height, 0px)'
         alignItems='center'
         justifyContent='space-between'
         flexWrap='wrap'
-        alignSelf='start'
+        flexShrink={0}
         gap={2}
+        minHeight='11'
+        background={surfaceColor}
+        borderTop='1px solid {colors.border}'
+        paddingX={{ base: 4, md: 6 }}
+        paddingY={1.5}
       >
         <Text color='fg.muted' fontSize='xs'>
           {summary}
-          {scrollHint}
         </Text>
-        {full && pageWindow && tab === 'data' ? (
+        {full && pageWindow ? (
           <Pagination.Root
             count={full.rowCount}
             onPageChange={(details) =>
@@ -548,6 +555,6 @@ const ReadyCenter = ({
           </Pagination.Root>
         ) : null}
       </Flex>
-    </Tabs.Root>
+    </Flex>
   )
 }

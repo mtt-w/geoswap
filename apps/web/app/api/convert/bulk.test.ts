@@ -136,12 +136,13 @@ describe('POST /api/convert/bulk', () => {
                 }
               ).features.map((feature) => feature.properties)
 
-        expect(records).toHaveLength(count)
+        // The CSV applies the error-row mode; GeoJSON holds only points.
+        expect(records).toHaveLength(output === 'csv' ? count : 3)
         expect(records.filter((row) => row.status === 'error')).toHaveLength(
-          errorCount
+          output === 'csv' ? errorCount : 0
         )
         expect(records.filter((row) => row.status === 'ok')).toHaveLength(3)
-        if (errorRows === 'failed-inputs') {
+        if (output === 'csv' && errorRows === 'failed-inputs') {
           expect(records.filter((row) => row.name === 'Fixed')).toHaveLength(1)
           expect(records.filter((row) => row.name === 'Invalid')).toHaveLength(
             2

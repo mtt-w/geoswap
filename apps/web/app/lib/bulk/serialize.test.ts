@@ -183,15 +183,14 @@ describe('toGeoJson', () => {
     })
   })
 
-  it('keeps error rows as null-geometry features so nothing is lost', () => {
-    const collection = toGeoJson([errorRow], ['name', 'location'], ddBoth)
-
-    expect(collection.features).toHaveLength(1)
-    expect(collection.features[0].geometry).toBeNull()
-    expect(collection.features[0].properties).toMatchObject({
-      status: 'error',
-      error: 'INVALID_FORMAT'
-    })
+  it('leaves error rows out: a row with no point has no feature', () => {
+    expect(
+      toGeoJson([errorRow], ['name', 'location'], ddBoth).features
+    ).toEqual([])
+    expect(
+      toGeoJson([errorRow, okRow, errorRow], ['name', 'location'], ddBoth)
+        .features
+    ).toHaveLength(1)
   })
 
   it('renames a generated column that collides with a user column in GeoJSON', () => {

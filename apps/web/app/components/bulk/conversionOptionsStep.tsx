@@ -1,31 +1,30 @@
-import { useMemo, useState } from 'react'
-import { AxisChip, FmtTag } from '@/components/landing/primitives'
-import type { CoordinateOutputOrder } from '@/lib/bulk/constants'
+import { useMemo } from 'react'
+import { formatGroups } from '@/components/landing/heroConverterState'
+import { type CoordinateOutputOrder } from '@/lib/bulk/constants'
 import type { OrderMode } from '@/lib/bulk/types'
 import {
-  Box,
   Button,
-  Collapsible,
-  Flex,
   HStack,
-  RadioCard,
-  SimpleGrid,
-  Stack,
-  Text,
-  Wrap
+  SegmentGroup,
+  Span,
+  Switch,
+  Text
 } from '@chakra-ui/react'
 import type { BasicPrecisionLevel } from '@geoswap/core'
-import { LuChevronDown } from 'react-icons/lu'
 
 import {
   allFormatSelections,
-  selectedBulkFormats,
   type BulkFormatOption,
   type FormatSelections
 } from './bulkFormTypes'
-import { FormatSwitchCard } from './formatSwitchCard'
-import { FormattingOptions } from './formattingOptions'
-import { RailSection } from './railSection'
+import { useFormatDrag } from './formatDrag'
+import { FormatRow } from './formatRow'
+import {
+  fullWidthSegmentStyle,
+  RailSection,
+  rowCorners,
+  TrackStack
+} from './railSection'
 
 interface ConversionOptionsStepProps {
   formatOptions: BulkFormatOption[]
@@ -46,249 +45,160 @@ interface ConversionOptionsStepProps {
   showOrderOptions: boolean
 }
 
-interface FormatGroupDefinition {
-  formats: string[]
-  title: string
+const orderItems: Array<{ label: string; value: OrderMode }> = [
+  { value: 'yx', label: 'Lat, Lng' },
+  { value: 'xy', label: 'Lng, Lat' },
+  { value: 'both', label: 'Both' }
+]
+
+const orderNotes: Record<OrderMode, string> = {
+  yx: 'A pair like 31, 29 is read as latitude, longitude.',
+  xy: 'A pair like 31, 29 is read as longitude, latitude.',
+  both: 'Both readings are kept, and invalid ones are flagged.'
 }
 
-const orderOptions: Array<{
-  description: string
-  label: string
-  value: OrderMode
-}> = [
-  {
-    value: 'yx',
-    label: 'Prefer Y, X',
-    description: 'Treat the first value as latitude'
-  },
-  {
-    value: 'xy',
-    label: 'Prefer X, Y',
-    description: 'Treat the first value as longitude'
-  },
-  {
-    value: 'both',
-    label: 'Include both',
-    description: 'Keep both interpretations and flag invalid rows'
-  }
+const precisionItems: Array<{ label: string; value: BasicPrecisionLevel }> = [
+  { value: 'low', label: 'Low' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'high', label: 'High' }
 ]
 
-const formatGroupDefinitions: FormatGroupDefinition[] = [
-  {
-    title: 'Latitude and longitude',
-    formats: ['DD', 'DDM', 'PDDM', 'DMS', 'PDMS']
-  },
-  {
-    title: 'Grid systems',
-    formats: ['UTM', 'MGRS', 'USNG']
-  },
-  {
-    title: 'Location codes',
-    formats: ['GRID', 'GEO', 'PLUS', 'GARS', 'GEOREF']
-  },
-  {
-    title: 'Structured formats',
-    formats: ['ECEF', 'JSON', 'WKT']
-  }
-]
+const precisionNotes: Record<BasicPrecisionLevel, string> = {
+  low: 'Rounded to about 100 m.',
+  medium: 'Rounded to about 1 m.',
+  high: 'Rounded to about 1 cm.'
+}
 
+// How ambiguous pairs are read, the output precision, and which formats to
+// write: three rail sections.
 export const ConversionOptionsStep = ({
   formatOptions,
   formatSelections,
   onFormatCheckedChange,
   onFormatSelectionsChange,
   onOrderChange,
-  onOutputOrderCheckedChange,
   onPadDecimalsChange,
   onPrecisionChange,
+  onOutputOrderCheckedChange,
   order,
   padDecimals,
   precision,
   showOrderOptions
 }: ConversionOptionsStepProps) => {
-  const formatGroups = useMemo(() => {
-    const optionsByValue = new Map(
+  // The homepage converter's groups and order; anything else trails after.
+  const groups = useMemo(() => {
+    const byValue = new Map(
       formatOptions.map((format) => [format.value, format])
     )
-    const groupedValues = new Set(
-      formatGroupDefinitions.flatMap(({ formats }) => formats)
+    const grouped = formatGroups.map((values) =>
+      values.flatMap((value) => byValue.get(value) ?? [])
     )
-    const groups = formatGroupDefinitions
-      .map(({ formats, title }) => ({
-        title,
-        formats: formats.flatMap((value) => {
-          const format = optionsByValue.get(value)
-          return format ? [format] : []
-        })
-      }))
-      .filter(({ formats }) => formats.length > 0)
-    const ungroupedFormats = formatOptions.filter(
-      ({ value }) => !groupedValues.has(value)
-    )
-
-    return ungroupedFormats.length > 0
-      ? [...groups, { title: 'Other formats', formats: ungroupedFormats }]
-      : groups
+    const known = new Set(formatGroups.flat())
+    const others = formatOptions.filter(({ value }) => !known.has(value))
+    return [...grouped, others].filter((group) => group.length > 0)
   }, [formatOptions])
-  const [formatsOpen, setFormatsOpen] = useState(false)
-  const selectedFormatTokens = selectedBulkFormats(
-    formatOptions,
-    formatSelections
-  )
-  const selectedFormatCount = formatOptions.filter(
+  const dragHandlers = useFormatDrag(formatSelections, onFormatCheckedChange)
+  const selectedCount = formatOptions.filter(
     ({ value }) => formatSelections[value] !== undefined
   ).length
 
   return (
-    <RailSection
-      description={
-        showOrderOptions
-          ? 'Choose how ambiguous coordinate pairs are handled and which conversions to include.'
-          : 'Choose which converted coordinate formats to include.'
-      }
-      step={2}
-      title='Choose conversions'
-    >
+    <>
       {showOrderOptions ? (
-        <RadioCard.Root
-          colorPalette='blue'
-          name='coordinateOrder'
-          onValueChange={(details) => onOrderChange(details.value as OrderMode)}
-          value={order}
-          size='sm'
-          variant='surface'
-        >
-          <RadioCard.Label fontSize='sm' fontWeight='medium'>
-            Ambiguous coordinate handling
-          </RadioCard.Label>
-          <SimpleGrid gap={3} marginTop={2} columns={{ base: 1, md: 3, lg: 1 }}>
-            {orderOptions.map((option) => (
-              <RadioCard.Item key={option.value} value={option.value}>
-                <RadioCard.ItemHiddenInput />
-                <RadioCard.ItemControl height='full'>
-                  <RadioCard.ItemContent>
-                    <RadioCard.ItemText
-                      alignItems='center'
-                      display='flex'
-                      gap={2}
-                    >
-                      {option.label}
-                      {option.value === 'xy' ? null : <AxisChip kind='yx' />}
-                      {option.value === 'yx' ? null : <AxisChip kind='xy' />}
-                    </RadioCard.ItemText>
-                    <RadioCard.ItemDescription>
-                      {option.description}
-                    </RadioCard.ItemDescription>
-                  </RadioCard.ItemContent>
-                  <RadioCard.ItemIndicator />
-                </RadioCard.ItemControl>
-              </RadioCard.Item>
-            ))}
-          </SimpleGrid>
-        </RadioCard.Root>
+        <RailSection label='Ambiguous coordinate handling'>
+          <SegmentGroup.Root
+            {...fullWidthSegmentStyle}
+            aria-label='Ambiguous coordinate handling'
+            onValueChange={(details) =>
+              onOrderChange(details.value as OrderMode)
+            }
+            size='sm'
+            value={order}
+          >
+            <SegmentGroup.Indicator />
+            <SegmentGroup.Items items={orderItems} />
+          </SegmentGroup.Root>
+          <Text color='fg.muted' fontSize='xs'>
+            {orderNotes[order]}
+          </Text>
+        </RailSection>
       ) : null}
 
-      <FormattingOptions
-        onPadDecimalsChange={onPadDecimalsChange}
-        onPrecisionChange={onPrecisionChange}
-        padDecimals={padDecimals}
-        precision={precision}
-      />
-
-      <Collapsible.Root
-        onOpenChange={(details) => setFormatsOpen(details.open)}
-        open={formatsOpen}
-      >
-        <Flex
-          alignItems={{ base: 'flex-start', sm: 'center', lg: 'flex-start' }}
-          justifyContent='space-between'
-          flexDirection={{ base: 'column', sm: 'row', lg: 'column' }}
-          gap={2}
-          marginBottom={3}
+      <RailSection label='Precision'>
+        <SegmentGroup.Root
+          {...fullWidthSegmentStyle}
+          aria-label='Output precision'
+          onValueChange={(details) =>
+            onPrecisionChange(details.value as BasicPrecisionLevel)
+          }
+          size='sm'
+          value={precision}
         >
-          <Box>
-            <Text fontSize='sm' fontWeight='medium'>
-              Output formats
-            </Text>
-            <Text color='fg.muted' fontSize='sm'>
-              {selectedFormatCount} of {formatOptions.length} selected
-            </Text>
-          </Box>
-          <HStack>
-            <Button
-              disabled={selectedFormatCount === formatOptions.length}
-              onClick={() =>
-                onFormatSelectionsChange(allFormatSelections(formatOptions))
-              }
-              size='xs'
-              type='button'
-              variant='subtle'
-            >
-              Select all
-            </Button>
-            <Button
-              disabled={selectedFormatCount === 0}
-              onClick={() => onFormatSelectionsChange({})}
-              size='xs'
-              type='button'
-              variant='subtle'
-            >
-              Deselect all
-            </Button>
-            <Collapsible.Trigger asChild>
-              <Button size='xs' type='button' variant='ghost'>
-                {formatsOpen ? 'Hide' : 'Edit'}
-                <Collapsible.Indicator
-                  transition='transform 0.2s'
-                  _open={{ transform: 'rotate(180deg)' }}
-                >
-                  <LuChevronDown />
-                </Collapsible.Indicator>
+          <SegmentGroup.Indicator />
+          <SegmentGroup.Items items={precisionItems} />
+        </SegmentGroup.Root>
+        <Text color='fg.muted' fontSize='xs'>
+          {precisionNotes[precision]} Some formats don&apos;t change at every
+          level.
+        </Text>
+        <Switch.Root
+          alignItems='center'
+          justifyContent='space-between'
+          display='flex'
+          checked={padDecimals}
+          colorPalette='blue'
+          onCheckedChange={(details) =>
+            onPadDecimalsChange(details.checked === true)
+          }
+          size='sm'
+        >
+          <Switch.HiddenInput />
+          <Switch.Label fontSize='13px' fontWeight='normal'>
+            Pad decimals with trailing zeros
+          </Switch.Label>
+          <Switch.Control />
+        </Switch.Root>
+      </RailSection>
+
+      <RailSection
+        aside={
+          // "All" only appears while some formats are off.
+          <HStack gap={2}>
+            {selectedCount < formatOptions.length ? (
+              <Button
+                onClick={() =>
+                  onFormatSelectionsChange(allFormatSelections(formatOptions))
+                }
+                size='2xs'
+                type='button'
+                variant='ghost'
+              >
+                Select all
               </Button>
-            </Collapsible.Trigger>
+            ) : null}
+            <Span color='fg.muted' fontSize='xs'>
+              {selectedCount} of {formatOptions.length}
+            </Span>
           </HStack>
-        </Flex>
-
-        {formatsOpen ? null : (
-          <Wrap gap={1.5}>
-            {selectedFormatTokens.map((token) => (
-              <FmtTag key={token} colorPalette='gray'>
-                {token.replace('_', ' ')}
-              </FmtTag>
+        }
+        label='Formats'
+      >
+        {groups.map((group) => (
+          <TrackStack key={group[0].value}>
+            {group.map((format, index) => (
+              <FormatRow
+                key={format.value}
+                dragHandlers={dragHandlers(format.value)}
+                format={format}
+                onFormatCheckedChange={onFormatCheckedChange}
+                onOutputOrderCheckedChange={onOutputOrderCheckedChange}
+                selection={formatSelections[format.value]}
+                {...rowCorners(index, group.length, 'md')}
+              />
             ))}
-          </Wrap>
-        )}
-
-        <Collapsible.Content>
-          <Stack gap={5}>
-            {formatGroups.map((group) => (
-              <Box key={group.title} as='section'>
-                <Text
-                  marginBottom={2}
-                  color='fg.muted'
-                  fontSize='xs'
-                  fontWeight='semibold'
-                  letterSpacing='wide'
-                  textTransform='uppercase'
-                >
-                  {group.title}
-                </Text>
-                <SimpleGrid gap={2} columns={{ base: 1, md: 2, lg: 1 }}>
-                  {group.formats.map((format) => (
-                    <FormatSwitchCard
-                      format={format}
-                      key={format.value}
-                      onFormatCheckedChange={onFormatCheckedChange}
-                      onOutputOrderCheckedChange={onOutputOrderCheckedChange}
-                      selection={formatSelections[format.value]}
-                    />
-                  ))}
-                </SimpleGrid>
-              </Box>
-            ))}
-          </Stack>
-        </Collapsible.Content>
-      </Collapsible.Root>
-    </RailSection>
+          </TrackStack>
+        ))}
+      </RailSection>
+    </>
   )
 }
