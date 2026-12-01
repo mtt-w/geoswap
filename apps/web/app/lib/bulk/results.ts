@@ -101,7 +101,12 @@ const isPoint = (value: unknown): value is Point =>
 function readCsvResponse(csv: string, headers: string[], options: BulkOptions) {
   const parsed = Papa.parse<string[]>(csv, { delimiter: ',', newline: '\n' })
   const [columns = [], ...rows] = parsed.data
-  const { columns: expected, names } = csvColumns(headers, options.formats)
+  // The altitude column is there only when a coordinate had an altitude.
+  const withoutAltitude = csvColumns(headers, options.formats)
+  const { columns: expected, names } =
+    columns.length > withoutAltitude.columns.length
+      ? csvColumns(headers, options.formats, true)
+      : withoutAltitude
 
   if (
     parsed.errors.length > 0 ||

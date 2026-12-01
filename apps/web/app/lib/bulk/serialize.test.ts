@@ -139,6 +139,28 @@ describe('toCsv', () => {
     expect(header).not.toContain('"DD - Latitude, Longitude"')
   })
 
+  it('adds an altitude column only when a coordinate has an altitude', () => {
+    expect(toCsv([okRow], ['name'], ddLatitudeFirst)).not.toContain('altitude')
+
+    const csv = toCsv(
+      [
+        { ...okRow, decimal: { lat: 29.9792, lng: 31.1342, altitude: 250 } },
+        okRow,
+        errorRow
+      ],
+      ['name', 'altitude'],
+      ddLatitudeFirst
+    )
+    const [header, withAltitude, withoutAltitude, error] = csv.split('\n')
+
+    expect(header).toBe(
+      'name,altitude,latitude,longitude,altitude_1,interpretation,status,error,"DD - Latitude, Longitude"'
+    )
+    expect(withAltitude).toContain(',29.9792,31.1342,250,yx,')
+    expect(withoutAltitude).toContain(',29.9792,31.1342,,yx,')
+    expect(error).toContain(',,,,n/a,error,')
+  })
+
   it('applies precision and padding to dedicated decimal columns', () => {
     const csv = toCsv([okRow], ['name', 'location'], ddLatitudeFirst, {
       decimalPrecision: 3,

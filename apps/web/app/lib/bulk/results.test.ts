@@ -228,6 +228,30 @@ describe('readBulkFullResults', () => {
     expect(results.map.points.features[0].properties.interpretation).toBe('xy')
   })
 
+  it('reads a CSV with an altitude column', () => {
+    const bulkOptions = options({ order: 'yx' })
+    const { headers, csv, truth } = exportFor(
+      ['location', '"29.9792 31.1342 250"', '"51.5 -0.12"'].join('\n'),
+      bulkOptions
+    )
+    const results = readBulkFullResults(
+      { csv },
+      { headers, options: bulkOptions }
+    )
+
+    expect(results.csv?.columns.slice(0, 4)).toEqual([
+      'location',
+      'latitude',
+      'longitude',
+      'altitude'
+    ])
+    expect(results.sourceIndexes).toEqual(truth)
+    expect(pointsOf(results.map)).toMatchObject([
+      { latitude: '29.9792', longitude: '31.1342' },
+      { latitude: '51.5', longitude: '-0.12' }
+    ])
+  })
+
   it('rejects responses that do not match the options', () => {
     const bulkOptions = options()
     const { headers, csv } = exportFor(csvText, bulkOptions)
