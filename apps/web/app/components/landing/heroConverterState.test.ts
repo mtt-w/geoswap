@@ -2,6 +2,7 @@ import {
   defaultHeroSample,
   fallbackNote,
   formatHintFor,
+  formatMapPointInput,
   groupFormatRows,
   heroAxisRows,
   heroConversionRows,
@@ -11,6 +12,7 @@ import {
   submitHeroInput
 } from '@/components/landing/heroConverterState'
 import { buildConversionRows, parseWithFormatFallback } from '@geoswap/core'
+import { LngLat } from 'maplibre-gl'
 import { describe, expect, it } from 'vitest'
 
 const sample = (tab: string) => {
@@ -65,6 +67,33 @@ describe('submitHeroInput', () => {
       selectedFormat: 'DD',
       detectedFormat: 'MGRS'
     })
+  })
+})
+
+describe('map point conversion', () => {
+  it('converts a clicked point as one unambiguous decimal-degree reading', () => {
+    const coordinate = formatMapPointInput(new LngLat(29.9794123, 31.1342456))
+    expect(coordinate).toBe('31.134246° N, 29.979412° E')
+
+    const readings = readingsFor(submitHeroInput(coordinate))
+    expect(readings).toHaveLength(1)
+    expect(readings[0]).toMatchObject({
+      lat: 31.134246,
+      lng: 29.979412,
+      output: { detectedFormat: 'DD' }
+    })
+  })
+
+  it('wraps repeated worlds and rounds near-zero values without a sign', () => {
+    const coordinate = formatMapPointInput(new LngLat(540.25, -0.0000001))
+    expect(coordinate).toBe('0° N, 179.75° W')
+    expect(readingsFor(submitHeroInput(coordinate))).toMatchObject([
+      { lat: 0, lng: -179.75 }
+    ])
+  })
+
+  it.each([-180, 180, 540])('keeps the west label at longitude %s', (lng) => {
+    expect(formatMapPointInput(new LngLat(lng, -15))).toBe('15° S, 180° W')
   })
 })
 

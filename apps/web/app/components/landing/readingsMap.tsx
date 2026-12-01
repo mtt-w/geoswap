@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
-import type { HeroReading } from '@/components/landing/heroConverterState'
-import { mapPointCoordinate } from '@/components/landing/mapPointCoordinate'
+import {
+  formatMapPointInput,
+  type HeroReading
+} from '@/components/landing/heroConverterState'
 import {
   globeFillZoom,
   MapControlButton,
@@ -230,11 +232,11 @@ const ReadingsMap = ({
     if (!pointSelection.current) fit()
   }
 
-  const pickPoint = ({ lng, lat }: LngLat) => {
+  const pickPoint = (point: LngLat) => {
     const map = mapRef.current
     if (!map || !onPickPoint || pointSelection.current?.applied === false)
       return
-    const coordinate = mapPointCoordinate(lng, lat)
+    const coordinate = formatMapPointInput(point)
     const alreadyConverted = coordinate === input
     pointSelection.current = { input: coordinate, applied: alreadyConverted }
     setPickReadings(null)

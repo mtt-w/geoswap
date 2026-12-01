@@ -18,6 +18,7 @@ import type {
   CoordinateFormat,
   ParseSubmittedResult
 } from '@geoswap/core'
+import type { LngLat } from 'maplibre-gl'
 
 export interface HeroReading {
   letter: 'A' | 'B'
@@ -50,6 +51,25 @@ export const submitHeroInput = (
   input: string,
   format: CoordinateFormat = formatHintFor(input)
 ): ParseSubmittedResult => parseWithFormatFallback(input.trim(), format)
+
+const formatHemisphere = (
+  value: number,
+  positive: 'N' | 'E',
+  negative: 'S' | 'W'
+) => {
+  const degrees = formatNumberPrecision(value, 6, false)
+  return degrees.startsWith('-')
+    ? `${degrees.slice(1)}° ${negative}`
+    : `${degrees}° ${positive}`
+}
+
+// Hemisphere letters preserve the map's axis order when this input is parsed.
+export const formatMapPointInput = (point: LngLat) => {
+  const { lat, lng } = point.wrap()
+  // Keep the existing west spelling for exact antimeridian picks.
+  const longitude = lng === 180 ? -180 : lng
+  return `${formatHemisphere(lat, 'N', 'S')}, ${formatHemisphere(longitude, 'E', 'W')}`
+}
 
 // No reverse geocoder here (that's Pro), so only the demo points get a name.
 const placeFor = (lat: number, lng: number) =>
