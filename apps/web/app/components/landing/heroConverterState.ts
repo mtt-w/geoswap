@@ -52,23 +52,10 @@ export const submitHeroInput = (
   format: CoordinateFormat = formatHintFor(input)
 ): ParseSubmittedResult => parseWithFormatFallback(input.trim(), format)
 
-const formatHemisphere = (
-  value: number,
-  positive: 'N' | 'E',
-  negative: 'S' | 'W'
-) => {
-  const degrees = formatNumberPrecision(value, 6, false)
-  return degrees.startsWith('-')
-    ? `${degrees.slice(1)}° ${negative}`
-    : `${degrees}° ${positive}`
-}
-
-// Hemisphere letters preserve the map's axis order when this input is parsed.
+// A map pick becomes labeled input, so its keys keep it one reading.
 export const formatMapPointInput = (point: LngLat) => {
   const { lat, lng } = point.wrap()
-  // Keep the existing west spelling for exact antimeridian picks.
-  const longitude = lng === 180 ? -180 : lng
-  return `${formatHemisphere(lat, 'N', 'S')}, ${formatHemisphere(longitude, 'E', 'W')}`
+  return `lat: ${formatNumberPrecision(lat, 6, false)}, lng: ${formatNumberPrecision(lng, 6, false)}`
 }
 
 // No reverse geocoder here (that's Pro), so only the demo points get a name.
@@ -202,8 +189,9 @@ export const heroConversionRows = (
   })
 }
 
-// Latitude and longitude on their own, for pasting into separate fields.
-// Always latitude first: Flip only reorders values that hold both.
+// Latitude, longitude and any altitude on their own, for pasting into
+// separate fields, as in the extension. Always latitude first: Flip only
+// reorders values that hold both.
 export const heroAxisRows = ({ decimal }: ConversionOutput): HeroRow[] => [
   {
     label: 'Latitude',
@@ -216,5 +204,15 @@ export const heroAxisRows = ({ decimal }: ConversionOutput): HeroRow[] => [
     abbr: 'LNG',
     badge: 'X',
     value: formatNumberPrecision(decimal.lng, 6, false)
-  }
+  },
+  ...(decimal.altitude === undefined
+    ? []
+    : [
+        {
+          label: 'Altitude',
+          abbr: 'ALT',
+          badge: 'Z',
+          value: String(decimal.altitude)
+        }
+      ])
 ]

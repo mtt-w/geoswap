@@ -237,14 +237,8 @@ const ReadingDot = ({
 // One conversion. The whole row copies, and like the previous demo the
 // background warms and the Copy pill appears on hover. Only a group's outer
 // corners are rounded, and each row's own background gives the noise layer
-// something to blend with. Compact rows drop the abbreviation to sit two up.
-type Corners = Pick<
-  BoxProps,
-  | 'borderTopRadius'
-  | 'borderBottomRadius'
-  | 'borderStartRadius'
-  | 'borderEndRadius'
->
+// something to blend with. Compact rows drop the abbreviation to sit side by side.
+type Corners = Pick<BoxProps, 'borderTopRadius' | 'borderBottomRadius'>
 
 const CopyRow = ({
   row,
@@ -257,7 +251,7 @@ const CopyRow = ({
   corners?: Corners
   compact?: boolean
 }) => (
-  // Compact rows share a line. Clipping lets each shrink to its half when the
+  // Compact rows share a line. Clipping lets each shrink to its share when the
   // pill grows from Copy to Copied, instead of widening the rail.
   <Clipboard.Root
     flex={compact ? 1 : undefined}
@@ -388,6 +382,48 @@ const stackCorners = (index: number, count: number): Corners => ({
   borderBottomRadius: index === count - 1 ? 'xl' : 'none'
 })
 
+// Latitude and longitude always share a line. With an altitude, the three
+// stack until the rail is wide enough to hold them on one line. Either way
+// only the group's outer corners are rounded.
+const sideBySideCorners = {
+  '& > :first-child button': {
+    borderRadius: 'none',
+    borderStartStartRadius: 'xl',
+    borderEndStartRadius: 'xl'
+  },
+  '& > :last-child button': {
+    borderRadius: 'none',
+    borderStartEndRadius: 'xl',
+    borderEndEndRadius: 'xl'
+  }
+}
+
+const AxisRowGroup = ({
+  children,
+  count
+}: {
+  children: ReactNode
+  count: number
+}) =>
+  count < 3 ? (
+    <RowGroup flexDirection='row' css={sideBySideCorners}>
+      {children}
+    </RowGroup>
+  ) : (
+    <RowGroup
+      css={{
+        '& > :first-child button': { borderTopRadius: 'xl' },
+        '& > :last-child button': { borderBottomRadius: 'xl' },
+        '@container (min-width: 30rem)': {
+          flexDirection: 'row',
+          ...sideBySideCorners
+        }
+      }}
+    >
+      {children}
+    </RowGroup>
+  )
+
 const ConversionsRail = ({
   flowsBelowLg = false,
   reading
@@ -460,22 +496,12 @@ const ConversionsRail = ({
           Flip coordinates
         </Button>
       </Flex>
-      <Flex flexDirection='column' gap={2}>
-        <RowGroup flexDirection='row'>
-          {axisRows.map((row, index) => (
-            <CopyRow
-              key={row.abbr}
-              row={row}
-              color={reading.color}
-              compact
-              corners={
-                index === 0
-                  ? { borderStartRadius: 'xl' }
-                  : { borderEndRadius: 'xl' }
-              }
-            />
+      <Flex flexDirection='column' gap={2} containerType='inline-size'>
+        <AxisRowGroup count={axisRows.length}>
+          {axisRows.map((row) => (
+            <CopyRow key={row.abbr} row={row} color={reading.color} compact />
           ))}
-        </RowGroup>
+        </AxisRowGroup>
         <RowGroup>
           {pairRows.map((row, index) => (
             <CopyRow

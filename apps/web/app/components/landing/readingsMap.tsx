@@ -186,6 +186,7 @@ const ReadingsMap = ({
 }: ReadingsMapProps) => {
   const mapRef = useRef<MapRef>(null)
   const pickerButtonRef = useRef<HTMLButtonElement>(null)
+  // Picking belongs to the readings it began on, so a new result ends it.
   const [pickReadings, setPickReadings] = useState<HeroReading[] | null>(null)
   const pickingPoint = !!onPickPoint && pickReadings === readings
   // The matching URL result starts the flight once its layout is available.
