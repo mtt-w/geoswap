@@ -10,7 +10,9 @@ import {
   heroSamples,
   readingsFor,
   readingsNote,
+  rowDisplayFor,
   submitHeroInput,
+  visibleFormatRows,
   type HeroReading,
   type HeroRow
 } from '@/components/landing/heroConverterState'
@@ -45,8 +47,10 @@ import {
 } from '@chakra-ui/react'
 import {
   coordinateFormatOptions,
+  preferenceParseOptions,
   type AxisOrder,
-  type CoordinateFormat
+  type CoordinateFormat,
+  type CoordinatePreferences
 } from '@geoswap/core'
 import { MapAttributionInfoTip } from '@geoswap/ui'
 import { LuArrowLeftRight, LuSearch } from 'react-icons/lu'
@@ -58,8 +62,17 @@ const formatOptions = createListCollection({ items: coordinateFormatOptions })
 
 export type ConvertedInput = ReturnType<typeof convertInput>
 
-export const convertInput = (input: string, format?: CoordinateFormat) => {
-  const submission = submitHeroInput(input, format)
+// Preferences are a signed-in user's; the homepage demo converts without them.
+export const convertInput = (
+  input: string,
+  format?: CoordinateFormat,
+  preferences?: CoordinatePreferences
+) => {
+  const submission = submitHeroInput(
+    input,
+    format,
+    preferences && preferenceParseOptions(preferences)
+  )
   return {
     input: input.trim(),
     readings: readingsFor(submission),
@@ -429,17 +442,25 @@ const AxisRowGroup = ({
 
 const ConversionsRail = ({
   flowsBelowLg = false,
+  preferences,
   reading
 }: {
   // Below lg, part of the page's own scroll rather than a box of its own,
   // with its header sticking under the app's top bar.
   flowsBelowLg?: boolean
+  preferences?: CoordinatePreferences
   reading: HeroReading
 }) => {
-  const [axisOrder, setAxisOrder] = useState<AxisOrder>('yx')
-  const axisRows = heroAxisRows(reading.output)
+  const [axisOrder, setAxisOrder] = useState<AxisOrder>(
+    preferences?.coordinateOrder ?? 'yx'
+  )
+  const display = preferences && rowDisplayFor(preferences)
+  const axisRows = heroAxisRows(reading.output, display)
+  const rows = heroConversionRows(reading.output, axisOrder, display)
+  // Like the extension, the formats switched off disappear; the latitude and
+  // longitude rows always stay.
   const [pairRows, ...otherGroups] = groupFormatRows(
-    heroConversionRows(reading.output, axisOrder)
+    preferences ? visibleFormatRows(rows, preferences.outputFormats) : rows
   )
   return (
     <Box
@@ -482,22 +503,24 @@ const ConversionsRail = ({
             : 'Longitude, Latitude'}
         </Text>
         {/* Swaps the order of the pair formats, as in the previous demo. */}
-        <Button
-          flexShrink={0}
-          fontFamily='body'
-          letterSpacing='normal'
-          textTransform='none'
-          aria-pressed={axisOrder === 'xy'}
-          colorPalette={reading.color}
-          onClick={() =>
-            setAxisOrder((current) => (current === 'yx' ? 'xy' : 'yx'))
-          }
-          size='2xs'
-          variant='subtle'
-        >
-          <LuArrowLeftRight />
-          Flip coordinates
-        </Button>
+        {pairRows.length ? (
+          <Button
+            flexShrink={0}
+            fontFamily='body'
+            letterSpacing='normal'
+            textTransform='none'
+            aria-pressed={axisOrder === 'xy'}
+            colorPalette={reading.color}
+            onClick={() =>
+              setAxisOrder((current) => (current === 'yx' ? 'xy' : 'yx'))
+            }
+            size='2xs'
+            variant='subtle'
+          >
+            <LuArrowLeftRight />
+            Flip coordinates
+          </Button>
+        ) : null}
       </Flex>
       <Flex flexDirection='column' gap={2} containerType='inline-size'>
         <AxisRowGroup count={axisRows.length}>
@@ -505,28 +528,32 @@ const ConversionsRail = ({
             <CopyRow key={row.abbr} row={row} color={reading.color} compact />
           ))}
         </AxisRowGroup>
-        <RowGroup>
-          {pairRows.map((row, index) => (
-            <CopyRow
-              key={row.abbr}
-              row={row}
-              color={reading.color}
-              corners={stackCorners(index, pairRows.length)}
-            />
-          ))}
-        </RowGroup>
-        {otherGroups.map((rows) => (
-          <RowGroup key={rows[0]?.abbr}>
-            {rows.map((row, index) => (
+        {pairRows.length ? (
+          <RowGroup>
+            {pairRows.map((row, index) => (
               <CopyRow
                 key={row.abbr}
                 row={row}
                 color={reading.color}
-                corners={stackCorners(index, rows.length)}
+                corners={stackCorners(index, pairRows.length)}
               />
             ))}
           </RowGroup>
-        ))}
+        ) : null}
+        {otherGroups
+          .filter((rows) => rows.length)
+          .map((rows) => (
+            <RowGroup key={rows[0]?.abbr}>
+              {rows.map((row, index) => (
+                <CopyRow
+                  key={row.abbr}
+                  row={row}
+                  color={reading.color}
+                  corners={stackCorners(index, rows.length)}
+                />
+              ))}
+            </RowGroup>
+          ))}
       </Flex>
     </Box>
   )
@@ -539,6 +566,8 @@ interface ReadingsWorkspaceProps {
   height: { base: string; md: string; lg: string }
   // Shown in the readings card while there is no input yet.
   placeholder?: ReactNode
+  // A signed-in user's preferences: axis order, visible formats, precision.
+  preferences?: CoordinatePreferences
   // Off when the map fills its page, so a plain scroll zooms it.
   scrollLock?: boolean
   // The workspace is the whole page (the signed-in Convert page). Below lg
@@ -554,6 +583,7 @@ export const ReadingsWorkspace = ({
   result,
   height,
   placeholder,
+  preferences,
   onPickPoint,
   scrollLock = true
 }: ReadingsWorkspaceProps) => {
@@ -773,6 +803,7 @@ export const ReadingsWorkspace = ({
         <ConversionsRail
           key={`${result.input}:${activeReading.letter}`}
           flowsBelowLg={fillsPage}
+          preferences={preferences}
           reading={activeReading}
         />
       ) : null}

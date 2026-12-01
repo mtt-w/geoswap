@@ -1,7 +1,14 @@
+import {
+  normalizeCoordinatePreferences,
+  type CoordinatePreferences
+} from '@geoswap/core'
 import { describe, expect, it, vi } from 'vitest'
 
 const isAuthEnabled = vi.fn()
 const getSession = vi.fn()
+const getCoordinatePreferences = vi.fn<
+  (env: Env, userId: string) => Promise<CoordinatePreferences>
+>(async () => normalizeCoordinatePreferences(null))
 
 vi.mock('@/lib/featureFlags.server', () => ({
   isAuthEnabled: (env: Env, request: Request) => isAuthEnabled(env, request)
@@ -9,6 +16,11 @@ vi.mock('@/lib/featureFlags.server', () => ({
 
 vi.mock('@/lib/session.server', () => ({
   getSession: (request: Request, env: Env) => getSession(request, env)
+}))
+
+vi.mock('@/lib/preferences.server', () => ({
+  getCoordinatePreferences: (env: Env, userId: string) =>
+    getCoordinatePreferences(env, userId)
 }))
 
 const { loader } = await import('./bulk')
@@ -84,4 +96,35 @@ describe('/bulk loader', () => {
       })
     }
   )
+
+  it('starts the form from the user’s precision preferences', async () => {
+    signInAs('pro')
+    getCoordinatePreferences.mockResolvedValueOnce(
+      normalizeCoordinatePreferences({
+        precisionMode: 'advanced',
+        basicPrecision: 'high',
+        padDecimals: true
+      })
+    )
+
+    const result = await runLoader()
+
+    expect(getCoordinatePreferences).toHaveBeenLastCalledWith(
+      context.cloudflare.env,
+      '1'
+    )
+    expect(result).toMatchObject({
+      access: 'granted',
+      defaults: { precision: 'high', padDecimals: true }
+    })
+  })
+
+  it('does not read preferences for a free user', async () => {
+    getCoordinatePreferences.mockClear()
+    signInAs('free')
+
+    await runLoader()
+
+    expect(getCoordinatePreferences).not.toHaveBeenCalled()
+  })
 })

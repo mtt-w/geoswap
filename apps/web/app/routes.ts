@@ -7,6 +7,7 @@ export default [
   route('/convert', 'views/convert.tsx'),
   route('/history', 'views/history.tsx'),
   route('/account', 'views/account.tsx'),
+  route('/preferences', 'views/preferences.tsx'),
   route('/bulk', 'views/bulk.tsx'),
   route('/api/health', 'api/health.ts'),
   route('/api/auth/*', 'api/auth.ts'),

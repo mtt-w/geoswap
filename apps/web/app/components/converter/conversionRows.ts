@@ -38,14 +38,39 @@ const formatPackedPair = (value: string, axisOrder: AxisOrder) => {
     : `${parts.lng}${parts.lat}`
 }
 
+// How the rows format the numbers they print themselves; the parser has
+// already formatted every other value.
+export interface ConverterRowDisplay {
+  decimal: number
+  ecef: number
+  padDecimals: boolean
+}
+
+export const defaultRowDisplay: ConverterRowDisplay = {
+  decimal: 6,
+  ecef: 2,
+  padDecimals: false
+}
+
 export const buildConverterResultRows = (
   output: ConversionOutput,
-  axisOrder: AxisOrder
+  axisOrder: AxisOrder,
+  display: ConverterRowDisplay = defaultRowDisplay
 ): ConverterResultRow[] => {
-  const lat = formatNumberPrecision(output.decimal.lat, 6, false)
-  const lng = formatNumberPrecision(output.decimal.lng, 6, false)
+  const lat = formatNumberPrecision(
+    output.decimal.lat,
+    display.decimal,
+    display.padDecimals
+  )
+  const lng = formatNumberPrecision(
+    output.decimal.lng,
+    display.decimal,
+    display.padDecimals
+  )
   const ecef = [output.ecef.x, output.ecef.y, output.ecef.z]
-    .map((axis) => formatNumberPrecision(axis, 2, false))
+    .map((axis) =>
+      formatNumberPrecision(axis, display.ecef, display.padDecimals)
+    )
     .join(', ')
   const badge = axisBadge(axisOrder)
 

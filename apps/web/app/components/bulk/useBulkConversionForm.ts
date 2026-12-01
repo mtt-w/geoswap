@@ -20,7 +20,8 @@ import {
   bulkRequestOptions,
   defaultBulkFormValues,
   validateBulkForm,
-  type BulkFormatOption
+  type BulkFormatOption,
+  type BulkFormDefaults
 } from './bulkFormTypes'
 import type { BulkConvertRequest } from './workbenchModel'
 
@@ -42,7 +43,8 @@ const emptyMappingValues: MappingValues = {
 
 export function useBulkConversionForm(
   formatOptions: BulkFormatOption[],
-  onConvert: (request: BulkConvertRequest) => Promise<void>
+  onConvert: (request: BulkConvertRequest) => Promise<void>,
+  defaults?: BulkFormDefaults
 ) {
   const inspectionId = useRef(0)
   const [inspection, setInspection] = useState<BulkFileInspection | null>(null)
@@ -52,7 +54,7 @@ export function useBulkConversionForm(
   const [isInspecting, setIsInspecting] = useState(false)
 
   const form = useForm({
-    defaultValues: defaultBulkFormValues(formatOptions),
+    defaultValues: defaultBulkFormValues(formatOptions, defaults),
     validators: {
       onMount: ({ value }) => validateBulkForm(value),
       onChange: ({ value }) => validateBulkForm(value)

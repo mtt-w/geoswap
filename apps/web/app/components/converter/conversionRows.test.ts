@@ -81,3 +81,18 @@ describe('converter result rows', () => {
     )
   })
 })
+
+describe('converter result row display', () => {
+  it('formats decimal and ECEF values with the given display', () => {
+    const rows = buildConverterResultRows(parseSingle('40.5 N, 79.5 W'), 'xy', {
+      decimal: 3,
+      ecef: 1,
+      padDecimals: true
+    })
+
+    expect(rows[0].value).toBe('-79.500, 40.500')
+    expect(rows.find((row) => row.label === 'ECEF')?.value).toMatch(
+      /^-?\d+\.\d, -?\d+\.\d, -?\d+\.\d$/
+    )
+  })
+})

@@ -50,8 +50,12 @@ export const allFormatSelections = (
     ])
   )
 
+// The options a signed-in user's preferences start the form with.
+export type BulkFormDefaults = Pick<BulkFormValues, 'padDecimals' | 'precision'>
+
 export const defaultBulkFormValues = (
-  formatOptions: BulkFormatOption[]
+  formatOptions: BulkFormatOption[],
+  defaults?: BulkFormDefaults
 ): BulkFormValues => ({
   altitudeColumn: '',
   coordinateColumn: '',
@@ -65,7 +69,8 @@ export const defaultBulkFormValues = (
   padDecimals: false,
   errorRows: 'all',
   formatErrors: 'reason',
-  precision: 'medium'
+  precision: 'medium',
+  ...defaults
 })
 
 export const selectedBulkFormats = (

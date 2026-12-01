@@ -1,6 +1,8 @@
 import {
   buildConverterResultRows,
-  type ConverterResultRow
+  defaultRowDisplay,
+  type ConverterResultRow,
+  type ConverterRowDisplay
 } from '@/components/converter/conversionRows'
 import { alexandria, demoPresets, giza } from '@/components/landing/data'
 import {
@@ -9,6 +11,7 @@ import {
   coordinateFormatLabels,
   detectFormat,
   formatNumberPrecision,
+  getEffectivePrecision,
   parseWithFormatFallback
 } from '@geoswap/core'
 import type {
@@ -16,7 +19,11 @@ import type {
   ConversionOutput,
   ConversionRow,
   CoordinateFormat,
-  ParseSubmittedResult
+  CoordinatePreferences,
+  OutputFormatKey,
+  OutputFormatSettings,
+  ParseSubmittedResult,
+  PrecisionOptions
 } from '@geoswap/core'
 import type { LngLat } from 'maplibre-gl'
 
@@ -46,11 +53,14 @@ export const formatHintFor = (input: string): CoordinateFormat => {
 }
 
 // Submit-time parse with the selected format. If that fails while
-// auto-detection succeeds, the fallback is reported.
+// auto-detection succeeds, the fallback is reported. Options carry a signed-in
+// user's precision preferences; without them the parser defaults apply.
 export const submitHeroInput = (
   input: string,
-  format: CoordinateFormat = formatHintFor(input)
-): ParseSubmittedResult => parseWithFormatFallback(input.trim(), format)
+  format: CoordinateFormat = formatHintFor(input),
+  options?: PrecisionOptions
+): ParseSubmittedResult =>
+  parseWithFormatFallback(input.trim(), format, options)
 
 // A map pick becomes labeled input, so its keys keep it one reading.
 export const formatMapPointInput = (point: LngLat) => {
@@ -162,10 +172,14 @@ export const groupFormatRows = <Row extends ConversionRow>(rows: Row[]) =>
 
 export const heroConversionRows = (
   output: ConversionOutput,
-  axisOrder: AxisOrder
+  axisOrder: AxisOrder,
+  display: ConverterRowDisplay = defaultRowDisplay
 ): HeroRow[] => {
   const ordered = Object.fromEntries(
-    buildConverterResultRows(output, axisOrder).map((row) => [row.label, row])
+    buildConverterResultRows(output, axisOrder, display).map((row) => [
+      row.label,
+      row
+    ])
   )
   const pairs: Record<string, ConverterResultRow> = {
     DD: ordered[
@@ -192,18 +206,29 @@ export const heroConversionRows = (
 // Latitude, longitude and any altitude on their own, for pasting into
 // separate fields, as in the extension. Always latitude first: Flip only
 // reorders values that hold both.
-export const heroAxisRows = ({ decimal }: ConversionOutput): HeroRow[] => [
+export const heroAxisRows = (
+  { decimal }: ConversionOutput,
+  display: ConverterRowDisplay = defaultRowDisplay
+): HeroRow[] => [
   {
     label: 'Latitude',
     abbr: 'LAT',
     badge: 'Y',
-    value: formatNumberPrecision(decimal.lat, 6, false)
+    value: formatNumberPrecision(
+      decimal.lat,
+      display.decimal,
+      display.padDecimals
+    )
   },
   {
     label: 'Longitude',
     abbr: 'LNG',
     badge: 'X',
-    value: formatNumberPrecision(decimal.lng, 6, false)
+    value: formatNumberPrecision(
+      decimal.lng,
+      display.decimal,
+      display.padDecimals
+    )
   },
   ...(decimal.altitude === undefined
     ? []
@@ -216,3 +241,45 @@ export const heroAxisRows = ({ decimal }: ConversionOutput): HeroRow[] => [
         }
       ])
 ]
+
+// How the rows print numbers for a signed-in user's preferences: the decimal
+// and ECEF precision the parser leaves to display, and decimal padding.
+export const rowDisplayFor = ({
+  padDecimals,
+  ...preferences
+}: CoordinatePreferences): ConverterRowDisplay => {
+  const { decimal, ecef } = getEffectivePrecision(preferences)
+  return { decimal, ecef, padDecimals }
+}
+
+// The conversion row for each output format a user can switch off.
+export const outputFormatAbbrs: Record<OutputFormatKey, string> = {
+  decimalDegrees: 'DD',
+  ddm: 'DDM',
+  packedDdm: 'PDDM',
+  dms: 'DMS',
+  packedDms: 'PDMS',
+  utm: 'UTM',
+  mgrs: 'MGRS',
+  usng: 'USNG',
+  maidenhead: 'GRID',
+  geohash: 'GEO',
+  plusCode: 'PLUS',
+  gars: 'GARS',
+  georef: 'GEOREF',
+  ecef: 'ECEF',
+  geojson: 'JSON',
+  wkt: 'WKT'
+}
+
+export const visibleFormatRows = <Row extends ConversionRow>(
+  rows: Row[],
+  outputFormats: OutputFormatSettings
+) => {
+  const hidden = new Set(
+    (Object.keys(outputFormatAbbrs) as OutputFormatKey[])
+      .filter((key) => !outputFormats[key])
+      .map((key) => outputFormatAbbrs[key])
+  )
+  return rows.filter((row) => !hidden.has(row.abbr))
+}
