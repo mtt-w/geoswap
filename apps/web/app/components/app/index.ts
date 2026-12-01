@@ -1,6 +1,5 @@
 export * from './accountMenu'
 export * from './appColors'
-export * from './appCard'
 export * from './appShell'
 export * from './appSidebar'
 export * from './appTopBar'

@@ -1,17 +1,17 @@
 import {
   goldColor,
   primaryButtonStyle,
-  proHighlightStyle,
-  raisedColor,
-  surfaceColor
+  proHighlightStyle
 } from '@/components/landing/primitives'
+import { MicroLabel } from '@/components/landing/section'
 import type { Tier } from '@/lib/entitlements.server'
 import {
   Button,
-  Card,
+  Flex,
   Heading,
+  Icon,
   List,
-  SimpleGrid,
+  Span,
   Stack,
   Text
 } from '@chakra-ui/react'
@@ -19,8 +19,7 @@ import type { IconType } from 'react-icons'
 import { LuCheck } from 'react-icons/lu'
 import { Link } from 'react-router'
 
-import { AppCard, AppCardHeader } from './appCard'
-import { PlanBadge, tierLabels } from './planBadge'
+import { tierLabels } from './planBadge'
 
 export interface ProFeatureAccessProps {
   description: string
@@ -30,78 +29,106 @@ export interface ProFeatureAccessProps {
   tier: Tier
 }
 
-// Explains a Pro feature to a signed-in user whose plan doesn't include it.
-// Billing isn't built, so there is deliberately no upgrade/checkout action.
+// Explains a Pro feature to a signed-in user whose plan doesn't include it,
+// centred in the page like the bulk upload's empty state. The plan card is
+// the pricing section's Pro card: a hairline gold edge, a mono availability
+// tag, and gold checks. Billing isn't built, so there is deliberately no
+// upgrade/checkout action.
 export const ProFeatureAccess = ({
   description,
   features,
-  icon,
+  icon: FeatureIcon,
   title,
   tier
 }: ProFeatureAccessProps) => (
-  // The landing Pro card's gold treatment, on an opaque surface and with a
-  // tighter glow: at this size the full landing glow washes the page.
-  <AppCard
-    {...proHighlightStyle}
-    backgroundColor={surfaceColor}
-    boxShadow={{
-      base: '0 16px 40px -32px {colors.yellow.600}',
-      _dark: '0 16px 40px -32px {colors.yellow.400}'
-    }}
+  <Flex
+    alignItems='center'
+    justifyContent='center'
+    flex={1}
+    paddingX={{ base: 4, md: 6 }}
+    paddingY={{ base: 10, md: 12 }}
   >
-    <AppCardHeader
-      badge={<PlanBadge tier='pro' />}
-      description={description}
-      icon={icon}
-      title={title}
-    />
-    <Card.Body>
-      <SimpleGrid gap={{ base: 6, md: 10 }} columns={{ base: 1, md: 2 }}>
-        <Stack gap={3}>
-          <Heading as='h3' color='fg.muted' size='xs'>
-            What&apos;s included
-          </Heading>
-          <List.Root gap={3} fontSize='sm' variant='plain'>
-            {features.map((feature) => (
-              <List.Item key={feature} alignItems='flex-start'>
-                <List.Indicator asChild marginTop={0.5} color={goldColor}>
-                  <LuCheck />
-                </List.Indicator>
-                {feature}
-              </List.Item>
-            ))}
-          </List.Root>
-        </Stack>
-        <Stack
-          alignSelf='start'
-          gap={3}
-          padding={5}
-          fontSize='sm'
-          background={raisedColor}
-          border='1px solid'
-          borderColor='border'
-          rounded='xl'
+    <Stack gap={6} width='full' maxWidth='md'>
+      <Stack alignItems='center' gap={3} textAlign='center'>
+        <Icon boxSize={7} color={goldColor}>
+          <FeatureIcon />
+        </Icon>
+        <Heading
+          as='h2'
+          fontSize={{ base: 'xl', md: '2xl' }}
+          fontWeight='semibold'
+          letterSpacing='-0.02em'
         >
-          <Heading as='h3' color='fg.muted' size='xs'>
-            Current availability
+          {title}
+        </Heading>
+        <Text color='fg.muted' fontSize='sm'>
+          {description}
+        </Text>
+      </Stack>
+
+      <Stack
+        gap={4}
+        padding={{ base: 5, md: 6 }}
+        borderWidth={1}
+        borderColor={proHighlightStyle.borderColor}
+        rounded='lg'
+      >
+        <Flex alignItems='center' justifyContent='space-between'>
+          <Heading as='h3' fontSize='md' fontWeight='semibold'>
+            Pro
           </Heading>
-          <Text>
-            Pro is in early access while billing is built. Subscriptions
-            aren&apos;t available yet.
-          </Text>
-          <Text color='fg.muted'>
-            Your account is on the {tierLabels[tier]} plan.
-          </Text>
-        </Stack>
-      </SimpleGrid>
-    </Card.Body>
-    <Card.Footer flexWrap='wrap'>
-      <Button asChild colorPalette='blue' css={primaryButtonStyle} size='sm'>
-        <Link to='/convert'>Convert a coordinate</Link>
-      </Button>
-      <Button asChild size='sm' variant='outline'>
-        <Link to='/account'>View your plan</Link>
-      </Button>
-    </Card.Footer>
-  </AppCard>
+          <MicroLabel color={goldColor} fontSize='11px'>
+            Coming soon
+          </MicroLabel>
+        </Flex>
+        <Text color='fg.muted' fontSize='sm'>
+          Pro is in early access while billing is built. Subscriptions
+          aren&apos;t available yet.
+        </Text>
+        <List.Root gap={2.5} fontSize='sm' listStyle='none'>
+          {features.map((feature) => (
+            // A flex row, so a wrapped line stays beside its check.
+            <List.Item
+              key={feature}
+              alignItems='flex-start'
+              gap={2.5}
+              display='flex'
+            >
+              <List.Indicator
+                asChild
+                flex='none'
+                boxSize={3.5}
+                marginTop={1}
+                color={goldColor}
+              >
+                <Icon>
+                  <LuCheck />
+                </Icon>
+              </List.Indicator>
+              <Span>{feature}</Span>
+            </List.Item>
+          ))}
+        </List.Root>
+      </Stack>
+
+      <Stack alignItems='center' gap={3}>
+        <Flex justifyContent='center' flexWrap='wrap' gap={2}>
+          <Button
+            asChild
+            colorPalette='blue'
+            css={primaryButtonStyle}
+            size='sm'
+          >
+            <Link to='/convert'>Convert a coordinate</Link>
+          </Button>
+          <Button asChild size='sm' variant='outline'>
+            <Link to='/account'>View your plan</Link>
+          </Button>
+        </Flex>
+        <Text color='fg.subtle' fontSize='xs'>
+          Your account is on the {tierLabels[tier]} plan.
+        </Text>
+      </Stack>
+    </Stack>
+  </Flex>
 )

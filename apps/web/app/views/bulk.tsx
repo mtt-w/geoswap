@@ -46,7 +46,12 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 export default function Bulk({ loaderData }: Route.ComponentProps) {
   if (loaderData.access === 'upgrade') {
     return (
-      <AppShell description={description} title={title} user={loaderData.user}>
+      <AppShell
+        description={description}
+        fill
+        title={title}
+        user={loaderData.user}
+      >
         <ProFeatureAccess
           description='Upload a CSV or GeoJSON file and convert every coordinate in it at once.'
           features={[
