@@ -48,6 +48,36 @@ examples as representative coverage targets, not as the only accepted notation.
 Altitude is optional for latitude/longitude formats. It can be appended as a
 third number or with an `m` suffix.
 
+### Labeled Latitude/Longitude
+
+- `lat: 40.446, lng: -79.982`
+- `lng: -79.982 lat: 40.446`
+- `{"latitude": "40.446", "longitude": "-79.982"}`
+- `'{lng: -79.982, lat: 40.446}'`
+- `lat=40.446&lon=-79.982`
+- `lat: 40° 26' 46" N, lng: 79° 58' 56" W, alt: 250`
+
+Rules (`parsers/parseLabeledLatLon.ts`):
+
+- Keys: `lat`, `latitude`, `lng`, `lon`, `long`, `longitude`, and optional
+  `alt`, `altitude`, `elevation`, in any case and either order.
+- Wrapping: bare text, a `{ }` object, an object in outer quotes, and keys or
+  values in single or double quotes. `:`, `=`, or a space between key and
+  value; commas, spaces, or `&` between pairs.
+- The whole input must be labeled pairs, with exactly one latitude and one
+  longitude. Repeated, missing, or extra keys are `INVALID_FORMAT`.
+- Each value may be DD, DDM, DMS, or packed DDM/DMS; both values must share a
+  format, which becomes the detected format. There is no separate labeled
+  `CoordinateFormat`.
+- A direction letter must belong to its key's axis (`lat: 40 E` is
+  `INVALID_FORMAT`) and wins over a minus sign, as in unlabeled input.
+- The first key sets `order`. Labeled input never returns both
+  interpretations.
+- A selected `overrideFormat` that differs from the values' format is
+  `INVALID_FORMAT`, so submit-time fallback reports the detected format.
+- Labeled input is read from the raw input, before normalization changes its
+  quotes and separators. GeoJSON with a `"type"` key is not labeled input.
+
 ## Grid And Spatial Index Formats
 
 ### UTM

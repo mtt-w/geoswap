@@ -98,6 +98,27 @@ export type ParseResult =
   | AmbiguousResult
   | { error: ParseError }
 
+export type OutputCoordinateFormat = Exclude<CoordinateFormat, 'Unknown'>
+
+export interface FormattedOutput {
+  detectedFormat: CoordinateFormat // Format that was detected from input
+  order?: 'lat,lng' | 'lng,lat' // Coordinate order (for DD/DDM/DMS formats)
+  value: string // Coordinate in the requested output format
+}
+
+export interface AmbiguousFormattedResult {
+  detectedFormat: CoordinateFormat // Format that was detected from input
+  interpretations: [
+    { order: 'lat,lng' } & FormattedOutput,
+    { order: 'lng,lat' } & FormattedOutput
+  ]
+}
+
+export type ConvertResult =
+  | FormattedOutput
+  | AmbiguousFormattedResult
+  | { error: ParseError }
+
 export type CoordinateFormat =
   | 'DD' // Decimal Degrees
   | 'DDM' // Degrees Decimal Minutes

@@ -15,7 +15,9 @@ export function toUTM(
   const precision = options?.utm ?? 2
 
   try {
-    const latLon = new LatLon(lat, lng)
+    // 180°E is also 180°W. geodesy puts 180 in zone 61, which does not
+    // exist, so convert it as -180 (zone 1), as geodesy does for -180.
+    const latLon = new LatLon(lat, lng === 180 ? -180 : lng)
     const utm = latLon.toUtm()
 
     const easting = formatNumberPrecision(
