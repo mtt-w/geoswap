@@ -1,8 +1,18 @@
+import {
+  normalizeCoordinatePreferences,
+  type CoordinatePreferences
+} from '@geoswap/core'
 import { createMemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const isAuthEnabled = vi.fn()
 const getSession = vi.fn()
+const getCoordinatePreferences = vi.fn<
+  (env: Env, userId: string) => Promise<CoordinatePreferences>
+>(async () => normalizeCoordinatePreferences({ coordinateOrder: 'xy' }))
+const setCoordinatePreferences = vi.fn<
+  (env: Env, userId: string, input: unknown) => Promise<CoordinatePreferences>
+>(async () => normalizeCoordinatePreferences(null))
 
 vi.mock('@/lib/featureFlags.server', () => ({
   isAuthEnabled: (env: Env, request: Request) => isAuthEnabled(env, request)
@@ -12,10 +22,18 @@ vi.mock('@/lib/session.server', () => ({
   getSession: (request: Request, env: Env) => getSession(request, env)
 }))
 
+vi.mock('@/lib/preferences.server', () => ({
+  getCoordinatePreferences: (env: Env, userId: string) =>
+    getCoordinatePreferences(env, userId),
+  setCoordinatePreferences: (env: Env, userId: string, input: unknown) =>
+    setCoordinatePreferences(env, userId, input)
+}))
+
 const routes = {
   '/convert': await import('./convert'),
   '/history': await import('./history'),
-  '/account': await import('./account')
+  '/account': await import('./account'),
+  '/preferences': await import('./preferences')
 }
 
 const context = { cloudflare: { env: {} as Env, ctx: {} as ExecutionContext } }
@@ -84,6 +102,102 @@ describe('Convert map point access', () => {
       user: { id: '1', email: 'user@example.com', name: 'User', tier }
     })
     await expect(runLoader('/convert')).resolves.toMatchObject({ canPickPoint })
+  })
+})
+
+describe.each(['/convert', '/preferences'] as const)(
+  '%s preferences',
+  (path) => {
+    it('loads the signed-in user’s saved preferences', async () => {
+      isAuthEnabled.mockResolvedValueOnce(true)
+      getSession.mockResolvedValueOnce({
+        user: { id: 'user-7', email: 'a@example.com', name: 'A', tier: 'free' }
+      })
+
+      await expect(runLoader(path)).resolves.toMatchObject({
+        preferences: { coordinateOrder: 'xy' }
+      })
+      expect(getCoordinatePreferences).toHaveBeenLastCalledWith(
+        context.cloudflare.env,
+        'user-7'
+      )
+    })
+  }
+)
+
+describe('Preferences action', () => {
+  const runAction = (body: string, contentType = 'application/json') =>
+    routes['/preferences'].action({
+      request: new Request('https://geoswap.io/preferences', {
+        method: 'POST',
+        headers: { 'Content-Type': contentType },
+        body
+      }),
+      context,
+      params: {}
+    } as never)
+
+  beforeEach(() => {
+    isAuthEnabled.mockReset()
+    getSession.mockReset()
+    setCoordinatePreferences.mockClear()
+  })
+
+  const signIn = () => {
+    isAuthEnabled.mockResolvedValueOnce(true)
+    getSession.mockResolvedValueOnce({
+      user: { id: 'user-7', email: 'a@example.com', name: 'A', tier: 'free' }
+    })
+  }
+
+  it('saves the submitted preferences for the signed-in user', async () => {
+    signIn()
+
+    const result = await runAction(JSON.stringify({ basicPrecision: 'high' }))
+
+    expect(result).toMatchObject({ data: { ok: true } })
+    expect(setCoordinatePreferences).toHaveBeenCalledWith(
+      context.cloudflare.env,
+      'user-7',
+      { basicPrecision: 'high' }
+    )
+  })
+
+  it('redirects an anonymous visitor without saving', async () => {
+    isAuthEnabled.mockResolvedValueOnce(true)
+    getSession.mockResolvedValueOnce(null)
+
+    const response = (await runAction('{}').catch(
+      (error) => error as Response
+    )) as Response
+
+    expect(response.status).toBe(302)
+    expect(setCoordinatePreferences).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['malformed JSON', '{', 'application/json'],
+    ['a form post', 'basicPrecision=high', 'application/x-www-form-urlencoded']
+  ])('rejects %s without saving', async (_, body, contentType) => {
+    signIn()
+
+    await expect(runAction(body, contentType)).resolves.toMatchObject({
+      init: { status: 400 },
+      data: { error: expect.any(String) }
+    })
+    expect(setCoordinatePreferences).not.toHaveBeenCalled()
+  })
+
+  it('reports a failed save instead of throwing', async () => {
+    signIn()
+    setCoordinatePreferences.mockRejectedValueOnce(new Error('db down'))
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    await expect(runAction('{}')).resolves.toMatchObject({
+      init: { status: 503 },
+      data: { error: expect.any(String) }
+    })
+    consoleError.mockRestore()
   })
 })
 

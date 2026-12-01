@@ -26,6 +26,17 @@ describe('bulk form values', () => {
     expect(values.errorRows).toBe('all')
   })
 
+  it('starts precision and padding from the given defaults', () => {
+    const values = defaultBulkFormValues(formatOptions, {
+      precision: 'high',
+      padDecimals: true
+    })
+
+    expect(values.precision).toBe('high')
+    expect(values.padDecimals).toBe(true)
+    expect(values.outputs).toEqual(['csv'])
+  })
+
   it('builds ordered format tokens from form selections', () => {
     expect(
       selectedBulkFormats(formatOptions, {

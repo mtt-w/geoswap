@@ -1,9 +1,10 @@
 import { AppShell, ProFeatureAccess } from '@/components/app'
 import { BulkWorkbench } from '@/components/bulk'
 import { primaryButtonStyle } from '@/components/landing/primitives'
-import { requireAppUser } from '@/lib/appUser.server'
+import { requireAppSession } from '@/lib/appUser.server'
 import { allFormatOptions } from '@/lib/bulk/convertRows'
 import { hasTier } from '@/lib/entitlements.server'
+import { getCoordinatePreferences } from '@/lib/preferences.server'
 import { routeErrorMessage } from '@/lib/routeError'
 import { Alert, Button, Flex } from '@chakra-ui/react'
 import { LuFileSpreadsheet } from 'react-icons/lu'
@@ -18,7 +19,8 @@ const description =
   'Convert up to 10,000 coordinates while keeping every original field.'
 
 export async function loader({ request, context }: Route.LoaderArgs) {
-  const user = await requireAppUser(request, context.cloudflare.env)
+  const { env } = context.cloudflare
+  const { user, userId } = await requireAppSession(request, env)
 
   // The destination is visible to every signed-in user; only Pro/Team get the
   // workbench. /api/convert/bulk enforces the same tier independently.
@@ -26,7 +28,19 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     return { user, access: 'upgrade' as const }
   }
 
-  return { user, access: 'granted' as const, formatOptions: allFormatOptions }
+  // Bulk has the basic precision levels only, so it starts from the basic
+  // level even when the user tunes precision per format.
+  const { basicPrecision, padDecimals } = await getCoordinatePreferences(
+    env,
+    userId
+  )
+
+  return {
+    user,
+    access: 'granted' as const,
+    defaults: { padDecimals, precision: basicPrecision },
+    formatOptions: allFormatOptions
+  }
 }
 
 export default function Bulk({ loaderData }: Route.ComponentProps) {
@@ -51,6 +65,7 @@ export default function Bulk({ loaderData }: Route.ComponentProps) {
 
   return (
     <BulkWorkbench
+      defaults={loaderData.defaults}
       description={description}
       formatOptions={loaderData.formatOptions}
       title={title}

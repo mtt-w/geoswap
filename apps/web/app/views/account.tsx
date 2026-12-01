@@ -1,25 +1,20 @@
 import {
-  AppCard,
-  AppCardHeader,
-  AppShell,
   ComingSoonBadge,
   PlanBadge,
+  SettingRow,
+  SettingsLayout,
+  SettingsSection,
   useSignOut
 } from '@/components/app'
 import {
   ExtensionInstallButton,
-  getPreferredExtensionStore
+  getPreferredExtensionStore,
+  type ExtensionStore
 } from '@/components/landing'
 import { requireAppUser } from '@/lib/appUser.server'
-import { Button, Card, DataList, SimpleGrid } from '@chakra-ui/react'
-import {
-  LuCreditCard,
-  LuGem,
-  LuLogOut,
-  LuPuzzle,
-  LuUserRound
-} from 'react-icons/lu'
-import { Link, type MetaFunction } from 'react-router'
+import { Avatar, Button, HStack } from '@chakra-ui/react'
+import { LuLogOut } from 'react-icons/lu'
+import type { MetaFunction } from 'react-router'
 
 import type { Route } from './+types/account'
 
@@ -34,111 +29,84 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   }
 }
 
+const extensionStoreOrder = (preferred: ExtensionStore): ExtensionStore[] =>
+  preferred === 'firefox' ? ['firefox', 'chrome'] : ['chrome', 'firefox']
+
 export default function Account({ loaderData }: Route.ComponentProps) {
   const { user, preferredStore } = loaderData
   const { isSigningOut, signOut } = useSignOut()
   const isFree = user.tier === 'free'
 
   return (
-    <AppShell
-      description='Your GeoSwap profile, plan, and connected products.'
+    <SettingsLayout
+      description='Your GeoSwap profile, plan, and browser extension.'
       title='Account'
       user={user}
     >
-      <SimpleGrid gap={{ base: 6, md: 8 }} columns={{ base: 1, xl: 3 }}>
-        <AppCard gridColumn={{ xl: 'span 3' }}>
-          <AppCardHeader
-            description='The name and email on your GeoSwap account.'
-            icon={LuUserRound}
-            title='Profile'
-          />
-          <Card.Body>
-            <DataList.Root
-              flexDirection={{ base: 'column', sm: 'row' }}
-              columnGap={16}
-              orientation='vertical'
-              size='md'
-            >
-              <DataList.Item>
-                <DataList.ItemLabel>Name</DataList.ItemLabel>
-                <DataList.ItemValue>{user.name}</DataList.ItemValue>
-              </DataList.Item>
-              <DataList.Item>
-                <DataList.ItemLabel>Email</DataList.ItemLabel>
-                <DataList.ItemValue wordBreak='break-all'>
-                  {user.email}
-                </DataList.ItemValue>
-              </DataList.Item>
-            </DataList.Root>
-          </Card.Body>
-          <Card.Footer>
-            <Button
-              loading={isSigningOut}
-              onClick={signOut}
-              size='sm'
-              variant='outline'
-            >
-              <LuLogOut />
-              Sign out
-            </Button>
-          </Card.Footer>
-        </AppCard>
+      <SettingsSection label='Profile'>
+        <SettingRow
+          description={user.email}
+          leading={
+            <Avatar.Root colorPalette='blue' size='sm' variant='subtle'>
+              <Avatar.Fallback name={user.name} />
+            </Avatar.Root>
+          }
+          title={user.name}
+          wide
+        >
+          <Button
+            loading={isSigningOut}
+            onClick={signOut}
+            size='xs'
+            variant='outline'
+          >
+            <LuLogOut />
+            Sign out
+          </Button>
+        </SettingRow>
+      </SettingsSection>
 
-        <AppCard>
-          <AppCardHeader
-            badge={<PlanBadge tier={user.tier} />}
-            description={
-              isFree
-                ? 'You’re on the Free plan. Pro subscriptions aren’t available yet.'
-                : 'Your Pro beta access is active.'
-            }
-            icon={LuGem}
-            title='Plan'
-          />
-          <Card.Footer marginTop='auto' paddingTop={6}>
-            <Button asChild size='sm' variant='outline'>
-              <Link to='/bulk'>
-                {isFree ? 'See what Pro includes' : 'Open bulk conversion'}
-              </Link>
-            </Button>
-          </Card.Footer>
-        </AppCard>
+      <SettingsSection label='Plan and billing'>
+        <SettingRow
+          description={
+            isFree
+              ? 'You’re on the Free plan. Pro subscriptions aren’t available yet.'
+              : 'Your Pro beta access is active.'
+          }
+          title={
+            <HStack gap={2}>
+              Plan
+              <PlanBadge size='xs' tier={user.tier} />
+            </HStack>
+          }
+        />
+        <SettingRow title='Billing and invoices'>
+          <ComingSoonBadge size='xs' />
+        </SettingRow>
+      </SettingsSection>
 
-        <AppCard>
-          <AppCardHeader
-            badge={<ComingSoonBadge />}
-            description='Payment details and invoices will be managed here once subscriptions launch.'
-            icon={LuCreditCard}
-            title='Billing'
-          />
-          <Card.Footer marginTop='auto' paddingTop={6}>
-            <Button disabled size='sm' variant='ghost'>
-              <LuCreditCard />
-              Manage billing
-            </Button>
-          </Card.Footer>
-        </AppCard>
-
-        <AppCard>
-          <AppCardHeader
-            badge={<ComingSoonBadge />}
-            description='Link the GeoSwap extension to this account to sync your settings and lookups.'
-            icon={LuPuzzle}
-            title='Browser extension'
-          />
-          <Card.Footer flexWrap='wrap' marginTop='auto' paddingTop={6}>
-            <ExtensionInstallButton
-              size='sm'
-              store={preferredStore}
-              variant='outline'
-            />
-            <Button disabled size='sm' variant='ghost'>
-              <LuPuzzle />
-              Connect extension
-            </Button>
-          </Card.Footer>
-        </AppCard>
-      </SimpleGrid>
-    </AppShell>
+      <SettingsSection label='Browser extension'>
+        <SettingRow
+          description='Convert coordinates from your browser’s toolbar.'
+          title='GeoSwap extension'
+          wide
+        >
+          {/* Both stores, this browser's first. */}
+          <HStack flexWrap='wrap' gap={2}>
+            {extensionStoreOrder(preferredStore).map((store) => (
+              <ExtensionInstallButton
+                key={store}
+                size='xs'
+                store={store}
+                variant='outline'
+              />
+            ))}
+          </HStack>
+        </SettingRow>
+        <SettingRow title='Sync settings and lookups with the extension'>
+          <ComingSoonBadge size='xs' />
+        </SettingRow>
+      </SettingsSection>
+    </SettingsLayout>
   )
 }

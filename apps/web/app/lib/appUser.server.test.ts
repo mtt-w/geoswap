@@ -11,7 +11,7 @@ vi.mock('./session.server', () => ({
   getSession: (request: Request, env: Env) => getSession(request, env)
 }))
 
-const { requireAppUser } = await import('./appUser.server')
+const { requireAppSession, requireAppUser } = await import('./appUser.server')
 
 const request = new Request('https://geoswap.io/convert')
 const env = {} as Env
@@ -61,6 +61,18 @@ describe('requireAppUser', () => {
       tier: 'pro',
       sidebar: 'expanded',
       extensionStore: 'chrome'
+    })
+  })
+
+  it('adds the account id for pages that read the user’s own records', async () => {
+    isAuthEnabled.mockResolvedValueOnce(true)
+    getSession.mockResolvedValueOnce({
+      user: { id: 'user-1', email: 'a@example.com', name: 'A', tier: 'pro' }
+    })
+
+    await expect(requireAppSession(request, env)).resolves.toMatchObject({
+      user: { email: 'a@example.com', tier: 'pro' },
+      userId: 'user-1'
     })
   })
 

@@ -26,6 +26,15 @@ export async function requireAppUser(
   request: Request,
   env: Env
 ): Promise<AppUser> {
+  return (await requireAppSession(request, env)).user
+}
+
+// The same guard for pages that also read or write the user's own records:
+// adds the account id, which stays on the server.
+export async function requireAppSession(
+  request: Request,
+  env: Env
+): Promise<{ user: AppUser; userId: string }> {
   if (!(await isAuthEnabled(env, request))) {
     throw new Response('Not found', { status: 404 })
   }
@@ -37,12 +46,15 @@ export async function requireAppUser(
   }
 
   return {
-    email: session.user.email,
-    name: session.user.name,
-    tier: normalizeTier(session.user.tier),
-    sidebar: parseSidebarCookie(request.headers.get('Cookie')),
-    extensionStore: getPreferredExtensionStore(
-      request.headers.get('user-agent')
-    )
+    user: {
+      email: session.user.email,
+      name: session.user.name,
+      tier: normalizeTier(session.user.tier),
+      sidebar: parseSidebarCookie(request.headers.get('Cookie')),
+      extensionStore: getPreferredExtensionStore(
+        request.headers.get('user-agent')
+      )
+    },
+    userId: session.user.id
   }
 }

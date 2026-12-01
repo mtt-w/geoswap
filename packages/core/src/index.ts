@@ -13,6 +13,24 @@ export {
 } from './parseUniversal'
 export { detectFormat } from './parseUniversal/parsers/detectFormat'
 export { basicPrecisionLevels, basicPrecisionPresets } from './precision'
+export {
+  advancedPrecisionOptions,
+  createOutputFormatSettings,
+  defaultCoordinatePreferences,
+  defaultOutputFormats,
+  getEffectivePrecision,
+  normalizeCoordinatePreferences,
+  outputFormatOptions,
+  preferenceParseOptions
+} from './preferences'
+export type {
+  AdvancedPrecisionSettings,
+  CoordinatePreferences,
+  CoordinatePreferencesInput,
+  OutputFormatKey,
+  OutputFormatSettings,
+  PrecisionMode
+} from './preferences'
 export type { BasicPrecisionLevel, BasicPrecisionPreset } from './precision'
 export type {
   BuildConversionRowsOptions,

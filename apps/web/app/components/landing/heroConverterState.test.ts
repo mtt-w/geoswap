@@ -9,9 +9,17 @@ import {
   heroSamples,
   readingsFor,
   readingsNote,
-  submitHeroInput
+  rowDisplayFor,
+  submitHeroInput,
+  visibleFormatRows
 } from '@/components/landing/heroConverterState'
-import { buildConversionRows, parseWithFormatFallback } from '@geoswap/core'
+import {
+  buildConversionRows,
+  createOutputFormatSettings,
+  normalizeCoordinatePreferences,
+  parseWithFormatFallback,
+  preferenceParseOptions
+} from '@geoswap/core'
 import type { AxisOrder } from '@geoswap/core'
 import { LngLat } from 'maplibre-gl'
 import { describe, expect, it } from 'vitest'
@@ -293,5 +301,59 @@ describe('groupFormatRows', () => {
       ['GRID', 'GEO', 'PLUS', 'GARS', 'GEOREF'],
       ['ECEF', 'JSON', 'WKT']
     ])
+  })
+})
+
+describe('signed-in preferences', () => {
+  it('parses with the preferred precision', () => {
+    const options = preferenceParseOptions(
+      normalizeCoordinatePreferences({ basicPrecision: 'low' })
+    )
+    const [reading] = readingsFor(
+      submitHeroInput('39.952612 N, 75.165234 W', 'DD', options)
+    )
+    const dms = heroConversionRows(reading.output, 'yx').find(
+      (row) => row.abbr === 'DMS'
+    )
+
+    // Low precision: whole seconds.
+    expect(dms?.value).toBe(`39° 57' 9" N, 75° 9' 55" W`)
+  })
+
+  it('prints decimal and ECEF values at the preferred precision', () => {
+    const display = rowDisplayFor(
+      normalizeCoordinatePreferences({
+        precisionMode: 'advanced',
+        advancedPrecision: { decimal: 2, ecef: 0 },
+        padDecimals: true
+      })
+    )
+    const [reading] = readingsFor(submitHeroInput('40.5 N, 79.5 W'))
+    const rows = heroConversionRows(reading.output, 'yx', display)
+
+    expect(
+      heroAxisRows(reading.output, display).map((row) => row.value)
+    ).toEqual(['40.50', '-79.50'])
+    expect(rows.find((row) => row.abbr === 'DD')?.value).toBe('40.50, -79.50')
+    expect(rows.find((row) => row.abbr === 'ECEF')?.value).toMatch(
+      /^-?\d+, -?\d+, -?\d+$/
+    )
+  })
+
+  it('keeps only the formats switched on', () => {
+    const [reading] = readingsFor(submitHeroInput(sample('Decimal')))
+    const rows = heroConversionRows(reading.output, 'yx')
+    const outputFormats = {
+      ...createOutputFormatSettings(false),
+      mgrs: true,
+      geojson: true
+    }
+
+    expect(
+      visibleFormatRows(rows, outputFormats).map((row) => row.abbr)
+    ).toEqual(['MGRS', 'JSON'])
+    expect(
+      visibleFormatRows(rows, createOutputFormatSettings(true))
+    ).toHaveLength(16)
   })
 })

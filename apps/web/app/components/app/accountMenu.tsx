@@ -8,7 +8,7 @@ import {
   Stack,
   Text
 } from '@chakra-ui/react'
-import { LuLogOut, LuUserRound } from 'react-icons/lu'
+import { LuLogOut, LuSlidersHorizontal, LuUserRound } from 'react-icons/lu'
 import { Link } from 'react-router'
 
 import { chromeHoverColor } from './appColors'
@@ -103,6 +103,14 @@ export const AccountMenu = ({
                   <LuUserRound />
                 </Icon>
                 Account settings
+              </Link>
+            </Menu.Item>
+            <Menu.Item asChild onSelect={onNavigate} value='preferences'>
+              <Link to='/preferences'>
+                <Icon>
+                  <LuSlidersHorizontal />
+                </Icon>
+                Preferences
               </Link>
             </Menu.Item>
             <Menu.Item

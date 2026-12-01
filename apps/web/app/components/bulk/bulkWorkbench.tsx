@@ -8,7 +8,8 @@ import { useStore } from '@tanstack/react-form'
 import {
   allFormatSelections,
   separateColumnsAreDistinct,
-  type BulkFormatOption
+  type BulkFormatOption,
+  type BulkFormDefaults
 } from './bulkFormTypes'
 import { ConversionOptionsStep } from './conversionOptionsStep'
 import { CoordinateMappingStep } from './coordinateMappingStep'
@@ -29,6 +30,8 @@ import {
 export type { BulkFormatOption } from './bulkFormTypes'
 
 interface BulkWorkbenchProps {
+  // Where the form's options start, from the user's preferences.
+  defaults?: BulkFormDefaults
   description: string
   formatOptions: BulkFormatOption[]
   title: string
@@ -43,6 +46,7 @@ const rejectedFileMessage =
 // the left-hand rail. The open file and the Data / Map tabs live in the page
 // header.
 export const BulkWorkbench = ({
+  defaults,
   description,
   formatOptions,
   title,
@@ -64,7 +68,7 @@ export const BulkWorkbench = ({
     source,
     values,
     view
-  } = useBulkWorkbench(formatOptions)
+  } = useBulkWorkbench(formatOptions, defaults)
   const canSubmit = useStore(form.store, (state) => state.canSubmit)
   const isSubmitting = useStore(form.store, (state) => state.isSubmitting)
   const inputCount = source?.status === 'ready' ? source.inputCount : undefined

@@ -9,10 +9,13 @@ import {
 } from '@/components/landing/heroConverter'
 import { formatHintFor } from '@/components/landing/heroConverterState'
 import { useMobileScrollLock } from '@/components/maps'
-import { requireAppUser } from '@/lib/appUser.server'
+import { Tooltip } from '@/components/ui'
+import { requireAppSession } from '@/lib/appUser.server'
 import { hasTier } from '@/lib/entitlements.server'
+import { getCoordinatePreferences } from '@/lib/preferences.server'
 import {
   createListCollection,
+  IconButton,
   Link,
   Portal,
   Select,
@@ -20,6 +23,7 @@ import {
   Text
 } from '@chakra-ui/react'
 import { coordinateFormatOptions, type CoordinateFormat } from '@geoswap/core'
+import { LuSlidersHorizontal } from 'react-icons/lu'
 import {
   Link as RouterLink,
   useSearchParams,
@@ -32,11 +36,16 @@ import type { Route } from './+types/convert'
 export const meta: MetaFunction = () => [{ title: 'Convert — GeoSwap' }]
 
 export async function loader({ request, context }: Route.LoaderArgs) {
-  const user = await requireAppUser(request, context.cloudflare.env)
-  return { user, canPickPoint: hasTier(user.tier, 'pro') }
+  const { env } = context.cloudflare
+  const { user, userId } = await requireAppSession(request, env)
+  return {
+    user,
+    canPickPoint: hasTier(user.tier, 'pro'),
+    preferences: await getCoordinatePreferences(env, userId)
+  }
 }
 
-// The loader supplies the session. Conversion input is read from the URL in
+// The loader supplies the session and the user's preferences. Conversion input is read from the URL in
 // the component, so changing it on this page needs no loader round trip.
 export const shouldRevalidate: ShouldRevalidateFunction = ({
   currentUrl,
@@ -100,6 +109,24 @@ const FormatSelect = ({
   </Select.Root>
 )
 
+// The way to the preferences that shape these results: precision, axis
+// order, and which formats show.
+const ConversionSettingsLink = () => (
+  <Tooltip content='Conversion preferences'>
+    <IconButton
+      aria-label='Conversion preferences'
+      asChild
+      rounded='md'
+      size='xs'
+      variant='ghost'
+    >
+      <RouterLink to='/preferences'>
+        <LuSlidersHorizontal />
+      </RouterLink>
+    </IconButton>
+  </Tooltip>
+)
+
 // The readings card before anything is converted: where to type, and the
 // homepage examples as links that fill the top bar.
 const Examples = ({ canPickPoint }: { canPickPoint: boolean }) => (
@@ -155,19 +182,26 @@ export default function Convert({ loaderData }: Route.ComponentProps) {
     format: CoordinateFormat
   }>({ input, format: formatHintFor(input) })
   const format = choice.input === input ? choice.format : formatHintFor(input)
-  const result = useMemo(() => convertInput(input, format), [input, format])
+  const { preferences } = loaderData
+  const result = useMemo(
+    () => convertInput(input, format, preferences),
+    [input, format, preferences]
+  )
   // Below lg the page scrolls past the map, so the map takes two fingers.
   const scrollLock = useMobileScrollLock()
 
   return (
     <AppShell
       actions={
-        input ? (
-          <FormatSelect
-            value={format}
-            onChange={(next) => setChoice({ input, format: next })}
-          />
-        ) : null
+        <>
+          {input ? (
+            <FormatSelect
+              value={format}
+              onChange={(next) => setChoice({ input, format: next })}
+            />
+          ) : null}
+          <ConversionSettingsLink />
+        </>
       }
       description='Enter a coordinate in the bar above. GeoSwap detects the format, checks both axis orders, and converts it to every system.'
       fill
@@ -178,6 +212,7 @@ export default function Convert({ loaderData }: Route.ComponentProps) {
         fillsPage
         height={{ base: '420px', md: '520px', lg: 'full' }}
         placeholder={<Examples canPickPoint={loaderData.canPickPoint} />}
+        preferences={preferences}
         onPickPoint={
           loaderData.canPickPoint
             ? (coordinate) =>

@@ -129,8 +129,9 @@ Storage:
 
 Settings:
 
-- User settings live in `apps/extension/src/utils/settings.ts` and persist through `storeUserSettings`.
-- Add settings through `UserSettings`, `defaultUserSettings`, and `normalizeUserSettings()` so older stored settings remain compatible.
+- Coordinate preferences (axis order, precision, output formats, padding, altitude) are shared by both apps in `packages/core/src/preferences.ts`. Add them through `CoordinatePreferences`, `defaultCoordinatePreferences`, and `normalizeCoordinatePreferences()` so older stored values remain compatible.
+- The extension's `apps/extension/src/utils/settings.ts` builds `UserSettings` on those, adds the development-only switches, and persists through `storeUserSettings`.
+- The web app stores them per account in the `user_preference` table, read and written through `apps/web/app/lib/preferences.server.ts`, and edits them on `/preferences`.
 - Use `outputFormatOptions` as the source of truth for result-format lists and bulk actions. Do not duplicate format keys in Settings UI.
 
 Components and imports:

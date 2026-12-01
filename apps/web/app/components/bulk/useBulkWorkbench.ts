@@ -10,7 +10,11 @@ import { createBulkSamplePreviewer } from '@/lib/bulk/sample'
 import { useStore } from '@tanstack/react-form'
 
 import { bulkDownloadName } from './bulkFile'
-import { bulkRequestOptions, type BulkFormatOption } from './bulkFormTypes'
+import {
+  bulkRequestOptions,
+  type BulkFormatOption,
+  type BulkFormDefaults
+} from './bulkFormTypes'
 import { useBulkConversionForm } from './useBulkConversionForm'
 import {
   runBulkConversion,
@@ -35,7 +39,10 @@ const downloadBlob = (blob: Blob, filename: string, revokeDelay = 1_000) => {
  * The bulk workbench: the parameter form, the live sample preview computed in
  * the browser, and the server-authorized full conversion with its downloads.
  */
-export function useBulkWorkbench(formatOptions: BulkFormatOption[]) {
+export function useBulkWorkbench(
+  formatOptions: BulkFormatOption[],
+  defaults?: BulkFormDefaults
+) {
   const [state, dispatch] = useReducer(
     bulkConversionReducer<BulkWorkbenchResults>,
     initialBulkConversionState
@@ -58,7 +65,7 @@ export function useBulkWorkbench(formatOptions: BulkFormatOption[]) {
     }
   }
 
-  const bulkForm = useBulkConversionForm(formatOptions, convert)
+  const bulkForm = useBulkConversionForm(formatOptions, convert, defaults)
   const { inspection, source } = bulkForm
   const values = useStore(bulkForm.form.store, (formState) => formState.values)
   const fileType = inspection?.fileType

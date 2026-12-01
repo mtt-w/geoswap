@@ -2,3 +2,4 @@
 // canonical schema object.
 
 export * from './auth'
+export * from './preferences'
