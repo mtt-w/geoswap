@@ -4,7 +4,11 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { parseUniversal } from './index'
+import {
+  convertCoordinate,
+  parseUniversal,
+  UTM_UNSUPPORTED_VALUE
+} from './index'
 import { detectFormat } from './parsers/detectFormat'
 import type { ConversionOutput } from './types'
 
@@ -446,6 +450,18 @@ describe('parseUniversal', () => {
   })
 
   describe('UTM format', () => {
+    it('converts longitude 180 to the same grid references as -180', () => {
+      const east = parseUniversal('15 S, 180 E')
+      const west = parseUniversal('15 S, 180 W')
+
+      expect(east).not.toHaveProperty('error')
+      expect(east).toMatchObject({
+        utm: (west as ConversionOutput).utm,
+        mgrs: (west as ConversionOutput).mgrs,
+        usng: (west as ConversionOutput).usng
+      })
+    })
+
     it('parses UTM coordinates', () => {
       const result = parseUniversal('17 N 586329 4477758')
       expect(result).not.toHaveProperty('error')
@@ -1037,5 +1053,299 @@ describe('parseUniversal', () => {
         }
       }
     })
+  })
+})
+
+describe('Labeled lat/lng input', () => {
+  const pittsburgh = { lat: 40.446, lng: -79.982 }
+
+  it.each([
+    ['lat: 40.446 lng: -79.982', 'lat,lng'],
+    ['lat: 40.446, lng: -79.982', 'lat,lng'],
+    ['lng: -79.982  lat: 40.446', 'lng,lat'],
+    ['lat: 40.446 long: -79.982', 'lat,lng'],
+    ['lat: 40.446 longitude: -79.982', 'lat,lng'],
+    ['latitude: 40.446 longitude: -79.982', 'lat,lng'],
+    ['lat 40.446 lng -79.982', 'lat,lng'],
+    ['LAT: 40.446 LON: -79.982', 'lat,lng'],
+    ['Lat = 40.446, Lng = -79.982', 'lat,lng'],
+    ['lat=40.446&lon=-79.982', 'lat,lng'],
+    ['{lng: -79.982, lat: 40.446}', 'lng,lat'],
+    ["'{lng: -79.982, lat: 40.446}'", 'lng,lat'],
+    ["{'lng': -79.982, 'lat': 40.446}", 'lng,lat'],
+    ["{'lng': '-79.982', 'lat': '40.446'}", 'lng,lat'],
+    ['{"lat": 40.446, "lng": -79.982}', 'lat,lng'],
+    ['{"latitude": "40.446", "longitude": "-79.982"}', 'lat,lng'],
+    ['"lat": "40.446", "lng": "-79.982"', 'lat,lng']
+  ] as const)('uses the keys in %s', (input, order) => {
+    expect(parseUniversal(input)).toMatchObject({
+      detectedFormat: 'DD',
+      order,
+      decimal: pittsburgh
+    })
+    expect(detectFormat(input)).toBe('DD')
+  })
+
+  it('takes latitude from the key even when the values look swapped', () => {
+    expect(parseUniversal('lat: -79.982 lng: 40.446')).toMatchObject({
+      detectedFormat: 'DD',
+      order: 'lat,lng',
+      decimal: { lat: -79.982, lng: 40.446 }
+    })
+  })
+
+  it('never returns both orders', () => {
+    const result = parseUniversal('lat: 40.5, lng: 50.25')
+
+    expect(result).not.toHaveProperty('interpretations')
+    expect(result).toMatchObject({
+      detectedFormat: 'DD',
+      order: 'lat,lng',
+      decimal: { lat: 40.5, lng: 50.25 }
+    })
+  })
+
+  it.each([
+    [`lat: 40° 26.767' N, lng: 79° 58.933' W`, 'DDM'],
+    [`lat: 40 26.767, lng: -79 58.933`, 'DDM'],
+    [`lat: 40° 26' 46" N, lng: 79° 58' 56" W`, 'DMS'],
+    [`{"lat": "N 40 26 46", "lng": "W 79 58 56"}`, 'DMS'],
+    ['lat: 4026.767N lng: 07958.933W', 'DDM_PACKED'],
+    ['lat: 402646N lng: 0795856W', 'DMS_PACKED']
+  ] as const)('reads %s as %s', (input, format) => {
+    const result = parseUniversal(input)
+
+    expect(result).toMatchObject({ detectedFormat: format, order: 'lat,lng' })
+    expect(detectFormat(input)).toBe(format)
+    if (!('decimal' in result)) throw new Error('Expected a single result')
+    expect(result.decimal.lat).toBeCloseTo(40.446, 3)
+    expect(result.decimal.lng).toBeCloseTo(-79.982, 3)
+  })
+
+  it('lets a direction letter win over a minus sign', () => {
+    expect(parseUniversal('lat: -40.5 N, lng: 79.5 W')).toMatchObject({
+      decimal: { lat: 40.5, lng: -79.5 }
+    })
+  })
+
+  it.each([
+    ['lat: 40.446, lng: -79.982, alt: 250', 250],
+    ['lat: 40.446 lng: -79.982 altitude: -12.5', -12.5],
+    ['{"lat": 40.446, "lng": -79.982, "elevation": "250 m"}', 250]
+  ])('reads the altitude in %s', (input, altitude) => {
+    expect(parseUniversal(input)).toMatchObject({
+      decimal: { ...pittsburgh, altitude }
+    })
+  })
+
+  it.each([
+    ['lat: 40.446 lat: -79.982', 'a repeated latitude'],
+    ['lng: 40.446 lon: -79.982', 'a repeated longitude'],
+    ['lat: 40.446', 'a missing longitude'],
+    ['lat: 40.5 E, lng: 79.5 W', 'a latitude with an E/W letter'],
+    ['lat: 40.5 N, lng: 79.5 N', 'a longitude with an N/S letter'],
+    [`lat: 40.5, lng: 79° 30' W`, 'mixed value formats'],
+    ['lat: abc, lng: -79.982', 'a value that is not a coordinate'],
+    ['lat: 40.446, lng: -79.982, alt: high', 'an unreadable altitude'],
+    ['{"lat": 40.446, "lng": -79.982, "name": "x"}', 'an extra key']
+  ])('rejects %s (%s)', (input) => {
+    expect(parseUniversal(input)).toMatchObject({
+      error: { code: 'INVALID_FORMAT' }
+    })
+    expect(detectFormat(input)).toBe('Unknown')
+  })
+
+  it('reports values outside latitude and longitude limits', () => {
+    expect(parseUniversal('lat: 95 lng: 10')).toMatchObject({
+      error: { code: 'OUT_OF_RANGE' }
+    })
+    expect(parseUniversal('lat: 10 lng: 190')).toMatchObject({
+      error: { code: 'OUT_OF_RANGE' }
+    })
+    expect(detectFormat('lat: 95 lng: 10')).toBe('DD')
+  })
+
+  it('honors an overrideFormat that matches the values only', () => {
+    const input = 'lat: 40.446, lng: -79.982'
+
+    expect(parseUniversal(input, { overrideFormat: 'DD' })).toMatchObject({
+      detectedFormat: 'DD',
+      order: 'lat,lng',
+      decimal: pittsburgh
+    })
+    expect(parseUniversal(input, { overrideFormat: 'DMS' })).toMatchObject({
+      error: { code: 'INVALID_FORMAT' }
+    })
+  })
+
+  it('leaves GeoJSON and unlabeled input alone', () => {
+    const geojson = '{"type":"Point","coordinates":[-79.982,40.446]}'
+
+    expect(detectFormat(geojson)).toBe('GeoJSON')
+    expect(parseUniversal(geojson)).toMatchObject({
+      detectedFormat: 'GeoJSON',
+      order: 'lng,lat',
+      decimal: pittsburgh
+    })
+    expect(parseUniversal('40.446, -79.982')).toHaveProperty('interpretations')
+  })
+})
+
+describe('convertCoordinate', () => {
+  const dmsInput = `40° 26' 46" N 79° 58' 56" W`
+
+  const parseSingle = (input: string) => {
+    const result = parseUniversal(input)
+    if ('error' in result || 'interpretations' in result) {
+      throw new Error(`Expected a single interpretation for ${input}`)
+    }
+    return result
+  }
+
+  it('converts DMS input to decimal degrees', () => {
+    expect(convertCoordinate(dmsInput, 'DD')).toEqual({
+      detectedFormat: 'DMS',
+      order: 'lat,lng',
+      value: '40.446111, -79.982222'
+    })
+  })
+
+  it('matches the conversion sheet for each string output', () => {
+    const input = '40.446111 N, 79.982222 W'
+    const parsed = parseSingle(input)
+
+    expect(convertCoordinate(input, 'DDM')).toMatchObject({
+      value: `${parsed.ddm.lat}, ${parsed.ddm.lng}`
+    })
+    expect(convertCoordinate(input, 'DMS')).toMatchObject({
+      value: `${parsed.dms.lat}, ${parsed.dms.lng}`
+    })
+    expect(convertCoordinate(input, 'DDM_PACKED')).toMatchObject({
+      value: parsed.packedDdm
+    })
+    expect(convertCoordinate(input, 'DMS_PACKED')).toMatchObject({
+      value: parsed.packedDms
+    })
+    expect(convertCoordinate(input, 'UTM')).toMatchObject({
+      value: parsed.utm
+    })
+    expect(convertCoordinate(input, 'MGRS')).toMatchObject({
+      value: parsed.mgrs
+    })
+    expect(convertCoordinate(input, 'USNG')).toMatchObject({
+      value: parsed.usng
+    })
+    expect(convertCoordinate(input, 'Maidenhead')).toMatchObject({
+      value: parsed.maidenhead
+    })
+    expect(convertCoordinate(input, 'Geohash')).toMatchObject({
+      value: parsed.geohash
+    })
+    expect(convertCoordinate(input, 'PlusCode')).toMatchObject({
+      value: parsed.plusCode
+    })
+    expect(convertCoordinate(input, 'GARS')).toMatchObject({
+      value: parsed.gars
+    })
+    expect(convertCoordinate(input, 'GEOREF')).toMatchObject({
+      value: parsed.georef
+    })
+    expect(convertCoordinate(input, 'WKT')).toMatchObject({
+      value: parsed.wkt
+    })
+    expect(convertCoordinate(input, 'GeoJSON')).toMatchObject({
+      value: JSON.stringify(parsed.geojson)
+    })
+  })
+
+  it('formats ECEF axes with ECEF precision', () => {
+    expect(convertCoordinate('0 N, 0 E', 'ECEF', { ecef: 1 })).toMatchObject({
+      value: '6378137, 0, 0'
+    })
+  })
+
+  it('round-trips between non-DD formats', () => {
+    const mgrs = convertCoordinate(dmsInput, 'MGRS')
+    if (!('value' in mgrs)) throw new Error('Expected MGRS value')
+
+    expect(convertCoordinate(mgrs.value, 'DD', { decimal: 4 })).toEqual({
+      detectedFormat: 'MGRS',
+      order: undefined,
+      value: '40.4461, -79.9822'
+    })
+  })
+
+  it('applies precision options', () => {
+    expect(
+      convertCoordinate('40.5 N, 79.5 W', 'DD', {
+        decimal: 3,
+        padDecimals: true
+      })
+    ).toMatchObject({ value: '40.500, -79.500' })
+    expect(
+      convertCoordinate(dmsInput, 'Geohash', { geohash: 5 })
+    ).toMatchObject({ value: 'dppn5' })
+  })
+
+  it('includes altitude in DD output unless preserveAltitude is false', () => {
+    const input = '40.5 N, 79.5 W, 250'
+
+    expect(convertCoordinate(input, 'DD')).toMatchObject({
+      value: '40.5, -79.5, 250'
+    })
+    expect(
+      convertCoordinate(input, 'DD', { preserveAltitude: false })
+    ).toMatchObject({ value: '40.5, -79.5' })
+  })
+
+  it('returns both interpretations for ambiguous DD input', () => {
+    expect(convertCoordinate('40.5, 50.25', 'DMS', { dms: 0 })).toEqual({
+      detectedFormat: 'DD',
+      interpretations: [
+        {
+          detectedFormat: 'DD',
+          order: 'lat,lng',
+          value: `40° 30' 0" N, 50° 15' 0" E`
+        },
+        {
+          detectedFormat: 'DD',
+          order: 'lng,lat',
+          value: `50° 15' 0" N, 40° 30' 0" E`
+        }
+      ]
+    })
+  })
+
+  it('uses the keys of labeled input', () => {
+    expect(convertCoordinate('{"lng": -79.982, "lat": 40.446}', 'DD')).toEqual({
+      detectedFormat: 'DD',
+      order: 'lng,lat',
+      value: '40.446, -79.982'
+    })
+  })
+
+  it('gives UTM grids outside UTM limits the same value as parseUniversal', () => {
+    expect(convertCoordinate('85 N, 10 E', 'UTM')).toEqual({
+      detectedFormat: 'DD',
+      order: 'lat,lng',
+      value: UTM_UNSUPPORTED_VALUE
+    })
+
+    const ambiguous = convertCoordinate('85, 10', 'MGRS')
+    if (!('interpretations' in ambiguous)) {
+      throw new Error('Expected both interpretations')
+    }
+    expect(ambiguous.interpretations[0].value).toBe(UTM_UNSUPPORTED_VALUE)
+    expect(ambiguous.interpretations[1].value).not.toBe(UTM_UNSUPPORTED_VALUE)
+  })
+
+  it('passes through parse errors', () => {
+    expect(convertCoordinate('', 'DD')).toEqual({
+      error: { code: 'EMPTY_INPUT', message: 'No input provided' }
+    })
+    expect(convertCoordinate('lat: 95, lng: 10', 'DD')).toMatchObject({
+      error: { code: 'OUT_OF_RANGE' }
+    })
+    expect(convertCoordinate('not a coordinate', 'DD')).toHaveProperty('error')
   })
 })

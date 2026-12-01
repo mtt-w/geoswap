@@ -2,6 +2,7 @@ import {
   defaultHeroSample,
   fallbackNote,
   formatHintFor,
+  formatMapPointInput,
   groupFormatRows,
   heroAxisRows,
   heroConversionRows,
@@ -11,6 +12,8 @@ import {
   submitHeroInput
 } from '@/components/landing/heroConverterState'
 import { buildConversionRows, parseWithFormatFallback } from '@geoswap/core'
+import type { AxisOrder } from '@geoswap/core'
+import { LngLat } from 'maplibre-gl'
 import { describe, expect, it } from 'vitest'
 
 const sample = (tab: string) => {
@@ -65,6 +68,40 @@ describe('submitHeroInput', () => {
       selectedFormat: 'DD',
       detectedFormat: 'MGRS'
     })
+  })
+})
+
+describe('map point conversion', () => {
+  it('converts a clicked point as one labeled decimal-degree reading', () => {
+    // Both orders are in range here, so only the labels keep it one reading.
+    const coordinate = formatMapPointInput(new LngLat(29.9794123, 31.1342456))
+    expect(coordinate).toBe('lat: 31.134246, lng: 29.979412')
+
+    const readings = readingsFor(submitHeroInput(coordinate))
+    expect(readings).toHaveLength(1)
+    expect(readings[0]).toMatchObject({
+      lat: 31.134246,
+      lng: 29.979412,
+      order: 'Lat, Lng',
+      output: { detectedFormat: 'DD' }
+    })
+  })
+
+  it('wraps repeated worlds and rounds near-zero values without a sign', () => {
+    const coordinate = formatMapPointInput(new LngLat(540.25, -0.0000001))
+    expect(coordinate).toBe('lat: 0, lng: -179.75')
+    expect(readingsFor(submitHeroInput(coordinate))).toMatchObject([
+      { lat: 0, lng: -179.75 }
+    ])
+  })
+
+  it.each([-180, 180, 540])('reads an antimeridian pick at %s', (lng) => {
+    const readings = readingsFor(
+      submitHeroInput(formatMapPointInput(new LngLat(lng, -15)))
+    )
+    expect(readings).toHaveLength(1)
+    expect(readings[0].lat).toBe(-15)
+    expect(Math.abs(readings[0].lng)).toBe(180)
   })
 })
 
@@ -175,7 +212,7 @@ describe('readingsNote', () => {
 
 describe('heroConversionRows', () => {
   const [reading] = readingsFor(submitHeroInput(sample('Decimal')))
-  const valueOf = (axis: 'xy' | 'yx', abbr: string) =>
+  const valueOf = (axis: AxisOrder, abbr: string) =>
     heroConversionRows(reading.output, axis).find((row) => row.abbr === abbr)
 
   it('keeps all 16 formats and labels decimal degrees with its order', () => {
@@ -233,6 +270,15 @@ describe('heroAxisRows', () => {
     expect(heroAxisRows(reading.output)).toEqual([
       { label: 'Latitude', abbr: 'LAT', badge: 'Y', value: '29.9794' },
       { label: 'Longitude', abbr: 'LNG', badge: 'X', value: '31.1342' }
+    ])
+  })
+
+  it('adds altitude as its own value when the input has one', () => {
+    const [withAltitude] = readingsFor(submitHeroInput('40.5 N, 79.5 W, 250'))
+    expect(heroAxisRows(withAltitude.output)).toEqual([
+      { label: 'Latitude', abbr: 'LAT', badge: 'Y', value: '40.5' },
+      { label: 'Longitude', abbr: 'LNG', badge: 'X', value: '-79.5' },
+      { label: 'Altitude', abbr: 'ALT', badge: 'Z', value: '250' }
     ])
   })
 })

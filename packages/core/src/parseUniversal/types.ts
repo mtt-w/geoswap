@@ -10,6 +10,12 @@ export type ErrorCode =
   | 'ALTITUDE_NOT_ALLOWED' // Altitude provided for UTM/MGRS/USNG
   | 'POLAR_NOT_SUPPORTED' // UPS regions not implemented
 
+// Which value the input gave first: latitude or longitude.
+export type CoordinateOrder = 'lat,lng' | 'lng,lat'
+
+// The same order named by map axes: 'yx' is latitude first, 'xy' longitude first.
+export type AxisOrder = 'xy' | 'yx'
+
 export interface ParseError {
   code: ErrorCode
   message: string
@@ -52,7 +58,7 @@ export type GeoJSONPoint = GeoJSONPointGeometry | GeoJSONPointFeature
 
 export interface ConversionOutput {
   detectedFormat: CoordinateFormat // Format that was detected from input
-  order?: 'lat,lng' | 'lng,lat' // Coordinate order (for DD/DDM/DMS formats)
+  order?: CoordinateOrder // Coordinate order (for DD/DDM/DMS formats)
   decimal: DecimalCoordinate
   ddm: DDMCoordinate
   dms: DMSCoordinate
@@ -96,6 +102,27 @@ export interface AmbiguousResult {
 export type ParseResult =
   | ConversionOutput
   | AmbiguousResult
+  | { error: ParseError }
+
+export type OutputCoordinateFormat = Exclude<CoordinateFormat, 'Unknown'>
+
+export interface FormattedOutput {
+  detectedFormat: CoordinateFormat // Format that was detected from input
+  order?: CoordinateOrder // Coordinate order (for DD/DDM/DMS formats)
+  value: string // Coordinate in the requested output format
+}
+
+export interface AmbiguousFormattedResult {
+  detectedFormat: CoordinateFormat // Format that was detected from input
+  interpretations: [
+    { order: 'lat,lng' } & FormattedOutput,
+    { order: 'lng,lat' } & FormattedOutput
+  ]
+}
+
+export type ConvertResult =
+  | FormattedOutput
+  | AmbiguousFormattedResult
   | { error: ParseError }
 
 export type CoordinateFormat =

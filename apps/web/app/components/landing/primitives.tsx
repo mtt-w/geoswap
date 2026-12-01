@@ -5,6 +5,7 @@ import {
   type BadgeProps,
   type SystemStyleObject
 } from '@chakra-ui/react'
+import type { AxisOrder } from '@geoswap/core'
 
 export { ClipboardCard } from '@geoswap/ui'
 
@@ -49,7 +50,7 @@ export const FmtTag = ({
 )
 
 // Axis chip — the "X Y" (blue) / "Y X" (lime) ordering badges.
-export const AxisChip = ({ kind = 'xy' }: { kind?: 'xy' | 'yx' }) => (
+export const AxisChip = ({ kind = 'xy' }: { kind?: AxisOrder }) => (
   <FmtTag colorPalette={kind === 'yx' ? 'lime' : 'blue'}>
     {kind === 'yx' ? 'Y X' : 'X Y'}
   </FmtTag>

@@ -7,7 +7,12 @@
  */
 
 import { isValidCoordinate } from '../normalize'
-import type { CoordinateFormat, DecimalCoordinate, ParseError } from '../types'
+import type {
+  CoordinateFormat,
+  CoordinateOrder,
+  DecimalCoordinate,
+  ParseError
+} from '../types'
 
 type Direction = 'N' | 'S' | 'E' | 'W'
 
@@ -20,7 +25,7 @@ type NumberToken = {
 
 type ParseOptions = {
   format: CoordinateFormat
-  originalOrder?: 'lat,lng' | 'lng,lat'
+  originalOrder?: CoordinateOrder
 }
 
 const isSeparator = (char: string): boolean =>
@@ -120,7 +125,7 @@ const extractDirections = (input: string): DirectionToken[] => {
 const detectOrderFromDirections = (
   input: string,
   requireBoth = false
-): 'lat,lng' | 'lng,lat' | undefined => {
+): CoordinateOrder | undefined => {
   const firstNS = input.search(/[NS]/i)
   const firstEW = input.search(/[EW]/i)
 
@@ -244,7 +249,7 @@ const assignDirectionsToGroups = (
 const orderFromGroupDirections = (
   group1Dir?: Direction,
   group2Dir?: Direction
-): 'lat,lng' | 'lng,lat' | undefined => {
+): CoordinateOrder | undefined => {
   const group1Axis = axisOfDirection(group1Dir)
   const group2Axis = axisOfDirection(group2Dir)
 
@@ -259,6 +264,67 @@ const orderFromGroupDirections = (
   if (group2Axis === 'EW') return 'lat,lng'
 
   return undefined
+}
+
+export type LatLonAxisFormat = Extract<
+  CoordinateFormat,
+  'DD' | 'DDM' | 'DMS' | 'DDM_PACKED' | 'DMS_PACKED'
+>
+
+/**
+ * Parse one latitude or longitude value on its own, such as the value of a
+ * labeled `lat:` field. Takes normalized input in DD, DDM, DMS, or packed
+ * DDM/DMS. At most one direction letter is allowed, before or after the value;
+ * it must belong to the axis and wins over a minus sign. Packed values need the
+ * letter. Returns null for anything else. Does not check the range.
+ */
+export function parseLatLonAxisValue(
+  input: string,
+  axis: 'lat' | 'lng'
+): { format: LatLonAxisFormat; value: number } | null {
+  const match = input.match(/^([NSEW])?\s*([^NSEW]*?)\s*([NSEW])?$/i)
+  if (!match || (match[1] && match[3])) return null
+
+  const direction = (match[1] ?? match[3])?.toUpperCase() as
+    | Direction
+    | undefined
+  if (
+    direction &&
+    axisOfDirection(direction) !== (axis === 'lat' ? 'NS' : 'EW')
+  ) {
+    return null
+  }
+
+  const body = match[2]
+  const isLat = axis === 'lat'
+
+  if (direction && /^\d{4,5}(?:\.\d+)?$/.test(body)) {
+    return {
+      format: 'DDM_PACKED',
+      value: applyDirection(parsePackedDdmValue(body, isLat), direction)
+    }
+  }
+  if (direction && /^\d{6,8}(?:\.\d+)?$/.test(body)) {
+    return {
+      format: 'DMS_PACKED',
+      value: applyDirection(parsePackedDmsValue(body, isLat), direction)
+    }
+  }
+
+  if (!/^[+-]?[\d.][\d.\s°'"]*$/.test(body)) return null
+
+  const numbers = extractNumbers(body)
+  const formats: LatLonAxisFormat[] = ['DD', 'DDM', 'DMS']
+  const format = formats[numbers.length - 1]
+  if (!format) return null
+
+  const sign = numbers[0].raw.startsWith('-') ? -1 : 1
+  const abs = numbers.reduce(
+    (total, part, index) => total + Math.abs(part.value) / 60 ** index,
+    0
+  )
+
+  return { format, value: applyDirection(sign * abs, direction) }
 }
 
 export function parseLatLonTokenized(

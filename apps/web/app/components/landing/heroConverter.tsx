@@ -1,6 +1,5 @@
 import { lazy, Suspense, useRef, useState, type ReactNode } from 'react'
 import noiseImage from '@/assets/noise.png'
-import type { AxisOrder } from '@/components/converter/conversionRows'
 import {
   defaultHeroSample,
   fallbackNote,
@@ -44,7 +43,11 @@ import {
   type BoxProps,
   type FlexProps
 } from '@chakra-ui/react'
-import { coordinateFormatOptions, type CoordinateFormat } from '@geoswap/core'
+import {
+  coordinateFormatOptions,
+  type AxisOrder,
+  type CoordinateFormat
+} from '@geoswap/core'
 import { MapAttributionInfoTip } from '@geoswap/ui'
 import { LuArrowLeftRight, LuSearch } from 'react-icons/lu'
 
@@ -237,14 +240,8 @@ const ReadingDot = ({
 // One conversion. The whole row copies, and like the previous demo the
 // background warms and the Copy pill appears on hover. Only a group's outer
 // corners are rounded, and each row's own background gives the noise layer
-// something to blend with. Compact rows drop the abbreviation to sit two up.
-type Corners = Pick<
-  BoxProps,
-  | 'borderTopRadius'
-  | 'borderBottomRadius'
-  | 'borderStartRadius'
-  | 'borderEndRadius'
->
+// something to blend with. Compact rows drop the abbreviation to sit side by side.
+type Corners = Pick<BoxProps, 'borderTopRadius' | 'borderBottomRadius'>
 
 const CopyRow = ({
   row,
@@ -257,7 +254,7 @@ const CopyRow = ({
   corners?: Corners
   compact?: boolean
 }) => (
-  // Compact rows share a line. Clipping lets each shrink to its half when the
+  // Compact rows share a line. Clipping lets each shrink to its share when the
   // pill grows from Copy to Copied, instead of widening the rail.
   <Clipboard.Root
     flex={compact ? 1 : undefined}
@@ -388,6 +385,48 @@ const stackCorners = (index: number, count: number): Corners => ({
   borderBottomRadius: index === count - 1 ? 'xl' : 'none'
 })
 
+// Latitude and longitude always share a line. With an altitude, the three
+// stack until the rail is wide enough to hold them on one line. Either way
+// only the group's outer corners are rounded.
+const sideBySideCorners = {
+  '& > :first-child button': {
+    borderRadius: 'none',
+    borderStartStartRadius: 'xl',
+    borderEndStartRadius: 'xl'
+  },
+  '& > :last-child button': {
+    borderRadius: 'none',
+    borderStartEndRadius: 'xl',
+    borderEndEndRadius: 'xl'
+  }
+}
+
+const AxisRowGroup = ({
+  children,
+  count
+}: {
+  children: ReactNode
+  count: number
+}) =>
+  count < 3 ? (
+    <RowGroup flexDirection='row' css={sideBySideCorners}>
+      {children}
+    </RowGroup>
+  ) : (
+    <RowGroup
+      css={{
+        '& > :first-child button': { borderTopRadius: 'xl' },
+        '& > :last-child button': { borderBottomRadius: 'xl' },
+        '@container (min-width: 30rem)': {
+          flexDirection: 'row',
+          ...sideBySideCorners
+        }
+      }}
+    >
+      {children}
+    </RowGroup>
+  )
+
 const ConversionsRail = ({
   flowsBelowLg = false,
   reading
@@ -460,22 +499,12 @@ const ConversionsRail = ({
           Flip coordinates
         </Button>
       </Flex>
-      <Flex flexDirection='column' gap={2}>
-        <RowGroup flexDirection='row'>
-          {axisRows.map((row, index) => (
-            <CopyRow
-              key={row.abbr}
-              row={row}
-              color={reading.color}
-              compact
-              corners={
-                index === 0
-                  ? { borderStartRadius: 'xl' }
-                  : { borderEndRadius: 'xl' }
-              }
-            />
+      <Flex flexDirection='column' gap={2} containerType='inline-size'>
+        <AxisRowGroup count={axisRows.length}>
+          {axisRows.map((row) => (
+            <CopyRow key={row.abbr} row={row} color={reading.color} compact />
           ))}
-        </RowGroup>
+        </AxisRowGroup>
         <RowGroup>
           {pairRows.map((row, index) => (
             <CopyRow
@@ -516,20 +545,31 @@ interface ReadingsWorkspaceProps {
   // the map fills the screen until there is a reading, and the conversions
   // then flow on in the page rather than scrolling in a box of their own.
   fillsPage?: boolean
+  onPickPoint?: (coordinate: string) => void
 }
 
-// The map with the readings card, and the conversions rail beside it. Shared
-// by the homepage converter and the signed-in Convert page. Remount it with a
-// new key for each result to reset the selected reading.
+// Shared by the homepage converter and the signed-in Convert page.
 export const ReadingsWorkspace = ({
   fillsPage = false,
   result,
   height,
   placeholder,
+  onPickPoint,
   scrollLock = true
 }: ReadingsWorkspaceProps) => {
-  const [selected, setSelected] = useState(0)
-  const [focus, setFocus] = useState<MapFocus | null>(null)
+  const [selection, setSelection] = useState<{
+    result: ConvertedInput
+    selected: number
+    focus: MapFocus | null
+  }>({
+    result,
+    selected: 0,
+    focus: null
+  })
+  const { selected, focus } = selection
+  if (selection.result !== result) {
+    setSelection({ result, selected: 0, focus: null })
+  }
   const cardRef = useRef<HTMLDivElement>(null)
   const { colorMode } = useColorMode()
   const { fallback: fallbackWarning, note, readings } = result
@@ -634,13 +674,13 @@ export const ReadingsWorkspace = ({
                   aria-pressed={index === selected}
                   focusRingColor={`${reading.color}.solid`}
                   focusVisibleRing='inside'
-                  onClick={() => {
-                    setSelected(index)
-                    setFocus((current) => ({
-                      index,
-                      count: (current?.count ?? 0) + 1
+                  onClick={() =>
+                    setSelection((current) => ({
+                      result,
+                      selected: index,
+                      focus: { index, count: (current.focus?.count ?? 0) + 1 }
                     }))
-                  }}
+                  }
                   paddingX={3}
                   paddingY={2}
                   type='button'
@@ -701,9 +741,13 @@ export const ReadingsWorkspace = ({
               cardRef={cardRef}
               colorMode={colorMode}
               focus={focus}
+              input={result.input}
               readings={readings}
               selected={selected}
-              onSelect={setSelected}
+              onSelect={(index) =>
+                setSelection((current) => ({ ...current, selected: index }))
+              }
+              onPickPoint={onPickPoint}
               scrollLock={scrollLock}
             />
           </Suspense>

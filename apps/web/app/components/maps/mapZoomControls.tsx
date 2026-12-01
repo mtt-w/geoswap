@@ -1,6 +1,11 @@
-import type { RefObject } from 'react'
+import type { Ref, RefObject } from 'react'
 import { Tooltip } from '@/components/ui'
-import { Flex, IconButton, type FlexProps } from '@chakra-ui/react'
+import {
+  Flex,
+  IconButton,
+  type FlexProps,
+  type IconButtonProps
+} from '@chakra-ui/react'
 import { LuMinus, LuPlus, LuScan } from 'react-icons/lu'
 import type { MapRef } from 'react-map-gl/maplibre'
 
@@ -21,6 +26,28 @@ const buttonStyle = {
   variant: 'ghost'
 } as const
 
+interface MapControlButtonProps extends IconButtonProps {
+  ref?: Ref<HTMLButtonElement>
+  tooltip: string
+  tooltipPlacement: 'left' | 'right'
+}
+
+export const MapControlButton = ({
+  tooltip,
+  tooltipPlacement,
+  ...buttonProps
+}: MapControlButtonProps) => (
+  <Flex {...controlPanel}>
+    <Tooltip
+      content={tooltip}
+      openDelay={300}
+      positioning={{ placement: tooltipPlacement }}
+    >
+      <IconButton {...buttonStyle} {...buttonProps} />
+    </Tooltip>
+  </Flex>
+)
+
 interface MapZoomControlsProps extends FlexProps {
   // The fit button, shown when there is something to fit.
   fit?: { label: string; onFit: () => void }
@@ -37,6 +64,7 @@ export const MapZoomControls = ({
   mapRef,
   onZoom,
   tooltipPlacement,
+  children,
   ...rest
 }: MapZoomControlsProps) => (
   <Flex
@@ -71,21 +99,15 @@ export const MapZoomControls = ({
       </IconButton>
     </Flex>
     {fit ? (
-      <Flex {...controlPanel}>
-        <Tooltip
-          content={fit.label}
-          openDelay={300}
-          positioning={{ placement: tooltipPlacement }}
-        >
-          <IconButton
-            aria-label={fit.label}
-            onClick={fit.onFit}
-            {...buttonStyle}
-          >
-            <LuScan />
-          </IconButton>
-        </Tooltip>
-      </Flex>
+      <MapControlButton
+        aria-label={fit.label}
+        onClick={fit.onFit}
+        tooltip={fit.label}
+        tooltipPlacement={tooltipPlacement}
+      >
+        <LuScan />
+      </MapControlButton>
     ) : null}
+    {children}
   </Flex>
 )

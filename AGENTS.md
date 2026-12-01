@@ -172,9 +172,15 @@ parser. The parser accepts common coordinate formats, converts to supported
 output formats, handles lat/lng vs lng/lat ambiguity, normalizes Unicode input,
 and returns structured errors instead of throwing app-breaking exceptions.
 
+`convertCoordinate(input, outputFormat, options?)` in the same module parses
+the same inputs and runs only the converter for one output format, returning
+its value as the string the conversion sheet shows. Use it when only one format
+is needed.
+
 Currently supported format families include:
 
 - Decimal degrees, degrees decimal minutes, degrees minutes seconds, packed DDM, and packed DMS.
+- Labeled latitude/longitude (`lat: 40.446, lng: -79.982`, `{"latitude": …}`, `lat=…&lon=…`). The keys decide the order, so labeled input is never ambiguous; it is detected as the format of its values.
 - UTM, MGRS, and USNG for non-polar regions.
 - Maidenhead, ECEF, Geohash, Open Location Code / Plus Code, GARS, GEOREF, GeoJSON Point, and WKT Point.
 

@@ -112,7 +112,7 @@ export const QuickConvert = (props: HTMLChakraProps<'form'>) => {
           enterKeyHint='go'
           name={convertQueryParam}
           onChange={(event) => setValue(event.target.value)}
-          placeholder='Paste a coordinate to convert…'
+          placeholder='Enter a coordinate…'
           rounded='md'
           size='sm'
           spellCheck={false}

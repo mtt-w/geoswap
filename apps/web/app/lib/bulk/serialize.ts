@@ -25,7 +25,7 @@ export function generatedColumnNames(
   const taken = [...headers]
   const names: Record<string, string> = {}
   const generatedColumns = [
-    ...(includeDecimalColumns ? ['latitude', 'longitude'] : []),
+    ...(includeDecimalColumns ? ['latitude', 'longitude', 'altitude'] : []),
     'interpretation',
     'status',
     'error'
@@ -46,14 +46,22 @@ export function generatedColumnNames(
   return names
 }
 
-/** The CSV header row, in order, and the generated names it uses. */
-export function csvColumns(headers: string[], formats: string[]) {
+/**
+ * The CSV header row, in order, and the generated names it uses. The altitude
+ * column is only there when a converted coordinate has an altitude.
+ */
+export function csvColumns(
+  headers: string[],
+  formats: string[],
+  includeAltitude = false
+) {
   const formatColumns = formatColumnsFor(formats)
   const names = generatedColumnNames(headers, formatColumns, true)
   const columns = [
     ...headers,
     names.latitude,
     names.longitude,
+    ...(includeAltitude ? [names.altitude] : []),
     names.interpretation,
     names.status,
     names.error,
@@ -73,7 +81,14 @@ export function toCsv(
   } = {}
 ): string {
   const { decimalPrecision = 6, padDecimals = false } = options
-  const { columns, formatColumns, names } = csvColumns(headers, formats)
+  const includeAltitude = rows.some(
+    (row) => row.decimal?.altitude !== undefined
+  )
+  const { columns, formatColumns, names } = csvColumns(
+    headers,
+    formats,
+    includeAltitude
+  )
 
   const records = rows.map((row) => {
     const record: Record<string, unknown> = {}
@@ -95,6 +110,10 @@ export function toCsv(
     record[names.longitude] = row.decimal
       ? formatNumberPrecision(row.decimal.lng, decimalPrecision, padDecimals)
       : ''
+    if (includeAltitude) {
+      record[names.altitude] =
+        row.decimal?.altitude === undefined ? '' : String(row.decimal.altitude)
+    }
     record[names.interpretation] = row.interpretation
     record[names.status] = row.status
     record[names.error] = row.error

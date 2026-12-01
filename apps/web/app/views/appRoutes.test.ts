@@ -1,3 +1,4 @@
+import { createMemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const isAuthEnabled = vi.fn()
@@ -70,3 +71,56 @@ describe.each(Object.keys(routes) as (keyof typeof routes)[])(
     })
   }
 )
+
+describe('Convert map point access', () => {
+  it.each([
+    ['free', false],
+    ['pro', true],
+    ['team', true],
+    ['unknown', false]
+  ])('sets access for %s accounts', async (tier, canPickPoint) => {
+    isAuthEnabled.mockResolvedValueOnce(true)
+    getSession.mockResolvedValueOnce({
+      user: { id: '1', email: 'user@example.com', name: 'User', tier }
+    })
+    await expect(runLoader('/convert')).resolves.toMatchObject({ canPickPoint })
+  })
+})
+
+describe('Convert query navigation', () => {
+  it('reads new coordinates and browser history without reloading the session', async () => {
+    const loader = vi.fn(() => ({ canPickPoint: true }))
+    const router = createMemoryRouter(
+      [
+        {
+          path: '/convert',
+          loader,
+          shouldRevalidate: routes['/convert'].shouldRevalidate
+        }
+      ],
+      { initialEntries: ['/convert'] }
+    )
+
+    try {
+      await vi.waitFor(() => expect(router.state.initialized).toBe(true))
+      const coordinate = '47.738806° N, 9.185501° E'
+      await router.navigate({
+        search: new URLSearchParams({ q: coordinate }).toString()
+      })
+
+      expect(new URLSearchParams(router.state.location.search).get('q')).toBe(
+        coordinate
+      )
+      expect(loader).toHaveBeenCalledTimes(1)
+
+      await router.navigate(-1)
+      expect(router.state.location.search).toBe('')
+      expect(loader).toHaveBeenCalledTimes(1)
+
+      await router.revalidate()
+      expect(loader).toHaveBeenCalledTimes(2)
+    } finally {
+      router.dispose()
+    }
+  })
+})

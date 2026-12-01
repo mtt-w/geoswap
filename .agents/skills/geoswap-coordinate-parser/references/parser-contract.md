@@ -3,7 +3,15 @@
 ## Entry Points
 
 - Main parser: `packages/core/src/parseUniversal/index.ts`
-- Types: `packages/core/src/parseUniversal/types.ts`
+  - `parseUniversal(input, options?)`: parse, then convert to every output
+    format.
+  - `convertCoordinate(input, outputFormat, options?)`: parse, then convert to
+    one output format.
+  - Both share a private `parseToDecimal()` step, which pairs with the private
+    `convertToAllFormats()` and `convertToFormat()` converters. Keep it
+    private; `parseUniversal` is the public parse entry point.
+- Types: `packages/core/src/parseUniversal/types.ts` (every result type lives
+  here and is re-exported from `@geoswap/core`)
 - Detection: `packages/core/src/parseUniversal/parsers/detectFormat.ts`
 - Extension submit flow:
   `apps/extension/src/components/coordinateForm/parseSubmittedCoordinates.ts`
@@ -39,6 +47,23 @@
 
 Use `lng`, not `lon`, in TypeScript parser output.
 
+`ConvertResult` (from `convertCoordinate`) mirrors `ParseResult` with one
+string value per reading:
+
+- `FormattedOutput`: `detectedFormat`, optional `order`, `value`
+- `AmbiguousFormattedResult`: `detectedFormat` and both `interpretations`
+- `{ error: ParseError }`
+
+Each `value` is the same string the conversion sheet shows
+(`buildConversionRows()` in `packages/core/src/display.ts`).
+
+### Points Outside UTM Limits
+
+UTM, MGRS, and USNG hold `UTM_UNSUPPORTED_VALUE` for a point outside the UTM
+latitudes (80S to 84N). This is a value, not an error: `parseUniversal()` and
+`convertCoordinate()` both return it, and the bulk converter blanks or keeps it
+by its format-error option. Do not return `POLAR_NOT_SUPPORTED` for it.
+
 ## Error Handling
 
 Never let invalid user input throw through app code. Return a structured
@@ -68,11 +93,15 @@ Formats that should not be ambiguous:
 - Any latitude/longitude format with explicit N/S/E/W direction letters.
 - UTM, MGRS, and USNG.
 - GeoJSON and WKT, because their order is defined by spec.
+- Labeled latitude/longitude (`lat: …, lng: …`), because the keys say which
+  value is which. The first key sets `order`.
 
 ## Detection Order
 
 Follow current `detectFormat()` behavior. The high-level order is:
 
+0. Labeled latitude/longitude, read from the raw input and detected as the
+   format of its values (`Unknown` when its fields can't be read)
 1. GeoJSON
 2. WKT
 3. UTM
@@ -93,6 +122,8 @@ domain.
 
 - Normalize copy/paste artifacts before parsing.
 - Preserve structured syntax for JSON and WKT.
+- Read labeled latitude/longitude before normalization, which would turn its
+  quotes into minute/second symbols and its colons and commas into spaces.
 - Support common degree, minute, and second symbol variants where relevant.
 - Flexible separators such as commas, pipes, slashes, underscores, and repeated
   spaces are accepted for latitude/longitude inputs where the implementation
@@ -150,7 +181,8 @@ For parser behavior changes, add or update focused tests for:
 - Submit-time parsing behavior when extension flow changes.
 
 Primary parser test file:
-`packages/core/src/parseUniversal/index.test.ts`.
+`packages/core/src/parseUniversal/index.test.ts` (covers `parseUniversal`,
+`convertCoordinate`, and labeled input).
 
 Extension submit-flow tests:
 `apps/extension/src/components/coordinateForm/parseSubmittedCoordinates.test.ts`.

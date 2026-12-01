@@ -1,6 +1,5 @@
 import {
   buildConverterResultRows,
-  type AxisOrder,
   type ConverterResultRow
 } from '@/components/converter/conversionRows'
 import { alexandria, demoPresets, giza } from '@/components/landing/data'
@@ -13,11 +12,13 @@ import {
   parseWithFormatFallback
 } from '@geoswap/core'
 import type {
+  AxisOrder,
   ConversionOutput,
   ConversionRow,
   CoordinateFormat,
   ParseSubmittedResult
 } from '@geoswap/core'
+import type { LngLat } from 'maplibre-gl'
 
 export interface HeroReading {
   letter: 'A' | 'B'
@@ -50,6 +51,12 @@ export const submitHeroInput = (
   input: string,
   format: CoordinateFormat = formatHintFor(input)
 ): ParseSubmittedResult => parseWithFormatFallback(input.trim(), format)
+
+// A map pick becomes labeled input, so its keys keep it one reading.
+export const formatMapPointInput = (point: LngLat) => {
+  const { lat, lng } = point.wrap()
+  return `lat: ${formatNumberPrecision(lat, 6, false)}, lng: ${formatNumberPrecision(lng, 6, false)}`
+}
 
 // No reverse geocoder here (that's Pro), so only the demo points get a name.
 const placeFor = (lat: number, lng: number) =>
@@ -182,8 +189,9 @@ export const heroConversionRows = (
   })
 }
 
-// Latitude and longitude on their own, for pasting into separate fields.
-// Always latitude first: Flip only reorders values that hold both.
+// Latitude, longitude and any altitude on their own, for pasting into
+// separate fields, as in the extension. Always latitude first: Flip only
+// reorders values that hold both.
 export const heroAxisRows = ({ decimal }: ConversionOutput): HeroRow[] => [
   {
     label: 'Latitude',
@@ -196,5 +204,15 @@ export const heroAxisRows = ({ decimal }: ConversionOutput): HeroRow[] => [
     abbr: 'LNG',
     badge: 'X',
     value: formatNumberPrecision(decimal.lng, 6, false)
-  }
+  },
+  ...(decimal.altitude === undefined
+    ? []
+    : [
+        {
+          label: 'Altitude',
+          abbr: 'ALT',
+          badge: 'Z',
+          value: String(decimal.altitude)
+        }
+      ])
 ]

@@ -5,10 +5,18 @@
 import { normalizeInput, removeWhitespace } from '../normalize'
 import { isValidOpenLocationCode } from '../openLocationCode'
 import type { CoordinateFormat } from '../types'
+import { detectLabeledLatLonFormat } from './parseLabeledLatLon'
 import { hasMGRSAltitude } from './parseMGRS'
 import { hasUTMAltitude } from './parseUTM'
 
 export function detectFormat(input: string): CoordinateFormat {
+  // 0. Labeled lat/lng (`lat: 40.4, lng: -79.9`) - the format of its values.
+  // Read before normalization changes its quotes and separators
+  const labeledFormat = detectLabeledLatLonFormat(input)
+  if (labeledFormat) {
+    return labeledFormat
+  }
+
   const normalized = normalizeInput(input)
   const noSpace = removeWhitespace(normalized)
 

@@ -1,4 +1,5 @@
 import { defaultUserSettings } from '@/utils/settings'
+import { detectFormat } from '@geoswap/core'
 import { describe, expect, it } from 'vitest'
 
 import { parseSubmittedCoordinates } from './parseSubmittedCoordinates'
@@ -59,5 +60,35 @@ describe('parseSubmittedCoordinates', () => {
     if (!('error' in parseResult)) {
       expect(parseResult.detectedFormat).toBe('DDM_PACKED')
     }
+  })
+
+  it('parses labeled input with its detected format hint by key', () => {
+    const input = '{"lng": -79.982, "lat": 40.446}'
+    const { parseResult, fallbackInfo } = parseSubmittedCoordinates(
+      input,
+      detectFormat(input),
+      defaultUserSettings
+    )
+
+    expect(fallbackInfo).toBeUndefined()
+    expect(parseResult).toMatchObject({
+      detectedFormat: 'DD',
+      order: 'lng,lat',
+      decimal: { lat: 40.446, lng: -79.982 }
+    })
+  })
+
+  it('falls back to the labeled values format when another is selected', () => {
+    const { parseResult, fallbackInfo } = parseSubmittedCoordinates(
+      `lat: 40° 26' 46" N, lng: 79° 58' 56" W`,
+      'DD',
+      defaultUserSettings
+    )
+
+    expect(fallbackInfo).toEqual({
+      selectedFormat: 'DD',
+      detectedFormat: 'DMS'
+    })
+    expect(parseResult).toMatchObject({ order: 'lat,lng' })
   })
 })
