@@ -7,7 +7,12 @@
  */
 
 import { isValidCoordinate } from '../normalize'
-import type { CoordinateFormat, DecimalCoordinate, ParseError } from '../types'
+import type {
+  CoordinateFormat,
+  CoordinateOrder,
+  DecimalCoordinate,
+  ParseError
+} from '../types'
 
 type Direction = 'N' | 'S' | 'E' | 'W'
 
@@ -20,7 +25,7 @@ type NumberToken = {
 
 type ParseOptions = {
   format: CoordinateFormat
-  originalOrder?: 'lat,lng' | 'lng,lat'
+  originalOrder?: CoordinateOrder
 }
 
 const isSeparator = (char: string): boolean =>
@@ -120,7 +125,7 @@ const extractDirections = (input: string): DirectionToken[] => {
 const detectOrderFromDirections = (
   input: string,
   requireBoth = false
-): 'lat,lng' | 'lng,lat' | undefined => {
+): CoordinateOrder | undefined => {
   const firstNS = input.search(/[NS]/i)
   const firstEW = input.search(/[EW]/i)
 
@@ -244,7 +249,7 @@ const assignDirectionsToGroups = (
 const orderFromGroupDirections = (
   group1Dir?: Direction,
   group2Dir?: Direction
-): 'lat,lng' | 'lng,lat' | undefined => {
+): CoordinateOrder | undefined => {
   const group1Axis = axisOfDirection(group1Dir)
   const group2Axis = axisOfDirection(group2Dir)
 

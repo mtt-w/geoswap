@@ -1,6 +1,5 @@
 import {
   buildConverterResultRows,
-  type AxisOrder,
   type ConverterResultRow
 } from '@/components/converter/conversionRows'
 import { alexandria, demoPresets, giza } from '@/components/landing/data'
@@ -13,6 +12,7 @@ import {
   parseWithFormatFallback
 } from '@geoswap/core'
 import type {
+  AxisOrder,
   ConversionOutput,
   ConversionRow,
   CoordinateFormat,

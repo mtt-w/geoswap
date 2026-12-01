@@ -8,7 +8,7 @@
  */
 
 import { isValidCoordinate, normalizeInput } from '../normalize'
-import type { DecimalCoordinate, ParseError } from '../types'
+import type { CoordinateOrder, DecimalCoordinate, ParseError } from '../types'
 import {
   parseLatLonAxisValue,
   type LatLonAxisFormat
@@ -37,7 +37,7 @@ const altitudePattern = /^([+-]?\d+(?:\.\d+)?)(?:\s*m)?$/i
 
 export interface LabeledLatLon {
   detectedFormat: LatLonAxisFormat
-  order: 'lat,lng' | 'lng,lat'
+  order: CoordinateOrder
   coordinate: DecimalCoordinate
 }
 

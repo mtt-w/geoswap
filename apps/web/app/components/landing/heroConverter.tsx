@@ -1,6 +1,5 @@
 import { lazy, Suspense, useRef, useState, type ReactNode } from 'react'
 import noiseImage from '@/assets/noise.png'
-import type { AxisOrder } from '@/components/converter/conversionRows'
 import {
   defaultHeroSample,
   fallbackNote,
@@ -44,7 +43,11 @@ import {
   type BoxProps,
   type FlexProps
 } from '@chakra-ui/react'
-import { coordinateFormatOptions, type CoordinateFormat } from '@geoswap/core'
+import {
+  coordinateFormatOptions,
+  type AxisOrder,
+  type CoordinateFormat
+} from '@geoswap/core'
 import { MapAttributionInfoTip } from '@geoswap/ui'
 import { LuArrowLeftRight, LuSearch } from 'react-icons/lu'
 

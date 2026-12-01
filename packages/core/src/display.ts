@@ -1,6 +1,7 @@
 import { formatNumberPrecision } from './formatNumber'
 import { parseUniversal } from './parseUniversal'
 import type {
+  AxisOrder,
   ConversionOutput,
   CoordinateFormat,
   ParseResult,
@@ -148,5 +149,7 @@ export const parseWithFormatFallback = (
   return { parseResult }
 }
 
-export const axisForOrder = (order: ConversionOutput['order']) =>
+export const axisForOrder = (
+  order: ConversionOutput['order']
+): AxisOrder | undefined =>
   order === 'lng,lat' ? 'xy' : order === 'lat,lng' ? 'yx' : undefined

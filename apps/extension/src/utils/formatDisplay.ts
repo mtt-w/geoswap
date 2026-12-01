@@ -1,11 +1,15 @@
-import type { ConversionOutput, CoordinateFormat } from '@geoswap/core'
+import type {
+  AxisOrder,
+  ConversionOutput,
+  CoordinateFormat
+} from '@geoswap/core'
 
 /**
  * Get format display label with coordinate order when applicable
  */
 export function getFormatLabel(
   detectedFormat: CoordinateFormat,
-  format: 'yx' | 'xy'
+  format: AxisOrder
 ): string {
   const orderText =
     format === 'xy' ? 'Longitude, Latitude' : 'Latitude, Longitude'
@@ -54,7 +58,7 @@ export function getFormatLabel(
 export function getNormalizedValue(
   interpretation: ConversionOutput,
   detectedFormat: CoordinateFormat,
-  format: 'yx' | 'xy',
+  format: AxisOrder,
   inputValue: string
 ): string {
   const {

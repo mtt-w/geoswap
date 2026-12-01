@@ -12,6 +12,7 @@ import {
   submitHeroInput
 } from '@/components/landing/heroConverterState'
 import { buildConversionRows, parseWithFormatFallback } from '@geoswap/core'
+import type { AxisOrder } from '@geoswap/core'
 import { LngLat } from 'maplibre-gl'
 import { describe, expect, it } from 'vitest'
 
@@ -211,7 +212,7 @@ describe('readingsNote', () => {
 
 describe('heroConversionRows', () => {
   const [reading] = readingsFor(submitHeroInput(sample('Decimal')))
-  const valueOf = (axis: 'xy' | 'yx', abbr: string) =>
+  const valueOf = (axis: AxisOrder, abbr: string) =>
     heroConversionRows(reading.output, axis).find((row) => row.abbr === abbr)
 
   it('keeps all 16 formats and labels decimal degrees with its order', () => {

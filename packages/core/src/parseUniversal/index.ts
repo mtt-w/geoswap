@@ -46,6 +46,7 @@ import type {
   ConversionOutput,
   ConvertResult,
   CoordinateFormat,
+  CoordinateOrder,
   DecimalCoordinate,
   OutputCoordinateFormat,
   ParseError,
@@ -68,7 +69,7 @@ function isWithinUtmLimits(lat: number): boolean {
 function convertToAllFormats(
   coord: DecimalCoordinate,
   detectedFormat: CoordinateFormat,
-  order?: 'lat,lng' | 'lng,lat',
+  order?: CoordinateOrder,
   options?: PrecisionOptions
 ): ConversionOutput {
   const { lat, lng } = coord
@@ -185,7 +186,7 @@ function checkAmbiguity(val1: number, val2: number): boolean {
 type DecimalParseResult =
   | {
       detectedFormat: CoordinateFormat
-      order?: 'lat,lng' | 'lng,lat'
+      order?: CoordinateOrder
       coordinate: DecimalCoordinate
     }
   | {
@@ -240,7 +241,7 @@ function parseToDecimal(
   const format = options?.overrideFormat || detectFormat(normalized)
 
   // Detect the original order before parsing
-  let originalOrder: 'lat,lng' | 'lng,lat' | undefined
+  let originalOrder: CoordinateOrder | undefined
 
   const degreePattern = getDegreePattern()
 

@@ -1,9 +1,11 @@
+import type { AxisOrder } from '@geoswap/core'
+
 import type { ErrorRowMode } from './constants'
 
-export type OrderMode = 'yx' | 'xy' | 'both'
+export type OrderMode = AxisOrder | 'both'
 export type OutputFormat = 'csv' | 'geojson'
 export type RowStatus = 'ok' | 'error'
-export type Interpretation = 'yx' | 'xy' | 'n/a'
+export type Interpretation = AxisOrder | 'n/a'
 
 export type CsvCoordinateMapping =
   | {

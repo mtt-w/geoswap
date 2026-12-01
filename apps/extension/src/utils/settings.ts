@@ -1,4 +1,8 @@
-import { basicPrecisionPresets, type BasicPrecisionLevel } from '@geoswap/core'
+import {
+  basicPrecisionPresets,
+  type AxisOrder,
+  type BasicPrecisionLevel
+} from '@geoswap/core'
 
 export { basicPrecisionPresets }
 export type { BasicPrecisionLevel }
@@ -23,7 +27,7 @@ export const outputFormatOptions = [
 ] as const
 
 export type OutputFormatKey = (typeof outputFormatOptions)[number]['key']
-export type CoordinateOrderPreference = 'yx' | 'xy'
+export type CoordinateOrderPreference = AxisOrder
 export type OutputFormatSettings = Record<OutputFormatKey, boolean>
 export type PrecisionMode = 'basic' | 'advanced'
 

@@ -8,15 +8,15 @@ import {
 } from '@/utils/settings'
 import { Badge, Button, Flex, Group, Stack, Text } from '@chakra-ui/react'
 import { formatNumberPrecision } from '@geoswap/core'
-import type { ConversionOutput } from '@geoswap/core'
+import type { AxisOrder, ConversionOutput } from '@geoswap/core'
 
 import { ClipboardCard, ClipboardCardPro } from './clipboardCard'
 import { ResultMap } from './resultMap'
 
 type ResultColumnProps = {
   inputValue: string
-  interpretation: ConversionOutput & { order?: string }
-  format: 'yx' | 'xy'
+  interpretation: ConversionOutput
+  format: AxisOrder
   color: string
   layout?: 'stacked' | 'split'
   outputFormats?: OutputFormatSettings
