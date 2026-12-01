@@ -1,19 +1,23 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import type { HeroReading } from '@/components/landing/heroConverterState'
+import { mapPointCoordinate } from '@/components/landing/mapPointCoordinate'
 import {
   globeFillZoom,
+  MapControlButton,
   MapZoomControls,
   MarkerIndicator,
   paddingWithinMap,
   type Position
 } from '@/components/maps'
 import type { ColorMode } from '@/components/ui'
-import { Span, useChakraContext } from '@chakra-ui/react'
+import { Button, Flex, Span, useChakraContext } from '@chakra-ui/react'
 import { geoswapLightMapStyle } from '@geoswap/ui/map-styles'
+import { LuMapPin } from 'react-icons/lu'
 import Map, {
   Layer,
   Marker,
   Source,
+  type LngLat,
   type MapEvent,
   type MapRef
 } from 'react-map-gl/maplibre'
@@ -24,10 +28,12 @@ export type MapFocus = { index: number; count: number }
 
 interface ReadingsMapProps {
   cardRef: RefObject<HTMLDivElement | null>
+  input: string
   readings: HeroReading[]
   selected: number
   focus: MapFocus | null
   onSelect: (index: number) => void
+  onPickPoint?: (coordinate: string) => void
   colorMode: ColorMode
   // Ctrl + scroll to zoom, so a map in a scrolling page doesn't trap the
   // wheel. A map that fills its page can zoom on a plain scroll.
@@ -48,7 +54,7 @@ const fitReadings = (
   map: MapRef,
   readings: HeroReading[],
   card: HTMLElement | null,
-  duration = 0
+  { duration = 0, fly = false } = {}
 ) => {
   const [a, b] = readings
   if (!a) {
@@ -76,7 +82,7 @@ const fitReadings = (
   const side = Math.min(labelRoom.x, Math.floor(width / 4))
   // Wide maps centre the pair, labels included, in the space right of the
   // card and midway down the map. Narrow maps centre it below the card.
-  const padding = wideMap
+  const labelPadding = wideMap
     ? b
       ? {
           top: 72,
@@ -91,10 +97,22 @@ const fitReadings = (
         bottom: labelRoom.y,
         left: side
       }
-  const spare = height - padding.top - padding.bottom - pairMaxSpan
+  const spare = height - labelPadding.top - labelPadding.bottom - pairMaxSpan
   if (b && spare > 0) {
-    padding.top += Math.floor(spare / 2)
-    padding.bottom += Math.ceil(spare / 2)
+    labelPadding.top += Math.floor(spare / 2)
+    labelPadding.bottom += Math.ceil(spare / 2)
+  }
+  const padding = paddingWithinMap(labelPadding, width, height)
+  if (fly) {
+    map.flyTo({
+      center: [a.lng, a.lat],
+      zoom: Math.max(map.getZoom(), singleZoom),
+      offset: [
+        (padding.left - padding.right) / 2,
+        (padding.top - padding.bottom) / 2
+      ]
+    })
+    return
   }
   const other = b ?? a
 
@@ -104,7 +122,7 @@ const fitReadings = (
       [Math.max(a.lng, other.lng), Math.max(a.lat, other.lat)]
     ],
     {
-      padding: paddingWithinMap(padding, width, height),
+      padding,
       maxZoom: singleZoom,
       duration
     }
@@ -155,14 +173,23 @@ const ReadingMarker = ({
 
 const ReadingsMap = ({
   cardRef,
+  input,
   readings,
   selected,
   focus,
   onSelect,
+  onPickPoint,
   colorMode,
   scrollLock = true
 }: ReadingsMapProps) => {
   const mapRef = useRef<MapRef>(null)
+  const pickerButtonRef = useRef<HTMLButtonElement>(null)
+  const [pickReadings, setPickReadings] = useState<HeroReading[] | null>(null)
+  const pickingPoint = !!onPickPoint && pickReadings === readings
+  // The matching URL result starts the flight once its layout is available.
+  const pointSelection = useRef<{ input: string; applied: boolean } | null>(
+    null
+  )
   const { token } = useChakraContext()
   const [a, b] = readings
   const swapLine = b
@@ -185,13 +212,53 @@ const ReadingsMap = ({
     }
   }, [cardRef, readings])
 
-  useEffect(fit, [fit])
+  useEffect(() => {
+    const map = mapRef.current
+    const pick = pointSelection.current
+    if (map && pick?.input === input && !pick.applied) {
+      pick.applied = true
+      fitReadings(map, readings, cardRef.current, { fly: true })
+      return
+    }
+    pointSelection.current = null
+    fit()
+  }, [cardRef, fit, input, readings])
+
+  // A picked result keeps its viewport through layout changes, including the
+  // resize when the results panel first opens.
+  const fitOnLayout = () => {
+    if (!pointSelection.current) fit()
+  }
+
+  const pickPoint = ({ lng, lat }: LngLat) => {
+    const map = mapRef.current
+    if (!map || !onPickPoint || pointSelection.current?.applied === false)
+      return
+    const coordinate = mapPointCoordinate(lng, lat)
+    const alreadyConverted = coordinate === input
+    pointSelection.current = { input: coordinate, applied: alreadyConverted }
+    setPickReadings(null)
+    if (alreadyConverted) {
+      fitReadings(map, readings, cardRef.current, { fly: true })
+    } else {
+      onPickPoint(coordinate)
+    }
+  }
+
+  useEffect(() => {
+    if (!pickingPoint) return
+    const cancelOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setPickReadings(null)
+    }
+    document.addEventListener('keydown', cancelOnEscape)
+    return () => document.removeEventListener('keydown', cancelOnEscape)
+  }, [pickingPoint])
 
   // Picking a reading in the card eases the map in to centre on its marker.
   useEffect(() => {
     const reading = focus && readings[focus.index]
     if (mapRef.current && reading) {
-      fitReadings(mapRef.current, [reading], cardRef.current, 900)
+      fitReadings(mapRef.current, [reading], cardRef.current, { duration: 900 })
     }
   }, [cardRef, focus, readings])
 
@@ -230,9 +297,20 @@ const ReadingsMap = ({
         // so it fills a container whose height comes from flex layout.
         style={{ position: 'absolute', inset: 0 }}
         cooperativeGestures={scrollLock}
-        onLoad={fit}
+        cursor={pickingPoint ? 'crosshair' : undefined}
+        onClick={
+          pickingPoint
+            ? (event) => {
+                // MapLibre unprojects empty space to the globe's horizon.
+                if (event.target.transform.isPointOnMapSurface(event.point)) {
+                  pickPoint(event.lngLat)
+                }
+              }
+            : undefined
+        }
+        onLoad={fitOnLayout}
         onRender={trackOffscreen}
-        onResize={fit}
+        onResize={fitOnLayout}
         // MapLibre 5's globe: curved when zoomed out, and it eases into flat
         // Mercator as you zoom in.
         projection='globe'
@@ -265,7 +343,8 @@ const ReadingsMap = ({
             }}
             longitude={reading.lng}
             latitude={reading.lat}
-            onClick={() => {
+            onClick={(event) => {
+              event.originalEvent.stopPropagation()
               onSelect(index)
               // Recentre on the pin, keeping whatever zoom the user is at.
               mapRef.current?.easeTo({
@@ -273,7 +352,10 @@ const ReadingsMap = ({
                 duration: 600
               })
             }}
-            style={{ zIndex: index === selected ? 2 : 1 }}
+            style={{
+              zIndex: index === selected ? 2 : 1,
+              pointerEvents: pickingPoint ? 'none' : 'auto'
+            }}
           >
             <ReadingMarker reading={reading} isSelected={index === selected} />
           </Marker>
@@ -296,7 +378,9 @@ const ReadingsMap = ({
                 label: 'Zoom to fit both readings',
                 onFit: () => {
                   if (mapRef.current) {
-                    fitReadings(mapRef.current, readings, cardRef.current, 900)
+                    fitReadings(mapRef.current, readings, cardRef.current, {
+                      duration: 900
+                    })
                   }
                 }
               }
@@ -304,7 +388,58 @@ const ReadingsMap = ({
         }
         mapRef={mapRef}
         tooltipPlacement='left'
-      />
+      >
+        {onPickPoint ? (
+          <MapControlButton
+            ref={pickerButtonRef}
+            aria-label='Set a point on the map'
+            aria-pressed={pickingPoint}
+            colorPalette={pickingPoint ? 'blue' : undefined}
+            onClick={() => setPickReadings(pickingPoint ? null : readings)}
+            tooltip={
+              pickingPoint ? 'Cancel point selection' : 'Set a point on the map'
+            }
+            tooltipPlacement='left'
+            variant={pickingPoint ? 'subtle' : 'ghost'}
+          >
+            <LuMapPin />
+          </MapControlButton>
+        ) : null}
+      </MapZoomControls>
+      {pickingPoint ? (
+        <Flex
+          position='absolute'
+          zIndex={2}
+          bottom={8}
+          alignItems='center'
+          justifyContent='center'
+          gap={2}
+          width='fit-content'
+          background='bg.panel'
+          borderWidth={1}
+          borderColor='border.emphasized'
+          insetInline={2}
+          marginInline='auto'
+          paddingBlock={1}
+          paddingInline={2}
+          rounded='md'
+        >
+          <Span fontSize='xs' role='status'>
+            Click or tap to set a point.
+          </Span>
+          <Button
+            onClick={(event) => {
+              const center = mapRef.current?.getCenter()
+              if (event.detail === 0) pickerButtonRef.current?.focus()
+              if (center) pickPoint(center)
+            }}
+            size='2xs'
+            variant='outline'
+          >
+            Use map center
+          </Button>
+        </Flex>
+      ) : null}
     </>
   )
 }

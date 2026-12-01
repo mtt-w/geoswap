@@ -516,20 +516,31 @@ interface ReadingsWorkspaceProps {
   // the map fills the screen until there is a reading, and the conversions
   // then flow on in the page rather than scrolling in a box of their own.
   fillsPage?: boolean
+  onPickPoint?: (coordinate: string) => void
 }
 
-// The map with the readings card, and the conversions rail beside it. Shared
-// by the homepage converter and the signed-in Convert page. Remount it with a
-// new key for each result to reset the selected reading.
+// Shared by the homepage converter and the signed-in Convert page.
 export const ReadingsWorkspace = ({
   fillsPage = false,
   result,
   height,
   placeholder,
+  onPickPoint,
   scrollLock = true
 }: ReadingsWorkspaceProps) => {
-  const [selected, setSelected] = useState(0)
-  const [focus, setFocus] = useState<MapFocus | null>(null)
+  const [selection, setSelection] = useState<{
+    result: ConvertedInput
+    selected: number
+    focus: MapFocus | null
+  }>({
+    result,
+    selected: 0,
+    focus: null
+  })
+  const { selected, focus } = selection
+  if (selection.result !== result) {
+    setSelection({ result, selected: 0, focus: null })
+  }
   const cardRef = useRef<HTMLDivElement>(null)
   const { colorMode } = useColorMode()
   const { fallback: fallbackWarning, note, readings } = result
@@ -634,13 +645,13 @@ export const ReadingsWorkspace = ({
                   aria-pressed={index === selected}
                   focusRingColor={`${reading.color}.solid`}
                   focusVisibleRing='inside'
-                  onClick={() => {
-                    setSelected(index)
-                    setFocus((current) => ({
-                      index,
-                      count: (current?.count ?? 0) + 1
+                  onClick={() =>
+                    setSelection((current) => ({
+                      result,
+                      selected: index,
+                      focus: { index, count: (current.focus?.count ?? 0) + 1 }
                     }))
-                  }}
+                  }
                   paddingX={3}
                   paddingY={2}
                   type='button'
@@ -701,9 +712,13 @@ export const ReadingsWorkspace = ({
               cardRef={cardRef}
               colorMode={colorMode}
               focus={focus}
+              input={result.input}
               readings={readings}
               selected={selected}
-              onSelect={setSelected}
+              onSelect={(index) =>
+                setSelection((current) => ({ ...current, selected: index }))
+              }
+              onPickPoint={onPickPoint}
               scrollLock={scrollLock}
             />
           </Suspense>

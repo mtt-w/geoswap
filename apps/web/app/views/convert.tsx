@@ -1,6 +1,6 @@
 import 'maplibre-gl/dist/maplibre-gl.css'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { AppShell, convertHref, convertQueryParam } from '@/components/app'
 import { demoPresets, FmtTag } from '@/components/landing'
 import {
@@ -10,6 +10,7 @@ import {
 import { formatHintFor } from '@/components/landing/heroConverterState'
 import { useMobileScrollLock } from '@/components/maps'
 import { requireAppUser } from '@/lib/appUser.server'
+import { hasTier } from '@/lib/entitlements.server'
 import {
   createListCollection,
   Link,
@@ -22,7 +23,8 @@ import { coordinateFormatOptions, type CoordinateFormat } from '@geoswap/core'
 import {
   Link as RouterLink,
   useSearchParams,
-  type MetaFunction
+  type MetaFunction,
+  type ShouldRevalidateFunction
 } from 'react-router'
 
 import type { Route } from './+types/convert'
@@ -30,8 +32,24 @@ import type { Route } from './+types/convert'
 export const meta: MetaFunction = () => [{ title: 'Convert — GeoSwap' }]
 
 export async function loader({ request, context }: Route.LoaderArgs) {
-  return { user: await requireAppUser(request, context.cloudflare.env) }
+  const user = await requireAppUser(request, context.cloudflare.env)
+  return { user, canPickPoint: hasTier(user.tier, 'pro') }
 }
+
+// The loader supplies the session. Conversion input is read from the URL in
+// the component, so changing it on this page needs no loader round trip.
+export const shouldRevalidate: ShouldRevalidateFunction = ({
+  currentUrl,
+  nextUrl,
+  formMethod,
+  defaultShouldRevalidate
+}) =>
+  !formMethod &&
+  currentUrl.pathname === nextUrl.pathname &&
+  currentUrl.searchParams.get(convertQueryParam) !==
+    nextUrl.searchParams.get(convertQueryParam)
+    ? false
+    : defaultShouldRevalidate
 
 const formatOptions = createListCollection({ items: coordinateFormatOptions })
 
@@ -84,14 +102,16 @@ const FormatSelect = ({
 
 // The readings card before anything is converted: where to type, and the
 // homepage examples as links that fill the top bar.
-const Examples = () => (
+const Examples = ({ canPickPoint }: { canPickPoint: boolean }) => (
   <Stack gap={3} padding={3}>
     <Stack gap={1}>
       <Text fontSize='sm' fontWeight='medium'>
         Convert a coordinate
       </Text>
       <Text color='fg.muted' fontSize='xs'>
-        Paste one in the bar above, or try an example. Press / to jump there.
+        {canPickPoint
+          ? 'Enter a coordinate, try an example, or use the pin button on the map.'
+          : 'Enter a coordinate above or try an example. Press / to jump to the input.'}
       </Text>
     </Stack>
     <Stack gap={1.5}>
@@ -125,7 +145,7 @@ const Examples = () => (
 // the top bar (?q=), so a conversion is a link: it survives a reload and the
 // back button steps through past inputs.
 export default function Convert({ loaderData }: Route.ComponentProps) {
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const input = searchParams.get(convertQueryParam)?.trim() ?? ''
   // The select shows the detected format, as on the homepage. A chosen
   // format belongs to the input it was chosen for; a new input starts from
@@ -135,7 +155,7 @@ export default function Convert({ loaderData }: Route.ComponentProps) {
     format: CoordinateFormat
   }>({ input, format: formatHintFor(input) })
   const format = choice.input === input ? choice.format : formatHintFor(input)
-  const result = convertInput(input, format)
+  const result = useMemo(() => convertInput(input, format), [input, format])
   // Below lg the page scrolls past the map, so the map takes two fingers.
   const scrollLock = useMobileScrollLock()
 
@@ -149,16 +169,28 @@ export default function Convert({ loaderData }: Route.ComponentProps) {
           />
         ) : null
       }
-      description='Paste any coordinate in the bar above. GeoSwap detects the format, checks both axis orders, and converts it to every system.'
+      description='Enter a coordinate in the bar above. GeoSwap detects the format, checks both axis orders, and converts it to every system.'
       fill
       title='Convert'
       user={loaderData.user}
     >
       <ReadingsWorkspace
-        key={`${input}:${format}`}
         fillsPage
         height={{ base: '420px', md: '520px', lg: 'full' }}
-        placeholder={<Examples />}
+        placeholder={<Examples canPickPoint={loaderData.canPickPoint} />}
+        onPickPoint={
+          loaderData.canPickPoint
+            ? (coordinate) =>
+                setSearchParams(
+                  (params) => {
+                    const next = new URLSearchParams(params)
+                    next.set(convertQueryParam, coordinate)
+                    return next
+                  },
+                  { preventScrollReset: true }
+                )
+            : undefined
+        }
         result={result}
         scrollLock={scrollLock}
       />
