@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { createAuth, shouldUseOAuthProxy } from './auth.server'
+import { createAuth, shouldRateLimit, shouldUseOAuthProxy } from './auth.server'
 
 const configuredEnv = {
   HYPERDRIVE: {
@@ -50,6 +50,35 @@ describe('createAuth', () => {
         OAUTH_PROXY_SECRET: undefined
       } as unknown as Env)
     ).toThrow('Missing auth binding: OAUTH_PROXY_SECRET')
+  })
+
+  it('rate limits production and previews, not local development', () => {
+    expect(shouldRateLimit('https://geoswap.io')).toBe(true)
+    expect(
+      shouldRateLimit('https://abc123-geoswap-web.mttwllms.workers.dev')
+    ).toBe(true)
+    expect(shouldRateLimit('http://localhost:5174')).toBe(false)
+    expect(shouldRateLimit('http://127.0.0.1:5174')).toBe(false)
+  })
+
+  it('turns rate limiting on in production regardless of NODE_ENV', () => {
+    const auth = createAuth({
+      ...configuredEnv,
+      BETTER_AUTH_URL: 'https://geoswap.io'
+    } as Env)
+
+    expect(auth.options.rateLimit).toMatchObject({
+      enabled: true,
+      storage: 'database'
+    })
+  })
+
+  it('reads the client IP from the header Cloudflare controls', () => {
+    const auth = createAuth(configuredEnv as Env)
+
+    expect(auth.options.advanced?.ipAddress?.ipAddressHeaders).toEqual([
+      'cf-connecting-ip'
+    ])
   })
 
   it('requires the Hyperdrive binding', () => {
