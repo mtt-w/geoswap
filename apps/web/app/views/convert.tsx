@@ -2,6 +2,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 
 import { useMemo, useState } from 'react'
 import { AppShell, convertHref, convertQueryParam } from '@/components/app'
+import { readingLocationUrl, useReadingLocations } from '@/components/converter'
 import { demoPresets, FmtTag } from '@/components/landing'
 import {
   convertInput,
@@ -41,6 +42,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   return {
     user,
     canPickPoint: hasTier(user.tier, 'pro'),
+    // Pro location lookups. The API checks the tier again on every request.
+    canLocate: hasTier(user.tier, 'pro'),
     preferences: await getCoordinatePreferences(env, userId)
   }
 }
@@ -187,6 +190,10 @@ export default function Convert({ loaderData }: Route.ComponentProps) {
     () => convertInput(input, format, preferences),
     [input, format, preferences]
   )
+  const locations = useReadingLocations(
+    result.readings,
+    loaderData.canLocate ? readingLocationUrl : undefined
+  )
   // Below lg the page scrolls past the map, so the map takes two fingers.
   const scrollLock = useMobileScrollLock()
 
@@ -211,6 +218,7 @@ export default function Convert({ loaderData }: Route.ComponentProps) {
       <ReadingsWorkspace
         fillsPage
         height={{ base: '420px', md: '520px', lg: 'full' }}
+        locations={locations}
         placeholder={<Examples canPickPoint={loaderData.canPickPoint} />}
         preferences={preferences}
         onPickPoint={

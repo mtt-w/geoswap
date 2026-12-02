@@ -11,5 +11,7 @@ export default [
   route('/bulk', 'views/bulk.tsx'),
   route('/api/health', 'api/health.ts'),
   route('/api/auth/*', 'api/auth.ts'),
-  route('/api/convert/bulk', 'api/convert/bulk.ts')
+  route('/api/convert/bulk', 'api/convert/bulk.ts'),
+  route('/api/reverse-geocode', 'api/reverseGeocode.ts'),
+  route('/api/reverse-geocode/preview', 'api/reverseGeocodePreview.ts')
 ] satisfies RouteConfig

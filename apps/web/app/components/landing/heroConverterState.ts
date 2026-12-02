@@ -36,6 +36,8 @@ export interface HeroReading {
   // Display coordinate in the reading's own order, so it matches the input.
   coordinate: string
   place: string
+  // A hand-written demo name, which a location lookup does not replace.
+  named: boolean
   output: ConversionOutput
 }
 
@@ -68,7 +70,8 @@ export const formatMapPointInput = (point: LngLat) => {
   return `lat: ${formatNumberPrecision(lat, 6, false)}, lng: ${formatNumberPrecision(lng, 6, false)}`
 }
 
-// No reverse geocoder here (that's Pro), so only the demo points get a name.
+// The demo points' hand-written names. Other readings are named by a
+// location lookup when there is one, and by their letter otherwise.
 const placeFor = (lat: number, lng: number) =>
   [giza, alexandria].find(
     (point) =>
@@ -84,6 +87,7 @@ const toReading = (
   const [first, second] = (lngFirst ? [lng, lat] : [lat, lng]).map((value) =>
     formatNumberPrecision(value, 6, false)
   )
+  const place = placeFor(lat, lng)
   return {
     letter,
     // Lat, Lng (Y, X) readings are lime and Lng, Lat (X, Y) blue, matching
@@ -93,7 +97,8 @@ const toReading = (
     lat,
     lng,
     coordinate: `${first}, ${second}`,
-    place: placeFor(lat, lng) ?? `Reading ${letter}`,
+    place: place ?? `Reading ${letter}`,
+    named: place !== undefined,
     output
   }
 }
