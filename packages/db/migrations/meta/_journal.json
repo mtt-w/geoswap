@@ -43,6 +43,13 @@
       "when": 1796172995436,
       "tag": "0005_reverse_geocode_pool_usage",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796185662064,
+      "tag": "0006_reverse_geocode_cache_relabel",
+      "breakpoints": true
     }
   ]
 }
