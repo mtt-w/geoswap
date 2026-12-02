@@ -30,5 +30,21 @@ export const BULK_LOCATION_POINT_CAP = 1_000
 
 export const UPSTREAM_TIMEOUT_MS = 5_000
 
+// The homepage preview for visitors who are not signed in. Points are
+// rounded to this many decimal places (about 1.1 km) before anything else,
+// so answers stay city-level and nearby points share a cache entry.
+export const PREVIEW_DECIMALS = 2
+
+// Provider lookups the homepage preview may make per calendar month (UTC),
+// shared by every visitor in that environment. Cached answers are free.
+export const PREVIEW_MONTHLY_UNITS = {
+  production: 5_000,
+  preview: 500,
+  local: 500
+} as const
+
+// How long a homepage preview token stays valid.
+export const PREVIEW_TOKEN_TTL_SECONDS = 60 * 60
+
 // Workers allows six outbound connections waiting for response headers.
 export const UPSTREAM_CONCURRENCY = 6

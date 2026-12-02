@@ -14,7 +14,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isPlace = (value: unknown): value is Place =>
   isRecord(value) && typeof value.label === 'string' && value.label !== ''
 
-// Reads a /api/geocode/reverse response. Anything unexpected is unavailable:
+// Reads a /api/reverse-geocode response. Anything unexpected is unavailable:
 // the lookup is an extra and must never break the conversion.
 export function readingLocationFrom(
   status: number,
@@ -66,4 +66,14 @@ export function readingLocationNote(location: ReadingLocation): string {
 // (about 0.1 m) so the same point always asks the same URL and the browser
 // can reuse its cached answer.
 export const readingLocationUrl = (lat: number, lng: number) =>
-  `/api/geocode/reverse?lat=${lat.toFixed(6)}&lon=${lng.toFixed(6)}`
+  `/api/reverse-geocode?lat=${lat.toFixed(6)}&lon=${lng.toFixed(6)}`
+
+export type LocationUrlFor = (lat: number, lng: number) => string
+
+// The homepage preview's lookup URL. The coordinate leaves the browser
+// already rounded to the preview's ~1.1 km grid, and carries the token the
+// homepage loader issued.
+export const previewLocationUrlFor =
+  (token: string): LocationUrlFor =>
+  (lat, lng) =>
+    `/api/reverse-geocode/preview?lat=${lat.toFixed(2)}&lon=${lng.toFixed(2)}&t=${encodeURIComponent(token)}`

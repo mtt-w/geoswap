@@ -12,6 +12,7 @@ import {
 } from '@/components/landing'
 import { pageColor } from '@/components/landing/primitives'
 import { isAuthEnabled } from '@/lib/featureFlags.server'
+import { homepagePreviewToken } from '@/lib/geocode/preview.server'
 import { Box } from '@chakra-ui/react'
 import type { MetaFunction } from 'react-router'
 
@@ -27,8 +28,12 @@ export const meta: MetaFunction = () => [
 ]
 
 export async function loader({ request, context }: Route.LoaderArgs) {
+  const { env } = context.cloudflare
+
   return {
-    authEnabled: await isAuthEnabled(context.cloudflare.env, request),
+    authEnabled: await isAuthEnabled(env, request),
+    // Null unless the location preview is on for this host.
+    locationToken: await homepagePreviewToken(env, request),
     preferredStore: getPreferredExtensionStore(
       request.headers.get('user-agent')
     )
@@ -42,7 +47,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         authEnabled={loaderData.authEnabled}
         preferredStore={loaderData.preferredStore}
       />
-      <Hero preferredStore={loaderData.preferredStore} />
+      <Hero
+        locationToken={loaderData.locationToken}
+        preferredStore={loaderData.preferredStore}
+      />
       <TrustStrip />
       <Formats />
       <UseCases />

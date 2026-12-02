@@ -1,5 +1,9 @@
 import type { Database } from '@/lib/db.server'
-import { geocodeCache, geocodeUsage } from '@geoswap/db/schema'
+import {
+  geocodeCache,
+  geocodePoolUsage,
+  geocodeUsage
+} from '@geoswap/db/schema'
 import { and, eq, sql } from 'drizzle-orm'
 
 import type { CacheKey } from './keys'
@@ -25,6 +29,14 @@ export interface GeocodeStore {
   ): Promise<number | null>
   refund(userId: string, period: string, units: number): Promise<void>
   used(userId: string, period: string): Promise<number>
+  // The same, for a shared pool such as the homepage preview's.
+  reservePool(
+    pool: string,
+    period: string,
+    units: number,
+    limit: number
+  ): Promise<number | null>
+  refundPool(pool: string, period: string, units: number): Promise<void>
   // Keys must share provider, detail and language.
   readCache(keys: CacheKey[]): Promise<CachedPlace[]>
   writeCache(
@@ -72,6 +84,36 @@ export function createGeocodeStore(db: Database): GeocodeStore {
         .limit(1)
 
       return row?.units ?? 0
+    },
+
+    async reservePool(pool, period, units, limit) {
+      if (units > limit) return null
+
+      const rows = await db
+        .insert(geocodePoolUsage)
+        .values({ pool, period, units })
+        .onConflictDoUpdate({
+          target: [geocodePoolUsage.pool, geocodePoolUsage.period],
+          set: { units: sql`${geocodePoolUsage.units} + ${units}` },
+          setWhere: sql`${geocodePoolUsage.units} + ${units} <= ${limit}`
+        })
+        .returning({ units: geocodePoolUsage.units })
+
+      return rows[0]?.units ?? null
+    },
+
+    async refundPool(pool, period, units) {
+      if (units <= 0) return
+
+      await db
+        .update(geocodePoolUsage)
+        .set({ units: sql`greatest(${geocodePoolUsage.units} - ${units}, 0)` })
+        .where(
+          and(
+            eq(geocodePoolUsage.pool, pool),
+            eq(geocodePoolUsage.period, period)
+          )
+        )
     },
 
     async readCache(keys) {

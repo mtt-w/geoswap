@@ -3,7 +3,7 @@ import type { HeroReading } from '@/components/landing/heroConverterState'
 
 import {
   readingLocationFrom,
-  readingLocationUrl,
+  type LocationUrlFor,
   type ReadingLocation
 } from './readingLocation'
 
@@ -14,18 +14,20 @@ export type ReadingLocations = Partial<Record<Letter, ReadingLocation>>
 const loading: ReadingLocation = { status: 'loading' }
 
 // Looks up the place each reading falls in. Lookups run when the readings
-// change (a submitted coordinate or a map pick), never per keystroke. Off
-// when `enabled` is false, so free accounts make no requests.
+// change (a submitted coordinate or a map pick), never per keystroke.
+// `urlFor` picks the endpoint: the Pro lookup on Convert, the preview on the
+// homepage. Without it nothing is requested, so free accounts on Convert,
+// and the homepage with the preview off, make no requests.
 export function useReadingLocations(
   readings: HeroReading[],
-  enabled: boolean
+  urlFor: LocationUrlFor | undefined
 ): ReadingLocations {
   // The lookups as a string, so the effect reruns only when they change.
-  const key = enabled
+  const key = urlFor
     ? JSON.stringify(
         readings.map((reading): [Letter, string] => [
           reading.letter,
-          readingLocationUrl(reading.lat, reading.lng)
+          urlFor(reading.lat, reading.lng)
         ])
       )
     : '[]'

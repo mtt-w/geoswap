@@ -2,7 +2,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 
 import { useMemo, useState } from 'react'
 import { AppShell, convertHref, convertQueryParam } from '@/components/app'
-import { useReadingLocations } from '@/components/converter'
+import { readingLocationUrl, useReadingLocations } from '@/components/converter'
 import { demoPresets, FmtTag } from '@/components/landing'
 import {
   convertInput,
@@ -190,7 +190,10 @@ export default function Convert({ loaderData }: Route.ComponentProps) {
     () => convertInput(input, format, preferences),
     [input, format, preferences]
   )
-  const locations = useReadingLocations(result.readings, loaderData.canLocate)
+  const locations = useReadingLocations(
+    result.readings,
+    loaderData.canLocate ? readingLocationUrl : undefined
+  )
   // Below lg the page scrolls past the map, so the map takes two fingers.
   const scrollLock = useMobileScrollLock()
 

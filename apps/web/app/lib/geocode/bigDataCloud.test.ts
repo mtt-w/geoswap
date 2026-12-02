@@ -75,6 +75,22 @@ describe('placeFromBigDataCloud', () => {
     })
   })
 
+  it('labels with the common country name and keeps the official one', () => {
+    expect(
+      placeFromBigDataCloud({
+        countryName: 'United Kingdom of Great Britain and Northern Ireland',
+        countryCode: 'GB',
+        principalSubdivision: 'England',
+        city: 'London',
+        locality: 'Westminster'
+      })
+    ).toMatchObject({
+      label: 'Westminster, London, England, United Kingdom',
+      country: 'United Kingdom of Great Britain and Northern Ireland',
+      countryCode: 'GB'
+    })
+  })
+
   it('drops a part that repeats an earlier one', () => {
     expect(placeFromBigDataCloud(singapore)?.label).toBe(
       'Downtown Core, Singapore, Central Singapore'

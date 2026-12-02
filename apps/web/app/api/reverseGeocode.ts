@@ -2,7 +2,7 @@ import { withCors } from '@/lib/cors.server'
 import { createDb } from '@/lib/db.server'
 import { requireTier } from '@/lib/entitlements.server'
 import { isAuthEnabled } from '@/lib/featureFlags.server'
-import { isValidPoint } from '@/lib/geocode/keys'
+import { pointFromSearchParams } from '@/lib/geocode/keys'
 import { geocoderFor } from '@/lib/geocode/provider.server'
 import { reverseGeocode } from '@/lib/geocode/reverseGeocode.server'
 import { createGeocodeStore } from '@/lib/geocode/store.server'
@@ -13,7 +13,7 @@ import {
   type LocationDetail
 } from '@/lib/geocode/types'
 
-import type { Route } from './+types/reverse'
+import type { Route } from './+types/reverseGeocode'
 
 const errorResponse = (error: GeocodeError) =>
   withCors(
@@ -26,26 +26,11 @@ const errorResponse = (error: GeocodeError) =>
 const invalidRequest = (message: string) =>
   new GeocodeError('invalid_request', message, 422)
 
-// Number('') is 0, so an empty parameter must be rejected explicitly.
-const coordinateParam = (params: URLSearchParams, name: string) => {
-  const raw = params.get(name)?.trim()
-  return raw ? Number(raw) : Number.NaN
-}
-
 export function parseReverseRequest(url: URL): {
   point: GeoPoint
   detail: LocationDetail
 } {
-  const point = {
-    lat: coordinateParam(url.searchParams, 'lat'),
-    lon: coordinateParam(url.searchParams, 'lon')
-  }
-
-  if (!isValidPoint(point)) {
-    throw invalidRequest(
-      'Give lat between -90 and 90 and lon between -180 and 180.'
-    )
-  }
+  const point = pointFromSearchParams(url.searchParams)
 
   const detail = url.searchParams.get('detail') ?? 'locality'
 

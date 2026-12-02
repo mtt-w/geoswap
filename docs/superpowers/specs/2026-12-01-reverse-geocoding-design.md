@@ -85,9 +85,9 @@ Each has a trigger for revisiting under Follow-ups.
 Convert page (Pro)                       Bulk page (Pro, location column on)
   input → convertInput() (client)          POST /api/convert/bulk { location: true }
   for each valid reading:                    ├─ … existing bulk steps …
-    GET /api/geocode/reverse?lat&lon         ├─ distinct rounded points ≤ 1,000
+    GET /api/reverse-geocode?lat&lon         ├─ distinct rounded points ≤ 1,000
                                              ├─ reserve units for all of them
-GET /api/geocode/reverse                     └─ reverseGeocodeMany() → location column
+GET /api/reverse-geocode                     └─ reverseGeocodeMany() → location column
   ├─ requireTier('pro')           → 401 / 403
   ├─ validate lat, lon, detail    → 422 invalid_request
   ├─ reserve 1 unit               → 429 quota_exceeded
@@ -103,7 +103,7 @@ shared by both routes. Neither route calls the provider directly.
 
 ## API
 
-`GET /api/geocode/reverse?lat=<number>&lon=<number>[&detail=locality]`
+`GET /api/reverse-geocode?lat=<number>&lon=<number>[&detail=locality]`
 
 - `lat` must be in [-90, 90] and `lon` in [-180, 180] after `Number()`.
   Anything else returns `422 invalid_request`. `lon` is not wrapped, because
@@ -143,7 +143,10 @@ ocean. A `null` place still costs a unit, because the provider was asked.
 dropping empty and repeated parts. BigDataCloud's locality is the most
 specific named area (a district, suburb, town or village), and city is the
 city around it, so the example above keeps both. A city-state's repeated
-name appears once: _"Downtown Core, Singapore, Central Singapore"_.
+name appears once: _"Downtown Core, Singapore, Central Singapore"_. The
+country in the label is its common English name (`shortCountryName`, see
+Web: Homepage preview): _"City of Westminster, London, England, United
+Kingdom"_. The `country` field keeps BigDataCloud's official name.
 
 When country is empty, an entry in `localityInfo.informative` that is itself
 water names the place (_"Pacific Ocean"_), with every other field `null`. The
@@ -268,7 +271,7 @@ global counter of our own is not needed in v1.
 - The `convert.tsx` loader already computes `canPickPoint: hasTier(user.tier,
 'pro')`. A matching `canLocate` flag gates reverse geocoding.
 - For each valid reading, a `useFetcher` loads
-  `/api/geocode/reverse?lat&lon`, using the reading's decimal coordinate
+  `/api/reverse-geocode?lat&lon`, using the reading's decimal coordinate
   rounded to 6 places. Parsing stays submit-driven: lookups fire when `?q=`
   changes, never per keystroke.
 - **Reading header.** `reading.place` shows the place label in place of
@@ -308,6 +311,83 @@ global counter of our own is not needed in v1.
   conversion.
 - If the provider is unavailable for every miss, the request still succeeds
   with those cells marked. The user keeps their conversion.
+
+## Web: Homepage preview
+
+Added 2026-12-01. The homepage converter names readings for everyone,
+signed in or not, as a teaser for Pro. It is limited three ways: what it
+answers, where it works, and how much it can cost.
+
+**What it answers.** A short, city-level label: city and country,
+_"Cairo, Egypt"_. A city-state names itself once (_"Singapore"_). Without
+both it falls back, in order, to:
+
+- the locality, with the country when there is one (_"Siwa, Egypt"_);
+- the city alone;
+- the region, with the country (_"Al Qahirah, Egypt"_);
+- the country alone;
+- the provider's label, which is how a body of water is named
+  (_"Pacific Ocean"_).
+
+The country is its common English name, taken from the ISO code with
+`Intl.DisplayNames`: _"London, United Kingdom"_, where BigDataCloud says
+_"United Kingdom of Great Britain and Northern Ireland"_. Six names that read
+oddly in a label are overridden: DR Congo, Congo, Hong Kong, Macao, Myanmar
+and Palestine. Without a usable code the provider's name is used. Pro labels
+use the same short names.
+
+This is `previewLabel` and `shortCountryName` in `app/lib/geocode/place.ts`.
+Pro lookups keep their fuller label (locality, city, region, country).
+Points
+are rounded to 2 decimal places (about 1.1 km) in the browser, before they
+are sent, and again on the server. The district, postcode and anything finer
+stay Pro (`cityLevelPlace` in `app/lib/geocode/place.ts`). The preview
+shares `geocode_cache` with Pro lookups: the provider's answer for a grid
+point is the same whoever asks. The hand-written demo names (_"Great Pyramid
+of Giza, Egypt"_) stay in the reading headers; the Location row shows the
+looked-up name. Both readings of an ambiguous input are looked up. Signed-in
+Pro users get the same preview on the homepage; their full lookups are on
+Convert.
+
+**Where it works.** `GET /api/reverse-geocode/preview?lat&lon&t` checks, cheapest
+first:
+
+1. **Host and flag.** Only `geoswap.io`, preview deploys
+   (`*-geoswap-web.mttwllms.workers.dev`) and `localhost`, and only with the
+   Flagship flag `web-location-preview` on for that environment. Anything
+   else gets 404. The flag is the off switch if the preview is abused.
+2. **Homepage fetch.** `Sec-Fetch-Site: same-origin` (set by the browser,
+   not page scripts) and a `Referer` of `/` on the same origin. No CORS
+   headers. Otherwise 403.
+3. **Token.** The homepage loader issues `<expires>.<HMAC>`, valid for an
+   hour, signed with `BETTER_AUTH_SECRET` over the host, the visitor's IP
+   (`CF-Connecting-IP`) and the expiry. A token cannot move to another host
+   or IP. Otherwise 403.
+4. **Rate limit.** 10 lookups a minute per IP through the Workers Rate
+   Limiting binding `GEOCODE_PREVIEW_LIMITER`. Over it, 429. Without the
+   binding, 503: it fails closed.
+
+None of these stops a determined script on its own, since headers can be
+forged outside a browser. Together they keep other websites out and make
+scripting expensive; the budget below caps the cost.
+
+**How much it can cost.** Cached answers are free. A provider lookup draws
+one unit from a monthly pool per environment, in `geocode_pool_usage`
+(migration `0005_geocode_pool_usage`): 5,000 for production and 500 each for
+preview deploys and local development (`PREVIEW_MONTHLY_UNITS`). The pools
+never touch Pro users' quotas. When a pool is spent, lookups answer 503 and
+the Location row says _Location unavailable_. A provider failure refunds the
+unit.
+
+| Status | Code                   | When                                                |
+| ------ | ---------------------- | --------------------------------------------------- |
+| 404    | (none)                 | host not allowed, or the flag is off                |
+| 403    | `forbidden`            | not a same-origin homepage fetch, or a bad token    |
+| 429    | `rate_limited`         | more than 10 lookups a minute from this IP          |
+| 422    | `invalid_request`      | bad `lat` or `lon`                                  |
+| 503    | `preview_unavailable`  | the month's pool is spent, or no rate-limit binding |
+| 503    | `geocoder_unavailable` | no provider key                                     |
+| 502    | `geocoder_failed`      | provider failure; the unit is refunded              |
 
 ## Extension
 
@@ -372,13 +452,13 @@ without network calls.
 | `app/lib/geocode/keys.ts`                                    | cache key rounding, grid ids, quota period and reset time, point validation.                 |
 | `app/lib/geocode/store.server.ts`                            | `GeocodeStore`: the SQL for reserve/refund/used and cache read/upsert, behind an interface.  |
 | `app/lib/geocode/reverseGeocode.server.ts`                   | `reverseGeocode` / `reverseGeocodeMany`: quota → cache → provider → cache, with refunds.     |
-| `app/api/geocode/reverse.ts`                                 | auth → validate → `reverseGeocode` → JSON, CORS, `Cache-Control`.                            |
+| `app/api/reverseGeocode.ts`                                  | auth → validate → `reverseGeocode` → JSON, CORS, `Cache-Control`.                            |
 | `app/lib/bulk/*`                                             | `location` option, distinct-point counting, column and serialization.                        |
 | `app/components/converter/readingLocation.ts`                | API response → `ReadingLocation` state, the Location row's text, the lookup URL.             |
 | `app/components/converter/useReadingLocations.ts`            | one `fetch` per reading when the readings change; nothing when not Pro.                      |
 | `app/views/convert.tsx`, `components/landing/heroConverter*` | `canLocate`, reading header and Location row.                                                |
 
-Route registered in `app/routes.ts`: `/api/geocode/reverse`.
+Routes registered in `app/routes.ts`: `/api/reverse-geocode` (`app/api/reverseGeocode.ts`) and `/api/reverse-geocode/preview` (`app/api/reverseGeocodePreview.ts`).
 
 ## Testing
 

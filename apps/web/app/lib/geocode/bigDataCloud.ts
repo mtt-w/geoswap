@@ -1,3 +1,4 @@
+import { joinLabel, shortCountryName } from './place'
 import {
   geocoderFailed,
   geocoderUnavailable,
@@ -54,11 +55,6 @@ const waterName = (informative: unknown): string | null => {
   return null
 }
 
-// Joins the parts into a label, skipping empty and repeated parts (a
-// city-state's city and country match).
-const joinLabel = (parts: Array<string | null>) =>
-  [...new Set(parts.filter((part): part is string => part !== null))].join(', ')
-
 const emptyPlace = (label: string): Place => ({
   label,
   locality: null,
@@ -89,14 +85,19 @@ export function placeFromBigDataCloud(
     if (!locality && !city && !region) return null
   }
 
+  const countryCode = text(body.countryCode)
+  // The label uses the common English name ("United Kingdom"); the country
+  // field keeps BigDataCloud's official one.
+  const countryName = shortCountryName({ country, countryCode })
+
   return {
-    ...emptyPlace(joinLabel([locality, city, region, country])),
+    ...emptyPlace(joinLabel([locality, city, region, countryName])),
     locality,
     city,
     region,
     regionCode: text(body.principalSubdivisionCode),
     country,
-    countryCode: text(body.countryCode),
+    countryCode,
     postcode: text(body.postcode)
   }
 }

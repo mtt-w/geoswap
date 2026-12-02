@@ -1,9 +1,11 @@
 import { lazy, Suspense, useRef, useState, type ReactNode } from 'react'
 import noiseImage from '@/assets/noise.png'
 import {
+  previewLocationUrlFor,
   readingLocationNote,
   type ReadingLocation
 } from '@/components/converter/readingLocation'
+import { useReadingLocations } from '@/components/converter/useReadingLocations'
 import {
   defaultHeroSample,
   fallbackNote,
@@ -627,7 +629,9 @@ interface ReadingsWorkspaceProps {
 
 // A found place names its reading; otherwise the reading keeps its letter.
 const readingTitle = (reading: HeroReading, location?: ReadingLocation) =>
-  location?.status === 'found' ? location.place.label : reading.place
+  location?.status === 'found' && !reading.named
+    ? location.place.label
+    : reading.place
 
 // Shared by the homepage converter and the signed-in Convert page.
 export const ReadingsWorkspace = ({
@@ -865,9 +869,19 @@ export const ReadingsWorkspace = ({
   )
 }
 
-const HeroConverter = () => {
+// `locationToken` turns on the homepage location preview: the homepage
+// loader issues it only on GeoSwap's own hosts with the preview flag on.
+const HeroConverter = ({
+  locationToken
+}: {
+  locationToken?: string | null
+}) => {
   const [result, setResult] = useState(() =>
     convertInput(defaultHeroSample.raw)
+  )
+  const locations = useReadingLocations(
+    result.readings,
+    locationToken ? previewLocationUrlFor(locationToken) : undefined
   )
   // Bumped on every conversion, so the workspace resets even when the same
   // input is converted again.
@@ -896,6 +910,7 @@ const HeroConverter = () => {
       <ReadingsWorkspace
         key={conversion}
         height={{ base: '420px', md: '500px', lg: '620px' }}
+        locations={locations}
         result={result}
       />
     </Box>

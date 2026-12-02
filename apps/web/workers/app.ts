@@ -17,6 +17,8 @@ declare global {
     GOOGLE_CLIENT_SECRET: string
     // Optional: without it, location lookups answer 503.
     BIGDATACLOUD_API_KEY?: string
+    // Per-IP limit for the homepage location preview (wrangler ratelimits).
+    GEOCODE_PREVIEW_LIMITER?: RateLimit
   }
 
   interface CloudflareEnvironment extends Env {}
@@ -32,7 +34,7 @@ declare module 'react-router' {
 }
 
 // Bearer-token API routes the extension may call cross-origin.
-const corsPaths = new Set(['/api/convert/bulk', '/api/geocode/reverse'])
+const corsPaths = new Set(['/api/convert/bulk', '/api/reverse-geocode'])
 
 const requestHandler = createRequestHandler(
   () => import('virtual:react-router/server-build'),

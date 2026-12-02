@@ -17,14 +17,25 @@ export function getAuthEnvironment(request: Request): AuthEnvironment {
   return 'production'
 }
 
-export async function isAuthEnabled(env: Env, request: Request) {
+export const locationPreviewFeatureFlagKey = 'web-location-preview'
+
+// Every flag fails closed: no binding or a failed read means off.
+async function isFlagEnabled(env: Env, request: Request, key: string) {
   if (!env.FLAGS) return false
 
   try {
-    return await env.FLAGS.getBooleanValue(authFeatureFlagKey, false, {
+    return await env.FLAGS.getBooleanValue(key, false, {
       environment: getAuthEnvironment(request)
     })
   } catch {
     return false
   }
 }
+
+export const isAuthEnabled = (env: Env, request: Request) =>
+  isFlagEnabled(env, request, authFeatureFlagKey)
+
+// The homepage location preview, per environment: the off switch if
+// anonymous lookups are abused.
+export const isLocationPreviewEnabled = (env: Env, request: Request) =>
+  isFlagEnabled(env, request, locationPreviewFeatureFlagKey)

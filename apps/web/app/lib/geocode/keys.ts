@@ -1,5 +1,5 @@
 import { CACHE_DECIMALS } from './constants'
-import type { GeoPoint, LocationDetail } from './types'
+import { GeocodeError, type GeoPoint, type LocationDetail } from './types'
 
 const scale = 10 ** CACHE_DECIMALS
 
@@ -54,3 +54,27 @@ export const isValidPoint = (point: GeoPoint) =>
   Number.isFinite(point.lon) &&
   Math.abs(point.lat) <= 90 &&
   Math.abs(point.lon) <= 180
+
+// Number('') is 0, so an empty parameter must be rejected explicitly.
+const coordinateParam = (params: URLSearchParams, name: string) => {
+  const raw = params.get(name)?.trim()
+  return raw ? Number(raw) : Number.NaN
+}
+
+// The lat and lon query parameters of a lookup request, validated.
+export function pointFromSearchParams(params: URLSearchParams): GeoPoint {
+  const point = {
+    lat: coordinateParam(params, 'lat'),
+    lon: coordinateParam(params, 'lon')
+  }
+
+  if (!isValidPoint(point)) {
+    throw new GeocodeError(
+      'invalid_request',
+      'Give lat between -90 and 90 and lon between -180 and 180.',
+      422
+    )
+  }
+
+  return point
+}

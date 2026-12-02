@@ -5,7 +5,13 @@ import { HeroConverter } from '@/components/landing/heroConverter'
 import { primaryButtonStyle } from '@/components/landing/primitives'
 import { Box, Button, Flex, Heading, Text } from '@chakra-ui/react'
 
-const Hero = ({ preferredStore }: { preferredStore: ExtensionStore }) => (
+const Hero = ({
+  locationToken,
+  preferredStore
+}: {
+  locationToken?: string | null
+  preferredStore: ExtensionStore
+}) => (
   <Box as='section' position='relative' id='top'>
     {/* The footer's dither, flipped: densest under the nav and fading out
         above the trust strip's hairline. The 72px dark band matches the
@@ -80,7 +86,7 @@ const Hero = ({ preferredStore }: { preferredStore: ExtensionStore }) => (
           </Flex>
         </Flex>
       </Flex>
-      <HeroConverter />
+      <HeroConverter locationToken={locationToken} />
     </Box>
   </Box>
 )

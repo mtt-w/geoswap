@@ -6,6 +6,8 @@ import {
   DETAIL_WEIGHT,
   LOCATION_LANGUAGE,
   MONTHLY_UNITS,
+  PREVIEW_DECIMALS,
+  PREVIEW_MONTHLY_UNITS,
   UPSTREAM_CONCURRENCY,
   UPSTREAM_TIMEOUT_MS
 } from './constants'
@@ -17,6 +19,7 @@ import {
   pointForKey,
   type CacheKey
 } from './keys'
+import { cityLevelPlace } from './place'
 import type { CachedPlace, GeocodeStore } from './store.server'
 import {
   GeocodeError,
@@ -240,4 +243,65 @@ export async function reverseGeocodeMany(
   await writeCacheQuietly(store, fetched)
 
   return { outcomes, usage }
+}
+
+export type PreviewEnvironment = keyof typeof PREVIEW_MONTHLY_UNITS
+
+const previewScale = 10 ** PREVIEW_DECIMALS
+
+// The homepage preview for visitors who are not signed in. The point is
+// rounded to about 1.1 km and the answer cut to city level, so nothing
+// finer than a city leaves the cache. Cached answers are free; a provider
+// lookup draws on the environment's shared monthly pool and is refunded if
+// the provider fails. It shares the cache with Pro lookups: the provider's
+// answer for a grid point is the same whoever asks.
+export async function previewGeocode(
+  deps: LookupDeps,
+  environment: PreviewEnvironment,
+  point: GeoPoint
+): Promise<{ place: Place | null }> {
+  const { store, geocoder } = deps
+  const now = deps.now ?? new Date()
+
+  if (!geocoder) throw geocoderUnavailable()
+
+  const key = cacheKeyFor(geocoder.id, 'locality', LOCATION_LANGUAGE, {
+    lat: Math.round(point.lat * previewScale) / previewScale,
+    lon: Math.round(point.lon * previewScale) / previewScale
+  })
+  const [cached] = await store.readCache([key])
+
+  if (cached && isFresh(cached, now)) {
+    return { place: cityLevelPlace(cached.place) }
+  }
+
+  const pool = `homepage:${environment}`
+  const period = periodFor(now)
+  const reserved = await store.reservePool(
+    pool,
+    period,
+    1,
+    PREVIEW_MONTHLY_UNITS[environment]
+  )
+
+  if (reserved === null) {
+    throw new GeocodeError(
+      'preview_unavailable',
+      'Place names are unavailable right now.',
+      503
+    )
+  }
+
+  let place: Place | null
+  try {
+    place = await askProvider(geocoder, key)
+  } catch (error) {
+    await store.refundPool(pool, period, 1)
+    if (error instanceof GeocodeError) throw error
+    throw geocoderFailed()
+  }
+
+  await writeCacheQuietly(store, [{ key, place }])
+
+  return { place: cityLevelPlace(place) }
 }

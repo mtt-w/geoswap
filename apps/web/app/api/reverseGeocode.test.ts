@@ -31,18 +31,20 @@ vi.mock('@/lib/geocode/store.server', () => ({
       used -= units
     },
     used: async () => used,
+    reservePool: async () => null,
+    refundPool: async () => undefined,
     readCache: async () => [],
     writeCache: async () => undefined
   })
 }))
 
-const { loader, parseReverseRequest } = await import('./reverse')
+const { loader, parseReverseRequest } = await import('./reverseGeocode')
 
 const context = { cloudflare: { env: {} as Env, ctx: {} as ExecutionContext } }
 
 const lookup = (query: string) =>
   loader({
-    request: new Request(`https://geoswap.io/api/geocode/reverse?${query}`),
+    request: new Request(`https://geoswap.io/api/reverse-geocode?${query}`),
     context,
     params: {}
   } as never)
@@ -70,7 +72,7 @@ beforeEach(() => {
   used = 0
 })
 
-describe('GET /api/geocode/reverse', () => {
+describe('GET /api/reverse-geocode', () => {
   it('returns 404 while web auth is disabled', async () => {
     isAuthEnabled.mockResolvedValueOnce(false)
 
@@ -177,7 +179,7 @@ describe('GET /api/geocode/reverse', () => {
 describe('parseReverseRequest', () => {
   const parse = (query: string) =>
     parseReverseRequest(
-      new URL(`https://geoswap.io/api/geocode/reverse?${query}`)
+      new URL(`https://geoswap.io/api/reverse-geocode?${query}`)
     )
 
   it('reads lat, lon and the default detail', () => {
