@@ -1,4 +1,8 @@
 import {
+  cloudflareContext,
+  createCloudflareContext
+} from '@/lib/cloudflare.server'
+import {
   normalizeCoordinatePreferences,
   type CoordinatePreferences
 } from '@geoswap/core'
@@ -24,10 +28,27 @@ vi.mock('@/lib/preferences.server', () => ({
 }))
 
 const { loader } = await import('./bulk')
+const { middleware } = await import('./appLayout')
 
-const request = new Request('https://geoswap.io/bulk')
-const context = { cloudflare: { env: {} as Env, ctx: {} as ExecutionContext } }
-const runLoader = () => loader({ request, context, params: {} } as never)
+const context = createCloudflareContext({} as Env, {} as ExecutionContext)
+
+// Runs a page the way the router does: the app layout's middleware first.
+const runAppRoute = async <Result>(
+  handler: (args: never) => Result,
+  request: Request
+) => {
+  const args = {
+    request,
+    url: new URL(request.url),
+    context,
+    params: {}
+  } as never
+  await middleware[0](args, async () => new Response())
+  return await handler(args)
+}
+
+const runLoader = () =>
+  runAppRoute(loader, new Request('https://geoswap.io/bulk'))
 
 const signInAs = (tier: string) => {
   isAuthEnabled.mockResolvedValueOnce(true)
@@ -110,7 +131,7 @@ describe('/bulk loader', () => {
     const result = await runLoader()
 
     expect(getCoordinatePreferences).toHaveBeenLastCalledWith(
-      context.cloudflare.env,
+      context.get(cloudflareContext).env,
       '1'
     )
     expect(result).toMatchObject({

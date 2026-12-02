@@ -1,6 +1,7 @@
 import pluginJs from '@eslint/js'
 import tsParser from '@typescript-eslint/parser'
 import chakraUiPlugin from 'eslint-plugin-chakra-ui'
+import reactHooks from 'eslint-plugin-react-hooks'
 import unusedImportsPlugin from 'eslint-plugin-unused-imports'
 import tseslint from 'typescript-eslint'
 
@@ -80,5 +81,11 @@ export default [
       ],
       'chakra-ui/require-specific-component': 'error'
     }
+  },
+  // The web app builds with React Compiler: these rules report the code it
+  // skips, so removed manual memos don't silently stop being memoized.
+  {
+    ...reactHooks.configs.flat['recommended-latest'],
+    files: ['apps/web/app/**/*.{ts,tsx}']
   }
 ]

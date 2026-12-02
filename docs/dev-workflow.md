@@ -15,6 +15,37 @@ assuming a clean slate.
 
 Set `SKIP_DB=1` in the environment as an alternative to `--skip-db`.
 
+## Web React tooling
+
+The web app uses React Router 8.5.3 and React 19.2.9. The extension remains on
+React Router v7. The npm workspace install shares the compatible React patch
+version between both apps. See the
+[React Router v7-to-v8 migration guide](https://reactrouter.com/upgrading/v7)
+for the context, request URL, and configuration changes.
+
+Chrome DevTools discovers the repository through `vite-plugin-devtools-json`.
+The Vite config sets `projectRoot` to the repository root, and the plugin
+generates and caches the workspace UUID in Vite's cache. In DevTools, select
+Connect under Sources → Workspace to grant access to the source files.
+
+React Compiler runs in the web client build through `@rolldown/plugin-babel`
+and `reactCompilerPreset()`, matching the extension's compiler setup. The
+preset leaves the SSR build alone: the server renders each page once, so
+memoization would not help there. Prefer ordinary derived values and callbacks
+in components and hooks. The compiler skips functions it cannot safely
+optimize, so retain explicit memoization where identity or cache lifetime
+matters. The bulk sample preview hook keeps its three memos for that reason.
+See the
+[React Compiler installation guide](https://react.dev/learn/react-compiler/installation).
+
+ESLint runs `eslint-plugin-react-hooks` (`recommended-latest`) on the web app,
+which reports code the compiler skips. Treat those errors as real: removing a
+manual memo is only safe while the compiler still compiles that component.
+
+Run only one web dev server per checkout. Stop it before running typecheck:
+Vite and `react-router typegen` both replace `.react-router/types`, and
+overlapping generators can fail with `ENOTEMPTY` on Windows.
+
 ## Database workflow
 
 The local DB is Postgres 18.4, defined in `packages/db/docker-compose.yml`.
@@ -65,6 +96,13 @@ scripts will live in `packages/db/scripts/` and be called from
 - **`You must be logged in to use wrangler dev in remote mode`** — the
   Flagship `FLAGS` binding is remote-only, so `script/server web` needs
   `npx wrangler login` once per machine (rerun it if the token expires).
+- **Delayed `internal error; reference = ...` in groups of three** — older
+  Cloudflare tooling created unused RPC sessions for remote bindings, which
+  could fail even while HTTP requests succeeded. The web app requires at least
+  Cloudflare Vite plugin 1.54.7 and Wrangler 4.131.0, which include the
+  [upstream fix](https://github.com/cloudflare/workers-sdk/pull/15432). Restart
+  the dev server after updating. `FLAGS` explicitly uses `remote: true` to keep
+  evaluating the hosted feature flags during local development.
 - **`submit*` scripts can't find `.output/*.zip` on Windows** — npm ran
   outside mise and fell back to cmd.exe, which doesn't expand globs. Use the
   `script/` commands or `mise exec -- npm ...`, or put mise's shims on PATH as

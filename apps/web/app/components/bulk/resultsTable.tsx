@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { AxisChip, FmtTag, surfaceColor } from '@/components/landing/primitives'
 import type {
   BulkCsvRowEntry,
@@ -48,59 +48,55 @@ export const ResultsTable = ({
   links
 }: ResultsTableProps) => {
   const highlightRef = useRef<HTMLTableRowElement>(null)
-  const numbering = useMemo(() => entryNumbering(entries), [entries])
-  const stripes = useMemo(() => recordStripes(entries), [entries])
-  const pairs = useMemo(() => recordPairs(entries), [entries])
-  const columnDefs = useMemo(
-    () =>
-      helper.columns([
-        helper.display({
-          id: 'row',
-          header: numbering.label,
-          cell: ({ row }) =>
-            row.original.kind === 'row'
-              ? numbering.numberOf(row.original).toLocaleString('en-US')
-              : ''
-        }),
-        ...columns.map((name, index) =>
-          helper.accessor(
-            (entry) => (entry.kind === 'row' ? (entry.cells[index] ?? '') : ''),
-            {
-              id: `column-${index}`,
-              header: name,
-              cell: ({ getValue }) => {
-                const value = getValue()
+  const numbering = entryNumbering(entries)
+  const stripes = recordStripes(entries)
+  const pairs = recordPairs(entries)
+  const columnDefs = helper.columns([
+    helper.display({
+      id: 'row',
+      header: numbering.label,
+      cell: ({ row }) =>
+        row.original.kind === 'row'
+          ? numbering.numberOf(row.original).toLocaleString('en-US')
+          : ''
+    }),
+    ...columns.map((name, index) =>
+      helper.accessor(
+        (entry) => (entry.kind === 'row' ? (entry.cells[index] ?? '') : ''),
+        {
+          id: `column-${index}`,
+          header: name,
+          cell: ({ getValue }) => {
+            const value = getValue()
 
-                if (index !== interpretationIndex || !isInterpretation(value))
-                  return value
+            if (index !== interpretationIndex || !isInterpretation(value))
+              return value
 
-                // The same axis chips as the converter and the map legend.
-                return value === 'n/a' ? (
-                  <FmtTag colorPalette='gray'>n/a</FmtTag>
-                ) : (
-                  <AxisChip kind={value} />
-                )
-              }
-            }
-          )
-        ),
-        // Links to the row in the other views, pinned to the right edge.
-        helper.display({
-          id: actionsColumnId,
-          header: '',
-          cell: ({ row }) =>
-            row.original.kind === 'row' ? (
-              <RecordLinks
-                compact
-                data-record-links=''
-                links={links}
-                rowIndex={row.original.rowIndex}
-              />
-            ) : null
-        })
-      ]),
-    [columns, interpretationIndex, links, numbering]
-  )
+            // The same axis chips as the converter and the map legend.
+            return value === 'n/a' ? (
+              <FmtTag colorPalette='gray'>n/a</FmtTag>
+            ) : (
+              <AxisChip kind={value} />
+            )
+          }
+        }
+      )
+    ),
+    // Links to the row in the other views, pinned to the right edge.
+    helper.display({
+      id: actionsColumnId,
+      header: '',
+      cell: ({ row }) =>
+        row.original.kind === 'row' ? (
+          <RecordLinks
+            compact
+            data-record-links=''
+            links={links}
+            rowIndex={row.original.rowIndex}
+          />
+        ) : null
+    })
+  ])
   const table = useTable({ features, columns: columnDefs, data: entries })
   // Cells cut off at 18rem show their full value on hover.
   const { bodyProps, tooltip } = useTruncatedCellTooltip()

@@ -1,4 +1,8 @@
 import {
+  cloudflareContext,
+  createCloudflareContext
+} from '@/lib/cloudflare.server'
+import {
   normalizeCoordinatePreferences,
   type CoordinatePreferences
 } from '@geoswap/core'
@@ -36,14 +40,57 @@ const routes = {
   '/preferences': await import('./preferences')
 }
 
-const context = { cloudflare: { env: {} as Env, ctx: {} as ExecutionContext } }
+const { middleware } = await import('./appLayout')
 
-const runLoader = (path: keyof typeof routes) =>
-  routes[path].loader({
-    request: new Request(`https://geoswap.io${path}`),
+const context = createCloudflareContext({} as Env, {} as ExecutionContext)
+
+// Runs a page the way the router does: the app layout's middleware first.
+const runAppRoute = async <Result>(
+  handler: (args: never) => Result,
+  request: Request
+) => {
+  const args = {
+    request,
+    url: new URL(request.url),
     context,
     params: {}
-  } as never)
+  } as never
+  await middleware[0](args, async () => new Response())
+  return await handler(args)
+}
+
+const runLoader = (path: keyof typeof routes) =>
+  runAppRoute<unknown>(
+    routes[path].loader,
+    new Request(`https://geoswap.io${path}`)
+  )
+
+describe('app layout', () => {
+  const signedInPages = [...Object.keys(routes), '/bulk']
+
+  it('wraps every signed-in page', async () => {
+    const { default: config } = await import('../routes')
+    const appLayout = config.find(
+      (route) => route.file === 'views/appLayout.tsx'
+    )
+
+    expect(appLayout?.children?.map((route) => route.path)).toEqual(
+      signedInPages
+    )
+  })
+
+  // Server middleware only runs when the router requests data, so a page
+  // without a loader would skip the guard on client-side navigation.
+  it.each(signedInPages)('gives %s a loader', async (path) => {
+    const { default: config } = await import('../routes')
+    const page = config
+      .flatMap((route) => route.children ?? [])
+      .find((route) => route.path === path)
+
+    const module = await import(/* @vite-ignore */ `../${page?.file}`)
+    expect(module.loader).toBeTypeOf('function')
+  })
+})
 
 describe.each(Object.keys(routes) as (keyof typeof routes)[])(
   '%s loader',
@@ -118,7 +165,7 @@ describe.each(['/convert', '/preferences'] as const)(
         preferences: { coordinateOrder: 'xy' }
       })
       expect(getCoordinatePreferences).toHaveBeenLastCalledWith(
-        context.cloudflare.env,
+        context.get(cloudflareContext).env,
         'user-7'
       )
     })
@@ -127,15 +174,14 @@ describe.each(['/convert', '/preferences'] as const)(
 
 describe('Preferences action', () => {
   const runAction = (body: string, contentType = 'application/json') =>
-    routes['/preferences'].action({
-      request: new Request('https://geoswap.io/preferences', {
+    runAppRoute(
+      routes['/preferences'].action,
+      new Request('https://geoswap.io/preferences', {
         method: 'POST',
         headers: { 'Content-Type': contentType },
         body
-      }),
-      context,
-      params: {}
-    } as never)
+      })
+    )
 
   beforeEach(() => {
     isAuthEnabled.mockReset()
@@ -157,7 +203,7 @@ describe('Preferences action', () => {
 
     expect(result).toMatchObject({ data: { ok: true } })
     expect(setCoordinatePreferences).toHaveBeenCalledWith(
-      context.cloudflare.env,
+      context.get(cloudflareContext).env,
       'user-7',
       { basicPrecision: 'high' }
     )

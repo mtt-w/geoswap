@@ -1,3 +1,4 @@
+import { createCloudflareContext } from '@/lib/cloudflare.server'
 import Papa from 'papaparse'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -15,7 +16,7 @@ vi.mock('@/lib/featureFlags.server', () => ({
 const { action, MAX_BYTES, MAX_REQUEST_BYTES, ROW_CAP, safeDownloadStem } =
   await import('./bulk')
 
-const context = { cloudflare: { env: {} as Env, ctx: {} as ExecutionContext } }
+const context = createCloudflareContext({} as Env, {} as ExecutionContext)
 
 const uploadRequest = (
   body: string,
@@ -44,7 +45,7 @@ const uploadRequest = (
 }
 
 const run = (request: Request) =>
-  action({ request, context, params: {} } as never)
+  action({ request, url: new URL(request.url), context, params: {} } as never)
 
 describe('POST /api/convert/bulk', () => {
   it('returns 404 while web auth is disabled', async () => {

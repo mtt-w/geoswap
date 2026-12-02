@@ -9,11 +9,11 @@ import {
   type HTMLChakraProps
 } from '@chakra-ui/react'
 import { LuSearch } from 'react-icons/lu'
-import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import { href, useLocation, useNavigate, useSearchParams } from 'react-router'
 
 import { panelColor } from './appColors'
 
-export const convertPath = '/convert'
+export const convertPath = href('/convert')
 export const convertQueryParam = 'q'
 
 /** The Convert page URL that converts `input`. */
@@ -46,11 +46,15 @@ export const QuickConvert = (props: HTMLChakraProps<'form'>) => {
   const converted =
     pathname === convertPath ? (searchParams.get(convertQueryParam) ?? '') : ''
   const [value, setValue] = useState(converted)
+  const [followed, setFollowed] = useState(converted)
   const inputRef = useRef<HTMLInputElement>(null)
   const isApple = useIsApple()
 
   // Follow the URL when it changes underneath (examples, back and forward).
-  useEffect(() => setValue(converted), [converted])
+  if (followed !== converted) {
+    setFollowed(converted)
+    setValue(converted)
+  }
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

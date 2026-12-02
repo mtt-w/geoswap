@@ -1,20 +1,21 @@
+import { cloudflareContext } from '@/lib/cloudflare.server'
 import { createDb } from '@/lib/db.server'
 import { sql } from 'drizzle-orm'
 
 import type { Route } from './+types/health'
 
-export async function loader({ request, context }: Route.LoaderArgs) {
+export async function loader({ url, context }: Route.LoaderArgs) {
   const base = {
     ok: true,
     runtime: 'cloudflare-workers'
   }
 
-  if (new URL(request.url).searchParams.get('db') !== '1') {
+  if (url.searchParams.get('db') !== '1') {
     return Response.json(base)
   }
 
   try {
-    await createDb(context.cloudflare.env).execute(sql`select 1`)
+    await createDb(context.get(cloudflareContext).env).execute(sql`select 1`)
     return Response.json({ ...base, db: 'ok' })
   } catch (error) {
     return Response.json(

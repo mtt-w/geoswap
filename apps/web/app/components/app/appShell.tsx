@@ -1,4 +1,4 @@
-import { useCallback, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 import type { AppUser } from '@/lib/appUser.server'
 import { Box, Flex, Stack, Text } from '@chakra-ui/react'
 
@@ -53,7 +53,7 @@ export const AppShell = ({
   const sidebar = useSidebarState(user?.sidebar)
   const start = railPlacement === 'start'
   // Shares the sticky header's height with the panel, without re-rendering.
-  const measureHeader = useCallback((header: HTMLDivElement | null) => {
+  const measureHeader = (header: HTMLDivElement | null) => {
     if (!header) return
     const observer = new ResizeObserver(() =>
       header.parentElement?.style.setProperty(
@@ -63,7 +63,7 @@ export const AppShell = ({
     )
     observer.observe(header)
     return () => observer.disconnect()
-  }, [])
+  }
   // A start rail comes first in the document, so it is also first for
   // keyboard users; below lg it still stacks after the content.
   const railColumn = rail ? (

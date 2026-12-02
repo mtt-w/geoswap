@@ -11,7 +11,7 @@ import {
   Portal
 } from '@chakra-ui/react'
 import { LuMenu, LuPanelLeftClose, LuPanelLeftOpen } from 'react-icons/lu'
-import { Link as RouterLink } from 'react-router'
+import { href, Link as RouterLink } from 'react-router'
 
 import { chromeColor, chromeHoverColor } from './appColors'
 import { chromeRowHeight, SidebarContent, sidebarWidth } from './appSidebar'
@@ -135,7 +135,7 @@ export const AppTopBar = ({
     <Flex alignItems='center' flex='1 1 0' gap={1}>
       <SidebarDrawer user={user} />
       <Link display='flex' color='fg' asChild hideFrom='lg'>
-        <RouterLink aria-label='GeoSwap home' to='/'>
+        <RouterLink aria-label='GeoSwap home' to={href('/')}>
           <Logo height='16px' width='auto' variant='mark' />
         </RouterLink>
       </Link>

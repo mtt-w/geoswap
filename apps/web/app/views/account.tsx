@@ -11,18 +11,19 @@ import {
   getPreferredExtensionStore,
   type ExtensionStore
 } from '@/components/landing'
-import { requireAppUser } from '@/lib/appUser.server'
+import { appSessionContext } from '@/lib/appUser.server'
 import { Avatar, Button, HStack } from '@chakra-ui/react'
 import { LuLogOut } from 'react-icons/lu'
-import type { MetaFunction } from 'react-router'
 
 import type { Route } from './+types/account'
 
-export const meta: MetaFunction = () => [{ title: 'Your account — GeoSwap' }]
+export const meta: Route.MetaFunction = () => [
+  { title: 'Your account — GeoSwap' }
+]
 
-export async function loader({ request, context }: Route.LoaderArgs) {
+export function loader({ request, context }: Route.LoaderArgs) {
   return {
-    user: await requireAppUser(request, context.cloudflare.env),
+    user: context.get(appSessionContext).user,
     preferredStore: getPreferredExtensionStore(
       request.headers.get('user-agent')
     )

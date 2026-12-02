@@ -1,4 +1,3 @@
-import { useMemo } from 'react'
 import { formatGroups } from '@/components/landing/heroConverterState'
 import { type CoordinateOutputOrder } from '@/lib/bulk/constants'
 import type { OrderMode } from '@/lib/bulk/types'
@@ -86,17 +85,13 @@ export const ConversionOptionsStep = ({
   showOrderOptions
 }: ConversionOptionsStepProps) => {
   // The homepage converter's groups and order; anything else trails after.
-  const groups = useMemo(() => {
-    const byValue = new Map(
-      formatOptions.map((format) => [format.value, format])
-    )
-    const grouped = formatGroups.map((values) =>
-      values.flatMap((value) => byValue.get(value) ?? [])
-    )
-    const known = new Set(formatGroups.flat())
-    const others = formatOptions.filter(({ value }) => !known.has(value))
-    return [...grouped, others].filter((group) => group.length > 0)
-  }, [formatOptions])
+  const byValue = new Map(formatOptions.map((format) => [format.value, format]))
+  const grouped = formatGroups.map((values) =>
+    values.flatMap((value) => byValue.get(value) ?? [])
+  )
+  const known = new Set(formatGroups.flat())
+  const others = formatOptions.filter(({ value }) => !known.has(value))
+  const groups = [...grouped, others].filter((group) => group.length > 0)
   const dragHandlers = useFormatDrag(formatSelections, onFormatCheckedChange)
   const selectedCount = formatOptions.filter(
     ({ value }) => formatSelections[value] !== undefined

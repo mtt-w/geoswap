@@ -3,13 +3,13 @@ import type { AppUser } from '@/lib/appUser.server'
 import { Box, Flex, Icon, Link, Stack, Text } from '@chakra-ui/react'
 import type { IconType } from 'react-icons'
 import { LuSlidersHorizontal, LuUserRound } from 'react-icons/lu'
-import { NavLink } from 'react-router'
+import { href, NavLink } from 'react-router'
 
 import { AppShell } from './appShell'
 
 const settingsPages: Array<{ icon: IconType; label: string; to: string }> = [
-  { icon: LuUserRound, label: 'Account', to: '/account' },
-  { icon: LuSlidersHorizontal, label: 'Preferences', to: '/preferences' }
+  { icon: LuUserRound, label: 'Account', to: href('/account') },
+  { icon: LuSlidersHorizontal, label: 'Preferences', to: href('/preferences') }
 ]
 
 // The settings pages' own menu, as in Linear's settings: a column down the

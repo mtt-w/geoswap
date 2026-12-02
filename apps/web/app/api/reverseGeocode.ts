@@ -1,3 +1,4 @@
+import { cloudflareContext } from '@/lib/cloudflare.server'
 import { withCors } from '@/lib/cors.server'
 import { createDb } from '@/lib/db.server'
 import { requireTier } from '@/lib/entitlements.server'
@@ -41,8 +42,8 @@ export function parseReverseRequest(url: URL): {
   return { point, detail: detail as LocationDetail }
 }
 
-export async function loader({ request, context }: Route.LoaderArgs) {
-  const env = context.cloudflare.env
+export async function loader({ request, url, context }: Route.LoaderArgs) {
+  const env = context.get(cloudflareContext).env
 
   if (!(await isAuthEnabled(env, request))) {
     return withCors(new Response(null, { status: 404 }))
@@ -65,7 +66,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   }
 
   try {
-    const { point, detail } = parseReverseRequest(new URL(request.url))
+    const { point, detail } = parseReverseRequest(url)
     const result = await reverseGeocode(
       {
         store: createGeocodeStore(createDb(env)),

@@ -1,6 +1,6 @@
 import 'maplibre-gl/dist/maplibre-gl.css'
 
-import { useMemo, useRef, useState, type RefObject } from 'react'
+import { useRef, useState, type RefObject } from 'react'
 import {
   globeFillZoom,
   MapZoomControls,
@@ -133,27 +133,21 @@ const BulkMap = ({
   const scrollLock = useMobileScrollLock()
   // The point whose pair is connected by a line, as on the Convert map.
   const [connectedRow, setConnectedRow] = useState<number | null>(null)
-  const pointByRow = useMemo(
-    () =>
-      new globalThis.Map(
-        points.features.map((feature) => [feature.properties.rowIndex, feature])
-      ),
-    [points]
+  const pointByRow = new globalThis.Map(
+    points.features.map((feature) => [feature.properties.rowIndex, feature])
   )
   // Both readings of a record share its source index: a pair.
-  const pointsBySource = useMemo(() => {
-    const bySource = new globalThis.Map<number, BulkPointFeature[]>()
-
-    for (const feature of points.features) {
-      const { sourceIndex } = feature.properties
-      if (sourceIndex === undefined) continue
-      bySource.set(sourceIndex, [...(bySource.get(sourceIndex) ?? []), feature])
-    }
-
-    return bySource
-  }, [points])
+  const pointsBySource = new globalThis.Map<number, BulkPointFeature[]>()
+  for (const feature of points.features) {
+    const { sourceIndex } = feature.properties
+    if (sourceIndex === undefined) continue
+    pointsBySource.set(sourceIndex, [
+      ...(pointsBySource.get(sourceIndex) ?? []),
+      feature
+    ])
+  }
   // Every point at once: where the map opens, and what zoom to fit shows.
-  const overview = useMemo(() => bulkPointView(points), [points])
+  const overview = bulkPointView(points)
   const focused = focusedRow === null ? undefined : pointByRow.get(focusedRow)
   // The drawer's points: those at a clicked spot, or the record shown here
   // from another view.
@@ -168,10 +162,7 @@ const BulkMap = ({
         }
       : { kind: 'overview' }
   )
-  const listed = useMemo(
-    () => listing.rows.flatMap((row) => pointByRow.get(row) ?? []),
-    [listing, pointByRow]
-  )
+  const listed = listing.rows.flatMap((row) => pointByRow.get(row) ?? [])
   // Only read on mount: a record shown from another view, else every point.
   const [initialViewState] = useState(() => {
     if (focused) {

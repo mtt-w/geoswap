@@ -184,7 +184,7 @@ export interface UseCase {
   description: string
 }
 
-export const useCases: UseCase[] = [
+export const geoswapUseCases: UseCase[] = [
   {
     who: 'GIS analysts',
     description:

@@ -15,7 +15,7 @@ import {
 } from '@chakra-ui/react'
 import type { IconType } from 'react-icons'
 import { LuArrowUpRight } from 'react-icons/lu'
-import { NavLink, Link as RouterLink } from 'react-router'
+import { href, NavLink, Link as RouterLink } from 'react-router'
 
 import { AccountMenu } from './accountMenu'
 import { chromeHoverColor, panelColor } from './appColors'
@@ -179,7 +179,11 @@ export const SidebarContent = ({
         asChild
         paddingX={byCollapse(collapsed, 0, 4)}
       >
-        <RouterLink aria-label='GeoSwap home' onClick={onNavigate} to='/'>
+        <RouterLink
+          aria-label='GeoSwap home'
+          onClick={onNavigate}
+          to={href('/')}
+        >
           {collapsed === false ? null : (
             <Logo
               height='16px'

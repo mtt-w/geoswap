@@ -1,3 +1,4 @@
+import { createCloudflareContext } from '@/lib/cloudflare.server'
 import { issuePreviewToken } from '@/lib/geocode/preview.server'
 import type { GeocodeStore } from '@/lib/geocode/store.server'
 import type { ReverseGeocoder } from '@/lib/geocode/types'
@@ -64,14 +65,15 @@ const lookup = async ({
     token ??
     (await issuePreviewToken(secret, new URL(origin).host, ip, new Date()))
 
+  const request = new Request(
+    `${origin}/api/reverse-geocode/preview?${query}&t=${encodeURIComponent(t)}`,
+    { headers }
+  )
+
   return loader({
-    request: new Request(
-      `${origin}/api/reverse-geocode/preview?${query}&t=${encodeURIComponent(t)}`,
-      { headers }
-    ),
-    context: {
-      cloudflare: { env: cloudflareEnv, ctx: {} as ExecutionContext }
-    },
+    request,
+    url: new URL(request.url),
+    context: createCloudflareContext(cloudflareEnv, {} as ExecutionContext),
     params: {}
   } as never)
 }
