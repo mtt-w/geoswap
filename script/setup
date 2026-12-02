@@ -25,6 +25,7 @@ log_step "Bootstrapping project"
 
 ensure_db
 migrate_db
+seed_local_flags
 
 # Seed runners (packages/db/scripts/ reading from seeds/) slot in here once
 # auth/billing tables exist — see seeds/README.md.

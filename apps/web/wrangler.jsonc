@@ -30,11 +30,12 @@
       "simple": { "limit": 10, "period": 60 }
     }
   ],
+  // Local dev evaluates Flagship's local flag store, which script/update
+  // seeds, so the dev server needs no Cloudflare login.
   "flagship": [
     {
       "binding": "FLAGS",
-      "app_id": "e455104a-19d5-43c4-937b-5b0602acb555",
-      "remote": true
+      "app_id": "e455104a-19d5-43c4-937b-5b0602acb555"
     }
   ]
 }
