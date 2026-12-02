@@ -20,6 +20,15 @@ export const convertQueryParam = 'q'
 export const convertHref = (input: string) =>
   `${convertPath}?${new URLSearchParams({ [convertQueryParam]: input.trim() })}`
 
+/**
+ * Whether submitting `value` converts anything: not when it is empty, or when
+ * it is the input already converted (surrounding whitespace aside).
+ */
+export const shouldConvert = (value: string, converted: string) => {
+  const next = value.trim()
+  return next !== '' && next !== converted.trim()
+}
+
 // Apple keyboards say ⌘ for the shortcut. Read after hydration only; the
 // server and first paint say Ctrl.
 const subscribeNever = () => () => {}
@@ -76,7 +85,7 @@ export const QuickConvert = (props: HTMLChakraProps<'form'>) => {
       aria-label='Convert a coordinate'
       onSubmit={(event) => {
         event.preventDefault()
-        if (value.trim()) void navigate(convertHref(value))
+        if (shouldConvert(value, converted)) void navigate(convertHref(value))
       }}
       {...props}
     >
