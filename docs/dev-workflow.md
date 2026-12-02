@@ -5,13 +5,13 @@
 All scripts are safe to re-run; they converge on a good state rather than
 assuming a clean slate.
 
-| Script                                                | When                     | What it does                                                                                                                     |
-| ----------------------------------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `./script/setup [--skip-db]`                          | Fresh clone              | Bootstrap, then start the Docker DB and apply migrations. `--skip-db` for extension-only work without Docker.                    |
-| `./script/bootstrap`                                  | (called by the others)   | `mise install` (or plain node), `npm install` (postinstall runs `wxt prepare`), create missing `.env` files from `.env.example`. |
-| `./script/update [--skip-db]`                         | After pull/branch switch | Bootstrap + DB up + migrate.                                                                                                     |
-| `./script/server [web\|extension\|extension:firefox]` | Start developing         | `update` (with `--skip-db` for extension targets), then the matching dev server. Default target: `web`.                          |
-| `./script/test`                                       | Before pushing           | Mirrors CI order: typecheck → tests → lint → format check. Needs no Docker.                                                      |
+| Script                                                | When                     | What it does                                                                                                                             |
+| ----------------------------------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `./script/setup [--skip-db]`                          | Fresh clone              | Bootstrap, then start the Docker DB, apply migrations, and seed local feature flags. `--skip-db` for extension-only work without Docker. |
+| `./script/bootstrap`                                  | (called by the others)   | `mise install` (or plain node), `npm install` (postinstall runs `wxt prepare`), create missing `.env` files from `.env.example`.         |
+| `./script/update [--skip-db]`                         | After pull/branch switch | Bootstrap + DB up + migrate + seed local feature flags.                                                                                  |
+| `./script/server [web\|extension\|extension:firefox]` | Start developing         | `update` (with `--skip-db` for extension targets), then the matching dev server. Default target: `web`.                                  |
+| `./script/test`                                       | Before pushing           | Mirrors CI order: typecheck → tests → lint → format check. Needs no Docker.                                                              |
 
 Set `SKIP_DB=1` in the environment as an alternative to `--skip-db`.
 
@@ -93,16 +93,11 @@ scripts will live in `packages/db/scripts/` and be called from
   `.gitattributes` and has CRLF line endings. With a clean tree, run
   `git rm -r -q --cached . && git reset -q --hard` to check it out again
   as LF.
-- **`You must be logged in to use wrangler dev in remote mode`** — the
-  Flagship `FLAGS` binding is remote-only, so `script/server web` needs
-  `npx wrangler login` once per machine (rerun it if the token expires).
-- **Delayed `internal error; reference = ...` in groups of three** — older
-  Cloudflare tooling created unused RPC sessions for remote bindings, which
-  could fail even while HTTP requests succeeded. The web app requires at least
-  Cloudflare Vite plugin 1.54.7 and Wrangler 4.131.0, which include the
-  [upstream fix](https://github.com/cloudflare/workers-sdk/pull/15432). Restart
-  the dev server after updating. `FLAGS` explicitly uses `remote: true` to keep
-  evaluating the hosted feature flags during local development.
+- **`/login` and signed-in pages return 404 locally** — the `web-auth` flag
+  is missing from or off in the local flag store, and flags fail closed. Run
+  `./script/update` to create missing flags, or turn it back on with
+  `npx wrangler flagship flags enable <APP_ID> web-auth --local` from
+  `apps/web`. See [Feature flags](../README.md#feature-flags).
 - **`submit*` scripts can't find `.output/*.zip` on Windows** — npm ran
   outside mise and fell back to cmd.exe, which doesn't expand globs. Use the
   `script/` commands or `mise exec -- npm ...`, or put mise's shims on PATH as

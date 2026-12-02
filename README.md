@@ -46,8 +46,8 @@ and the `db:*` family below.
 
 Prerequisites: [mise](https://mise.jdx.dev/) (pins node 22) and Docker
 (for the web app's local database; extension-only work needs neither
-Docker nor any env setup). The web dev server also needs a one-time
-`npx wrangler login` per machine: the Flagship binding only runs remotely.
+Docker nor any env setup). The web dev server runs entirely locally and needs
+no Cloudflare login.
 
 On Windows, the same `./script/...` commands work from Git Bash or PowerShell
 (`script/*.ps1` hand off to Git Bash, since plain `bash` is usually WSL);
@@ -132,8 +132,10 @@ variable in `apps/web/wrangler.jsonc`.
 The web app gates unreleased functionality with Cloudflare Flagship:
 
 - `web-auth` controls the authentication UI and `/api/auth/*` routes.
+- `web-location-preview` controls the homepage location preview for visitors
+  who are not signed in.
 
-The flag fails closed: a missing binding, missing flag, or evaluation failure
+Each flag fails closed: a missing binding, missing flag, or evaluation failure
 resolves to `false`. Each request includes an `environment` targeting value:
 
 - `local` for `localhost` and `127.0.0.1`.
@@ -143,10 +145,25 @@ resolves to `false`. Each request includes an `environment` targeting value:
 The Worker binding and Flagship app ID are configured in
 `apps/web/wrangler.jsonc`.
 
-Flagship has no local flag store; `wrangler dev` evaluates the same live app.
-Enable the flag with a `false` default variant, then add rules that return
-`true` when `environment` equals `local` or `preview`. Production continues to
-receive `false` without requiring a redeploy.
+In the hosted app, each flag has a `false` default variant and a rule that
+returns `true` when `environment` equals `local` or `preview`. Production
+continues to receive `false` without requiring a redeploy.
+
+Local development doesn't use the hosted app. The dev server reads Flagship's
+local flag store in `apps/web/.wrangler/state`, and `script/setup` and
+`script/update` create both flags there, turned on, when they are missing. They
+never overwrite a flag that already exists, so local changes survive. Manage
+local flags with `--local`, which needs no login:
+
+```bash
+cd apps/web
+npx wrangler flagship flags list e455104a-19d5-43c4-937b-5b0602acb555 --local
+npx wrangler flagship flags disable e455104a-19d5-43c4-937b-5b0602acb555 web-auth --local
+```
+
+To copy the hosted flags into the local store, run
+`npx wrangler flagship flags pull <APP_ID>` from `apps/web`. It needs
+`npx wrangler login` and overwrites local flags with the same keys.
 
 Deploy previews currently inherit the production Worker's Hyperdrive binding, so
 preview sign-ins write auth records to the production database. If preview or

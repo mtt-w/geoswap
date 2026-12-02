@@ -50,6 +50,31 @@ ensure_db() {
   docker compose -f "$DB_DIR/docker-compose.yml" up -d --wait
 }
 
+# Local dev reads feature flags from Flagship's local store in
+# apps/web/.wrangler/state. It starts empty and every flag fails closed, so
+# create the flags in app/lib/featureFlags.server.ts the way the hosted app
+# defines them: off by default, on for the local environment. Disabling one
+# then turns it off. Flags that already exist are left alone, so local
+# changes survive a rerun.
+seed_local_flags() {
+  if [[ "${SKIP_DB:-0}" == "1" ]]; then
+    return 0
+  fi
+  local app_id existing flag
+  app_id="$(sed -n 's/.*"app_id": *"\([^"]*\)".*/\1/p' "$WEB_DIR/wrangler.jsonc")"
+  log_step "Seeding local feature flags"
+  existing="$(run_npm --workspace @geoswap/web exec -- \
+    wrangler flagship flags list "$app_id" --local --json)"
+  for flag in web-auth web-location-preview; do
+    if ! grep -q "\"key\": \"$flag\"" <<<"$existing"; then
+      run_npm --workspace @geoswap/web exec -- \
+        wrangler flagship flags create "$app_id" "$flag" --local \
+        --default off --rule 'serve=on; when=environment equals local' >/dev/null
+      echo "Created $flag (on locally)"
+    fi
+  done
+}
+
 migrate_db() {
   if [[ "${SKIP_DB:-0}" == "1" ]]; then
     return 0

@@ -21,5 +21,6 @@ log_step "Refreshing dependencies"
 
 ensure_db
 migrate_db
+seed_local_flags
 
 log_step "Update complete"
