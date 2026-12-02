@@ -27,7 +27,7 @@
       "idx": 3,
       "version": "7",
       "when": 1796166833554,
-      "tag": "0003_geocode",
+      "tag": "0003_reverse_geocode",
       "breakpoints": true
     },
     {
@@ -41,7 +41,7 @@
       "idx": 5,
       "version": "7",
       "when": 1796172995436,
-      "tag": "0005_geocode_pool_usage",
+      "tag": "0005_reverse_geocode_pool_usage",
       "breakpoints": true
     }
   ]

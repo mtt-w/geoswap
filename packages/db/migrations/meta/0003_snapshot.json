@@ -396,8 +396,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.geocode_cache": {
-      "name": "geocode_cache",
+    "public.reverse_geocode_cache": {
+      "name": "reverse_geocode_cache",
       "schema": "",
       "columns": {
         "provider": {
@@ -447,8 +447,8 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {
-        "geocode_cache_provider_detail_language_lat_e4_lon_e4_pk": {
-          "name": "geocode_cache_provider_detail_language_lat_e4_lon_e4_pk",
+        "reverse_geocode_cache_provider_detail_language_lat_e4_lon_e4_pk": {
+          "name": "reverse_geocode_cache_provider_detail_language_lat_e4_lon_e4_pk",
           "columns": ["provider", "detail", "language", "lat_e4", "lon_e4"]
         }
       },
@@ -457,8 +457,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.geocode_usage": {
-      "name": "geocode_usage",
+    "public.reverse_geocode_usage": {
+      "name": "reverse_geocode_usage",
       "schema": "",
       "columns": {
         "user_id": {
@@ -483,9 +483,9 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "geocode_usage_user_id_user_id_fk": {
-          "name": "geocode_usage_user_id_user_id_fk",
-          "tableFrom": "geocode_usage",
+        "reverse_geocode_usage_user_id_user_id_fk": {
+          "name": "reverse_geocode_usage_user_id_user_id_fk",
+          "tableFrom": "reverse_geocode_usage",
           "tableTo": "user",
           "columnsFrom": ["user_id"],
           "columnsTo": ["id"],
@@ -494,8 +494,8 @@
         }
       },
       "compositePrimaryKeys": {
-        "geocode_usage_user_id_period_pk": {
-          "name": "geocode_usage_user_id_period_pk",
+        "reverse_geocode_usage_user_id_period_pk": {
+          "name": "reverse_geocode_usage_user_id_period_pk",
           "columns": ["user_id", "period"]
         }
       },

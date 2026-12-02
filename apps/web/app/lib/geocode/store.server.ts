@@ -1,8 +1,8 @@
 import type { Database } from '@/lib/db.server'
 import {
-  geocodeCache,
-  geocodePoolUsage,
-  geocodeUsage
+  reverseGeocodeCache,
+  reverseGeocodePoolUsage,
+  reverseGeocodeUsage
 } from '@geoswap/db/schema'
 import { and, eq, sql } from 'drizzle-orm'
 
@@ -51,14 +51,14 @@ export function createGeocodeStore(db: Database): GeocodeStore {
 
       // One statement, so two concurrent lookups cannot both pass the limit.
       const rows = await db
-        .insert(geocodeUsage)
+        .insert(reverseGeocodeUsage)
         .values({ userId, period, units })
         .onConflictDoUpdate({
-          target: [geocodeUsage.userId, geocodeUsage.period],
-          set: { units: sql`${geocodeUsage.units} + ${units}` },
-          setWhere: sql`${geocodeUsage.units} + ${units} <= ${limit}`
+          target: [reverseGeocodeUsage.userId, reverseGeocodeUsage.period],
+          set: { units: sql`${reverseGeocodeUsage.units} + ${units}` },
+          setWhere: sql`${reverseGeocodeUsage.units} + ${units} <= ${limit}`
         })
-        .returning({ units: geocodeUsage.units })
+        .returning({ units: reverseGeocodeUsage.units })
 
       return rows[0]?.units ?? null
     },
@@ -67,19 +67,27 @@ export function createGeocodeStore(db: Database): GeocodeStore {
       if (units <= 0) return
 
       await db
-        .update(geocodeUsage)
-        .set({ units: sql`greatest(${geocodeUsage.units} - ${units}, 0)` })
+        .update(reverseGeocodeUsage)
+        .set({
+          units: sql`greatest(${reverseGeocodeUsage.units} - ${units}, 0)`
+        })
         .where(
-          and(eq(geocodeUsage.userId, userId), eq(geocodeUsage.period, period))
+          and(
+            eq(reverseGeocodeUsage.userId, userId),
+            eq(reverseGeocodeUsage.period, period)
+          )
         )
     },
 
     async used(userId, period) {
       const [row] = await db
-        .select({ units: geocodeUsage.units })
-        .from(geocodeUsage)
+        .select({ units: reverseGeocodeUsage.units })
+        .from(reverseGeocodeUsage)
         .where(
-          and(eq(geocodeUsage.userId, userId), eq(geocodeUsage.period, period))
+          and(
+            eq(reverseGeocodeUsage.userId, userId),
+            eq(reverseGeocodeUsage.period, period)
+          )
         )
         .limit(1)
 
@@ -90,14 +98,17 @@ export function createGeocodeStore(db: Database): GeocodeStore {
       if (units > limit) return null
 
       const rows = await db
-        .insert(geocodePoolUsage)
+        .insert(reverseGeocodePoolUsage)
         .values({ pool, period, units })
         .onConflictDoUpdate({
-          target: [geocodePoolUsage.pool, geocodePoolUsage.period],
-          set: { units: sql`${geocodePoolUsage.units} + ${units}` },
-          setWhere: sql`${geocodePoolUsage.units} + ${units} <= ${limit}`
+          target: [
+            reverseGeocodePoolUsage.pool,
+            reverseGeocodePoolUsage.period
+          ],
+          set: { units: sql`${reverseGeocodePoolUsage.units} + ${units}` },
+          setWhere: sql`${reverseGeocodePoolUsage.units} + ${units} <= ${limit}`
         })
-        .returning({ units: geocodePoolUsage.units })
+        .returning({ units: reverseGeocodePoolUsage.units })
 
       return rows[0]?.units ?? null
     },
@@ -106,12 +117,14 @@ export function createGeocodeStore(db: Database): GeocodeStore {
       if (units <= 0) return
 
       await db
-        .update(geocodePoolUsage)
-        .set({ units: sql`greatest(${geocodePoolUsage.units} - ${units}, 0)` })
+        .update(reverseGeocodePoolUsage)
+        .set({
+          units: sql`greatest(${reverseGeocodePoolUsage.units} - ${units}, 0)`
+        })
         .where(
           and(
-            eq(geocodePoolUsage.pool, pool),
-            eq(geocodePoolUsage.period, period)
+            eq(reverseGeocodePoolUsage.pool, pool),
+            eq(reverseGeocodePoolUsage.period, period)
           )
         )
     },
@@ -126,13 +139,13 @@ export function createGeocodeStore(db: Database): GeocodeStore {
       )
       const rows = await db
         .select()
-        .from(geocodeCache)
+        .from(reverseGeocodeCache)
         .where(
           and(
-            eq(geocodeCache.provider, first.provider),
-            eq(geocodeCache.detail, first.detail),
-            eq(geocodeCache.language, first.language),
-            sql`(${geocodeCache.latE4}, ${geocodeCache.lonE4}) in (${pairs})`
+            eq(reverseGeocodeCache.provider, first.provider),
+            eq(reverseGeocodeCache.detail, first.detail),
+            eq(reverseGeocodeCache.language, first.language),
+            sql`(${reverseGeocodeCache.latE4}, ${reverseGeocodeCache.lonE4}) in (${pairs})`
           )
         )
 
@@ -147,7 +160,7 @@ export function createGeocodeStore(db: Database): GeocodeStore {
       if (entries.length === 0) return
 
       await db
-        .insert(geocodeCache)
+        .insert(reverseGeocodeCache)
         .values(
           entries.map(({ key, place }) => ({
             ...key,
@@ -157,11 +170,11 @@ export function createGeocodeStore(db: Database): GeocodeStore {
         )
         .onConflictDoUpdate({
           target: [
-            geocodeCache.provider,
-            geocodeCache.detail,
-            geocodeCache.language,
-            geocodeCache.latE4,
-            geocodeCache.lonE4
+            reverseGeocodeCache.provider,
+            reverseGeocodeCache.detail,
+            reverseGeocodeCache.language,
+            reverseGeocodeCache.latE4,
+            reverseGeocodeCache.lonE4
           ],
           set: {
             place: sql`excluded.place`,

@@ -31,11 +31,11 @@ describe.skipIf(!url)('createGeocodeStore (Postgres)', () => {
   afterAll(async () => {
     await db.delete(schema.user).where(eq(schema.user.id, userId))
     await db
-      .delete(schema.geocodeCache)
-      .where(eq(schema.geocodeCache.provider, provider))
+      .delete(schema.reverseGeocodeCache)
+      .where(eq(schema.reverseGeocodeCache.provider, provider))
     await db
-      .delete(schema.geocodePoolUsage)
-      .where(eq(schema.geocodePoolUsage.pool, `test:${userId}`))
+      .delete(schema.reverseGeocodePoolUsage)
+      .where(eq(schema.reverseGeocodePoolUsage.pool, `test:${userId}`))
     await pool.end()
   })
 

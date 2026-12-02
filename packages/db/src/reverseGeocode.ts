@@ -14,8 +14,8 @@ import { user } from './auth'
 // detail level and language that produced it, so results from different
 // providers or detail levels never mix. A null place means the provider was
 // asked and found nothing. No user id is stored here.
-export const geocodeCache = pgTable(
-  'geocode_cache',
+export const reverseGeocodeCache = pgTable(
+  'reverse_geocode_cache',
   {
     provider: text('provider').notNull(),
     detail: text('detail').notNull(),
@@ -40,8 +40,8 @@ export const geocodeCache = pgTable(
 
 // Location units each user has spent per calendar month (UTC, 'YYYY-MM').
 // Counts only: no coordinates or place names.
-export const geocodeUsage = pgTable(
-  'geocode_usage',
+export const reverseGeocodeUsage = pgTable(
+  'reverse_geocode_usage',
   {
     userId: text('user_id')
       .notNull()
@@ -56,8 +56,8 @@ export const geocodeUsage = pgTable(
 // the homepage preview for visitors who are not signed in, one pool per
 // environment ('homepage:production', 'homepage:preview', 'homepage:local').
 // Counts only.
-export const geocodePoolUsage = pgTable(
-  'geocode_pool_usage',
+export const reverseGeocodePoolUsage = pgTable(
+  'reverse_geocode_pool_usage',
   {
     pool: text('pool').notNull(),
     period: text('period').notNull(),

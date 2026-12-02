@@ -187,14 +187,14 @@ this function and adds a second `ReverseGeocoder`.
 
 ## Storage
 
-Two additive tables in `packages/db/src/geocode.ts`, exported through the
+Two additive tables in `packages/db/src/reverseGeocode.ts`, exported through the
 schema barrel, with one Drizzle migration. Both are additive, so the
 migration is safe to run before deploy.
 
 ```ts
 // Shared across users: holds no user id.
-export const geocodeCache = pgTable(
-  'geocode_cache',
+export const reverseGeocodeCache = pgTable(
+  'reverse_geocode_cache',
   {
     provider: text('provider').notNull(),
     detail: text('detail').notNull(),
@@ -212,8 +212,8 @@ export const geocodeCache = pgTable(
 )
 
 // Counts only: no coordinates, no place names.
-export const geocodeUsage = pgTable(
-  'geocode_usage',
+export const reverseGeocodeUsage = pgTable(
+  'reverse_geocode_usage',
   {
     userId: text('user_id')
       .notNull()
@@ -229,10 +229,10 @@ export const geocodeUsage = pgTable(
 both slip under the limit:
 
 ```sql
-INSERT INTO geocode_usage (user_id, period, units) VALUES ($1, $2, $3)
+INSERT INTO reverse_geocode_usage (user_id, period, units) VALUES ($1, $2, $3)
 ON CONFLICT (user_id, period) DO UPDATE
-  SET units = geocode_usage.units + EXCLUDED.units
-  WHERE geocode_usage.units + EXCLUDED.units <= $4
+  SET units = reverse_geocode_usage.units + EXCLUDED.units
+  WHERE reverse_geocode_usage.units + EXCLUDED.units <= $4
 RETURNING units
 ```
 
@@ -342,7 +342,7 @@ Points
 are rounded to 2 decimal places (about 1.1 km) in the browser, before they
 are sent, and again on the server. The district, postcode and anything finer
 stay Pro (`cityLevelPlace` in `app/lib/geocode/place.ts`). The preview
-shares `geocode_cache` with Pro lookups: the provider's answer for a grid
+shares `reverse_geocode_cache` with Pro lookups: the provider's answer for a grid
 point is the same whoever asks. The hand-written demo names (_"Great Pyramid
 of Giza, Egypt"_) stay in the reading headers; the Location row shows the
 looked-up name. Both readings of an ambiguous input are looked up. Signed-in
@@ -372,8 +372,8 @@ forged outside a browser. Together they keep other websites out and make
 scripting expensive; the budget below caps the cost.
 
 **How much it can cost.** Cached answers are free. A provider lookup draws
-one unit from a monthly pool per environment, in `geocode_pool_usage`
-(migration `0005_geocode_pool_usage`): 5,000 for production and 500 each for
+one unit from a monthly pool per environment, in `reverse_geocode_pool_usage`
+(migration `0005_reverse_geocode_pool_usage`): 5,000 for production and 500 each for
 preview deploys and local development (`PREVIEW_MONTHLY_UNITS`). The pools
 never touch Pro users' quotas. When a pool is spent, lookups answer 503 and
 the Location row says _Location unavailable_. A provider failure refunds the
@@ -432,9 +432,9 @@ without network calls.
   `x-bdc-key` header, never in the URL. Its reverse geocoding page says coordinates are
   _"processed and discarded - never stored."_
 - **What we store.**
-  - `geocode_cache` holds rounded coordinates and place names with no user
+  - `reverse_geocode_cache` holds rounded coordinates and place names with no user
     link.
-  - `geocode_usage` holds counts only.
+  - `reverse_geocode_usage` holds counts only.
   - Coordinates are not logged.
 - **Before production launch.** The privacy policy, and the extension's Firefox
   `data_collection_permissions` once the extension calls the endpoint, must
@@ -444,7 +444,7 @@ without network calls.
 
 | File                                                         | Responsibility                                                                               |
 | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| `packages/db/src/geocode.ts`                                 | `geocodeCache`, `geocodeUsage` tables (+ migration, barrel export).                          |
+| `packages/db/src/reverseGeocode.ts`                          | `reverseGeocodeCache`, `reverseGeocodeUsage` tables (+ migration, barrel export).            |
 | `app/lib/geocode/types.ts`                                   | `Place`, `LocationDetail`, `ReverseGeocoder`.                                                |
 | `app/lib/geocode/constants.ts`                               | quota, weight, cache, cap and timeout constants.                                             |
 | `app/lib/geocode/bigDataCloud.ts`                            | `ReverseGeocoder` over `api-bdc.net/data/reverse-geocode`; response → `Place` + label rules. |
@@ -508,7 +508,7 @@ provider is a fake `ReverseGeocoder` or a stubbed `fetch`.
   Sign in, then set `tier` to `pro` with `npm run db:studio`.
   - Convert `30.0444, 31.2357`: both readings get place names, and Location
     copies.
-  - Convert the same input again: a `geocode_cache` hit, and `units` still
+  - Convert the same input again: a `reverse_geocode_cache` hit, and `units` still
     goes up by 2.
   - An ocean point (`0, -140`) shows _"Pacific Ocean"_ or _No named place_.
   - Set `units` to the limit: _Location limit reached_.
