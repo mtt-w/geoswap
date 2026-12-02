@@ -93,8 +93,20 @@ export const QuickConvert = (props: HTMLChakraProps<'form'>) => {
         width='full'
         endElement={
           value.trim() ? (
-            <Kbd color='fg.subtle' hideBelow='md' size='sm' variant='outline'>
-              ↵
+            // The Enter hint doubles as the submit button.
+            <Kbd
+              color='fg.subtle'
+              _hover={{ color: 'fg' }}
+              cursor='pointer'
+              asChild
+              focusVisibleRing='outside'
+              hideBelow='md'
+              size='sm'
+              variant='outline'
+            >
+              <chakra.button aria-label='Convert' type='submit'>
+                ↵
+              </chakra.button>
             </Kbd>
           ) : (
             <Flex gap={1} hideBelow='md'>
