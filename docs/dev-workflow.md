@@ -69,6 +69,36 @@ Postgres 18 uses `/var/lib/postgresql` as the official container volume path.
 The compose project therefore uses a new `pgdata18` volume; an old Postgres 17
 development volume is left untouched rather than being upgraded in place.
 
+## Test accounts
+
+Two shared accounts cover the signed-in web app in local development. Use
+them for manual and agent browser checks rather than signing up new users.
+
+| Email                      | Password           | Tier   |
+| -------------------------- | ------------------ | ------ |
+| `design-pro@geoswap.test`  | `DesignReview123!` | `pro`  |
+| `design-free@geoswap.test` | `DesignReview123!` | `free` |
+
+They live only in the local Docker database and exist nowhere else. The
+`.test` domain can't receive mail. Sign in at `http://localhost:5174/login`:
+auth only accepts that port.
+
+If the accounts are missing, for example after a fresh clone or a new
+database volume, recreate them:
+
+1. Start the web dev server (`./script/server web`) and sign up each email at
+   `/signup` with the password above.
+2. Grant Pro to the Pro account. Signup always creates `free` users, and the
+   tier can't be set from the signup form:
+
+   ```bash
+   docker compose -f packages/db/docker-compose.yml exec postgres \
+     psql -U postgres -d geoswap \
+     -c "update \"user\" set tier = 'pro' where email = 'design-pro@geoswap.test'"
+   ```
+
+   The next page load shows the Pro tier.
+
 ## Seeds
 
 Seed data files live in root `seeds/` (see `seeds/README.md`); runner

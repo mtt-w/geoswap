@@ -91,6 +91,9 @@ Important directories:
 - Format (write): `npm run format`
 - Chakra snippets: `npm run chakra:add`
 
+For signed-in web checks in the browser, use the local Pro and Free test
+accounts in `docs/dev-workflow.md#test-accounts`.
+
 ### Codex sandbox Node/npm path
 
 This repo pins Node via `mise.toml`. If the Codex sandbox shell does not have
