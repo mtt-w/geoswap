@@ -1,4 +1,4 @@
-import type { Ref, RefObject } from 'react'
+import type { ReactNode, Ref, RefObject } from 'react'
 import { Tooltip } from '@/components/ui'
 import {
   Flex,
@@ -28,7 +28,7 @@ const buttonStyle = {
 
 interface MapControlButtonProps extends IconButtonProps {
   ref?: Ref<HTMLButtonElement>
-  tooltip: string
+  tooltip: ReactNode
   tooltipPlacement: 'left' | 'right'
 }
 

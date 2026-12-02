@@ -9,7 +9,7 @@ import {
   formatGroups,
   outputFormatAbbrs
 } from '@/components/landing/heroConverterState'
-import { FmtTag } from '@/components/landing/primitives'
+import { AxisChip, FmtTag } from '@/components/landing/primitives'
 import {
   Button,
   Flex,
@@ -252,7 +252,7 @@ export const PreferencesSection = ({
       ) : null}
       <SettingsSection label='Display'>
         <SettingRow
-          description='Paired formats start in this order. Flip still swaps them.'
+          description='The default display order for coordinates.'
           title='Axis order'
           wide
         >
@@ -266,41 +266,53 @@ export const PreferencesSection = ({
             value={preferences.coordinateOrder}
           >
             <SegmentGroup.Indicator />
-            <SegmentGroup.Items items={orderItems} />
+            {orderItems.map((item) => (
+              <SegmentGroup.Item key={item.value} value={item.value}>
+                <SegmentGroup.ItemText>{item.label}</SegmentGroup.ItemText>
+                <AxisChip kind={item.value} />
+                <SegmentGroup.ItemHiddenInput />
+              </SegmentGroup.Item>
+            ))}
           </SegmentGroup.Root>
         </SettingRow>
-        <SettingRow
-          description='Keeps Z values in formats that carry altitude.'
-          title='Keep altitude'
+        <Switch.Root
+          checked={preferences.preserveAltitude}
+          colorPalette='blue'
+          onCheckedChange={(details) =>
+            save({ preserveAltitude: details.checked === true })
+          }
+          size='sm'
+          asChild
         >
-          <Switch.Root
-            checked={preferences.preserveAltitude}
-            colorPalette='blue'
-            onCheckedChange={(details) =>
-              save({ preserveAltitude: details.checked === true })
-            }
-            size='sm'
+          <SettingRow
+            as='label'
+            description='Keeps Z values in formats that support altitude.'
+            title='Keep altitude'
+            cursor='pointer'
           >
             <Switch.HiddenInput aria-label='Keep altitude' />
             <Switch.Control />
-          </Switch.Root>
-        </SettingRow>
-        <SettingRow
-          description='Shows trailing zeros up to your precision.'
-          title='Pad decimals'
+          </SettingRow>
+        </Switch.Root>
+        <Switch.Root
+          checked={preferences.padDecimals}
+          colorPalette='blue'
+          onCheckedChange={(details) =>
+            save({ padDecimals: details.checked === true })
+          }
+          size='sm'
+          asChild
         >
-          <Switch.Root
-            checked={preferences.padDecimals}
-            colorPalette='blue'
-            onCheckedChange={(details) =>
-              save({ padDecimals: details.checked === true })
-            }
-            size='sm'
+          <SettingRow
+            as='label'
+            description='Shows trailing zeros up to your precision.'
+            title='Pad decimals'
+            cursor='pointer'
           >
             <Switch.HiddenInput aria-label='Pad decimals' />
             <Switch.Control />
-          </Switch.Root>
-        </SettingRow>
+          </SettingRow>
+        </Switch.Root>
       </SettingsSection>
 
       <SettingsSection label='Precision'>
@@ -407,7 +419,7 @@ export const PreferencesSection = ({
       >
         <Stack gap={3} padding={3}>
           <Text color='fg.muted' fontSize='13px'>
-            The conversions Convert shows. Latitude and longitude always appear.
+            The conversions the Convert page shows.
           </Text>
           <SimpleGrid alignItems='start' gap={3} columns={{ base: 1, md: 2 }}>
             {formatSwitchGroups.map((group) => (

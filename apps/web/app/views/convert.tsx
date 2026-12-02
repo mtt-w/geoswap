@@ -188,10 +188,19 @@ export default function Convert({ loaderData }: Route.ComponentProps) {
   const format = choice.input === input ? choice.format : formatHintFor(input)
   const { preferences } = loaderData
   const result = convertInput(input, format, preferences)
-  const locations = useReadingLocations(
+  const lookedUp = useReadingLocations(
     result.readings,
     loaderData.canLocate ? readingLocationUrl : undefined
   )
+  // Free accounts see the Location row locked, as a Pro feature.
+  const locations = loaderData.canLocate
+    ? lookedUp
+    : Object.fromEntries(
+        result.readings.map((reading) => [
+          reading.letter,
+          { status: 'locked' } as const
+        ])
+      )
   // Below lg the page scrolls past the map, so the map takes two fingers.
   const scrollLock = useMobileScrollLock()
 
