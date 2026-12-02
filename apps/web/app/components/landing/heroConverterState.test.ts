@@ -7,6 +7,7 @@ import {
   heroAxisRows,
   heroConversionRows,
   heroSamples,
+  isUnchangedSubmission,
   readingsFor,
   readingsNote,
   rowDisplayFor,
@@ -355,5 +356,29 @@ describe('signed-in preferences', () => {
     expect(
       visibleFormatRows(rows, createOutputFormatSettings(true))
     ).toHaveLength(16)
+  })
+})
+
+describe('isUnchangedSubmission', () => {
+  const last = { input: '40.446, -79.982', format: 'DD' as const }
+
+  it('treats the same input and format as unchanged', () => {
+    expect(isUnchangedSubmission(last, { ...last })).toBe(true)
+  })
+
+  it('ignores surrounding whitespace', () => {
+    expect(
+      isUnchangedSubmission(last, { ...last, input: '  40.446, -79.982 ' })
+    ).toBe(true)
+  })
+
+  it('treats a new input as changed', () => {
+    expect(
+      isUnchangedSubmission(last, { ...last, input: '40.446, -79.983' })
+    ).toBe(false)
+  })
+
+  it('treats a new format as changed', () => {
+    expect(isUnchangedSubmission(last, { ...last, format: 'DMS' })).toBe(false)
   })
 })
