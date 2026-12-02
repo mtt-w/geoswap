@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
 
 /** Chakra's lg breakpoint (1024px), where the app shell's layout changes. */
 export const lgQuery = '(min-width: 1024px)'
@@ -9,14 +9,11 @@ export const lgQuery = '(min-width: 1024px)'
  * client-only content, not for anything painted on the server.
  */
 export const useMatchMedia = (query: string, serverValue = false) => {
-  const subscribe = useCallback(
-    (onChange: () => void) => {
-      const media = window.matchMedia(query)
-      media.addEventListener('change', onChange)
-      return () => media.removeEventListener('change', onChange)
-    },
-    [query]
-  )
+  const subscribe = (onChange: () => void) => {
+    const media = window.matchMedia(query)
+    media.addEventListener('change', onChange)
+    return () => media.removeEventListener('change', onChange)
+  }
 
   return useSyncExternalStore(
     subscribe,

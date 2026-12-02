@@ -1,6 +1,6 @@
 import 'maplibre-gl/dist/maplibre-gl.css'
 
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { AppShell, convertHref, convertQueryParam } from '@/components/app'
 import { readingLocationUrl, useReadingLocations } from '@/components/converter'
 import { demoPresets, FmtTag } from '@/components/landing'
@@ -11,7 +11,8 @@ import {
 import { formatHintFor } from '@/components/landing/heroConverterState'
 import { useMobileScrollLock } from '@/components/maps'
 import { Tooltip } from '@/components/ui'
-import { requireAppSession } from '@/lib/appUser.server'
+import { appSessionContext } from '@/lib/appUser.server'
+import { cloudflareContext } from '@/lib/cloudflare.server'
 import { hasTier } from '@/lib/entitlements.server'
 import { getCoordinatePreferences } from '@/lib/preferences.server'
 import {
@@ -26,19 +27,19 @@ import {
 import { coordinateFormatOptions, type CoordinateFormat } from '@geoswap/core'
 import { LuSlidersHorizontal } from 'react-icons/lu'
 import {
+  href,
   Link as RouterLink,
   useSearchParams,
-  type MetaFunction,
   type ShouldRevalidateFunction
 } from 'react-router'
 
 import type { Route } from './+types/convert'
 
-export const meta: MetaFunction = () => [{ title: 'Convert — GeoSwap' }]
+export const meta: Route.MetaFunction = () => [{ title: 'Convert — GeoSwap' }]
 
-export async function loader({ request, context }: Route.LoaderArgs) {
-  const { env } = context.cloudflare
-  const { user, userId } = await requireAppSession(request, env)
+export async function loader({ context }: Route.LoaderArgs) {
+  const { env } = context.get(cloudflareContext)
+  const { user, userId } = context.get(appSessionContext)
   return {
     user,
     canPickPoint: hasTier(user.tier, 'pro'),
@@ -123,7 +124,7 @@ const ConversionSettingsLink = () => (
       size='xs'
       variant='ghost'
     >
-      <RouterLink to='/preferences'>
+      <RouterLink to={href('/preferences')}>
         <LuSlidersHorizontal />
       </RouterLink>
     </IconButton>
@@ -186,10 +187,7 @@ export default function Convert({ loaderData }: Route.ComponentProps) {
   }>({ input, format: formatHintFor(input) })
   const format = choice.input === input ? choice.format : formatHintFor(input)
   const { preferences } = loaderData
-  const result = useMemo(
-    () => convertInput(input, format, preferences),
-    [input, format, preferences]
-  )
+  const result = convertInput(input, format, preferences)
   const locations = useReadingLocations(
     result.readings,
     loaderData.canLocate ? readingLocationUrl : undefined

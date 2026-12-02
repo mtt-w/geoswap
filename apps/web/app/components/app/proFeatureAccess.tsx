@@ -17,7 +17,7 @@ import {
 } from '@chakra-ui/react'
 import type { IconType } from 'react-icons'
 import { LuCheck } from 'react-icons/lu'
-import { Link } from 'react-router'
+import { href, Link } from 'react-router'
 
 import { tierLabels } from './planBadge'
 
@@ -119,10 +119,10 @@ export const ProFeatureAccess = ({
             css={primaryButtonStyle}
             size='sm'
           >
-            <Link to='/convert'>Convert a coordinate</Link>
+            <Link to={href('/convert')}>Convert a coordinate</Link>
           </Button>
           <Button asChild size='sm' variant='outline'>
-            <Link to='/account'>View your plan</Link>
+            <Link to={href('/account')}>View your plan</Link>
           </Button>
         </Flex>
         <Text color='fg.subtle' fontSize='xs'>

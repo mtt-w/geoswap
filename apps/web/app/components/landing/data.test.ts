@@ -8,11 +8,11 @@ import {
   demoPresets,
   formatExamples,
   geoJsonFeatureExample,
+  geoswapUseCases,
   giza,
   liveFeed,
   pricingTiers,
-  trustItems,
-  useCases
+  trustItems
 } from './data'
 
 const inRange = (lat: number, lng: number) =>
@@ -135,8 +135,8 @@ describe('landing marketing content', () => {
   })
 
   it('has eight use cases with unique names, and four trust items', () => {
-    expect(useCases).toHaveLength(8)
-    expect(new Set(useCases.map((u) => u.who)).size).toBe(8)
+    expect(geoswapUseCases).toHaveLength(8)
+    expect(new Set(geoswapUseCases.map((u) => u.who)).size).toBe(8)
     expect(alsoUsedBy).toHaveLength(5)
     expect(trustItems).toHaveLength(4)
   })

@@ -17,6 +17,11 @@ export type SidebarCollapse = boolean | 'belowXl'
 // The theme's xl breakpoint (80em).
 const xlQuery = '(min-width: 80em)'
 
+// Saved so the server renders the next page at the same width.
+const saveSidebarCookie = (state: SidebarState) => {
+  document.cookie = serializeSidebarCookie(state)
+}
+
 const subscribeToXl = (onChange: () => void) => {
   const query = window.matchMedia(xlQuery)
   query.addEventListener('change', onChange)
@@ -123,7 +128,7 @@ export const useSidebarState = (
     })
 
     if (next.save) {
-      document.cookie = serializeSidebarCookie(next.save)
+      saveSidebarCookie(next.save)
       setState(next.save)
     }
     setKeepExpanded(next.keepExpanded)

@@ -209,6 +209,8 @@ const ReadingsMap = ({
       }
     : null
 
+  // Kept as a callback: it is an effect dependency, so its identity decides
+  // when the map refits.
   const fit = useCallback(() => {
     if (mapRef.current) {
       fitReadings(mapRef.current, readings, cardRef.current)

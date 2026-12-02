@@ -4,20 +4,23 @@ import {
   PreferencesSection,
   type PreferencesActionData
 } from '@/components/preferences'
-import { requireAppSession } from '@/lib/appUser.server'
+import { appSessionContext } from '@/lib/appUser.server'
+import { cloudflareContext } from '@/lib/cloudflare.server'
 import {
   getCoordinatePreferences,
   setCoordinatePreferences
 } from '@/lib/preferences.server'
-import { data, type MetaFunction } from 'react-router'
+import { data } from 'react-router'
 
 import type { Route } from './+types/preferences'
 
-export const meta: MetaFunction = () => [{ title: 'Preferences — GeoSwap' }]
+export const meta: Route.MetaFunction = () => [
+  { title: 'Preferences — GeoSwap' }
+]
 
-export async function loader({ request, context }: Route.LoaderArgs) {
-  const { env } = context.cloudflare
-  const { user, userId } = await requireAppSession(request, env)
+export async function loader({ context }: Route.LoaderArgs) {
+  const { env } = context.get(cloudflareContext)
+  const { user, userId } = context.get(appSessionContext)
 
   return { user, preferences: await getCoordinatePreferences(env, userId) }
 }
@@ -25,8 +28,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 // Saves the preferences. The body is untrusted JSON; saving keeps only known
 // preferences, with numbers clamped to their ranges.
 export async function action({ request, context }: Route.ActionArgs) {
-  const { env } = context.cloudflare
-  const { userId } = await requireAppSession(request, env)
+  const { env } = context.get(cloudflareContext)
+  const { userId } = context.get(appSessionContext)
   const invalid = data<PreferencesActionData>(
     { error: 'Those preferences could not be read. Reload and try again.' },
     { status: 400 }

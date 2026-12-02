@@ -11,14 +11,14 @@ import {
   UseCases
 } from '@/components/landing'
 import { pageColor } from '@/components/landing/primitives'
+import { cloudflareContext } from '@/lib/cloudflare.server'
 import { isAuthEnabled } from '@/lib/featureFlags.server'
 import { homepagePreviewToken } from '@/lib/geocode/preview.server'
 import { Box } from '@chakra-ui/react'
-import type { MetaFunction } from 'react-router'
 
 import type { Route } from './+types/home'
 
-export const meta: MetaFunction = () => [
+export const meta: Route.MetaFunction = () => [
   { title: 'GeoSwap — A smarter coordinate converter' },
   {
     name: 'description',
@@ -28,7 +28,7 @@ export const meta: MetaFunction = () => [
 ]
 
 export async function loader({ request, context }: Route.LoaderArgs) {
-  const { env } = context.cloudflare
+  const { env } = context.get(cloudflareContext)
 
   return {
     authEnabled: await isAuthEnabled(env, request),

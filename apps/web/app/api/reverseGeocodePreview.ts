@@ -1,3 +1,4 @@
+import { cloudflareContext } from '@/lib/cloudflare.server'
 import { createDb } from '@/lib/db.server'
 import { isLocationPreviewEnabled } from '@/lib/featureFlags.server'
 import { pointFromSearchParams } from '@/lib/geocode/keys'
@@ -29,9 +30,8 @@ const forbidden = (message: string) =>
 // homepage converter, for visitors who are not signed in. The checks run
 // cheapest first: environment and flag, then the request's origin and token,
 // then the per-IP rate limit, and only then the database and provider.
-export async function loader({ request, context }: Route.LoaderArgs) {
-  const env = context.cloudflare.env
-  const url = new URL(request.url)
+export async function loader({ request, url, context }: Route.LoaderArgs) {
+  const env = context.get(cloudflareContext).env
   const environment = previewEnvironmentFor(url)
 
   if (!environment || !(await isLocationPreviewEnabled(env, request))) {

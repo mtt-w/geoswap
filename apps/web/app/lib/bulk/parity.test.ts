@@ -1,3 +1,4 @@
+import { createCloudflareContext } from '@/lib/cloudflare.server'
 import Papa from 'papaparse'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -20,7 +21,7 @@ vi.mock('@/lib/featureFlags.server', () => ({
 }))
 
 const { action } = await import('@/api/convert/bulk')
-const context = { cloudflare: { env: {} as Env, ctx: {} as ExecutionContext } }
+const context = createCloudflareContext({} as Env, {} as ExecutionContext)
 
 const exportOf = async (
   text: string,
@@ -32,11 +33,13 @@ const exportOf = async (
   form.set('file', new File([text], filename))
   form.set('options', JSON.stringify(options))
 
+  const request = new Request(
+    `https://geoswap.io/api/convert/bulk?output=${output}`,
+    { method: 'POST', body: form }
+  )
   const response = await action({
-    request: new Request(
-      `https://geoswap.io/api/convert/bulk?output=${output}`,
-      { method: 'POST', body: form }
-    ),
+    request,
+    url: new URL(request.url),
     context,
     params: {}
   } as never)

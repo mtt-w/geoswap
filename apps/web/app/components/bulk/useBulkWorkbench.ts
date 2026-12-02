@@ -72,9 +72,12 @@ export function useBulkWorkbench(
 
   // Only the values that change the converted output; outputs and the file do
   // not change the sample, so they are not dependencies here.
+  // Keep these explicit memos: the compiler cannot preserve the narrower
+  // dependencies of bulkRequestOptions, and preview identity controls focus.
   const options = useMemo(
     () =>
       fileType ? bulkRequestOptions(values, fileType, formatOptions) : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- narrower on purpose, see above
     [
       fileType,
       formatOptions,

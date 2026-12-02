@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { surfaceColor } from '@/components/landing/primitives'
 import type { BulkOutputFormat } from '@/lib/bulk/constants'
 import type { BulkConversionView } from '@/lib/bulk/conversionState'
@@ -346,34 +346,16 @@ const ReadyCenter = ({
   const interpretationIndex = columns.indexOf(
     csvColumns(headers, options.formats).names.interpretation
   )
-  const sampleRows = useMemo(
-    () => preview.csv.entries.filter((entry) => entry.kind === 'row'),
-    [preview]
-  )
-  // Memoized per page so only the current page is sliced and formatted.
-  const csvEntries = useMemo(
-    () =>
-      full
-        ? bulkCsvPage(full, bulkPageWindow(full.rowCount, pageIndex))
-        : preview.csv.entries,
-    [full, pageIndex, preview]
-  )
-  const geoJsonEntries = useMemo(
-    () =>
-      full
-        ? bulkGeoJsonPage(full, bulkPageWindow(full.rowCount, pageIndex))
-        : preview.geojson.entries,
-    [full, pageIndex, preview]
-  )
+  const sampleRows = preview.csv.entries.filter((entry) => entry.kind === 'row')
+  const csvEntries = full
+    ? bulkCsvPage(full, bulkPageWindow(full.rowCount, pageIndex))
+    : preview.csv.entries
+  const geoJsonEntries = full
+    ? bulkGeoJsonPage(full, bulkPageWindow(full.rowCount, pageIndex))
+    : preview.geojson.entries
   const mapPoints = workbenchMapPoints(view, preview)
-  const plottedRows = useMemo(
-    () =>
-      new Set(
-        mapPoints?.map.points.features.map(
-          ({ properties }) => properties.rowIndex
-        )
-      ),
-    [mapPoints?.map]
+  const plottedRows = new Set(
+    mapPoints?.map.points.features.map(({ properties }) => properties.rowIndex)
   )
 
   const fieldsForRow = (rowIndex: number) =>

@@ -9,7 +9,7 @@ import {
   Text
 } from '@chakra-ui/react'
 import { LuLogOut, LuSlidersHorizontal, LuUserRound } from 'react-icons/lu'
-import { Link } from 'react-router'
+import { href, Link } from 'react-router'
 
 import { chromeHoverColor } from './appColors'
 import { PlanBadge } from './planBadge'
@@ -98,7 +98,7 @@ export const AccountMenu = ({
         <Menu.Positioner>
           <Menu.Content padding={1.5} rounded='xl'>
             <Menu.Item asChild onSelect={onNavigate} value='account'>
-              <Link to='/account'>
+              <Link to={href('/account')}>
                 <Icon>
                   <LuUserRound />
                 </Icon>
@@ -106,7 +106,7 @@ export const AccountMenu = ({
               </Link>
             </Menu.Item>
             <Menu.Item asChild onSelect={onNavigate} value='preferences'>
-              <Link to='/preferences'>
+              <Link to={href('/preferences')}>
                 <Icon>
                   <LuSlidersHorizontal />
                 </Icon>

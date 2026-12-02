@@ -1,10 +1,10 @@
 import { createAuth } from '@/lib/auth.server'
+import { cloudflareContext } from '@/lib/cloudflare.server'
 import { isAuthEnabled } from '@/lib/featureFlags.server'
 
 import type { Route } from './+types/auth'
 
-async function handleAuthRequest(request: Request, env: Env) {
-  const url = new URL(request.url)
+async function handleAuthRequest(request: Request, url: URL, env: Env) {
   const isProductionOAuthCallback =
     url.origin === 'https://geoswap.io' &&
     url.pathname === '/api/auth/callback/google'
@@ -16,10 +16,10 @@ async function handleAuthRequest(request: Request, env: Env) {
   return createAuth(env).handler(request)
 }
 
-export function loader({ request, context }: Route.LoaderArgs) {
-  return handleAuthRequest(request, context.cloudflare.env)
+export function loader({ request, url, context }: Route.LoaderArgs) {
+  return handleAuthRequest(request, url, context.get(cloudflareContext).env)
 }
 
-export function action({ request, context }: Route.ActionArgs) {
-  return handleAuthRequest(request, context.cloudflare.env)
+export function action({ request, url, context }: Route.ActionArgs) {
+  return handleAuthRequest(request, url, context.get(cloudflareContext).env)
 }

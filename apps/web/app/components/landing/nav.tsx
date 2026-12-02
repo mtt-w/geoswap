@@ -22,7 +22,7 @@ import {
   Portal
 } from '@chakra-ui/react'
 import { LuAppWindow, LuLogIn, LuMenu } from 'react-icons/lu'
-import { Link as RouterLink } from 'react-router'
+import { href, Link as RouterLink } from 'react-router'
 
 const links = [
   { label: 'Converter', href: '#converter' },
@@ -72,7 +72,7 @@ const NavMenu = ({ authEnabled, preferredStore }: NavProps) => {
             </Menu.Item>
             {authEnabled ? (
               <Menu.Item asChild value='auth'>
-                <RouterLink to={session ? appEntryPath : '/login'}>
+                <RouterLink to={session ? appEntryPath : href('/login')}>
                   <Icon>{session ? <LuAppWindow /> : <LuLogIn />}</Icon>
                   {session ? 'Open app' : 'Sign in'}
                 </RouterLink>

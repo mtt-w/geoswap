@@ -11,12 +11,16 @@ vi.mock('./session.server', () => ({
   getSession: (request: Request, env: Env) => getSession(request, env)
 }))
 
-const { requireAppSession, requireAppUser } = await import('./appUser.server')
+const { requireAppSession } = await import('./appUser.server')
+
+// The summary the app shell receives.
+const requireAppUser = async (request: Request, env: Env) =>
+  (await requireAppSession(request, env)).user
 
 const request = new Request('https://geoswap.io/convert')
 const env = {} as Env
 
-describe('requireAppUser', () => {
+describe('requireAppSession', () => {
   beforeEach(() => {
     isAuthEnabled.mockReset()
     getSession.mockReset()

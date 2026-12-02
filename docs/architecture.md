@@ -25,9 +25,9 @@ docs/          this directory
 - **Extension** (`apps/extension`): WXT, React 19 + React Compiler, React
   Router (`MemoryRouter`), Chakra UI v3, WXT typed storage synced through
   browser storage. Only the `storage` permission is declared.
-- **Web** (`apps/web`): React Router framework mode with SSR, deployed to
-  Cloudflare Workers via the Cloudflare vite plugin. Chakra UI v3, MapLibre
-  GL through `react-map-gl/maplibre`.
+- **Web** (`apps/web`): React Router v8 framework mode with SSR and React
+  Compiler, deployed to Cloudflare Workers via the Cloudflare Vite plugin.
+  Chakra UI v3, MapLibre GL through `react-map-gl/maplibre`.
 - **Core** (`packages/core`): dependency-light parsing/conversion library,
   tested with Vitest.
 - **DB** (`packages/db`): Drizzle ORM on Postgres. Locally, docker-compose
@@ -49,6 +49,18 @@ The web worker creates its DB handle via `createDb()`
 `@geoswap/db/schema`. It receives the runtime connection string from the
 `HYPERDRIVE` binding. In local development Wrangler supplies that binding from
 the Docker Postgres `localConnectionString` in `apps/web/wrangler.jsonc`.
+
+The Worker creates a `RouterContextProvider` per request using
+`createCloudflareContext()` in `apps/web/app/lib/cloudflare.server.ts`. Loaders
+and actions read bindings with `context.get(cloudflareContext)`. Context
+instances must stay scoped to one request.
+
+The signed-in app pages (`/convert`, `/bulk`, `/history`, `/account`,
+`/preferences`) sit under the `views/appLayout.tsx` layout route. Its
+middleware runs `requireAppSession()` once per request and stores the result
+in `appSessionContext`, which those loaders and actions read. Server
+middleware only runs when the router requests data from the server, so every
+page under the layout needs a loader.
 
 ## Deploy pipeline
 

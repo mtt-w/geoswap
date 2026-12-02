@@ -1,5 +1,6 @@
 import { createRequestHandler } from 'react-router'
 
+import { createCloudflareContext } from '../app/lib/cloudflare.server'
 import { corsPreflightResponse } from '../app/lib/cors.server'
 
 declare global {
@@ -24,15 +25,6 @@ declare global {
   interface CloudflareEnvironment extends Env {}
 }
 
-declare module 'react-router' {
-  export interface AppLoadContext {
-    cloudflare: {
-      env: CloudflareEnvironment
-      ctx: ExecutionContext
-    }
-  }
-}
-
 // Bearer-token API routes the extension may call cross-origin.
 const corsPaths = new Set(['/api/convert/bulk', '/api/reverse-geocode'])
 
@@ -50,8 +42,6 @@ export default {
       return corsPreflightResponse()
     }
 
-    return requestHandler(request, {
-      cloudflare: { env, ctx }
-    })
+    return requestHandler(request, createCloudflareContext(env, ctx))
   }
 } satisfies ExportedHandler<CloudflareEnvironment>

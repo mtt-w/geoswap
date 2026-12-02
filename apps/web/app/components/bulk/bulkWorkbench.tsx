@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useState } from 'react'
 import { AppShell } from '@/components/app'
 import { lgQuery, Tooltip, useMatchMedia } from '@/components/ui'
 import type { AppUser } from '@/lib/appUser.server'
@@ -100,12 +100,12 @@ export const BulkWorkbench = ({
   // message makes it taller).
   const barBelowResults = values.file !== null && !wide
   const [barHeight, setBarHeight] = useState(0)
-  const measureBar = useCallback((bar: HTMLDivElement | null) => {
+  const measureBar = (bar: HTMLDivElement | null) => {
     if (!bar) return
     const observer = new ResizeObserver(() => setBarHeight(bar.offsetHeight))
     observer.observe(bar)
     return () => observer.disconnect()
-  }, [])
+  }
   const actions = {
     canConvert:
       canSubmit &&

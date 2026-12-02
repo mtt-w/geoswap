@@ -1,3 +1,4 @@
+import { createCloudflareContext } from '@/lib/cloudflare.server'
 import type { GeocodeStore } from '@/lib/geocode/store.server'
 import type { ReverseGeocoder } from '@/lib/geocode/types'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -40,14 +41,17 @@ vi.mock('@/lib/geocode/store.server', () => ({
 
 const { loader, parseReverseRequest } = await import('./reverseGeocode')
 
-const context = { cloudflare: { env: {} as Env, ctx: {} as ExecutionContext } }
+const context = createCloudflareContext({} as Env, {} as ExecutionContext)
 
-const lookup = (query: string) =>
-  loader({
-    request: new Request(`https://geoswap.io/api/reverse-geocode?${query}`),
+const lookup = (query: string) => {
+  const request = new Request(`https://geoswap.io/api/reverse-geocode?${query}`)
+  return loader({
+    request,
+    url: new URL(request.url),
     context,
     params: {}
   } as never)
+}
 
 const signIn = (tier: string) =>
   getSession.mockResolvedValueOnce({

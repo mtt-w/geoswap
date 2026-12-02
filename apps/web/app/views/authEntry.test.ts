@@ -1,4 +1,5 @@
 import { appEntryPath } from '@/lib/appEntry'
+import { createCloudflareContext } from '@/lib/cloudflare.server'
 import { describe, expect, it, vi } from 'vitest'
 
 const isAuthEnabled = vi.fn()
@@ -17,7 +18,7 @@ const routes = {
   '/signup': await import('./signup')
 }
 
-const context = { cloudflare: { env: {} as Env, ctx: {} as ExecutionContext } }
+const context = createCloudflareContext({} as Env, {} as ExecutionContext)
 
 const runLoader = (path: keyof typeof routes) =>
   routes[path].loader({

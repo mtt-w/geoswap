@@ -1,4 +1,3 @@
-import { useMemo } from 'react'
 import type { CsvCoordinateMapping } from '@/lib/bulk/types'
 import {
   Alert,
@@ -79,16 +78,12 @@ export const CoordinateMappingStep = ({
   onLongitudeColumnChange,
   separateColumnsAreDistinct
 }: CoordinateMappingStepProps) => {
-  const headerCollection = useMemo(
-    () =>
-      createListCollection({
-        items: inspection.headers.map((header) => ({
-          label: header,
-          value: header
-        }))
-      }),
-    [inspection.headers]
-  )
+  const headerCollection = createListCollection({
+    items: inspection.headers.map((header) => ({
+      label: header,
+      value: header
+    }))
+  })
   const samples = inspection.sampleRows.slice(0, 3)
 
   // TXT and GeoJSON have nothing to choose: one coordinate per line, or each

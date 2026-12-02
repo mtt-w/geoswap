@@ -2,7 +2,7 @@ import {
   getPreferredExtensionStore,
   type ExtensionStore
 } from '@/components/landing/extensionStore'
-import { redirect } from 'react-router'
+import { createContext, href, redirect } from 'react-router'
 
 import { normalizeTier, type Tier } from './entitlements.server'
 import { isAuthEnabled } from './featureFlags.server'
@@ -19,22 +19,22 @@ export interface AppUser {
   extensionStore: ExtensionStore
 }
 
-// Guard for signed-in app pages: hidden (404) while the web-auth flag is off,
-// anonymous visitors go to /login, and signed-in users get a serializable
-// summary for the app shell.
-export async function requireAppUser(
-  request: Request,
-  env: Env
-): Promise<AppUser> {
-  return (await requireAppSession(request, env)).user
+// The signed-in user: a serializable summary for the app shell, and the
+// account id for the user's own records, which stays on the server.
+export interface AppSession {
+  user: AppUser
+  userId: string
 }
 
-// The same guard for pages that also read or write the user's own records:
-// adds the account id, which stays on the server.
+// Set by the app layout's middleware for every page under it.
+export const appSessionContext = createContext<AppSession>()
+
+// Guard for signed-in app pages: hidden (404) while the web-auth flag is off,
+// and anonymous visitors go to /login.
 export async function requireAppSession(
   request: Request,
   env: Env
-): Promise<{ user: AppUser; userId: string }> {
+): Promise<AppSession> {
   if (!(await isAuthEnabled(env, request))) {
     throw new Response('Not found', { status: 404 })
   }
@@ -42,7 +42,7 @@ export async function requireAppSession(
   const session = await getSession(request, env)
 
   if (!session) {
-    throw redirect('/login')
+    throw redirect(href('/login'))
   }
 
   return {

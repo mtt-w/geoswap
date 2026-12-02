@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { toaster } from '@/components/ui'
 import { authClient } from '@/lib/authClient'
-import { useNavigate } from 'react-router'
+import { href, useNavigate } from 'react-router'
 
 // Signs out, refreshes the client session, and returns home. Failures keep the
 // user where they are and surface the shared error toast.
@@ -21,7 +21,7 @@ export const useSignOut = () => {
       }
 
       await refetchSession()
-      navigate('/', { replace: true })
+      navigate(href('/'), { replace: true })
     } catch {
       toaster.create({
         type: 'error',

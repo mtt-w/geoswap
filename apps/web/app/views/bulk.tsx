@@ -1,26 +1,29 @@
 import { AppShell, ProFeatureAccess } from '@/components/app'
 import { BulkWorkbench } from '@/components/bulk'
 import { primaryButtonStyle } from '@/components/landing/primitives'
-import { requireAppSession } from '@/lib/appUser.server'
+import { appSessionContext } from '@/lib/appUser.server'
 import { allFormatOptions } from '@/lib/bulk/convertRows'
+import { cloudflareContext } from '@/lib/cloudflare.server'
 import { hasTier } from '@/lib/entitlements.server'
 import { getCoordinatePreferences } from '@/lib/preferences.server'
 import { routeErrorMessage } from '@/lib/routeError'
 import { Alert, Button, Flex } from '@chakra-ui/react'
 import { LuFileSpreadsheet } from 'react-icons/lu'
-import { isRouteErrorResponse, Link, type MetaFunction } from 'react-router'
+import { href, isRouteErrorResponse, Link } from 'react-router'
 
 import type { Route } from './+types/bulk'
 
-export const meta: MetaFunction = () => [{ title: 'Bulk conversion — GeoSwap' }]
+export const meta: Route.MetaFunction = () => [
+  { title: 'Bulk conversion — GeoSwap' }
+]
 
 const title = 'Bulk conversion'
 const description =
   'Convert up to 10,000 coordinates while keeping every original field.'
 
-export async function loader({ request, context }: Route.LoaderArgs) {
-  const { env } = context.cloudflare
-  const { user, userId } = await requireAppSession(request, env)
+export async function loader({ context }: Route.LoaderArgs) {
+  const { env } = context.get(cloudflareContext)
+  const { user, userId } = context.get(appSessionContext)
 
   // The destination is visible to every signed-in user; only Pro/Team get the
   // workbench. /api/convert/bulk enforces the same tier independently.
@@ -107,12 +110,12 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
       </Alert.Root>
       <Flex flexWrap='wrap' gap={3}>
         <Button asChild colorPalette='blue' css={primaryButtonStyle} size='sm'>
-          <Link reloadDocument to='/bulk'>
+          <Link reloadDocument to={href('/bulk')}>
             Try again
           </Link>
         </Button>
         <Button asChild size='sm' variant='outline'>
-          <Link to='/convert'>Back to Convert</Link>
+          <Link to={href('/convert')}>Back to Convert</Link>
         </Button>
       </Flex>
     </AppShell>

@@ -1,6 +1,7 @@
 import type { Tier } from '@/lib/entitlements.server'
 import type { IconType } from 'react-icons'
 import { LuFileSpreadsheet, LuHistory, LuRepeat } from 'react-icons/lu'
+import { href } from 'react-router'
 
 export interface AppDestination {
   // The sidebar section the destination sits under.
@@ -16,20 +17,20 @@ export const appDestinationGroups = ['Tools', 'Library'] as const
 export type AppDestinationGroup = (typeof appDestinationGroups)[number]
 
 export const appDestinations: AppDestination[] = [
-  { group: 'Tools', icon: LuRepeat, label: 'Convert', to: '/convert' },
+  { group: 'Tools', icon: LuRepeat, label: 'Convert', to: href('/convert') },
   {
     group: 'Tools',
     icon: LuFileSpreadsheet,
     label: 'Bulk conversion',
     status: 'pro',
-    to: '/bulk'
+    to: href('/bulk')
   },
   {
     group: 'Library',
     icon: LuHistory,
     label: 'History',
     status: 'comingSoon',
-    to: '/history'
+    to: href('/history')
   }
 ]
 

@@ -1,3 +1,4 @@
+import { createCloudflareContext } from '@/lib/cloudflare.server'
 import { describe, expect, it } from 'vitest'
 
 import type { Route } from './+types/auth'
@@ -6,7 +7,8 @@ import { loader } from './auth'
 const loaderArgs = (request: Request, env: Partial<Env>) =>
   ({
     request,
-    context: { cloudflare: { env } }
+    url: new URL(request.url),
+    context: createCloudflareContext(env as Env, {} as ExecutionContext)
   }) as unknown as Route.LoaderArgs
 
 describe('auth API feature gate', () => {

@@ -15,6 +15,7 @@ import {
   exportedBulkRows
 } from '@/lib/bulk/pipeline'
 import { BulkError } from '@/lib/bulk/types'
+import { cloudflareContext } from '@/lib/cloudflare.server'
 import { withCors } from '@/lib/cors.server'
 import { requireTier } from '@/lib/entitlements.server'
 import { isAuthEnabled } from '@/lib/featureFlags.server'
@@ -32,8 +33,8 @@ const errorResponse = (error: BulkError) =>
     )
   )
 
-const outputFormatFor = (request: Request): BulkOutputFormat => {
-  const output = new URL(request.url).searchParams.get('output')
+const outputFormatFor = (url: URL): BulkOutputFormat => {
+  const output = url.searchParams.get('output')
 
   if (
     typeof output !== 'string' ||
@@ -120,8 +121,8 @@ export function safeDownloadStem(filename: string): string {
   return /[A-Za-z0-9]/.test(safe) ? safe : 'coordinates'
 }
 
-export async function action({ request, context }: Route.ActionArgs) {
-  const env = context.cloudflare.env
+export async function action({ request, url, context }: Route.ActionArgs) {
+  const env = context.get(cloudflareContext).env
 
   if (!(await isAuthEnabled(env, request))) {
     return withCors(new Response(null, { status: 404 }))
@@ -157,7 +158,7 @@ export async function action({ request, context }: Route.ActionArgs) {
   }
 
   try {
-    const output = outputFormatFor(request)
+    const output = outputFormatFor(url)
     const form = await readBoundedFormData(request)
     const file = form.get('file')
     const rawOptions = form.get('options')

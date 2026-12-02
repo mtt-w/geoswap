@@ -1,4 +1,4 @@
-import { alsoUsedBy, useCases } from '@/components/landing/data'
+import { alsoUsedBy, geoswapUseCases } from '@/components/landing/data'
 import { pageColor } from '@/components/landing/primitives'
 import {
   MicroLabel,
@@ -22,7 +22,7 @@ const UseCases = () => (
       columns={{ base: 1, md: 2, xl: 4 }}
       rounded='lg'
     >
-      {useCases.map((useCase, index) => (
+      {geoswapUseCases.map((useCase, index) => (
         <Flex
           key={useCase.who}
           flexDirection='column'

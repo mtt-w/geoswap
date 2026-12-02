@@ -38,7 +38,7 @@ import {
   type OutputFormatKey,
   type PrecisionMode
 } from '@geoswap/core'
-import { useFetcher } from 'react-router'
+import { href, useFetcher } from 'react-router'
 
 // What the preferences route's action answers a save with.
 export type PreferencesActionData = { ok: true } | { error: string }
@@ -201,7 +201,11 @@ const usePreferences = (saved: CoordinatePreferences) => {
   const save = (next: Partial<CoordinatePreferences>) =>
     fetcher.submit(
       { ...preferences, ...next },
-      { method: 'post', action: '/preferences', encType: 'application/json' }
+      {
+        method: 'post',
+        action: href('/preferences'),
+        encType: 'application/json'
+      }
     )
   const saveError =
     fetcher.state === 'idle' && fetcher.data && 'error' in fetcher.data

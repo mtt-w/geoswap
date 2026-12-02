@@ -11,7 +11,7 @@ import {
   Text,
   type ContainerProps
 } from '@chakra-ui/react'
-import { Link as RouterLink } from 'react-router'
+import { href, Link as RouterLink } from 'react-router'
 
 interface AuthPageProps {
   children: ReactNode
@@ -39,7 +39,7 @@ const AuthPage = ({
       paddingY={4}
     >
       <Link display='flex' color='fg' asChild>
-        <RouterLink aria-label='GeoSwap home' to='/'>
+        <RouterLink aria-label='GeoSwap home' to={href('/')}>
           <Logo height='26px' width='auto' />
         </RouterLink>
       </Link>
