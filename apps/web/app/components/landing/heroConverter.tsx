@@ -1,6 +1,10 @@
 import { lazy, Suspense, useRef, useState, type ReactNode } from 'react'
 import noiseImage from '@/assets/noise.png'
 import {
+  readingLocationNote,
+  type ReadingLocation
+} from '@/components/converter/readingLocation'
+import {
   defaultHeroSample,
   fallbackNote,
   formatHintFor,
@@ -325,7 +329,9 @@ const CopyRow = ({
         type='button'
         {...corners}
       >
-        {compact ? null : (
+        {/* Compact rows, and rows with no format abbreviation (Location),
+            start with their label. */}
+        {compact || !row.abbr ? null : (
           <Span
             flex='none'
             width='11'
@@ -440,14 +446,51 @@ const AxisRowGroup = ({
     </RowGroup>
   )
 
+// The place a reading falls in (Pro). Once found it copies like any other
+// row; until then it says why there is nothing to copy.
+const LocationRow = ({
+  color,
+  location
+}: {
+  color: HeroReading['color']
+  location: ReadingLocation
+}) =>
+  location.status === 'found' ? (
+    <CopyRow
+      row={{ abbr: '', label: 'Location', value: location.place.label }}
+      color={color}
+      corners={stackCorners(0, 1)}
+    />
+  ) : (
+    <Flex
+      flexDirection='column'
+      color='fg.muted'
+      fontSize='xs'
+      background='bg.muted'
+      borderWidth={1}
+      borderColor='border'
+      paddingX={4}
+      paddingY={2.5}
+      role='status'
+      rounded='xl'
+    >
+      Location
+      <Span color={location.status === 'loading' ? undefined : 'fg'}>
+        {readingLocationNote(location)}
+      </Span>
+    </Flex>
+  )
+
 const ConversionsRail = ({
   flowsBelowLg = false,
+  location,
   preferences,
   reading
 }: {
   // Below lg, part of the page's own scroll rather than a box of its own,
   // with its header sticking under the app's top bar.
   flowsBelowLg?: boolean
+  location?: ReadingLocation
   preferences?: CoordinatePreferences
   reading: HeroReading
 }) => {
@@ -523,6 +566,9 @@ const ConversionsRail = ({
         ) : null}
       </Flex>
       <Flex flexDirection='column' gap={2} containerType='inline-size'>
+        {location ? (
+          <LocationRow color={reading.color} location={location} />
+        ) : null}
         <AxisRowGroup count={axisRows.length}>
           {axisRows.map((row) => (
             <CopyRow key={row.abbr} row={row} color={reading.color} compact />
@@ -574,14 +620,21 @@ interface ReadingsWorkspaceProps {
   // the map fills the screen until there is a reading, and the conversions
   // then flow on in the page rather than scrolling in a box of their own.
   fillsPage?: boolean
+  // Each reading's location lookup (Pro, signed-in Convert page only).
+  locations?: Partial<Record<HeroReading['letter'], ReadingLocation>>
   onPickPoint?: (coordinate: string) => void
 }
+
+// A found place names its reading; otherwise the reading keeps its letter.
+const readingTitle = (reading: HeroReading, location?: ReadingLocation) =>
+  location?.status === 'found' ? location.place.label : reading.place
 
 // Shared by the homepage converter and the signed-in Convert page.
 export const ReadingsWorkspace = ({
   fillsPage = false,
   result,
   height,
+  locations,
   placeholder,
   preferences,
   onPickPoint,
@@ -722,7 +775,7 @@ export const ReadingsWorkspace = ({
                     fontSize='sm'
                     fontWeight='medium'
                   >
-                    {reading.place}
+                    {readingTitle(reading, locations?.[reading.letter])}
                     <Span
                       color='fg.muted'
                       fontFamily='mono'
@@ -803,6 +856,7 @@ export const ReadingsWorkspace = ({
         <ConversionsRail
           key={`${result.input}:${activeReading.letter}`}
           flowsBelowLg={fillsPage}
+          location={locations?.[activeReading.letter]}
           preferences={preferences}
           reading={activeReading}
         />
