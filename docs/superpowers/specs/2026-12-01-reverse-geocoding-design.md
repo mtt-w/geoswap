@@ -119,7 +119,7 @@ shared by both routes. Neither route calls the provider directly.
 ```jsonc
 {
   "place": {
-    "label": "Bulaq Abu al Ila, Cairo, Al Qahirah, Egypt",
+    "label": "Bulaq Abu al Ila, Cairo, Egypt",
     "locality": "Bulaq Abu al Ila",
     "city": "Cairo",
     "region": "Al Qahirah",
@@ -143,10 +143,29 @@ ocean. A `null` place still costs a unit, because the provider was asked.
 dropping empty and repeated parts. BigDataCloud's locality is the most
 specific named area (a district, suburb, town or village), and city is the
 city around it, so the example above keeps both. A city-state's repeated
-name appears once: _"Downtown Core, Singapore, Central Singapore"_. The
-country in the label is its common English name (`shortCountryName`, see
-Web: Homepage preview): _"City of Westminster, London, England, United
-Kingdom"_. The `country` field keeps BigDataCloud's official name.
+name appears once: _"Downtown Core, Singapore"_. The country in the label is
+its common English name (`shortCountryName`, see Web: Homepage preview):
+_"City of Westminster, London, United Kingdom"_. The `country` field keeps
+BigDataCloud's official name.
+
+- **The region** (state, province) is in the label only for countries whose
+  places are named with one, the US, Canada and Australia (_"Pitman, New
+  Jersey, United States"_), or when there is no locality or city. Elsewhere
+  it is left out: _"Toledo, Spain"_, not _"Toledo, Castilla-La Mancha,
+  Spain"_. The `region` field is always filled.
+- **The city is checked.** For a suburb BigDataCloud's city can be a
+  neighbouring city: Pitman, a New Jersey borough, comes back with the city
+  Philadelphia, and Oak Ridge, Florida, with Orlando. Against
+  `localityInfo.administrative`, the city is kept when the locality is an
+  administrative area under it (Brooklyn, level 7, in New York City, level
+  5), or, when the locality has no administrative entry, when the city is
+  above municipal level 8 (Cairo, level 4). Otherwise `city` is `null`.
+  With no administrative entry for the city there is nothing to check, and
+  it is kept.
+
+A change to these rules needs a migration that deletes the cached
+BigDataCloud rows, because the cache holds mapped places
+(`0006_reverse_geocode_cache_relabel`).
 
 When country is empty, an entry in `localityInfo.informative` that is itself
 water names the place (_"Pacific Ocean"_), with every other field `null`. The
@@ -337,7 +356,8 @@ and Palestine. Without a usable code the provider's name is used. Pro labels
 use the same short names.
 
 This is `previewLabel` and `shortCountryName` in `app/lib/geocode/place.ts`.
-Pro lookups keep their fuller label (locality, city, region, country).
+Pro lookups keep their fuller label (locality, city, country, and the
+region where it is named).
 Points
 are rounded to 2 decimal places (about 1.1 km) in the browser, before they
 are sent, and again on the server. The district, postcode and anything finer
@@ -467,7 +487,8 @@ provider is a fake `ReverseGeocoder` or a stubbed `fetch`.
 
 - **`bigDataCloud`**
   - response mapping and label rules: locality vs city fallback, duplicate
-    parts (Singapore), ocean via `informative`, empty response returns `null`;
+    parts (Singapore), the region by country, the city check (Pitman, Oak
+    Ridge, Brooklyn), ocean via `informative`, empty response returns `null`;
   - HTTP 403/402 become unavailable;
   - timeout aborts.
 - **`cache`**

@@ -36,9 +36,23 @@ type NavProps = {
   preferredStore: ExtensionStore
 }
 
+// Its own component so the session is only fetched when auth is on: the
+// hook requests /api/auth/get-session as soon as it mounts.
+const NavMenuAuthItem = () => {
+  const { data: session } = authClient.useSession()
+
+  return (
+    <Menu.Item asChild value='auth'>
+      <RouterLink to={session ? appEntryPath : href('/login')}>
+        <Icon>{session ? <LuAppWindow /> : <LuLogIn />}</Icon>
+        {session ? 'Open app' : 'Sign in'}
+      </RouterLink>
+    </Menu.Item>
+  )
+}
+
 // Below md the install and sign-in actions move into a menu.
 const NavMenu = ({ authEnabled, preferredStore }: NavProps) => {
-  const { data: session } = authClient.useSession()
   const StoreIcon = storeIcons[preferredStore]
 
   return (
@@ -70,14 +84,7 @@ const NavMenu = ({ authEnabled, preferredStore }: NavProps) => {
                 Add to browser
               </a>
             </Menu.Item>
-            {authEnabled ? (
-              <Menu.Item asChild value='auth'>
-                <RouterLink to={session ? appEntryPath : href('/login')}>
-                  <Icon>{session ? <LuAppWindow /> : <LuLogIn />}</Icon>
-                  {session ? 'Open app' : 'Sign in'}
-                </RouterLink>
-              </Menu.Item>
-            ) : null}
+            {authEnabled ? <NavMenuAuthItem /> : null}
           </Menu.Content>
         </Menu.Positioner>
       </Portal>

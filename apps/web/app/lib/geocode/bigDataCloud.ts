@@ -13,6 +13,7 @@ const endpoint = 'https://api-bdc.net/data/reverse-geocode'
 interface LocalityInfoEntry {
   name?: unknown
   description?: unknown
+  adminLevel?: unknown
 }
 
 // The fields of BigDataCloud's reverse geocoding response that GeoSwap
@@ -25,7 +26,7 @@ export interface BigDataCloudResponse {
   countryName?: unknown
   countryCode?: unknown
   postcode?: unknown
-  localityInfo?: { informative?: unknown }
+  localityInfo?: { administrative?: unknown; informative?: unknown }
 }
 
 const text = (value: unknown): string | null =>
@@ -55,6 +56,53 @@ const waterName = (informative: unknown): string | null => {
   return null
 }
 
+// OpenStreetMap's admin level for a municipality: a city, town or borough.
+const municipalLevel = 8
+
+// The admin levels BigDataCloud lists for a name, deepest last.
+const adminLevelsOf = (administrative: unknown, name: string): number[] =>
+  Array.isArray(administrative)
+    ? (administrative as LocalityInfoEntry[])
+        .filter(
+          (entry) =>
+            text(entry?.name) === name && typeof entry.adminLevel === 'number'
+        )
+        .map((entry) => entry.adminLevel as number)
+    : []
+
+// BigDataCloud's city, when the locality is in it. For a suburb it can
+// name a neighbouring city instead: Pitman, a New Jersey borough, comes back
+// with the city Philadelphia, a municipality of the same level in another
+// state, and Oak Ridge, outside Orlando's city limits, with Orlando. So the
+// city is kept when the locality is an administrative area under it
+// (Brooklyn in New York City), or, for a locality it has no administrative
+// entry for (a Cairo district), when the city spans more than a
+// municipality (Cairo, a governorate-level city).
+const cityAroundLocality = (
+  city: string | null,
+  locality: string | null,
+  administrative: unknown
+): string | null => {
+  if (!city || !locality || city === locality) return city
+
+  const cityLevels = adminLevelsOf(administrative, city)
+  // Nothing to check the city against.
+  if (cityLevels.length === 0) return city
+  const cityLevel = Math.min(...cityLevels)
+
+  const localityLevels = adminLevelsOf(administrative, locality)
+  if (localityLevels.length > 0) {
+    return Math.max(...localityLevels) > cityLevel ? city : null
+  }
+  return cityLevel < municipalLevel ? city : null
+}
+
+// Countries whose places are named with their state or province: "Pitman,
+// New Jersey". Elsewhere the region is left out of the label unless there
+// is nothing more specific ("Toledo, Spain", not "Toledo, Castilla-La
+// Mancha, Spain").
+const regionNamingCountries = new Set(['AU', 'CA', 'US'])
+
 const emptyPlace = (label: string): Place => ({
   label,
   locality: null,
@@ -75,7 +123,11 @@ export function placeFromBigDataCloud(
   // district, suburb, town or village. City is the city around it, when
   // there is one.
   const locality = text(body.locality)
-  const city = text(body.city)
+  const city = cityAroundLocality(
+    text(body.city),
+    locality,
+    body.localityInfo?.administrative
+  )
   const region = text(body.principalSubdivision)
   const country = text(body.countryName)
 
@@ -89,9 +141,14 @@ export function placeFromBigDataCloud(
   // The label uses the common English name ("United Kingdom"); the country
   // field keeps BigDataCloud's official one.
   const countryName = shortCountryName({ country, countryCode })
+  const labelRegion =
+    (countryCode && regionNamingCountries.has(countryCode)) ||
+    (!locality && !city)
+      ? region
+      : null
 
   return {
-    ...emptyPlace(joinLabel([locality, city, region, countryName])),
+    ...emptyPlace(joinLabel([locality, city, labelRegion, countryName])),
     locality,
     city,
     region,

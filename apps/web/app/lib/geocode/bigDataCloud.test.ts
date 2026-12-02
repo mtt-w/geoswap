@@ -16,12 +16,86 @@ const cairo = {
   locality: 'Bulaq Abu al Ila',
   postcode: '11519',
   localityInfo: {
+    administrative: [
+      { name: 'Egypt', adminLevel: 2 },
+      { name: 'Cairo', adminLevel: 4 },
+      { name: 'Al Qahirah', adminLevel: 4 }
+    ],
     informative: [
       { name: 'Africa', description: 'continent' },
       {
         name: 'Bulaq Abu al Ila',
         description: 'urban district of Cairo, Egypt'
       }
+    ]
+  }
+}
+
+const us = {
+  countryName: 'United States of America',
+  countryCode: 'US'
+}
+
+const pitman = {
+  ...us,
+  principalSubdivision: 'New Jersey',
+  city: 'Philadelphia',
+  locality: 'Pitman',
+  localityInfo: {
+    administrative: [
+      { name: 'United States of America', adminLevel: 2 },
+      { name: 'New Jersey', adminLevel: 4 },
+      { name: 'Philadelphia', adminLevel: 8 },
+      { name: 'Gloucester County', adminLevel: 6 },
+      { name: 'Pitman', adminLevel: 8 }
+    ]
+  }
+}
+
+const oakRidge = {
+  ...us,
+  principalSubdivision: 'Florida',
+  city: 'Orlando',
+  locality: 'Oak Ridge',
+  localityInfo: {
+    administrative: [
+      { name: 'United States of America', adminLevel: 2 },
+      { name: 'Florida', adminLevel: 4 },
+      { name: 'Orange County', adminLevel: 6 },
+      { name: 'Orlando', adminLevel: 8 }
+    ],
+    informative: [{ name: 'Oak Ridge', description: 'census-designated place' }]
+  }
+}
+
+const brooklyn = {
+  ...us,
+  principalSubdivision: 'New York',
+  city: 'New York City',
+  locality: 'Brooklyn',
+  localityInfo: {
+    administrative: [
+      { name: 'United States of America', adminLevel: 2 },
+      { name: 'New York', adminLevel: 4 },
+      { name: 'New York City', adminLevel: 5 },
+      { name: 'Kings County', adminLevel: 6 },
+      { name: 'Brooklyn', adminLevel: 7 }
+    ]
+  }
+}
+
+const toledo = {
+  countryName: 'Spain',
+  countryCode: 'ES',
+  principalSubdivision: 'Castilla-La Mancha',
+  city: 'Toledo',
+  locality: 'Toledo',
+  localityInfo: {
+    administrative: [
+      { name: 'Spain', adminLevel: 2 },
+      { name: 'Castilla-La Mancha', adminLevel: 4 },
+      { name: 'Toledo', adminLevel: 6 },
+      { name: 'Toledo', adminLevel: 8 }
     ]
   }
 }
@@ -60,9 +134,9 @@ const pacific = {
 }
 
 describe('placeFromBigDataCloud', () => {
-  it('names locality, city, region and country', () => {
+  it('names locality, city and country', () => {
     expect(placeFromBigDataCloud(cairo)).toEqual({
-      label: 'Bulaq Abu al Ila, Cairo, Al Qahirah, Egypt',
+      label: 'Bulaq Abu al Ila, Cairo, Egypt',
       locality: 'Bulaq Abu al Ila',
       city: 'Cairo',
       region: 'Al Qahirah',
@@ -85,7 +159,7 @@ describe('placeFromBigDataCloud', () => {
         locality: 'Westminster'
       })
     ).toMatchObject({
-      label: 'Westminster, London, England, United Kingdom',
+      label: 'Westminster, London, United Kingdom',
       country: 'United Kingdom of Great Britain and Northern Ireland',
       countryCode: 'GB'
     })
@@ -93,8 +167,52 @@ describe('placeFromBigDataCloud', () => {
 
   it('drops a part that repeats an earlier one', () => {
     expect(placeFromBigDataCloud(singapore)?.label).toBe(
-      'Downtown Core, Singapore, Central Singapore'
+      'Downtown Core, Singapore'
     )
+    expect(placeFromBigDataCloud(toledo)?.label).toBe('Toledo, Spain')
+  })
+
+  it('names the state or province where places are named with one', () => {
+    expect(placeFromBigDataCloud(brooklyn)).toMatchObject({
+      label: 'Brooklyn, New York City, New York, United States',
+      city: 'New York City'
+    })
+    expect(
+      placeFromBigDataCloud({
+        countryName: 'Canada',
+        countryCode: 'CA',
+        principalSubdivision: 'Ontario',
+        city: 'Toronto',
+        locality: 'Annex'
+      })?.label
+    ).toBe('Annex, Toronto, Ontario, Canada')
+  })
+
+  it('names the region when nothing more specific is known', () => {
+    expect(
+      placeFromBigDataCloud({ ...toledo, city: '', locality: '' })?.label
+    ).toBe('Castilla-La Mancha, Spain')
+  })
+
+  it('drops a city that is a neighbouring municipality', () => {
+    expect(placeFromBigDataCloud(pitman)).toMatchObject({
+      label: 'Pitman, New Jersey, United States',
+      locality: 'Pitman',
+      city: null
+    })
+  })
+
+  it('drops a municipality as the city of a locality it has no entry for', () => {
+    expect(placeFromBigDataCloud(oakRidge)).toMatchObject({
+      label: 'Oak Ridge, Florida, United States',
+      city: null
+    })
+  })
+
+  it('keeps the city when there is nothing to check it against', () => {
+    expect(
+      placeFromBigDataCloud({ ...pitman, localityInfo: undefined })?.city
+    ).toBe('Philadelphia')
   })
 
   it('skips missing parts', () => {
@@ -103,7 +221,7 @@ describe('placeFromBigDataCloud', () => {
         ?.label
     ).toBe('Antarctica')
     expect(placeFromBigDataCloud({ ...cairo, locality: '' })?.label).toBe(
-      'Cairo, Al Qahirah, Egypt'
+      'Cairo, Egypt'
     )
   })
 
@@ -147,7 +265,7 @@ describe('createBigDataCloudGeocoder', () => {
     await expect(
       geocoder.reverse({ lat: 30.0444, lon: 31.2357 }, options)
     ).resolves.toMatchObject({
-      label: 'Bulaq Abu al Ila, Cairo, Al Qahirah, Egypt'
+      label: 'Bulaq Abu al Ila, Cairo, Egypt'
     })
 
     const [url, init] = fetcher.mock.calls[0] as [URL, RequestInit]
