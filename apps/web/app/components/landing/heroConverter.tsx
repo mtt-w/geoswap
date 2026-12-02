@@ -14,6 +14,7 @@ import {
   heroAxisRows,
   heroConversionRows,
   heroSamples,
+  isUnchangedSubmission,
   readingsFor,
   readingsNote,
   rowDisplayFor,
@@ -98,7 +99,16 @@ const ConverterToolbar = ({
 }) => {
   const [input, setInput] = useState(defaultHeroSample.raw)
   const [format, setFormat] = useState(() => formatHintFor(input))
+  // The page opens on the default sample already converted.
+  const [submitted, setSubmitted] = useState({ input, format })
   const invalid = hasError && input.trim() === submittedInput
+
+  const convert = (value: string, valueFormat: CoordinateFormat) => {
+    const next = { input: value, format: valueFormat }
+    if (isUnchangedSubmission(submitted, next)) return
+    setSubmitted(next)
+    onConvert(value, valueFormat)
+  }
 
   return (
     <Flex
@@ -112,7 +122,7 @@ const ConverterToolbar = ({
       borderBottomWidth={1}
       onSubmit={(event) => {
         event.preventDefault()
-        onConvert(input, format)
+        convert(input, format)
       }}
     >
       <Flex
@@ -223,7 +233,7 @@ const ConverterToolbar = ({
               const hint = formatHintFor(raw)
               setInput(raw)
               setFormat(hint)
-              onConvert(raw, hint)
+              convert(raw, hint)
             }}
             rounded='full'
             size='2xs'
@@ -408,48 +418,54 @@ const stackCorners = (index: number, count: number): Corners => ({
 
 // Latitude and longitude always share a line. With an altitude, the three
 // stack until the rail is wide enough to hold them on one line. Either way
-// only the group's outer corners are rounded.
-const sideBySideCorners = {
+// only the group's outer corners are rounded; under a location row the top
+// corners stay square, joining the two.
+const sideBySideCorners = (top: 'xl' | 'none') => ({
   '& > :first-child button': {
     borderRadius: 'none',
-    borderStartStartRadius: 'xl',
+    borderStartStartRadius: top,
     borderEndStartRadius: 'xl'
   },
   '& > :last-child button': {
     borderRadius: 'none',
-    borderStartEndRadius: 'xl',
+    borderStartEndRadius: top,
     borderEndEndRadius: 'xl'
   }
-}
+})
 
 const AxisRowGroup = ({
   children,
-  count
+  count,
+  joinsAbove = false
 }: {
   children: ReactNode
   count: number
-}) =>
-  count < 3 ? (
-    <RowGroup flexDirection='row' css={sideBySideCorners}>
+  joinsAbove?: boolean
+}) => {
+  const top = joinsAbove ? 'none' : 'xl'
+  return count < 3 ? (
+    <RowGroup flexDirection='row' css={sideBySideCorners(top)}>
       {children}
     </RowGroup>
   ) : (
     <RowGroup
       css={{
-        '& > :first-child button': { borderTopRadius: 'xl' },
+        '& > :first-child button': { borderTopRadius: top },
         '& > :last-child button': { borderBottomRadius: 'xl' },
         '@container (min-width: 30rem)': {
           flexDirection: 'row',
-          ...sideBySideCorners
+          ...sideBySideCorners(top)
         }
       }}
     >
       {children}
     </RowGroup>
   )
+}
 
 // The place a reading falls in (Pro). Once found it copies like any other
-// row; until then it says why there is nothing to copy.
+// row; until then it says why there is nothing to copy. It heads the latitude
+// and longitude group, so only its top corners are rounded.
 const LocationRow = ({
   color,
   location
@@ -461,7 +477,7 @@ const LocationRow = ({
     <CopyRow
       row={{ abbr: '', label: 'Location', value: location.place.label }}
       color={color}
-      corners={stackCorners(0, 1)}
+      corners={stackCorners(0, 2)}
     />
   ) : (
     <Flex
@@ -471,10 +487,10 @@ const LocationRow = ({
       background='bg.muted'
       borderWidth={1}
       borderColor='border'
+      borderTopRadius='xl'
       paddingX={4}
       paddingY={2.5}
       role='status'
-      rounded='xl'
     >
       Location
       <Span color={location.status === 'loading' ? undefined : 'fg'}>
@@ -568,14 +584,16 @@ const ConversionsRail = ({
         ) : null}
       </Flex>
       <Flex flexDirection='column' gap={2} containerType='inline-size'>
-        {location ? (
-          <LocationRow color={reading.color} location={location} />
-        ) : null}
-        <AxisRowGroup count={axisRows.length}>
-          {axisRows.map((row) => (
-            <CopyRow key={row.abbr} row={row} color={reading.color} compact />
-          ))}
-        </AxisRowGroup>
+        <RowGroup>
+          {location ? (
+            <LocationRow color={reading.color} location={location} />
+          ) : null}
+          <AxisRowGroup count={axisRows.length} joinsAbove={!!location}>
+            {axisRows.map((row) => (
+              <CopyRow key={row.abbr} row={row} color={reading.color} compact />
+            ))}
+          </AxisRowGroup>
+        </RowGroup>
         {pairRows.length ? (
           <RowGroup>
             {pairRows.map((row, index) => (

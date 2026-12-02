@@ -64,6 +64,18 @@ export const submitHeroInput = (
 ): ParseSubmittedResult =>
   parseWithFormatFallback(input.trim(), format, options)
 
+export interface HeroSubmission {
+  input: string
+  format: CoordinateFormat
+}
+
+// The form converts again only once its input or format has changed since the
+// last conversion; surrounding whitespace is not a change.
+export const isUnchangedSubmission = (
+  last: HeroSubmission,
+  next: HeroSubmission
+) => last.input.trim() === next.input.trim() && last.format === next.format
+
 // A map pick becomes labeled input, so its keys keep it one reading.
 export const formatMapPointInput = (point: LngLat) => {
   const { lat, lng } = point.wrap()
