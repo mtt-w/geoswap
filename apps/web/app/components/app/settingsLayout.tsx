@@ -51,7 +51,11 @@ const SettingsNav = () => (
             textDecoration: 'none',
             background: 'bg.subtle'
           }}
-          _currentPage={{ color: 'fg', background: 'bg.muted' }}
+          _currentPage={{
+            color: 'fg',
+            background: { base: 'bg.muted', _dark: 'gray.800' },
+            _hover: { background: { base: 'bg.muted', _dark: 'gray.800' } }
+          }}
           asChild
           focusVisibleRing='inside'
           paddingX={2.5}
@@ -101,11 +105,9 @@ export const SettingsLayout = ({
         maxWidth='3xl'
         paddingTop={{ base: 5, md: 6 }}
         paddingBottom={{ base: 10, md: 12 }}
+        marginX='auto'
         paddingX={{ base: 4, md: 6, lg: 8 }}
       >
-        <Text color='fg.muted' fontSize='sm'>
-          {description}
-        </Text>
         {children}
       </Stack>
     </Flex>

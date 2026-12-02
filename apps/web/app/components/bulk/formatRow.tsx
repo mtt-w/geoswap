@@ -134,11 +134,11 @@ export const FormatRow = ({
                 color={on ? undefined : 'fg.subtle'}
                 fontFamily='mono'
                 borderColor={on ? toggle.edge : 'transparent'}
-                _hover={
-                  on
-                    ? undefined
-                    : { background: { base: 'gray.300/60', _dark: 'gray.800' } }
-                }
+                _hover={{
+                  background: on
+                    ? { base: 'colorPalette.200', _dark: 'colorPalette.950' }
+                    : { base: 'gray.300/60', _dark: 'gray.800' }
+                }}
                 aria-label={`${format.value} - ${toggle.label}`}
                 aria-pressed={on}
                 colorPalette={on ? toggle.color : 'gray'}
