@@ -21,7 +21,11 @@
     "noEmit": true,
     "rootDirs": [".", "./.react-router/types"],
     "paths": {
-      "@/*": ["./app/*"]
+      "@/*": ["./app/*"],
+      "maplibre-gl": ["./node_modules/maplibre-gl"],
+      "@maplibre/maplibre-gl-style-spec": [
+        "./node_modules/@maplibre/maplibre-gl-style-spec"
+      ]
     }
   }
 }
