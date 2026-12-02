@@ -11,6 +11,7 @@ import {
   paddingWithinMap,
   type Position
 } from '@/components/maps'
+import { mapLib } from '@/components/maps/maplibre'
 import type { ColorMode } from '@/components/ui'
 import { Button, Flex, Span, useChakraContext } from '@chakra-ui/react'
 import { geoswapLightMapStyle } from '@geoswap/ui/map-styles'
@@ -289,6 +290,7 @@ const ReadingsMap = ({
     <>
       <Map
         ref={mapRef}
+        mapLib={mapLib}
         initialViewState={
           a ? { longitude: a.lng, latitude: a.lat, zoom: 6 } : worldView
         }
@@ -306,8 +308,10 @@ const ReadingsMap = ({
         onClick={
           pickingPoint
             ? (event) => {
-                // MapLibre unprojects empty space to the globe's horizon.
-                if (event.target.transform.isPointOnMapSurface(event.point)) {
+                // MapLibre unprojects empty space to the globe's horizon,
+                // which projects back away from the click.
+                const { x, y } = event.target.project(event.lngLat)
+                if (Math.hypot(x - event.point.x, y - event.point.y) < 1) {
                   pickPoint(event.lngLat)
                 }
               }

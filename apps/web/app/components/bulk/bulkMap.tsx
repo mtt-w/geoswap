@@ -6,6 +6,7 @@ import {
   MapZoomControls,
   useMobileScrollLock
 } from '@/components/maps'
+import { mapLib } from '@/components/maps/maplibre'
 import type { ColorMode } from '@/components/ui'
 import {
   bulkPointView,
@@ -461,6 +462,7 @@ const BulkMap = ({
     <>
       <Map
         ref={mapRef}
+        mapLib={mapLib}
         initialViewState={initialViewState}
         mapStyle={
           colorMode === 'dark'
