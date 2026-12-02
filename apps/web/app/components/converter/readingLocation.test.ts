@@ -66,6 +66,7 @@ describe('readingLocationNote', () => {
     [{ status: 'loading' as const }, 'Looking up…'],
     [{ status: 'none' as const }, 'No named place'],
     [{ status: 'unavailable' as const }, 'Location unavailable'],
+    [{ status: 'locked' as const }, 'Available on Pro'],
     [
       { status: 'limit' as const, resetsAt: '2027-01-01T00:00:00.000Z' },
       'Location limit reached, resets 1 Jan'

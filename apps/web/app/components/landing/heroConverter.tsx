@@ -465,7 +465,8 @@ const AxisRowGroup = ({
 
 // The place a reading falls in (Pro). Once found it copies like any other
 // row; until then it says why there is nothing to copy. It heads the latitude
-// and longitude group, so only its top corners are rounded.
+// and longitude group, so only its top corners are rounded. A free account
+// sees the row locked: a gold Pro badge over a skeleton.
 const LocationRow = ({
   color,
   location
@@ -473,7 +474,46 @@ const LocationRow = ({
   color: HeroReading['color']
   location: ReadingLocation
 }) =>
-  location.status === 'found' ? (
+  location.status === 'locked' ? (
+    <Flex
+      flexDirection='column'
+      color='fg.muted'
+      fontSize='xs'
+      background='bg.muted'
+      borderWidth={1}
+      borderColor='border'
+      borderTopRadius='xl'
+      paddingX={4}
+      paddingY={2.5}
+    >
+      <Span alignItems='center' gap={1.5} display='flex'>
+        Location
+        <Badge
+          fontFamily='mono'
+          fontWeight='bold'
+          colorPalette='yellow'
+          size='xs'
+          variant='subtle'
+        >
+          Pro
+        </Badge>
+      </Span>
+      {/* As in the extension's Pro location card. */}
+      <Skeleton
+        background='fg.muted'
+        opacity={0.3}
+        aria-label='Available on Pro'
+        filter='blur(3px)'
+        marginY={1}
+        role='img'
+        variant='none'
+      >
+        <Text textStyle='2xs' fontWeight='bold'>
+          Available on Pro
+        </Text>
+      </Skeleton>
+    </Flex>
+  ) : location.status === 'found' ? (
     <CopyRow
       row={{ abbr: '', label: 'Location', value: location.place.label }}
       color={color}

@@ -7,6 +7,8 @@ export type ReadingLocation =
   | { status: 'none' }
   | { status: 'limit'; resetsAt: string | null }
   | { status: 'unavailable' }
+  // A free account: the row is shown as a Pro feature and nothing is looked up.
+  | { status: 'locked' }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -59,6 +61,8 @@ export function readingLocationNote(location: ReadingLocation): string {
     }
     case 'unavailable':
       return 'Location unavailable'
+    case 'locked':
+      return 'Available on Pro'
   }
 }
 
