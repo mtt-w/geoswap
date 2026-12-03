@@ -9,11 +9,6 @@ import {
   Stack,
   Text
 } from '@chakra-ui/react'
-import {
-  goldColor,
-  primaryButtonStyle,
-  proHighlightStyle
-} from '@geoswap/ui/converter'
 import { LuArrowUpRight, LuCheck, LuSparkles } from 'react-icons/lu'
 
 const siteUrl = 'https://geoswap.io'
@@ -45,7 +40,7 @@ export const Pro = () => (
     >
       <Stack gap={4} width='full' maxWidth='md'>
         <Stack alignItems='center' gap={2} textAlign='center'>
-          <Icon boxSize={6} color={goldColor}>
+          <Icon boxSize={6} color='gold'>
             <LuSparkles />
           </Icon>
           <Heading
@@ -66,7 +61,7 @@ export const Pro = () => (
           gap={3}
           padding={5}
           borderWidth={1}
-          borderColor={proHighlightStyle.borderColor}
+          borderColor='gold/55'
           rounded='lg'
         >
           <Flex alignItems='center' justifyContent='space-between'>
@@ -74,7 +69,7 @@ export const Pro = () => (
               Pro
             </Heading>
             <Text
-              color={goldColor}
+              color='gold'
               fontFamily='mono'
               fontSize='11px'
               letterSpacing='0.04em'
@@ -97,7 +92,7 @@ export const Pro = () => (
                   flex='none'
                   boxSize={3.5}
                   marginTop={1}
-                  color={goldColor}
+                  color='gold'
                 >
                   <Icon>
                     <LuCheck />
@@ -110,12 +105,7 @@ export const Pro = () => (
         </Stack>
 
         <Flex justifyContent='center' flexWrap='wrap' gap={2}>
-          <Button
-            asChild
-            colorPalette='blue'
-            css={primaryButtonStyle}
-            size='sm'
-          >
+          <Button layerStyle='raised' asChild colorPalette='blue' size='sm'>
             <a href={`${siteUrl}/#pricing`} rel='noreferrer' target='_blank'>
               See plans
               <LuArrowUpRight />

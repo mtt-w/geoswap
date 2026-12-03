@@ -6,14 +6,8 @@ import {
   type FlexProps,
   type SegmentGroupRootProps
 } from '@chakra-ui/react'
-import { segmentStyle } from '@geoswap/ui/settings'
 
-export {
-  segmentStyle,
-  trackColor,
-  trackRowStyle,
-  TrackStack
-} from '@geoswap/ui/settings'
+export { trackRowStyle, TrackStack } from '@geoswap/ui/settings'
 
 /**
  * Where the settings' select menus open: the document body, or, below lg,
@@ -86,16 +80,8 @@ export const rowCorners = (index: number, count: number, radius = 'lg') => ({
 // Field labels read like the rail's switch labels.
 export const fieldLabelStyle = { fontSize: '13px', fontWeight: 'normal' }
 
-// The same, with the choices sharing the rail's width evenly.
+// Segmented controls with the choices sharing the rail's width evenly.
 export const fullWidthSegmentStyle = {
-  ...segmentStyle,
   width: 'full',
-  css: {
-    ...segmentStyle.css,
-    '& [data-part=item]': {
-      ...segmentStyle.css['& [data-part=item]'],
-      flex: 1,
-      justifyContent: 'center'
-    }
-  }
+  css: { '& [data-part=item]': { flex: 1 } }
 } satisfies SegmentGroupRootProps

@@ -13,7 +13,6 @@ import {
 import { LuMenu, LuPanelLeftClose, LuPanelLeftOpen } from 'react-icons/lu'
 import { href, Link as RouterLink } from 'react-router'
 
-import { chromeColor, chromeHoverColor } from './appColors'
 import { chromeRowHeight, SidebarContent, sidebarWidth } from './appSidebar'
 import { QuickConvert } from './quickConvert'
 import {
@@ -36,7 +35,7 @@ const SidebarDrawer = ({ user }: { user?: AppUser }) => {
     >
       <Drawer.Trigger asChild>
         <IconButton
-          _hover={{ background: chromeHoverColor }}
+          _hover={{ background: 'bg.sunkenHover' }}
           aria-label='Open navigation'
           hideFrom='lg'
           rounded='md'
@@ -51,7 +50,7 @@ const SidebarDrawer = ({ user }: { user?: AppUser }) => {
         <Drawer.Positioner>
           <Drawer.Content
             width={sidebarWidth}
-            background={chromeColor}
+            background='bg.sunken'
             aria-label='Navigation'
           >
             <SidebarContent
@@ -84,7 +83,7 @@ const SidebarToggle = ({
   return (
     <IconButton
       color='fg.muted'
-      _hover={{ color: 'fg', background: chromeHoverColor }}
+      _hover={{ color: 'fg', background: 'bg.sunkenHover' }}
       _expanded={{ background: 'transparent' }}
       aria-expanded={!collapsedNow}
       aria-label={collapsedNow ? 'Expand sidebar' : 'Collapse sidebar'}
@@ -129,7 +128,7 @@ export const AppTopBar = ({
     alignItems='center'
     gap={2}
     height={chromeRowHeight}
-    background={chromeColor}
+    background='bg.sunken'
     paddingX={2}
   >
     <Flex alignItems='center' flex='1 1 0' gap={1}>
@@ -150,7 +149,7 @@ export const AppTopBar = ({
     <Flex justifyContent='flex-end' flex='1 1 0'>
       <ColorModeButton
         color='fg.muted'
-        _hover={{ color: 'fg', background: chromeHoverColor }}
+        _hover={{ color: 'fg', background: 'bg.sunkenHover' }}
         rounded='md'
         size='sm'
       />

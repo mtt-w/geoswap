@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { PlanBadge } from '@/components/app'
-import { FmtTag, goldColor } from '@/components/landing/primitives'
+import { FmtTag } from '@/components/landing/primitives'
 import {
   Alert,
   Badge,
@@ -222,7 +222,7 @@ export const HistoryRail = ({ description }: { description: string }) => (
     <List.Root gap={2.5} fontSize='sm' variant='plain'>
       {plannedFeatures.map((feature) => (
         <List.Item key={feature} alignItems='flex-start'>
-          <List.Indicator asChild marginTop={0.5} color={goldColor}>
+          <List.Indicator asChild marginTop={0.5} color='gold'>
             <LuCheck />
           </List.Indicator>
           {feature}

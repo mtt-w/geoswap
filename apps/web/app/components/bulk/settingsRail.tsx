@@ -1,8 +1,4 @@
 import { useRef, type ReactNode, type Ref } from 'react'
-import {
-  primaryButtonStyle,
-  surfaceColor
-} from '@/components/landing/primitives'
 import type { BulkOutputFormat } from '@/lib/bulk/constants'
 import type { BulkConversionView } from '@/lib/bulk/conversionState'
 import {
@@ -70,7 +66,7 @@ export const RailActions = ({
       bottom={0}
       flexShrink={0}
       gap={2.5}
-      background={surfaceColor}
+      background='bg.surface'
       borderTop='1px solid {colors.border}'
       paddingX={2.5}
       paddingY={{ base: 3, lg: 4 }}
@@ -106,9 +102,9 @@ export const RailActions = ({
           outputs.map((output) => (
             <Button
               key={output}
+              layerStyle='raised'
               flex={1}
               colorPalette='blue'
-              css={primaryButtonStyle}
               disabled={!view.canDownload || !view.results?.downloads[output]}
               onClick={() => onDownload(output)}
             >
@@ -118,9 +114,9 @@ export const RailActions = ({
           ))
         ) : (
           <Button
+            layerStyle='raised'
             flex={1}
             colorPalette='blue'
-            css={primaryButtonStyle}
             disabled={!canConvert || converting}
             loading={converting}
             loadingText='Converting…'
@@ -183,7 +179,7 @@ export const SettingsDrawer = ({
           <Drawer.Content
             ref={contentRef}
             maxHeight='85dvh'
-            background={surfaceColor}
+            background='bg.surface'
             roundedTop='l3'
           >
             <Drawer.Header

@@ -2,7 +2,6 @@ import { type ReactNode } from 'react'
 import type { AppUser } from '@/lib/appUser.server'
 import { Box, Flex, Stack, Text } from '@chakra-ui/react'
 
-import { chromeColor, panelColor } from './appColors'
 import { AppSidebar } from './appSidebar'
 import { AppTopBar } from './appTopBar'
 import { PageHeader, type PageHeaderProps } from './pageHeader'
@@ -88,7 +87,7 @@ export const AppShell = ({
       flex={1}
       minHeight='100dvh'
       paddingStart={{ lg: 'var(--app-sidebar-width)' }}
-      background={chromeColor}
+      background='bg.sunken'
       css={{ '--app-sidebar-width': sidebar.width }}
       transitionDuration='moderate'
       transitionProperty='padding-inline-start'
@@ -113,7 +112,7 @@ export const AppShell = ({
         marginStart={{ base: 2, lg: 0 }}
         marginEnd={2}
         marginBottom={2}
-        background={panelColor}
+        background='bg.surface'
         borderWidth={1}
         borderColor='border'
         boxShadow='xs'

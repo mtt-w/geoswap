@@ -1,6 +1,7 @@
 import {
   createSystem,
   defaultConfig,
+  defineLayerStyles,
   defineSlotRecipe,
   type SystemConfig
 } from '@chakra-ui/react'
@@ -18,6 +19,31 @@ const selectSlotRecipe = defineSlotRecipe({
           fontWeight: 'medium'
         }
       }
+    }
+  }
+})
+
+// Segmented controls as a soft track with the choice raised on it: no
+// dividers, muted labels, and the selected label in full colour.
+const segmentGroupSlotRecipe = defineSlotRecipe({
+  slots: ['root', 'item', 'indicator'],
+  base: {
+    root: {
+      '--segment-radius': 'radii.md',
+      '--segment-indicator-bg': {
+        _light: 'colors.white',
+        _dark: 'colors.gray.800'
+      },
+      '--segment-indicator-shadow': { _light: 'shadows.xs', _dark: 'none' },
+      boxShadow: 'none',
+      padding: '1',
+      background: 'bg.sunken'
+    },
+    item: {
+      color: 'fg.muted',
+      fontWeight: 'medium',
+      _checked: { color: 'fg' },
+      _before: { display: 'none' }
     }
   }
 })
@@ -69,6 +95,34 @@ const sharedConfig = {
     },
     semanticTokens: {
       colors: {
+        bg: {
+          // The page behind the content. Chakra's dark `bg` is a neutral
+          // black, which clashes with the slate panels and the navy basemap,
+          // so dark mode uses the darkest slate instead.
+          page: {
+            value: { _light: '{colors.bg}', _dark: '{colors.gray.950}' }
+          },
+          // Panels and cards raised on the page or the chrome.
+          surface: {
+            value: { _light: '{colors.white}', _dark: '{colors.gray.900}' }
+          },
+          // Recessed areas: the app chrome around the inset panel, the soft
+          // track behind segmented controls, and empty map wells.
+          sunken: {
+            value: { _light: '{colors.gray.100}', _dark: '{colors.gray.950}' }
+          },
+          // A quiet hover for controls drawn straight onto a sunken area.
+          sunkenHover: {
+            value: {
+              _light: '{colors.gray.200/70}',
+              _dark: '{colors.gray.900/80}'
+            }
+          }
+        },
+        // The Pro accent: always gold, independent of the blue brand palette.
+        gold: {
+          value: { _light: '{colors.yellow.600}', _dark: '{colors.yellow.400}' }
+        },
         lime: {
           contrast: {
             value: { _light: 'white', _dark: 'white' }
@@ -91,8 +145,20 @@ const sharedConfig = {
         }
       }
     },
+    layerStyles: defineLayerStyles({
+      // Solid buttons: a hairline edge a step darker than the fill and a
+      // soft top highlight, so they read as raised rather than flat.
+      raised: {
+        value: {
+          borderWidth: '1px',
+          borderColor: 'colorPalette.700',
+          boxShadow: 'inset 0 1px 0 {colors.white/25}'
+        }
+      }
+    }),
     slotRecipes: {
-      select: selectSlotRecipe
+      select: selectSlotRecipe,
+      segmentGroup: segmentGroupSlotRecipe
     }
   }
 } satisfies SystemConfig

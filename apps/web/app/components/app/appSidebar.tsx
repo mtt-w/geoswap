@@ -18,7 +18,6 @@ import { LuArrowUpRight } from 'react-icons/lu'
 import { href, NavLink, Link as RouterLink } from 'react-router'
 
 import { AccountMenu } from './accountMenu'
-import { chromeHoverColor, panelColor } from './appColors'
 import { ComingSoonBadge } from './comingSoonBadge'
 import {
   appDestinationGroups,
@@ -102,12 +101,12 @@ const NavItem = ({
           _hover={{
             color: 'fg',
             textDecoration: 'none',
-            background: chromeHoverColor
+            background: 'bg.sunkenHover'
           }}
           whiteSpace='nowrap'
           _currentPage={{
             color: 'fg',
-            background: panelColor,
+            background: 'bg.surface',
             borderColor: 'border',
             boxShadow: 'xs'
           }}
@@ -174,7 +173,7 @@ export const SidebarContent = ({
         flexShrink={0}
         height={chromeRowHeight}
         color='fg'
-        _focusVisible={{ outline: 'none', background: chromeHoverColor }}
+        _focusVisible={{ outline: 'none', background: 'bg.sunkenHover' }}
         outline='none'
         asChild
         paddingX={byCollapse(collapsed, 0, 4)}

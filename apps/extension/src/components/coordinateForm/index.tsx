@@ -14,11 +14,7 @@ import {
   type HTMLChakraProps
 } from '@chakra-ui/react'
 import type { CoordinateFormat } from '@geoswap/core'
-import {
-  formatHintFor,
-  readingsErrorId,
-  surfaceColor
-} from '@geoswap/ui/converter'
+import { formatHintFor, readingsErrorId } from '@geoswap/ui/converter'
 import { useForm } from '@tanstack/react-form'
 import { LuSearch } from 'react-icons/lu'
 
@@ -104,7 +100,7 @@ const CoordinateForm = (props: HTMLChakraProps<'form'>) => {
               <Input
                 fontFamily='mono'
                 fontSize='13px'
-                background={surfaceColor}
+                background='bg.surface'
                 borderColor='border'
                 _placeholder={{ fontFamily: 'body', color: 'fg.subtle' }}
                 aria-describedby={invalid ? readingsErrorId : undefined}

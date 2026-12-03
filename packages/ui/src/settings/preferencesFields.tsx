@@ -30,7 +30,7 @@ import {
 import { AxisChip, FmtTag } from '../converter/primitives'
 import { formatGroups, outputFormatAbbrs } from '../converter/readings'
 import { SettingRow, SettingsSection } from './settingsSection'
-import { segmentStyle, trackRowStyle, TrackStack } from './track'
+import { trackRowStyle, TrackStack } from './track'
 
 const orderItems: Array<{ label: string; value: AxisOrder }> = [
   { value: 'yx', label: 'Lat, Lng' },
@@ -203,7 +203,6 @@ export const PreferencesFields = ({
           wide
         >
           <SegmentGroup.Root
-            {...segmentStyle}
             aria-label='Axis order'
             onValueChange={(details) =>
               save({ coordinateOrder: details.value === 'xy' ? 'xy' : 'yx' })
@@ -268,7 +267,6 @@ export const PreferencesFields = ({
           wide
         >
           <SegmentGroup.Root
-            {...segmentStyle}
             aria-label='Precision mode'
             onValueChange={(details) =>
               save({
@@ -290,7 +288,6 @@ export const PreferencesFields = ({
             wide
           >
             <SegmentGroup.Root
-              {...segmentStyle}
               aria-label='Precision level'
               onValueChange={(details) =>
                 save({ basicPrecision: details.value as BasicPrecisionLevel })

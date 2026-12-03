@@ -21,8 +21,6 @@ import {
   formatHintFor,
   heroSamples,
   isUnchangedSubmission,
-  pageColor,
-  primaryButtonStyle,
   readingsErrorId,
   ReadingsWorkspace
 } from '@geoswap/ui/converter'
@@ -74,7 +72,7 @@ const ConverterToolbar = ({
         flex='1 1 360px'
         gap={1.5}
         padding={1}
-        background={pageColor}
+        background='bg.page'
         borderWidth={1}
         borderColor='border.emphasized'
         _focusWithin={{ borderColor: 'blue.solid' }}
@@ -146,8 +144,8 @@ const ConverterToolbar = ({
           </Portal>
         </Select.Root>
         <Button
+          layerStyle='raised'
           colorPalette='blue'
-          css={primaryButtonStyle}
           disabled={!input.trim()}
           rounded='sm'
           size='xs'
@@ -214,7 +212,7 @@ const HeroConverter = ({
     <Box
       as='section'
       overflow='hidden'
-      background={pageColor}
+      background='bg.page'
       borderWidth={1}
       borderColor='border'
       aria-label='Live converter'

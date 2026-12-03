@@ -1,10 +1,5 @@
 import { pricingTiers } from '@/components/landing/data'
 import {
-  goldColor,
-  primaryButtonStyle,
-  proHighlightStyle
-} from '@/components/landing/primitives'
-import {
   MicroLabel,
   Section,
   SectionHeading
@@ -34,9 +29,7 @@ const Pricing = () => (
           gap={4}
           padding={7}
           border='1px solid'
-          borderColor={
-            tier.highlight ? proHighlightStyle.borderColor : 'border'
-          }
+          borderColor={tier.highlight ? 'gold/55' : 'border'}
           rounded='lg'
         >
           <Flex alignItems='center' justifyContent='space-between'>
@@ -44,7 +37,7 @@ const Pricing = () => (
               {tier.name}
             </Heading>
             <MicroLabel
-              color={tier.highlight ? goldColor : 'fg.muted'}
+              color={tier.highlight ? 'gold' : 'fg.muted'}
               fontSize='11px'
             >
               {tier.availability === 'comingSoon' ? 'Coming soon' : 'Available'}
@@ -80,10 +73,10 @@ const Pricing = () => (
             </Button>
           ) : (
             <Button
+              layerStyle='raised'
               width='full'
               asChild
               colorPalette='blue'
-              css={primaryButtonStyle}
               rounded='md'
               variant='solid'
             >
@@ -98,7 +91,7 @@ const Pricing = () => (
                   flex='none'
                   boxSize={3.5}
                   marginTop={1}
-                  color={tier.highlight ? goldColor : 'fg'}
+                  color={tier.highlight ? 'gold' : 'fg'}
                 >
                   <Icon>
                     <LuCheck />

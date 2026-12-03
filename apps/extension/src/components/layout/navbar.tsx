@@ -8,12 +8,8 @@ import {
   storeSubmittedValue
 } from '@/utils/storage'
 import { chakra, Flex, IconButton } from '@chakra-ui/react'
-import { goldColor } from '@geoswap/ui/converter'
 import { LuSlidersHorizontal, LuSparkles } from 'react-icons/lu'
 import { NavLink, useNavigate } from 'react-router'
-
-// A quiet hover for controls drawn straight onto the chrome.
-const chromeHoverColor = { base: 'gray.200/70', _dark: 'gray.900/80' }
 
 const NavIconLink = ({
   children,
@@ -22,15 +18,15 @@ const NavIconLink = ({
   to
 }: {
   children: ReactNode
-  color?: string | { base: string; _dark: string }
+  color?: string
   label: string
   to: string
 }) => (
   <Tooltip content={label} openDelay={300}>
     <IconButton
       color={color}
-      _hover={{ background: chromeHoverColor }}
-      _currentPage={{ background: chromeHoverColor }}
+      _hover={{ background: 'bg.sunkenHover' }}
+      _currentPage={{ background: 'bg.sunkenHover' }}
       asChild
       rounded='md'
       size='sm'
@@ -76,12 +72,12 @@ const Navbar = () => {
         <NavIconLink label='Settings' to='/settings'>
           <LuSlidersHorizontal />
         </NavIconLink>
-        <NavIconLink color={goldColor} label='GeoSwap Pro' to='/pro'>
+        <NavIconLink color='gold' label='GeoSwap Pro' to='/pro'>
           <LuSparkles />
         </NavIconLink>
         <ColorModeButton
           color='fg.muted'
-          _hover={{ color: 'fg', background: chromeHoverColor }}
+          _hover={{ color: 'fg', background: 'bg.sunkenHover' }}
           rounded='md'
           size='sm'
         />

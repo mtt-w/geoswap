@@ -148,6 +148,7 @@ Components and imports:
 - Use Chakra `Select` for dropdowns. Never use Chakra `NativeSelect`.
 - Chakra UI snippets live in `apps/extension/src/components/ui/`; add new snippets with `npm run chakra:add`.
 - Custom semantic colors include `blue`, `lime`, and `gray`; use Chakra's color palette system (`colorPalette`, semantic tokens, etc.).
+- The shared theme (`packages/ui/src/theme/index.ts`) also defines the app surfaces `bg.page`, `bg.surface`, `bg.sunken` and `bg.sunkenHover`, the Pro accent `gold`, the `raised` layer style for primary solid buttons, and the soft-track segment group styling. Use these instead of inline `{ base, _dark }` pairs for those roles. Ask before adding tokens, layer styles, or recipe variants: one-off light/dark pairs stay inline, and one-off restyles don't get variants.
 
 Route placeholders:
 

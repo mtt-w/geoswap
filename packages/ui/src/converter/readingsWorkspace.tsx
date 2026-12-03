@@ -25,7 +25,6 @@ import noiseImage from '../assets/noise.png'
 import { MapAttributionInfoTip } from '../components/mapAttribution'
 import { Tooltip, useColorMode } from '../components/ui'
 import { cooperativeGestureStyles } from '../maps/gestures'
-import { pageColor } from './primitives'
 import { readingLocationNote, type ReadingLocation } from './readingLocation'
 import {
   convertedInputFrom,
@@ -399,7 +398,7 @@ const ConversionsRail = ({
         lg: 'none'
       })}
       paddingBottom={1.5}
-      background={pageColor}
+      background='bg.page'
       aria-label='Conversions'
       paddingX={1.5}
       tabIndex={0}
@@ -419,7 +418,7 @@ const ConversionsRail = ({
         fontSize='xs'
         letterSpacing='0.06em'
         textTransform='uppercase'
-        background={pageColor}
+        background='bg.page'
         marginX={-1.5}
         paddingX={4}
         paddingY={3}

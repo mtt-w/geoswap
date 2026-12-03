@@ -1,6 +1,5 @@
 import { createListCollection, Portal, Select } from '@chakra-ui/react'
 import { coordinateFormatOptions, type CoordinateFormat } from '@geoswap/core'
-import { surfaceColor } from '@geoswap/ui/converter'
 
 interface FormActionsProps {
   selectedFormat: CoordinateFormat
@@ -29,7 +28,7 @@ export const FormActions = ({
   >
     <Select.Control>
       <Select.Trigger
-        background={surfaceColor}
+        background='bg.surface'
         aria-label='Coordinate format'
         rounded='md'
       >
