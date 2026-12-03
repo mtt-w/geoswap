@@ -3,6 +3,7 @@ import { useColorMode } from '@/components/ui'
 import { Flex } from '@chakra-ui/react'
 import { MapAttributionInfoTip } from '@geoswap/ui'
 import { geoswapLightMapStyle } from '@geoswap/ui/map-styles'
+import type { Marker as MarkerInstance } from 'maplibre-gl'
 import Map, {
   Marker,
   type MapEvent,
@@ -11,6 +12,7 @@ import Map, {
   type ViewStateChangeEvent
 } from 'react-map-gl/maplibre'
 
+import { mapLib } from './maplibre'
 import { MarkerIndicator, type Position } from './markerIndicator'
 import { MarkerPin } from './markerPin'
 
@@ -34,7 +36,7 @@ const ResultMap = ({
     longitude: coordinates.longitude
   }
   const mapRef = useRef<MapRef>(null)
-  const markerRef = useRef<maplibregl.Marker>(null)
+  const markerRef = useRef<MarkerInstance>(null)
   const [viewState, setViewState] = useState<ViewState>({
     ...coordinates,
     zoom: 2,
@@ -85,6 +87,7 @@ const ResultMap = ({
       <Flex position='relative' height={height}>
         <Map
           initialViewState={viewState}
+          mapLib={mapLib}
           ref={mapRef}
           style={{
             width: '100%',

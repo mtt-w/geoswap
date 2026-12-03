@@ -16,11 +16,11 @@
     "./theme": "./src/theme/index.ts"
   },
   "dependencies": {
-    "@chakra-ui/react": "^3.34.0",
+    "@chakra-ui/react": "^3.38.0",
     "@emotion/react": "^11.14.0",
-    "@maplibre/maplibre-gl-style-spec": "^24.8.1",
+    "@maplibre/maplibre-gl-style-spec": "^26.11.0",
     "next-themes": "^0.4.0",
-    "react": "^19.1.0",
-    "react-icons": "^5.5.0"
+    "react": "^19.3.1",
+    "react-icons": "^5.7.0"
   }
 }

@@ -4,8 +4,64 @@ set -euo pipefail
 
 source "$(dirname "$0")/_common.sh"
 
-# Usage: script/server [web|extension|extension:firefox]  (default: web)
+# Usage: script/server [web|extension|extension:debug|extension:firefox]
+# (default: web)
 target="${1:-web}"
+
+# DevTools port for extension:debug. 9222 is what chrome-devtools-mcp's
+# --browserUrl points at (see docs/dev-workflow.md).
+DEBUG_PORT="${DEBUG_PORT:-9222}"
+BRAVE_PROFILE_DIR="${BRAVE_PROFILE_DIR:-$HOME/.cache/geoswap/brave-debug-profile}"
+
+find_brave() {
+  local candidate
+  for candidate in \
+    "${BRAVE_BIN:-}" \
+    "${PROGRAMFILES:+$(cygpath -u "$PROGRAMFILES" 2>/dev/null)/BraveSoftware/Brave-Browser/Application/brave.exe}" \
+    "${LOCALAPPDATA:+$(cygpath -u "$LOCALAPPDATA" 2>/dev/null)/BraveSoftware/Brave-Browser/Application/brave.exe}" \
+    "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" \
+    "$(command -v brave-browser 2>/dev/null)" \
+    "$(command -v brave 2>/dev/null)"; do
+    if [[ -n "$candidate" && -x "$candidate" ]]; then
+      echo "$candidate"
+      return 0
+    fi
+  done
+  echo "Brave not found; set BRAVE_BIN to its executable" >&2
+  return 1
+}
+
+# Brave on Windows needs Windows paths; elsewhere this is a no-op.
+native_path() {
+  if command -v cygpath >/dev/null 2>&1; then cygpath -w "$1"; else echo "$1"; fi
+}
+
+# Waits for WXT's first dev build, starts a debuggable Brave on its own
+# profile unless one is already on DEBUG_PORT, and loads the build into it.
+# WXT's dev server reloads the extension on later rebuilds.
+launch_debug_brave() {
+  local build_dir="$EXTENSION_DIR/.output/brave-mv3-dev" marker="$1" brave
+  until [[ -f "$build_dir/manifest.json" && "$build_dir/manifest.json" -nt "$marker" ]]; do
+    sleep 1
+  done
+  rm -f "$marker"
+
+  if ! curl -sf "http://127.0.0.1:$DEBUG_PORT/json/version" >/dev/null; then
+    brave="$(find_brave)" || return 1
+    mkdir -p "$BRAVE_PROFILE_DIR"
+    log_step "Starting Brave with DevTools on port $DEBUG_PORT"
+    "$brave" \
+      --remote-debugging-port="$DEBUG_PORT" \
+      --enable-unsafe-extension-debugging \
+      --user-data-dir="$(native_path "$BRAVE_PROFILE_DIR")" \
+      --no-first-run \
+      --no-default-browser-check \
+      about:blank >/dev/null 2>&1 &
+  fi
+
+  log_step "Loading the dev extension into Brave"
+  run_node script/_load-extension.mjs "$DEBUG_PORT" "$(native_path "$build_dir")"
+}
 
 case "$target" in
   web)
@@ -18,13 +74,22 @@ case "$target" in
     log_step "Starting extension dev (Brave)"
     run_npm run dev:extension
     ;;
+  extension:debug)
+    "$ROOT_DIR/script/update" --skip-db
+    marker="$(mktemp)"
+    launch_debug_brave "$marker" &
+    loader_pid=$!
+    trap 'kill "$loader_pid" 2>/dev/null || true' EXIT
+    log_step "Starting extension dev (Brave, debuggable)"
+    run_npm run dev:extension
+    ;;
   extension:firefox)
     "$ROOT_DIR/script/update" --skip-db
     log_step "Starting extension dev (Firefox)"
     run_npm run dev:extension:firefox
     ;;
   *)
-    echo "Unknown target: $target (supported: web, extension, extension:firefox)" >&2
+    echo "Unknown target: $target (supported: web, extension, extension:debug, extension:firefox)" >&2
     exit 1
     ;;
 esac

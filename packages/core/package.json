@@ -17,7 +17,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@turf/invariant": "^7.3.2",
+    "@turf/invariant": "^7.3.5",
     "gars-utils": "^0.0.1",
     "geodesy": "^2.4.0",
     "ngeohash": "^0.6.3"

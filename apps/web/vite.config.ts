@@ -21,9 +21,6 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./app', import.meta.url))
-    },
-    // react-map-gl is hoisted to the repo root, where it would otherwise
-    // load the extension's MapLibre 5 instead of this app's MapLibre 6.
-    dedupe: ['maplibre-gl']
+    }
   }
 })

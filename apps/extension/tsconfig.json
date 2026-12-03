@@ -3,6 +3,8 @@
   "compilerOptions": {
     "jsx": "react-jsx",
     "allowImportingTsExtensions": true,
-    "noEmit": true
+    "noEmit": true,
+    // WXT 0.21 turns this on; the shared core parser isn't written for it yet.
+    "noUncheckedIndexedAccess": false
   }
 }
