@@ -1,5 +1,4 @@
 import type { ReactNode, Ref, RefObject } from 'react'
-import { Tooltip } from '@/components/ui'
 import {
   Flex,
   IconButton,
@@ -8,6 +7,8 @@ import {
 } from '@chakra-ui/react'
 import { LuMinus, LuPlus, LuScan } from 'react-icons/lu'
 import type { MapRef } from 'react-map-gl/maplibre'
+
+import { Tooltip } from '../components/ui/tooltip'
 
 // The bordered panel behind the map's control buttons. Shared so the zoom
 // pair and the fit button come out the same size.

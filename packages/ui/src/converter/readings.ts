@@ -1,11 +1,4 @@
 import {
-  buildConverterResultRows,
-  defaultRowDisplay,
-  type ConverterResultRow,
-  type ConverterRowDisplay
-} from '@/components/converter/conversionRows'
-import { alexandria, demoPresets, giza } from '@/components/landing/data'
-import {
   axisForOrder,
   buildConversionRows,
   coordinateFormatLabels,
@@ -26,6 +19,14 @@ import type {
   PrecisionOptions
 } from '@geoswap/core'
 import type { LngLat } from 'maplibre-gl'
+
+import {
+  buildConverterResultRows,
+  defaultRowDisplay,
+  type ConverterResultRow,
+  type ConverterRowDisplay
+} from './conversionRows'
+import { alexandria, demoPresets, giza } from './samples'
 
 export interface HeroReading {
   letter: 'A' | 'B'
@@ -300,3 +301,18 @@ export const visibleFormatRows = <Row extends ConversionRow>(
   )
   return rows.filter((row) => !hidden.has(row.abbr))
 }
+
+// A submission as the workspace shows it: the input, its readings, and the
+// notes about them. Building one never parses, so a stored parse result can
+// be shown as it is.
+export const convertedInputFrom = (
+  input: string,
+  submission: ParseSubmittedResult
+) => ({
+  input: input.trim(),
+  readings: readingsFor(submission),
+  note: readingsNote(submission),
+  fallback: fallbackNote(submission)
+})
+
+export type ConvertedInput = ReturnType<typeof convertedInputFrom>

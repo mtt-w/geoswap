@@ -1,154 +1,140 @@
 import { useEffect, useState } from 'react'
-import { Field } from '@/components/ui'
 import { useStorage } from '@/hooks/useStorage'
-import { normalizeUserSettings } from '@/utils/settings'
 import {
-  storeFormatFallback,
   storeSelectedFormat,
   storeSubmitted,
-  storeSubmittedValue,
-  storeUserSettings
+  storeSubmittedValue
 } from '@/utils/storage'
-import { Box, Input } from '@chakra-ui/react'
-import { detectFormat } from '@geoswap/core'
+import {
+  chakra,
+  Icon,
+  Input,
+  InputGroup,
+  Kbd,
+  type HTMLChakraProps
+} from '@chakra-ui/react'
 import type { CoordinateFormat } from '@geoswap/core'
+import {
+  formatHintFor,
+  readingsErrorId,
+  surfaceColor
+} from '@geoswap/ui/converter'
 import { useForm } from '@tanstack/react-form'
-import { useNavigate } from 'react-router'
+import { LuSearch } from 'react-icons/lu'
 
 import { FormActions } from './formActions'
-import { HelperText } from './helperText'
-import { parseSubmittedCoordinates } from './parseSubmittedCoordinates'
+import { useSubmitCoordinates } from './useSubmitCoordinates'
 
-const CoordinateForm = ({ inline }: { inline?: boolean }) => {
-  const navigation = useNavigate()
-  const { value: submitted, setValue: setSubmitted } =
-    useStorage(storeSubmittedValue)
+export { useSubmitCoordinates }
 
-  const { value: storedSelectedFormat, setValue: setStoredSelectedFormat } =
-    useStorage(storeSelectedFormat)
-  const { value: storedSettings } = useStorage(storeUserSettings)
-  const settings = normalizeUserSettings(storedSettings)
-
+// The top bar's coordinate input, as in the web app's top bar, with the
+// format select beside it.
+const CoordinateForm = (props: HTMLChakraProps<'form'>) => {
+  const submit = useSubmitCoordinates()
+  const { value: submittedValue } = useStorage(storeSubmittedValue)
+  const { value: storedSelectedFormat } = useStorage(storeSelectedFormat)
+  const { value: submitted } = useStorage(storeSubmitted)
   const [selectedFormat, setSelectedFormat] =
     useState<CoordinateFormat>('Unknown')
+
+  const form = useForm({
+    defaultValues: { coordinateInput: '' },
+    onSubmit: ({ value }) => submit(value.coordinateInput, selectedFormat)
+  })
+
+  // Follow the stored input when it changes underneath: on open, and when an
+  // example or a map point is converted.
+  useEffect(() => {
+    if (submittedValue !== null) {
+      form.setFieldValue('coordinateInput', submittedValue)
+    }
+  }, [form, submittedValue])
 
   useEffect(() => {
     setSelectedFormat((storedSelectedFormat as CoordinateFormat) || 'Unknown')
   }, [storedSelectedFormat])
 
-  const updateSelectedFormatFromInput = (input: string) => {
-    if (!input.trim()) {
-      setSelectedFormat('Unknown')
-      return
-    }
-
-    const format = detectFormat(input)
-    setSelectedFormat(format === 'Unknown' ? 'DD' : format)
-  }
-
-  const form = useForm({
-    defaultValues: {
-      coordinateInput: submitted || ''
-    },
-    onSubmit: async ({ value }) => {
-      const input = value.coordinateInput.trim()
-
-      // Clear any old results, errors, and fallback info first
-      await storeSubmitted.setValue(undefined)
-      await storeFormatFallback.setValue(undefined)
-
-      // Store the new input
-      setSubmitted(input)
-
-      const { parseResult, fallbackInfo } = parseSubmittedCoordinates(
-        input,
-        selectedFormat,
-        settings
-      )
-
-      await setStoredSelectedFormat(selectedFormat)
-
-      if (fallbackInfo) {
-        await storeFormatFallback.setValue(fallbackInfo)
-      }
-
-      // Check if parsing resulted in an error
-      if ('error' in parseResult) {
-        // Store the error result so Results page can show it
-        await storeSubmitted.setValue(parseResult)
-        return // Don't navigate if there's an error and no fallback
-      }
-
-      await storeSubmitted.setValue(parseResult)
-
-      console.log('Parsed result:', parseResult)
-
-      // Navigate to results (including when we successfully fell back)
-      navigation('/results')
-    }
-  })
-
   return (
-    <>
-      <Box
-        as='form'
-        position={'relative'}
-        zIndex={1}
-        minWidth={inline ? '400px' : '500px'}
-        onSubmit={(e) => {
-          e.preventDefault()
-          form.handleSubmit()
-        }}
-      >
-        <form.Field name='coordinateInput'>
-          {(field) => (
-            <Field label={!inline && 'Coordinates'} gap={1}>
+    <chakra.form
+      alignItems='center'
+      gap={1.5}
+      display='flex'
+      role='search'
+      aria-label='Convert a coordinate'
+      onSubmit={(event) => {
+        event.preventDefault()
+        form.handleSubmit()
+      }}
+      {...props}
+    >
+      <form.Field name='coordinateInput'>
+        {(field) => {
+          // The converted input couldn't be read: the readings card says why.
+          const invalid =
+            !!submitted &&
+            'error' in submitted &&
+            field.state.value.trim() === submittedValue
+          return (
+            <InputGroup
+              flex={1}
+              endElement={
+                field.state.value.trim() ? (
+                  // The Enter hint doubles as the submit button.
+                  <Kbd
+                    color='fg.subtle'
+                    _hover={{ color: 'fg' }}
+                    cursor='pointer'
+                    asChild
+                    focusVisibleRing='outside'
+                    size='sm'
+                    variant='outline'
+                  >
+                    <chakra.button aria-label='Convert' type='submit'>
+                      ↵
+                    </chakra.button>
+                  </Kbd>
+                ) : null
+              }
+              startElement={
+                <Icon boxSize={4} color='fg.subtle'>
+                  <LuSearch />
+                </Icon>
+              }
+            >
               <Input
-                className='light'
-                color={'fg'}
-                background={'bg'}
-                borderRadius={'lg'}
-                focusRingColor={'blue.500/50'}
+                fontFamily='mono'
+                fontSize='13px'
+                background={surfaceColor}
+                borderColor='border'
+                _placeholder={{ fontFamily: 'body', color: 'fg.subtle' }}
+                aria-describedby={invalid ? readingsErrorId : undefined}
+                aria-invalid={invalid || undefined}
+                aria-label='Coordinate to convert'
+                autoComplete='off'
+                autoFocus
+                enterKeyHint='go'
                 onBlur={field.handleBlur}
-                onChange={(e) => {
-                  const newValue = e.target.value
-                  field.handleChange(newValue)
-                  updateSelectedFormatFromInput(newValue)
+                // The format select follows the input while typing. Display
+                // only: parsing waits for submit.
+                onChange={(event) => {
+                  field.handleChange(event.target.value)
+                  setSelectedFormat(formatHintFor(event.target.value))
                 }}
-                placeholder={inline ? 'Coordinates' : undefined}
-                size={inline ? 'sm' : 'md'}
+                placeholder='Enter a coordinate…'
+                rounded='md'
+                size='sm'
+                spellCheck={false}
                 value={field.state.value}
               />
-            </Field>
-          )}
-        </form.Field>
-        <form.Subscribe selector={(state) => state}>
-          {(state) => {
-            return (
-              <>
-                <FormActions
-                  inline={inline}
-                  isValid={state.isValid}
-                  selectedFormat={
-                    (selectedFormat as CoordinateFormat) || 'Unknown'
-                  }
-                  onFormatChange={(format) => setSelectedFormat(format)}
-                />
-              </>
-            )
-          }}
-        </form.Subscribe>
-      </Box>
-      <Box
-        position={'relative'}
-        zIndex={1}
-        minWidth={inline ? '400px' : '500px'}
-        fontSize={'xs'}
-        hidden={inline}
-      >
-        <HelperText format={selectedFormat || 'Unknown'} />
-      </Box>
-    </>
+            </InputGroup>
+          )
+        }}
+      </form.Field>
+      <FormActions
+        selectedFormat={selectedFormat}
+        onFormatChange={setSelectedFormat}
+      />
+    </chakra.form>
   )
 }
 

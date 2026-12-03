@@ -1,107 +1,91 @@
-import React from 'react'
-import { CoordinateForm, Logo } from '@/components'
+import type { ReactNode } from 'react'
+import { CoordinateForm } from '@/components/coordinateForm'
+import { ColorModeButton, Logo, Tooltip } from '@/components/ui'
 import {
-  ColorModeIcon,
-  MenuContent,
-  MenuItem,
-  MenuRoot,
-  MenuSeparator,
-  MenuTrigger,
-  useColorMode
-} from '@/components/ui'
-import { useStorage } from '@/hooks/useStorage'
-import { storeSubmitted } from '@/utils/storage'
-import { Flex, Group, IconButton } from '@chakra-ui/react'
-import { LuChevronDown, LuHouse } from 'react-icons/lu'
-import { useLocation, useNavigate } from 'react-router'
+  storeFormatFallback,
+  storeSelectedFormat,
+  storeSubmitted,
+  storeSubmittedValue
+} from '@/utils/storage'
+import { chakra, Flex, IconButton } from '@chakra-ui/react'
+import { goldColor } from '@geoswap/ui/converter'
+import { LuSlidersHorizontal, LuSparkles } from 'react-icons/lu'
+import { NavLink, useNavigate } from 'react-router'
 
+// A quiet hover for controls drawn straight onto the chrome.
+const chromeHoverColor = { base: 'gray.200/70', _dark: 'gray.900/80' }
+
+const NavIconLink = ({
+  children,
+  color = 'fg.muted',
+  label,
+  to
+}: {
+  children: ReactNode
+  color?: string | { base: string; _dark: string }
+  label: string
+  to: string
+}) => (
+  <Tooltip content={label} openDelay={300}>
+    <IconButton
+      color={color}
+      _hover={{ background: chromeHoverColor }}
+      _currentPage={{ background: chromeHoverColor }}
+      asChild
+      rounded='md'
+      size='sm'
+      variant='ghost'
+    >
+      <NavLink aria-label={label} to={to}>
+        {children}
+      </NavLink>
+    </IconButton>
+  </Tooltip>
+)
+
+// The top bar, on the chrome: the mark (a fresh start), the coordinate input,
+// then settings, Pro and the colour mode.
 const Navbar = () => {
-  const { toggleColorMode } = useColorMode()
-  const navigation = useNavigate()
-  const { pathname } = useLocation()
-  const isHomePath = pathname === '/'
-
-  const { setValue: setSubmitted } = useStorage(storeSubmitted)
-
-  const handleNavHome = () => {
-    setSubmitted(undefined)
-    navigation('/')
-  }
-
-  const AppMenu = () => {
-    return (
-      <MenuRoot positioning={{ placement: 'bottom-end' }}>
-        <MenuTrigger asChild>
-          <Flex
-            gap={1}
-            marginTop={!isHomePath ? -1 : undefined}
-            cursor={'pointer'}
-            marginY={'auto'}
-          >
-            <Logo
-              variant={isHomePath ? 'logo' : 'mark'}
-              width={isHomePath ? 180 : 45}
-            />
-            <IconButton
-              cursor={'inherit'}
-              aria-label='Open Menu'
-              size='sm'
-              variant='ghost'
-            >
-              <LuChevronDown />
-            </IconButton>
-          </Flex>
-        </MenuTrigger>
-        <MenuContent border={'1px solid'} borderColor={'bg.emphasized'}>
-          <MenuItem value='about' onClick={() => navigation('/pro')}>
-            Go Pro
-          </MenuItem>
-          <MenuItem value='settings' onClick={() => navigation('/settings')}>
-            Settings
-          </MenuItem>
-          <MenuSeparator />
-          <Group gap='0' grow>
-            <MenuItem
-              value='main'
-              onClick={() => handleNavHome()}
-              width='14'
-              gap='1'
-              flexDirection='column'
-              justifyContent='center'
-            >
-              <LuHouse />
-            </MenuItem>
-            <MenuItem
-              value='colorMode'
-              width='14'
-              gap='1'
-              flexDirection='column'
-              justifyContent='center'
-              onClick={toggleColorMode}
-            >
-              <ColorModeIcon />
-            </MenuItem>
-          </Group>
-        </MenuContent>
-      </MenuRoot>
-    )
-  }
+  const navigate = useNavigate()
 
   return (
-    <Flex
-      position={'sticky'}
-      zIndex={10}
-      top={0}
-      alignItems={'center'}
-      justifyContent={'space-between'}
-      background={'bg/70'}
-      borderBottom={'2px solid {colors.bg.emphasized}'}
-      backdropFilter={'blur(5px)'}
-      paddingBlock={2}
-      paddingInline={5}
-    >
-      <AppMenu />
-      {!isHomePath && <CoordinateForm inline />}
+    <Flex as='header' alignItems='center' gap={2} height={12} paddingX={2}>
+      <Tooltip content='Clear and start over' openDelay={300}>
+        <chakra.button
+          display='flex'
+          color='fg'
+          cursor='pointer'
+          aria-label='GeoSwap home, clears the result'
+          focusVisibleRing='outside'
+          onClick={async () => {
+            await storeSubmitted.setValue(undefined)
+            await storeFormatFallback.setValue(undefined)
+            await storeSubmittedValue.setValue('')
+            await storeSelectedFormat.setValue('Unknown')
+            navigate('/')
+          }}
+          paddingX={1.5}
+          rounded='sm'
+          type='button'
+        >
+          <Logo height='16px' width='auto' variant='mark' />
+        </chakra.button>
+      </Tooltip>
+      <CoordinateForm flex={1} />
+      <Flex alignItems='center' gap={0.5}>
+        <NavIconLink label='Settings' to='/settings'>
+          <LuSlidersHorizontal />
+        </NavIconLink>
+        <NavIconLink color={goldColor} label='GeoSwap Pro' to='/pro'>
+          <LuSparkles />
+        </NavIconLink>
+        <ColorModeButton
+          color='fg.muted'
+          _hover={{ color: 'fg', background: chromeHoverColor }}
+          rounded='md'
+          size='sm'
+        />
+      </Flex>
     </Flex>
   )
 }

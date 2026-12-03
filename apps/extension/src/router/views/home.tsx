@@ -1,12 +1,27 @@
-import { useState } from 'react'
-import { PageWrapper } from '@/components'
-import { CoordinateForm } from '@/components/coordinateForm'
-import { Alert } from '@/components/ui'
+import 'maplibre-gl/dist/maplibre-gl.css'
+
+import { useMemo, useState } from 'react'
+import { useSubmitCoordinates } from '@/components/coordinateForm'
+import { Tooltip } from '@/components/ui'
+import useIsProAccount from '@/hooks/useIsProAccount'
 import { useStorage } from '@/hooks/useStorage'
-import { storeSubmitted } from '@/utils/storage'
-import { Box, Button, Flex, Text } from '@chakra-ui/react'
-import { LuSparkles } from 'react-icons/lu'
-import { Navigate } from 'react-router'
+import { normalizeUserSettings } from '@/utils/settings'
+import {
+  storeFormatFallback,
+  storeSubmitted,
+  storeSubmittedValue,
+  storeUserSettings
+} from '@/utils/storage'
+import { storedConversion } from '@/utils/storedConversion'
+import { chakra, Flex, IconButton, Stack, Text } from '@chakra-ui/react'
+import {
+  demoPresets,
+  FmtTag,
+  formatHintFor,
+  ReadingsWorkspace,
+  type ReadingLocation
+} from '@geoswap/ui/converter'
+import { LuShuffle } from 'react-icons/lu'
 
 const funFacts = [
   'One degree of latitude is roughly 111 km (69 miles).',
@@ -48,61 +63,139 @@ const getRandomFunFactIndex = (currentIndex?: number) => {
   return nextIndex >= currentIndex ? nextIndex + 1 : nextIndex
 }
 
-export const Home = () => {
-  const { value: submitted } = useStorage(storeSubmitted)
-  const [funFactIndex, setFunFactIndex] = useState(getRandomFunFactIndex)
-  const funFact = funFacts[funFactIndex]
-
-  if (submitted && !('error' in submitted)) {
-    return <Navigate to='/results' replace />
-  }
+const FunFact = () => {
+  const [index, setIndex] = useState(getRandomFunFactIndex)
 
   return (
-    <PageWrapper gap={2}>
-      <Box marginTop='auto' />
-      <CoordinateForm />
-
-      {submitted && 'error' in submitted && (
-        <Alert
-          maxW={'500px'}
-          title={submitted.error.code.replaceAll('_', ' ').toLocaleLowerCase()}
-          status='info'
-          variant='surface'
-          colorPalette='orange'
+    <Stack
+      gap={1}
+      paddingTop={2}
+      paddingBottom={3}
+      borderColor='border.muted'
+      borderTopWidth={1}
+      paddingX={3}
+    >
+      <Flex alignItems='center' justifyContent='space-between' gap={2}>
+        <Text
+          color='fg.muted'
+          fontFamily='mono'
+          fontSize='xs'
+          letterSpacing='0.06em'
+          textTransform='uppercase'
         >
-          {submitted.error.message}
-        </Alert>
-      )}
-      <Flex
-        alignItems={'center'}
-        gap={2}
-        maxWidth={'650px'}
-        marginTop={'auto'}
-        color='fg.info'
-        background='blue.subtle'
-        border='1px solid'
-        borderColor='blue.muted'
-        borderRadius={'sm'}
-        paddingX={2}
-        paddingY={2}
-      >
-        <Button
-          flex={'none'}
-          cursor='pointer'
-          colorPalette={'blue'}
-          onClick={() =>
-            setFunFactIndex((currentIndex) =>
-              getRandomFunFactIndex(currentIndex)
-            )
-          }
-          size={'2xs'}
-          variant='solid'
-        >
-          <LuSparkles />
-          Did You Know
-        </Button>
-        <Text fontSize={'sm'}>{funFact}</Text>
+          Did you know
+        </Text>
+        <Tooltip content='Another fact' openDelay={300}>
+          <IconButton
+            color='fg.muted'
+            aria-label='Another fact'
+            onClick={() =>
+              setIndex((current) => getRandomFunFactIndex(current))
+            }
+            size='2xs'
+            variant='ghost'
+          >
+            <LuShuffle />
+          </IconButton>
+        </Tooltip>
       </Flex>
-    </PageWrapper>
+      <Text color='fg.muted' fontSize='xs'>
+        {funFacts[index]}
+      </Text>
+    </Stack>
+  )
+}
+
+// The readings card before anything is converted: where to type, the
+// examples (each converts at once), and a fun fact.
+const Examples = ({
+  canPickPoint,
+  onExample
+}: {
+  canPickPoint: boolean
+  onExample: (raw: string) => void
+}) => (
+  <>
+    <Stack gap={3} padding={3}>
+      <Stack gap={1}>
+        <Text fontSize='sm' fontWeight='medium'>
+          Convert a coordinate
+        </Text>
+        <Text color='fg.muted' fontSize='xs'>
+          {canPickPoint
+            ? 'Enter a coordinate, try an example, or use the pin button on the map.'
+            : 'Enter a coordinate above or try an example.'}
+        </Text>
+      </Stack>
+      <Stack gap={1.5}>
+        {demoPresets.map((preset) => (
+          <chakra.button
+            key={preset.tab}
+            alignItems='center'
+            gap={2}
+            display='flex'
+            fontFamily='mono'
+            fontSize='xs'
+            textAlign='start'
+            _hover={{ color: 'blue.fg' }}
+            cursor='pointer'
+            aria-label={`Convert the ${preset.tab} example ${preset.raw}`}
+            focusVisibleRing='outside'
+            onClick={() => onExample(preset.raw)}
+            rounded='sm'
+            type='button'
+          >
+            <FmtTag flexShrink={0} textTransform='uppercase'>
+              {preset.tab}
+            </FmtTag>
+            {preset.raw}
+          </chakra.button>
+        ))}
+      </Stack>
+    </Stack>
+    <FunFact />
+  </>
+)
+
+// The converter: one map with every reading of the submitted coordinate and
+// the conversions of the one picked. It shows the stored result as it is and
+// never parses on render; display settings apply on top.
+export const Home = () => {
+  const submit = useSubmitCoordinates()
+  const isPro = useIsProAccount()
+  const { value: submitted } = useStorage(storeSubmitted)
+  const { value: inputValue } = useStorage(storeSubmittedValue)
+  const { value: fallbackInfo } = useStorage(storeFormatFallback)
+  const { value: storedSettings } = useStorage(storeUserSettings)
+  const preferences = normalizeUserSettings(storedSettings)
+  const result = useMemo(
+    () => storedConversion(submitted, inputValue, fallbackInfo),
+    [fallbackInfo, inputValue, submitted]
+  )
+  // Location lookups aren't in the extension yet. Free accounts see the row
+  // locked, as a Pro feature.
+  const locations = isPro
+    ? undefined
+    : Object.fromEntries(
+        result.readings.map((reading) => [
+          reading.letter,
+          { status: 'locked' } satisfies ReadingLocation
+        ])
+      )
+  const convert = (input: string) => submit(input, formatHintFor(input))
+
+  return (
+    <ReadingsWorkspace
+      animateRail
+      fillsPage
+      height={{ base: 'full', md: 'full', lg: 'full' }}
+      locations={locations}
+      onPickPoint={isPro ? convert : undefined}
+      placeholder={<Examples canPickPoint={isPro} onExample={convert} />}
+      preferences={preferences}
+      result={result}
+      scrollLock={false}
+      wide
+    />
   )
 }

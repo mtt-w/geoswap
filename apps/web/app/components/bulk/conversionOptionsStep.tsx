@@ -1,4 +1,3 @@
-import { formatGroups } from '@/components/landing/heroConverterState'
 import { type CoordinateOutputOrder } from '@/lib/bulk/constants'
 import type { OrderMode } from '@/lib/bulk/types'
 import {
@@ -10,6 +9,7 @@ import {
   Text
 } from '@chakra-ui/react'
 import type { BasicPrecisionLevel } from '@geoswap/core'
+import { formatGroups } from '@geoswap/ui/converter'
 
 import {
   allFormatSelections,

@@ -65,9 +65,10 @@ visual confirmation.
 Important directories:
 
 - `apps/extension/src/entrypoints/popup/` - Extension popup entry point.
-- `apps/extension/src/router/views/` - Extension views: Home, Results, Pro, Settings.
+- `apps/extension/src/router/views/` - Extension views: Home (the converter), Pro, Settings.
 - `apps/extension/src/components/coordinateForm/` - Input form and submit parsing flow.
-- `apps/extension/src/components/results/` - Result maps, cards, and clipboard UI.
+- `packages/ui/src/converter/` - The converter shared by both apps: readings workspace, readings map, conversion rows, and demo samples (`@geoswap/ui/converter`).
+- `packages/ui/src/settings/` - Shared settings rows and the coordinate preferences fields (`@geoswap/ui/settings`).
 - `apps/extension/src/hooks/useStorage.ts` - Reactive wrapper for WXT storage.
 - `apps/web/app/views/` - Web app views.
 - `apps/web/app/components/` - Web app UI and layout components.
@@ -112,7 +113,7 @@ unavailable. Run the same project commands through `mise exec --`, for example:
 User types coordinates -> detectFormat() updates the local format selector
 Submit button -> parseSubmittedCoordinates() -> parseUniversal() -> storage.sync
                                                              |
-                                                  Results view renders stored ParseResult
+                                                  Home view renders stored ParseResult
                                                   without reparsing on render
 ```
 
@@ -130,7 +131,7 @@ Storage:
 - `storeSelectedFormat` stores the last submitted/selected format.
 - `storeSubmitted` stores the `ParseResult` produced on submit.
 - `storeFormatFallback` stores fallback metadata when a selected format fails but auto-detection succeeds.
-- Do not make the Results view reparse from storage. It should render `storeSubmitted` and apply display-only settings such as preferred output formats and precision.
+- Do not make the Home (converter) view reparse from storage. It should render `storeSubmitted` and apply display-only settings such as preferred output formats and precision.
 
 Settings:
 

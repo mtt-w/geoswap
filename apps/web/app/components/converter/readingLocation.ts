@@ -1,14 +1,10 @@
 import type { Place } from '@/lib/geocode/types'
+import type { ReadingLocation } from '@geoswap/ui/converter'
 
-// Where a reading's location lookup stands, as the Convert page shows it.
-export type ReadingLocation =
-  | { status: 'loading' }
-  | { status: 'found'; place: Place }
-  | { status: 'none' }
-  | { status: 'limit'; resetsAt: string | null }
-  | { status: 'unavailable' }
-  // A free account: the row is shown as a Pro feature and nothing is looked up.
-  | { status: 'locked' }
+export {
+  readingLocationNote,
+  type ReadingLocation
+} from '@geoswap/ui/converter'
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -36,34 +32,6 @@ export function readingLocationFrom(
   }
 
   return { status: 'unavailable' }
-}
-
-const resetDate = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  timeZone: 'UTC'
-})
-
-// What the Location row says when there is no place to copy.
-export function readingLocationNote(location: ReadingLocation): string {
-  switch (location.status) {
-    case 'found':
-      return location.place.label
-    case 'loading':
-      return 'Looking up…'
-    case 'none':
-      return 'No named place'
-    case 'limit': {
-      const resets = location.resetsAt ? new Date(location.resetsAt) : null
-      return resets && !Number.isNaN(resets.getTime())
-        ? `Location limit reached, resets ${resetDate.format(resets)}`
-        : 'Location limit reached'
-    }
-    case 'unavailable':
-      return 'Location unavailable'
-    case 'locked':
-      return 'Available on Pro'
-  }
 }
 
 // The lookup URL for a reading's decimal coordinate, rounded to 6 places

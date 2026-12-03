@@ -1,10 +1,10 @@
 import { buildGizaRows, gizaRows } from '@/components/landing/gizaRows'
+import { parseUniversal } from '@geoswap/core'
 import {
   heroConversionRows,
   readingsFor,
   submitHeroInput
-} from '@/components/landing/heroConverterState'
-import { parseUniversal } from '@geoswap/core'
+} from '@geoswap/ui/converter'
 import { describe, expect, it } from 'vitest'
 
 describe('giza format rows', () => {

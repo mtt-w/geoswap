@@ -39,7 +39,7 @@ docs/          this directory
 ```
 User input -> detectFormat() updates the format selector (display only)
 Submit -> parseSubmittedCoordinates() -> parseUniversal() [@geoswap/core]
-   extension: ParseResult -> WXT storage.sync -> Results view renders stored
+   extension: ParseResult -> WXT storage.sync -> Home view renders stored
               result (never reparses on render)
    web:       ParseResult rendered directly by the route/view
 ```

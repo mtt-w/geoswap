@@ -1,4 +1,16 @@
 import {
+  buildConversionRows,
+  createOutputFormatSettings,
+  normalizeCoordinatePreferences,
+  parseWithFormatFallback,
+  preferenceParseOptions
+} from '@geoswap/core'
+import type { AxisOrder } from '@geoswap/core'
+import { LngLat } from 'maplibre-gl'
+import { describe, expect, it } from 'vitest'
+
+import {
+  convertedInputFrom,
   defaultHeroSample,
   fallbackNote,
   formatHintFor,
@@ -13,17 +25,7 @@ import {
   rowDisplayFor,
   submitHeroInput,
   visibleFormatRows
-} from '@/components/landing/heroConverterState'
-import {
-  buildConversionRows,
-  createOutputFormatSettings,
-  normalizeCoordinatePreferences,
-  parseWithFormatFallback,
-  preferenceParseOptions
-} from '@geoswap/core'
-import type { AxisOrder } from '@geoswap/core'
-import { LngLat } from 'maplibre-gl'
-import { describe, expect, it } from 'vitest'
+} from './readings'
 
 const sample = (tab: string) => {
   const found = heroSamples.find((s) => s.tab === tab)
@@ -380,5 +382,25 @@ describe('isUnchangedSubmission', () => {
 
   it('treats a new format as changed', () => {
     expect(isUnchangedSubmission(last, { ...last, format: 'DMS' })).toBe(false)
+  })
+})
+
+describe('convertedInputFrom', () => {
+  it('shows a submission as the workspace does, trimming the input', () => {
+    const submission = submitHeroInput('31.1342, 29.9794')
+    const converted = convertedInputFrom(' 31.1342, 29.9794 ', submission)
+
+    expect(converted.input).toBe('31.1342, 29.9794')
+    expect(converted.readings).toEqual(readingsFor(submission))
+    expect(converted.note).toBe(readingsNote(submission))
+    expect(converted.fallback).toBeNull()
+  })
+
+  it('carries a format fallback warning', () => {
+    const submission = submitHeroInput('36R UU 19994 17967', 'DD')
+
+    expect(convertedInputFrom('36R UU 19994 17967', submission).fallback).toBe(
+      fallbackNote(submission)
+    )
   })
 })
