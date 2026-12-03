@@ -1,5 +1,5 @@
 import React from 'react'
-import { chakra, HTMLChakraProps } from '@chakra-ui/react'
+import { chakra, type HTMLChakraProps } from '@chakra-ui/react'
 
 interface LogoProps extends HTMLChakraProps<'svg'> {
   variant?: 'logo' | 'mark'

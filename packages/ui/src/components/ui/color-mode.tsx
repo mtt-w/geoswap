@@ -7,9 +7,20 @@ import { ThemeProvider, useTheme } from 'next-themes'
 import type { ThemeProviderProps } from 'next-themes'
 import { LuMoon, LuSun } from 'react-icons/lu'
 
+// next-themes renders an inline script that applies the theme before paint.
+// It only matters in server-rendered HTML; on the client React never runs it
+// and warns, so mark it as a data block there.
+const themeScriptProps =
+  typeof window === 'undefined' ? undefined : { type: 'application/json' }
+
 export function ColorModeProvider(props: ThemeProviderProps) {
   return (
-    <ThemeProvider attribute='class' disableTransitionOnChange {...props} />
+    <ThemeProvider
+      attribute='class'
+      disableTransitionOnChange
+      scriptProps={themeScriptProps}
+      {...props}
+    />
   )
 }
 

@@ -17,9 +17,8 @@ Set `SKIP_DB=1` in the environment as an alternative to `--skip-db`.
 
 ## Web React tooling
 
-The web app uses React Router 8.5.3 and React 19.2.9. The extension remains on
-React Router v7. The npm workspace install shares the compatible React patch
-version between both apps. See the
+Both apps use React Router 8.5.3 and React 19.3. The npm workspace install
+shares one copy of each between them. See the
 [React Router v7-to-v8 migration guide](https://reactrouter.com/upgrading/v7)
 for the context, request URL, and configuration changes.
 
