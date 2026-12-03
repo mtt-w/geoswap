@@ -256,9 +256,17 @@ explicit version above the live one. Details in
 [the release design doc](docs/superpowers/specs/2026-07-22-extension-release-automation-design.md).
 
 The extension workflows need the repository variables
-`CHROME_EXTENSION_ID`, `CHROME_CLIENT_ID`, `FIREFOX_EXTENSION_ID`, and
-`FIREFOX_JWT_ISSUER`, plus the repository secrets `CHROME_CLIENT_SECRET`,
-`CHROME_REFRESH_TOKEN`, and `FIREFOX_JWT_SECRET`.
+`CHROME_API_VERSION` (`v2`), `CHROME_EXTENSION_ID`, `CHROME_PUBLISHER_ID`,
+`CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL`, `FIREFOX_EXTENSION_ID`, and
+`FIREFOX_JWT_ISSUER`, plus the repository secrets
+`CHROME_SERVICE_ACCOUNT_PRIVATE_KEY` and `FIREFOX_JWT_SECRET`.
+
+Chrome uploads use the Chrome Web Store API v2 as a Google Cloud service
+account, `geoswap-cws-publish` in the GeoSwap Publishing project. The account
+must stay listed under Service account in the store's developer dashboard
+settings. `CHROME_SERVICE_ACCOUNT_PRIVATE_KEY` holds the `private_key` from its
+JSON key, with real line breaks. To replace the key, add a new one on the
+service account's Keys tab, update the secret, then delete the old key.
 
 ## Pro-feature roadmap
 
