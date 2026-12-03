@@ -78,10 +78,13 @@ jobs:
       - name: Submit to Chrome Web Store
         working-directory: apps/extension
         env:
+          # Chrome Web Store API v2, signed in as a Google Cloud service account
+          # that the store's developer dashboard has given access.
+          CHROME_API_VERSION: ${{ vars.CHROME_API_VERSION }}
           CHROME_EXTENSION_ID: ${{ vars.CHROME_EXTENSION_ID }}
-          CHROME_CLIENT_ID: ${{ vars.CHROME_CLIENT_ID }}
-          CHROME_CLIENT_SECRET: ${{ secrets.CHROME_CLIENT_SECRET }}
-          CHROME_REFRESH_TOKEN: ${{ secrets.CHROME_REFRESH_TOKEN }}
+          CHROME_PUBLISHER_ID: ${{ vars.CHROME_PUBLISHER_ID }}
+          CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL: ${{ vars.CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL }}
+          CHROME_SERVICE_ACCOUNT_PRIVATE_KEY: ${{ secrets.CHROME_SERVICE_ACCOUNT_PRIVATE_KEY }}
         run: npm run submit:chrome${{ inputs.dry-run && ' -- --dry-run' || '' }}
 
   submit-firefox:
