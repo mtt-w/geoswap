@@ -28,6 +28,14 @@ run_npm() {
   fi
 }
 
+run_node() {
+  if command -v mise >/dev/null 2>&1; then
+    (cd "$ROOT_DIR" && mise exec -- node "$@")
+  else
+    (cd "$ROOT_DIR" && node "$@")
+  fi
+}
+
 # Copy .env.example to .env in the given directory if .env is missing.
 # Never touches .env.submit (store secrets managed by hand).
 ensure_env() {

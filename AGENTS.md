@@ -77,7 +77,9 @@ Important directories:
 
 - Fresh clone: `./script/setup` (add `--skip-db` when Docker is unavailable)
 - Full check before pushing: `./script/test` (typecheck + tests + lint + format check, mirrors CI)
-- Dev servers: `./script/server [web|extension|extension:firefox]`
+- Dev servers: `./script/server [web|extension|extension:debug|extension:firefox]`
+  (`extension:debug` also opens a DevTools-attachable Brave with the dev build
+  loaded; see `docs/dev-workflow.md#extension-debugging`)
 - Install: `npm install`
 - Dev (Brave): `npm run dev:extension`
 - Dev (Firefox): `npm run dev:extension:firefox`

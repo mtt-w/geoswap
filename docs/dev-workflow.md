@@ -11,6 +11,7 @@ assuming a clean slate.
 | `./script/bootstrap`                                  | (called by the others)   | `mise install` (or plain node), `npm install` (postinstall runs `wxt prepare`), create missing `.env` files from `.env.example`.         |
 | `./script/update [--skip-db]`                         | After pull/branch switch | Bootstrap + DB up + migrate + seed local feature flags.                                                                                  |
 | `./script/server [web\|extension\|extension:firefox]` | Start developing         | `update` (with `--skip-db` for extension targets), then the matching dev server. Default target: `web`.                                  |
+| `./script/server extension:debug`                     | Debug the extension      | `server extension`, plus a Brave on DevTools port 9222 with the dev build loaded. See [Extension debugging](#extension-debugging).       |
 | `./script/test`                                       | Before pushing           | Mirrors CI order: typecheck → tests → lint → format check. Needs no Docker.                                                              |
 
 Set `SKIP_DB=1` in the environment as an alternative to `--skip-db`.
@@ -44,6 +45,37 @@ manual memo is only safe while the compiler still compiles that component.
 Run only one web dev server per checkout. Stop it before running typecheck:
 Vite and `react-router typegen` both replace `.react-router/types`, and
 overlapping generators can fail with `ENOTEMPTY` on Windows.
+
+## Extension debugging
+
+`./script/server extension:debug` runs the same WXT dev server as
+`./script/server extension`. Once WXT writes its first build to
+`apps/extension/.output/brave-mv3-dev`, it starts Brave with DevTools on port
+9222 and loads that build. It then opens the popup in a tab. WXT reloads the
+extension on later rebuilds.
+
+- Brave runs on its own profile in `~/.cache/geoswap/brave-debug-profile`.
+  Chromium won't open a debugging port on your everyday profile.
+- Brave ignores `--load-extension`, so `script/_load-extension.mjs` loads the
+  build through the DevTools protocol. That needs Brave started with
+  `--enable-unsafe-extension-debugging`. If a Brave without that flag already
+  holds port 9222, close it and rerun.
+- Set `BRAVE_BIN` if Brave isn't in its usual install location. `DEBUG_PORT`
+  and `BRAVE_PROFILE_DIR` override the port and profile.
+- Any local program can drive a browser on the debugging port. Use this
+  profile only for development.
+
+Agents can drive that Brave through
+[chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp)
+attached to the port, with its extension tools on:
+
+```sh
+claude mcp add brave-devtools --scope user -- cmd /c npx -y chrome-devtools-mcp@latest   --browserUrl=http://127.0.0.1:9222 --categoryExtensions=true --no-usage-statistics
+```
+
+Drop `cmd /c` on macOS and Linux. On Windows, run it from Git Bash with
+`MSYS_NO_PATHCONV=1` set; PowerShell drops the bare `--`, and Git Bash rewrites
+`/c` as a path.
 
 ## Database workflow
 
