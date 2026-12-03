@@ -1,5 +1,4 @@
 import { alsoUsedBy, geoswapUseCases } from '@/components/landing/data'
-import { pageColor } from '@/components/landing/primitives'
 import {
   MicroLabel,
   Section,
@@ -29,7 +28,7 @@ const UseCases = () => (
           gap={2.5}
           minHeight='160px'
           padding={7}
-          background={pageColor}
+          background='bg.page'
         >
           <MicroLabel>{String(index + 1).padStart(2, '0')}</MicroLabel>
           <Heading as='h3' marginTop={2} fontSize='17px' fontWeight='semibold'>

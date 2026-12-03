@@ -1,5 +1,5 @@
 import type { RefObject } from 'react'
-import { AxisChip, surfaceColor } from '@/components/landing/primitives'
+import { AxisChip } from '@/components/landing/primitives'
 import { Tooltip } from '@/components/ui'
 import {
   Box,
@@ -155,7 +155,7 @@ export const PointsDrawer = ({
             width={{ base: 'full', md: '20rem' }}
             maxWidth='full'
             maxHeight={{ base: '60%', md: 'full' }}
-            background={surfaceColor}
+            background='bg.surface'
             borderWidth='1px'
             borderColor='border'
             pointerEvents='auto'

@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { surfaceColor } from '@/components/landing/primitives'
 import type { BulkOutputFormat } from '@/lib/bulk/constants'
 import type { BulkConversionView } from '@/lib/bulk/conversionState'
 import type { BulkOptions } from '@/lib/bulk/options'
@@ -484,7 +483,7 @@ const ReadyCenter = ({
         flexShrink={0}
         gap={2}
         minHeight='11'
-        background={surfaceColor}
+        background='bg.surface'
         borderTop='1px solid {colors.border}'
         paddingX={{ base: 4, md: 6 }}
         paddingY={1.5}

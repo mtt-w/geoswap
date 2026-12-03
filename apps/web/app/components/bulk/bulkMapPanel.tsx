@@ -1,5 +1,5 @@
 import { lazy, Suspense, useRef } from 'react'
-import { AxisChip, sunkenColor } from '@/components/landing/primitives'
+import { AxisChip } from '@/components/landing/primitives'
 import { cooperativeGestureStyles } from '@/components/maps'
 import { useColorMode } from '@/components/ui'
 import type { BulkMapPoints } from '@/lib/bulk/mapPoints'
@@ -29,7 +29,7 @@ const legend = [
 ] as const
 
 const overlayStyles = {
-  background: { base: 'white/85', _dark: 'gray.900/85' },
+  background: 'bg.surface/85',
   border: '1px solid',
   borderColor: 'border',
   backdropFilter: 'blur(4px)',
@@ -70,7 +70,7 @@ export const BulkMapPanel = ({
       position='relative'
       flex={1}
       overflow='hidden'
-      background={sunkenColor}
+      background='bg.sunken'
       // A container, so the legend can place itself by the map's own width.
       css={{ ...cooperativeGestureStyles, containerType: 'inline-size' }}
       isolation='isolate'

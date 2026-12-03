@@ -1,14 +1,8 @@
 import 'maplibre-gl/dist/maplibre-gl.css'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { AppShell, convertHref, convertQueryParam } from '@/components/app'
 import { readingLocationUrl, useReadingLocations } from '@/components/converter'
-import { demoPresets, FmtTag } from '@/components/landing'
-import {
-  convertInput,
-  ReadingsWorkspace
-} from '@/components/landing/heroConverter'
-import { formatHintFor } from '@/components/landing/heroConverterState'
 import { useMobileScrollLock } from '@/components/maps'
 import { Tooltip } from '@/components/ui'
 import { appSessionContext } from '@/lib/appUser.server'
@@ -25,6 +19,13 @@ import {
   Text
 } from '@chakra-ui/react'
 import { coordinateFormatOptions, type CoordinateFormat } from '@geoswap/core'
+import {
+  convertInput,
+  demoPresets,
+  FmtTag,
+  formatHintFor,
+  ReadingsWorkspace
+} from '@geoswap/ui/converter'
 import { LuSlidersHorizontal } from 'react-icons/lu'
 import {
   href,
@@ -187,7 +188,14 @@ export default function Convert({ loaderData }: Route.ComponentProps) {
   }>({ input, format: formatHintFor(input) })
   const format = choice.input === input ? choice.format : formatHintFor(input)
   const { preferences } = loaderData
-  const result = convertInput(input, format, preferences)
+  // Kept until the input, format or preferences change. A new result
+  // resets the selected reading and refits the map, so re-renders that change
+  // nothing here (a location lookup finishing) must not make one: it would
+  // cut short the map's flight to a picked point.
+  const result = useMemo(
+    () => convertInput(input, format, preferences),
+    [format, input, preferences]
+  )
   const lookedUp = useReadingLocations(
     result.readings,
     loaderData.canLocate ? readingLocationUrl : undefined
@@ -223,6 +231,7 @@ export default function Convert({ loaderData }: Route.ComponentProps) {
       user={loaderData.user}
     >
       <ReadingsWorkspace
+        animateRail
         fillsPage
         height={{ base: '420px', md: '520px', lg: 'full' }}
         locations={locations}

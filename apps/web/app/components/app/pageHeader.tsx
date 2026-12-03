@@ -1,8 +1,6 @@
 import type { ReactNode, Ref } from 'react'
 import { Flex, Heading } from '@chakra-ui/react'
 
-import { panelColor } from './appColors'
-
 export interface PageHeaderProps {
   actions?: ReactNode
   badge?: ReactNode
@@ -49,7 +47,7 @@ export const PageHeader = ({
     flexWrap={{ base: 'wrap', lg: leadWidth ? 'nowrap' : 'wrap' }}
     flexShrink={0}
     minHeight='12'
-    background={sticky ? panelColor : undefined}
+    background={sticky ? 'bg.surface' : undefined}
     borderColor='border'
     borderBottomWidth={1}
     roundedTop={sticky ? 'xl' : undefined}

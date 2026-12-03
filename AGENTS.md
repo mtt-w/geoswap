@@ -65,9 +65,10 @@ visual confirmation.
 Important directories:
 
 - `apps/extension/src/entrypoints/popup/` - Extension popup entry point.
-- `apps/extension/src/router/views/` - Extension views: Home, Results, Pro, Settings.
+- `apps/extension/src/router/views/` - Extension views: Home (the converter), Pro, Settings.
 - `apps/extension/src/components/coordinateForm/` - Input form and submit parsing flow.
-- `apps/extension/src/components/results/` - Result maps, cards, and clipboard UI.
+- `packages/ui/src/converter/` - The converter shared by both apps: readings workspace, readings map, conversion rows, and demo samples (`@geoswap/ui/converter`).
+- `packages/ui/src/settings/` - Shared settings rows and the coordinate preferences fields (`@geoswap/ui/settings`).
 - `apps/extension/src/hooks/useStorage.ts` - Reactive wrapper for WXT storage.
 - `apps/web/app/views/` - Web app views.
 - `apps/web/app/components/` - Web app UI and layout components.
@@ -112,7 +113,7 @@ unavailable. Run the same project commands through `mise exec --`, for example:
 User types coordinates -> detectFormat() updates the local format selector
 Submit button -> parseSubmittedCoordinates() -> parseUniversal() -> storage.sync
                                                              |
-                                                  Results view renders stored ParseResult
+                                                  Home view renders stored ParseResult
                                                   without reparsing on render
 ```
 
@@ -130,7 +131,7 @@ Storage:
 - `storeSelectedFormat` stores the last submitted/selected format.
 - `storeSubmitted` stores the `ParseResult` produced on submit.
 - `storeFormatFallback` stores fallback metadata when a selected format fails but auto-detection succeeds.
-- Do not make the Results view reparse from storage. It should render `storeSubmitted` and apply display-only settings such as preferred output formats and precision.
+- Do not make the Home (converter) view reparse from storage. It should render `storeSubmitted` and apply display-only settings such as preferred output formats and precision.
 
 Settings:
 
@@ -147,6 +148,7 @@ Components and imports:
 - Use Chakra `Select` for dropdowns. Never use Chakra `NativeSelect`.
 - Chakra UI snippets live in `apps/extension/src/components/ui/`; add new snippets with `npm run chakra:add`.
 - Custom semantic colors include `blue`, `lime`, and `gray`; use Chakra's color palette system (`colorPalette`, semantic tokens, etc.).
+- The shared theme (`packages/ui/src/theme/index.ts`) also defines the app surfaces `bg.page`, `bg.surface`, `bg.sunken` and `bg.sunkenHover`, the Pro accent `gold`, the `raised` layer style for primary solid buttons, and the soft-track segment group styling. Use these instead of inline `{ base, _dark }` pairs for those roles. Ask before adding tokens, layer styles, or recipe variants: one-off light/dark pairs stay inline, and one-off restyles don't get variants.
 
 Route placeholders:
 

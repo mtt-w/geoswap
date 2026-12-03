@@ -23,6 +23,8 @@ export {
   Logo,
   Toaster,
   toaster,
+  Tooltip,
+  type TooltipProps,
   useColorMode,
   useColorModeValue,
   type ColorMode,

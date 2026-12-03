@@ -1,4 +1,4 @@
-import { FmtTag, surfaceColor } from '@/components/landing/primitives'
+import { FmtTag } from '@/components/landing/primitives'
 import { Tooltip, useMatchMedia } from '@/components/ui'
 import { MAX_FILE_BYTES } from '@/lib/bulk/constants'
 import {
@@ -50,7 +50,7 @@ export const UploadDropzone = ({
       width='full'
       minHeight='22rem'
       paddingY={16}
-      background={surfaceColor}
+      background='bg.surface'
       borderWidth='2px'
       borderColor='border'
       rounded='xl'

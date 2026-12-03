@@ -11,8 +11,6 @@ import {
 import { LuSearch } from 'react-icons/lu'
 import { href, useLocation, useNavigate, useSearchParams } from 'react-router'
 
-import { panelColor } from './appColors'
-
 export const convertPath = href('/convert')
 export const convertQueryParam = 'q'
 
@@ -129,7 +127,7 @@ export const QuickConvert = (props: HTMLChakraProps<'form'>) => {
           ref={inputRef}
           fontFamily='mono'
           fontSize='13px'
-          background={panelColor}
+          background='bg.surface'
           borderColor='border'
           _placeholder={{ fontFamily: 'body', color: 'fg.subtle' }}
           aria-label='Coordinate to convert'

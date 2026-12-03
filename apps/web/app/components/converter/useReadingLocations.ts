@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { HeroReading } from '@/components/landing/heroConverterState'
+import type { HeroReading } from '@geoswap/ui/converter'
 
 import {
   readingLocationFrom,

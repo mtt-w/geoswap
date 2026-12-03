@@ -1,8 +1,3 @@
-import {
-  goldColor,
-  primaryButtonStyle,
-  proHighlightStyle
-} from '@/components/landing/primitives'
 import { MicroLabel } from '@/components/landing/section'
 import type { Tier } from '@/lib/entitlements.server'
 import {
@@ -50,7 +45,7 @@ export const ProFeatureAccess = ({
   >
     <Stack gap={6} width='full' maxWidth='md'>
       <Stack alignItems='center' gap={3} textAlign='center'>
-        <Icon boxSize={7} color={goldColor}>
+        <Icon boxSize={7} color='gold'>
           <FeatureIcon />
         </Icon>
         <Heading
@@ -70,14 +65,14 @@ export const ProFeatureAccess = ({
         gap={4}
         padding={{ base: 5, md: 6 }}
         borderWidth={1}
-        borderColor={proHighlightStyle.borderColor}
+        borderColor='gold/55'
         rounded='lg'
       >
         <Flex alignItems='center' justifyContent='space-between'>
           <Heading as='h3' fontSize='md' fontWeight='semibold'>
             Pro
           </Heading>
-          <MicroLabel color={goldColor} fontSize='11px'>
+          <MicroLabel color='gold' fontSize='11px'>
             Coming soon
           </MicroLabel>
         </Flex>
@@ -99,7 +94,7 @@ export const ProFeatureAccess = ({
                 flex='none'
                 boxSize={3.5}
                 marginTop={1}
-                color={goldColor}
+                color='gold'
               >
                 <Icon>
                   <LuCheck />
@@ -113,12 +108,7 @@ export const ProFeatureAccess = ({
 
       <Stack alignItems='center' gap={3}>
         <Flex justifyContent='center' flexWrap='wrap' gap={2}>
-          <Button
-            asChild
-            colorPalette='blue'
-            css={primaryButtonStyle}
-            size='sm'
-          >
+          <Button layerStyle='raised' asChild colorPalette='blue' size='sm'>
             <Link to={href('/convert')}>Convert a coordinate</Link>
           </Button>
           <Button asChild size='sm' variant='outline'>

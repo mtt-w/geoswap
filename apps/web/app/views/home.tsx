@@ -10,7 +10,6 @@ import {
   TrustStrip,
   UseCases
 } from '@/components/landing'
-import { pageColor } from '@/components/landing/primitives'
 import { cloudflareContext } from '@/lib/cloudflare.server'
 import { isAuthEnabled } from '@/lib/featureFlags.server'
 import { homepagePreviewToken } from '@/lib/geocode/preview.server'
@@ -42,7 +41,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 
 export default function Home({ loaderData }: Route.ComponentProps) {
   return (
-    <Box minHeight='100svh' background={pageColor} scrollBehavior='smooth'>
+    <Box minHeight='100svh' background='bg.page' scrollBehavior='smooth'>
       <LandingNav
         authEnabled={loaderData.authEnabled}
         preferredStore={loaderData.preferredStore}

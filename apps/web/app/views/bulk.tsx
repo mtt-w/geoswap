@@ -1,6 +1,5 @@
 import { AppShell, ProFeatureAccess } from '@/components/app'
 import { BulkWorkbench } from '@/components/bulk'
-import { primaryButtonStyle } from '@/components/landing/primitives'
 import { appSessionContext } from '@/lib/appUser.server'
 import { allFormatOptions } from '@/lib/bulk/convertRows'
 import { cloudflareContext } from '@/lib/cloudflare.server'
@@ -109,7 +108,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
         </Alert.Content>
       </Alert.Root>
       <Flex flexWrap='wrap' gap={3}>
-        <Button asChild colorPalette='blue' css={primaryButtonStyle} size='sm'>
+        <Button layerStyle='raised' asChild colorPalette='blue' size='sm'>
           <Link reloadDocument to={href('/bulk')}>
             Try again
           </Link>

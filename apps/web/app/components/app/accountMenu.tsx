@@ -11,7 +11,6 @@ import {
 import { LuLogOut, LuSlidersHorizontal, LuUserRound } from 'react-icons/lu'
 import { href, Link } from 'react-router'
 
-import { chromeHoverColor } from './appColors'
 import { PlanBadge } from './planBadge'
 import {
   byCollapse,
@@ -58,7 +57,7 @@ export const AccountMenu = ({
           height={byCollapse(collapsed, '9', 'auto')}
           margin={byCollapse(collapsed, 2.5, 2)}
           textAlign='left'
-          _hover={{ background: chromeHoverColor }}
+          _hover={{ background: 'bg.sunkenHover' }}
           aria-label='Account menu'
           loading={isSigningOut}
           paddingX={byCollapse(collapsed, 0, 2)}

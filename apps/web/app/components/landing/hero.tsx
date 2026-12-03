@@ -2,7 +2,6 @@ import { DitherBackdrop } from '@/components/landing/ditherBackdrop'
 import { ExtensionInstallButton } from '@/components/landing/extensionInstallButton'
 import type { ExtensionStore } from '@/components/landing/extensionStore'
 import { HeroConverter } from '@/components/landing/heroConverter'
-import { primaryButtonStyle } from '@/components/landing/primitives'
 import { Box, Button, Flex, Heading, Text } from '@chakra-ui/react'
 
 const Hero = ({
@@ -65,7 +64,7 @@ const Hero = ({
               paddingX={{ base: 3.5, sm: 5 }}
               fontSize={{ base: 'sm', sm: 'md' }}
               colorPalette='blue'
-              css={primaryButtonStyle}
+              layerStyle='raised'
               label='Add to browser, free'
               rounded='md'
               showIcon={false}

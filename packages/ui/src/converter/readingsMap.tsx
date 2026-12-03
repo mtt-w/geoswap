@@ -1,20 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
-import {
-  formatMapPointInput,
-  type HeroReading
-} from '@/components/landing/heroConverterState'
-import {
-  globeFillZoom,
-  MapControlButton,
-  MapZoomControls,
-  MarkerIndicator,
-  paddingWithinMap,
-  type Position
-} from '@/components/maps'
-import { mapLib } from '@/components/maps/maplibre'
-import type { ColorMode } from '@/components/ui'
 import { Badge, Button, Flex, Span, useChakraContext } from '@chakra-ui/react'
-import { geoswapLightMapStyle } from '@geoswap/ui/map-styles'
 import { LuMapPin } from 'react-icons/lu'
 import Map, {
   Layer,
@@ -24,6 +9,19 @@ import Map, {
   type MapEvent,
   type MapRef
 } from 'react-map-gl/maplibre'
+
+import type { ColorMode } from '../components/ui'
+import {
+  globeFillZoom,
+  MapControlButton,
+  MapZoomControls,
+  MarkerIndicator,
+  paddingWithinMap,
+  type Position
+} from '../maps'
+import { mapLib } from '../maps/maplibre'
+import { geoswapLightMapStyle } from '../mapStyles'
+import { formatMapPointInput, type HeroReading } from './readings'
 
 // A request to centre on one reading. The count changes on every click, so
 // picking the already-selected reading again still recentres.
@@ -43,6 +41,9 @@ interface ReadingsMapProps {
   // Ctrl + scroll to zoom, so a map in a scrolling page doesn't trap the
   // wheel. A map that fills its page can zoom on a plain scroll.
   scrollLock?: boolean
+  // Resizes and repaints on every frame the container changes size, for a
+  // map that is resized by an animation (the extension's sliding rail).
+  smoothResize?: boolean
 }
 
 const worldView = { longitude: 20, latitude: 20, zoom: 1 }
@@ -185,9 +186,11 @@ const ReadingsMap = ({
   onSelect,
   onPickPoint,
   colorMode,
-  scrollLock = true
+  scrollLock = true,
+  smoothResize = false
 }: ReadingsMapProps) => {
   const mapRef = useRef<MapRef>(null)
+  const resizeObserver = useRef<ResizeObserver | null>(null)
   const pickerButtonRef = useRef<HTMLButtonElement>(null)
   // Picking belongs to the readings it began on, so a new result ends it.
   const [pickReadings, setPickReadings] = useState<HeroReading[] | null>(null)
@@ -237,6 +240,18 @@ const ReadingsMap = ({
   const fitOnLayout = () => {
     if (!pointSelection.current) fit()
   }
+
+  // With smoothResize. MapLibre's own resize tracking is throttled (about
+  // every 50 ms), so a container that changes size every frame, as when the
+  // conversions rail slides in, would leave the canvas the wrong size between
+  // steps and the map would stutter. The map tracks its container here
+  // instead, resizing on every change, before the frame is painted.
+  const trackContainerSize = ({ target }: MapEvent) => {
+    resizeObserver.current?.disconnect()
+    resizeObserver.current = new ResizeObserver(() => target.resize())
+    resizeObserver.current.observe(target.getContainer())
+  }
+  useEffect(() => () => resizeObserver.current?.disconnect(), [])
 
   const pickPoint = (point: LngLat) => {
     const map = mapRef.current
@@ -319,12 +334,22 @@ const ReadingsMap = ({
               }
             : undefined
         }
-        onLoad={fitOnLayout}
+        onLoad={(event) => {
+          if (smoothResize) trackContainerSize(event)
+          fitOnLayout()
+        }}
         onRender={trackOffscreen}
-        onResize={fitOnLayout}
+        onResize={({ target }) => {
+          fitOnLayout()
+          // Resizing the canvas clears it, and MapLibre would only paint it
+          // again on the next frame. Paint now, so a map resizing every frame
+          // never shows a cleared canvas.
+          if (smoothResize) target.redraw()
+        }}
         // MapLibre 5's globe: curved when zoomed out, and it eases into flat
         // Mercator as you zoom in.
         projection='globe'
+        trackResize={!smoothResize}
       >
         {swapLine && (
           <Source id='axis-swap' type='geojson' data={swapLine}>
@@ -381,8 +406,9 @@ const ReadingsMap = ({
         />
       ))}
       <MapZoomControls
-        top={{ base: 3, md: 4 }}
-        right={{ base: 3, md: 4 }}
+        top={2}
+        right={2}
+        gap={0.5}
         fit={
           b
             ? {

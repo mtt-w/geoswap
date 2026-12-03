@@ -1,5 +1,4 @@
 import { gizaRows } from '@/components/landing/gizaRows'
-import { pageColor } from '@/components/landing/primitives'
 import {
   MicroLabel,
   Section,
@@ -43,7 +42,7 @@ const Formats = () => (
     <Table.ScrollArea
       flex='999 1 560px'
       maxWidth='full'
-      background={pageColor}
+      background='bg.page'
       border='1px solid'
       borderColor='border'
       overflowX='auto'

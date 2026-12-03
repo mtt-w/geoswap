@@ -7,7 +7,6 @@ import {
   extensionStores,
   type ExtensionStore
 } from '@/components/landing/extensionStore'
-import { primaryButtonStyle } from '@/components/landing/primitives'
 import { ColorModeButton, Logo } from '@/components/ui'
 import { appEntryPath } from '@/lib/appEntry'
 import { authClient } from '@/lib/authClient'
@@ -98,7 +97,7 @@ const LandingNav = ({ authEnabled, preferredStore }: NavProps) => (
     position='sticky'
     zIndex='docked'
     top={0}
-    background={{ base: 'bg/70', _dark: 'gray.950/70' }}
+    background='bg.page/70'
     borderColor='border'
     borderBottomWidth={1}
     backdropFilter='blur(16px)'
@@ -148,7 +147,7 @@ const LandingNav = ({ authEnabled, preferredStore }: NavProps) => (
           {authEnabled ? <AuthButton /> : null}
           <ExtensionInstallButton
             colorPalette='blue'
-            css={primaryButtonStyle}
+            layerStyle='raised'
             label='Add to browser'
             paddingX={3.5}
             rounded='md'

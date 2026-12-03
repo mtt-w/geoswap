@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { AxisChip, FmtTag, surfaceColor } from '@/components/landing/primitives'
+import { AxisChip, FmtTag } from '@/components/landing/primitives'
 import type {
   BulkCsvRowEntry,
   BulkOmittedErrorEntry,
@@ -13,7 +13,6 @@ import {
 } from '@tanstack/react-table'
 
 import { OmittedErrorNotice } from './omittedErrorNotice'
-import { trackColor } from './railSection'
 import { RecordLinks, type RecordLinkTargets } from './recordLinks'
 import { useTruncatedCellTooltip } from './truncatedCell'
 import { entryNumbering, recordPairs, recordStripes } from './workbenchModel'
@@ -163,8 +162,8 @@ export const ResultsTable = ({
           // Records alternate bands; both readings of a record share one. A
           // highlighted row keeps its band and is outlined. Every row is
           // opaque, so the pinned links can take on its colour.
-          '& tr': { background: surfaceColor },
-          '& tr[data-striped]': { background: trackColor },
+          '& tr': { background: 'bg.surface' },
+          '& tr[data-striped]': { background: 'bg.sunken' },
           // Row outlines are drawn by the cells, as inset shadows, so each
           // side can be on or off: --row-outline is the colour, and
           // --outline-top / --outline-bottom turn those edges on. The first

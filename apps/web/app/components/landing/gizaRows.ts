@@ -1,6 +1,6 @@
-import { inFormatOrder } from '@/components/landing/heroConverterState'
 import { buildConversionRows, parseUniversal } from '@geoswap/core'
 import type { ConversionRow } from '@geoswap/core'
+import { inFormatOrder } from '@geoswap/ui/converter'
 
 // Every notation of the Great Pyramid of Giza, generated from real core
 // output at module load so the Formats table can never drift from the parser.
