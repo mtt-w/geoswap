@@ -6,11 +6,7 @@ export {
   coordinateFormatOptions,
   parseWithFormatFallback
 } from './display'
-export {
-  convertCoordinate,
-  parseUniversal,
-  UTM_UNSUPPORTED_VALUE
-} from './parseUniversal'
+export { convertCoordinate, parseUniversal } from './parseUniversal'
 export { detectFormat } from './parseUniversal/parsers/detectFormat'
 export { basicPrecisionLevels, basicPrecisionPresets } from './precision'
 export {

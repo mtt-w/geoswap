@@ -188,14 +188,13 @@ Currently supported format families include:
 
 - Decimal degrees, degrees decimal minutes, degrees minutes seconds, packed DDM, and packed DMS.
 - Labeled latitude/longitude (`lat: 40.446, lng: -79.982`, `{"latitude": …}`, `lat=…&lon=…`). The keys decide the order, so labeled input is never ambiguous; it is detected as the format of its values.
-- UTM, MGRS, and USNG for non-polar regions.
+- UTM, MGRS, and USNG, with UPS and polar MGRS (zones A, B, Y, Z) north of 84°N and south of 80°S. UPS input is detected as `UTM`, and the UTM output holds UPS for polar points.
 - Maidenhead, ECEF, Geohash, Open Location Code / Plus Code, GARS, GEOREF, GeoJSON Point, and WKT Point.
 
 Known parser constraints:
 
-- UPS / polar MGRS and UTM regions are not implemented.
 - Short Plus Code recovery is not supported because it requires nearby reference location context.
-- UTM, MGRS, and USNG are 2D grid systems; altitude is not allowed for those inputs.
+- UTM, UPS, MGRS, and USNG are 2D grid systems; altitude is not allowed for those inputs.
 
 When changing parser behavior, use the `geoswap-coordinate-parser` skill, update
 focused Vitest coverage in `packages/core/src/parseUniversal/`, and keep

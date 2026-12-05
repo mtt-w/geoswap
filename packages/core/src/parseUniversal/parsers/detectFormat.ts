@@ -5,8 +5,10 @@
 import { normalizeInput, removeWhitespace } from '../normalize'
 import { isValidOpenLocationCode } from '../openLocationCode'
 import type { CoordinateFormat } from '../types'
+import { isPolarMgrs } from '../ups'
 import { detectLabeledLatLonFormat } from './parseLabeledLatLon'
 import { hasMGRSAltitude } from './parseMGRS'
+import { hasUPSAltitude, isUPS } from './parseUPS'
 import { hasUTMAltitude } from './parseUTM'
 
 export function detectFormat(input: string): CoordinateFormat {
@@ -61,7 +63,7 @@ export function detectFormat(input: string): CoordinateFormat {
   // here so the grid parser can report ALTITUDE_NOT_ALLOWED instead of the
   // input falling through to lat/lon parsing or having the altitude digits
   // merged into a compact MGRS reference.
-  if (hasUTMAltitude(normalized)) {
+  if (hasUTMAltitude(normalized) || hasUPSAltitude(normalized)) {
     return 'UTM'
   }
   if (hasMGRSAltitude(normalized)) {
@@ -76,11 +78,23 @@ export function detectFormat(input: string): CoordinateFormat {
     return 'UTM'
   }
 
+  // 3b. UPS - the polar half of the UTM output: zone A, B, Y or Z + easting + northing
+  // Format: Z 2426773mE 1530125mN or Z 2426773 1530125
+  if (isUPS(normalized)) {
+    return 'UTM'
+  }
+
   // 4. MGRS - UTM zone (1-60) + latitude band letter + grid square
   // Format: 17TNE8913847781 or 33T WN 00004 10000
   // Check before DD to avoid false positives
   const mgrsPattern = /^(\d{1,2})([C-X])([A-Z]{2})(\d+)$/i
   if (mgrsPattern.test(noSpace)) {
+    return 'MGRS'
+  }
+
+  // 4b. Polar MGRS - zone A, B, Y or Z + grid square + digits
+  // Format: ZAH0000000000 or Z AH 00000 00000
+  if (isPolarMgrs(noSpace)) {
     return 'MGRS'
   }
 

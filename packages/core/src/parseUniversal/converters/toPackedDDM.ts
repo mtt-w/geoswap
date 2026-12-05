@@ -3,6 +3,7 @@
  */
 
 import { formatNumberPrecision } from '../../formatNumber'
+import { splitDegreesMinutes } from '../splitDegrees'
 import type { PrecisionOptions } from '../types'
 
 const padLeft = (value: number, length: number): string =>
@@ -29,13 +30,14 @@ export function toPackedDDM(
   const latDir = lat >= 0 ? 'N' : 'S'
   const lngDir = lng >= 0 ? 'E' : 'W'
 
-  const absLat = Math.abs(lat)
-  const absLng = Math.abs(lng)
-
-  const latDeg = Math.floor(absLat)
-  const latMin = (absLat - latDeg) * 60
-  const lngDeg = Math.floor(absLng)
-  const lngMin = (absLng - lngDeg) * 60
+  const { degrees: latDeg, minutes: latMin } = splitDegreesMinutes(
+    Math.abs(lat),
+    precision
+  )
+  const { degrees: lngDeg, minutes: lngMin } = splitDegreesMinutes(
+    Math.abs(lng),
+    precision
+  )
 
   const latDegStr = padLeft(latDeg, 2)
   const lngDegStr = padLeft(lngDeg, 3)

@@ -119,8 +119,7 @@ describe('bulkRequestOptions', () => {
       formats: ['DD_XY', 'MGRS'],
       precision: 'medium',
       padDecimals: false,
-      errorRows: 'none',
-      formatErrors: 'reason'
+      errorRows: 'none'
     })
     expect(
       bulkRequestOptions(formValues(), 'geojson', formatOptions).csvMapping

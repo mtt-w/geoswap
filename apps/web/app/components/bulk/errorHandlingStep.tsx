@@ -1,5 +1,5 @@
 import { useContext } from 'react'
-import type { ErrorRowMode, FormatErrorMode } from '@/lib/bulk/constants'
+import type { ErrorRowMode } from '@/lib/bulk/constants'
 import {
   createListCollection,
   Field,
@@ -12,9 +12,7 @@ import { fieldLabelStyle, RailPortalContext, RailSection } from './railSection'
 
 interface ErrorHandlingStepProps {
   errorRows: ErrorRowMode
-  formatErrors: FormatErrorMode
   onErrorRowsChange: (mode: ErrorRowMode) => void
-  onFormatErrorsChange: (mode: FormatErrorMode) => void
 }
 
 const errorRowOptions = createListCollection({
@@ -29,20 +27,6 @@ const errorRowNotes: Record<ErrorRowMode, string> = {
   all: 'Every conversion attempt, including failed readings.',
   'failed-inputs': 'Errors only for inputs with no successful reading.',
   none: 'Successful results only.'
-}
-
-const formatErrorOptions = createListCollection({
-  items: [
-    { value: 'reason', label: 'Show the reason' },
-    { value: 'blank', label: 'Leave the cell empty' }
-  ] satisfies Array<{ value: FormatErrorMode; label: string }>
-})
-
-const formatErrorNotes: Record<FormatErrorMode, string> = {
-  reason:
-    'A format that cannot hold the point says so, like UTM near the poles: “Not supported (outside UTM limits)”.',
-  blank:
-    'A format that cannot hold the point, like UTM near the poles, is left empty.'
 }
 
 interface ModeFieldProps<Mode extends string> {
@@ -100,13 +84,10 @@ const ModeField = <Mode extends string>({
   </Field.Root>
 )
 
-// What the files keep when a reading fails, and what a cell holds when its
-// format cannot represent the point.
+// What the files keep when a reading fails.
 export const ErrorHandlingStep = ({
   errorRows,
-  formatErrors,
-  onErrorRowsChange,
-  onFormatErrorsChange
+  onErrorRowsChange
 }: ErrorHandlingStepProps) => (
   <RailSection label='Error handling'>
     <ModeField
@@ -116,14 +97,6 @@ export const ErrorHandlingStep = ({
       note={`${errorRowNotes[errorRows]} GeoJSON only ever holds rows with a point.`}
       onValueChange={onErrorRowsChange}
       value={errorRows}
-    />
-    <ModeField
-      collection={formatErrorOptions}
-      label='Unsupported formats'
-      name='formatErrors'
-      note={formatErrorNotes[formatErrors]}
-      onValueChange={onFormatErrorsChange}
-      value={formatErrors}
     />
   </RailSection>
 )

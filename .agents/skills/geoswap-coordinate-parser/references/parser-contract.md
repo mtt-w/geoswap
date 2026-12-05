@@ -59,10 +59,10 @@ Each `value` is the same string the conversion sheet shows
 
 ### Points Outside UTM Limits
 
-UTM, MGRS, and USNG hold `UTM_UNSUPPORTED_VALUE` for a point outside the UTM
-latitudes (80S to 84N). This is a value, not an error: `parseUniversal()` and
-`convertCoordinate()` both return it, and the bulk converter blanks or keeps it
-by its format-error option. Do not return `POLAR_NOT_SUPPORTED` for it.
+For a point outside the UTM latitudes (80S to 84N), the `utm` output holds UPS
+(`Z 2106113.16mE 1398202.34mN`) and `mgrs` and `usng` hold polar MGRS
+(`Z BA 06113 98202`). `parseUniversal()` and `convertCoordinate()` agree.
+Do not return `POLAR_NOT_SUPPORTED` for these points.
 
 ## Error Handling
 
@@ -104,8 +104,8 @@ Follow current `detectFormat()` behavior. The high-level order is:
    format of its values (`Unknown` when its fields can't be read)
 1. GeoJSON
 2. WKT
-3. UTM
-4. MGRS
+3. UTM, then UPS (detected as `UTM`)
+4. MGRS, then polar MGRS
 5. USNG
 6. Maidenhead
 7. GARS
@@ -150,8 +150,6 @@ Keep settings UI and parser options aligned with
 
 ## Known Constraints
 
-- UPS / polar MGRS and UTM are not implemented.
-- UTM, MGRS, and USNG are limited to non-polar regions.
 - Short Plus Code recovery is not supported.
 - Arbitrary map projections are a Pro feature concept, not current parser
   support.
@@ -162,7 +160,8 @@ Keep settings UI and parser options aligned with
 
 Use existing dependencies before adding new ones:
 
-- `geodesy` for UTM and MGRS conversion.
+- `geodesy` for UTM and MGRS conversion. It has no UPS, so UPS and polar
+  MGRS live in `ups.ts`.
 - `gars-utils` for GARS conversion.
 - `ngeohash` for Geohash conversion.
 - `@turf/invariant` for GeoJSON validation.

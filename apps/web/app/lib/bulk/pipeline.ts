@@ -33,8 +33,7 @@ export const convertBulkRows = (
     order: options.order,
     formats: options.formats,
     precision: options.precision,
-    padDecimals: options.padDecimals,
-    formatErrors: options.formatErrors
+    padDecimals: options.padDecimals
   })
 
 /** The rows a download contains, after the error-row policy applies. */

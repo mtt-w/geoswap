@@ -345,21 +345,18 @@ describe('convertRows', () => {
     expect(row.decimal).toEqual({ lat: 29.9792, lng: 31.1342, altitude: 250 })
   })
 
-  it('says why a polar point has no UTM, or leaves the cell empty', () => {
-    const polar = { ...mediumFormatting, order: 'yx' as const }
-    const formats = ['UTM', 'MGRS', 'USNG', 'GEO']
-    const [reason] = convertRows(input('85.5, 10'), { ...polar, formats })
-    const [blank] = convertRows(input('85.5, 10'), {
-      ...polar,
-      formats,
-      formatErrors: 'blank'
+  it('gives a polar point UPS and polar MGRS', () => {
+    const [row] = convertRows(input('85.5, 10'), {
+      ...mediumFormatting,
+      order: 'yx',
+      formats: ['UTM', 'MGRS', 'USNG']
     })
 
-    expect(reason.status).toBe('ok')
-    expect(reason.formats.UTM).toBe('Not supported (outside UTM limits)')
-    expect(reason.formats.MGRS).toBe(reason.formats.UTM)
-    expect(blank.formats).toMatchObject({ UTM: '', MGRS: '', USNG: '' })
-    expect(blank.formats.GEO).toBe(reason.formats.GEO)
-    expect(blank.formats.GEO).not.toBe('')
+    expect(row.status).toBe('ok')
+    expect(row.formats).toEqual({
+      UTM: 'Z 2086799mE 1507740mN',
+      MGRS: 'Z AC 86798 07740',
+      USNG: 'Z AC 86798 07740'
+    })
   })
 })

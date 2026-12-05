@@ -324,8 +324,10 @@ global counter of our own is not needed in v1.
 - `reverseGeocodeMany` resolves cache hits in one query per chunk of 500 keys,
   then calls the provider for misses with `UPSTREAM_CONCURRENCY` in flight.
 - **Failed lookups.** A point whose lookup fails is refunded. Its cell
-  follows the existing `formatErrors` mode: `reason` writes _"Location
-  unavailable"_ or _"No named place"_, and `blank` leaves it empty. Row
+  writes _"Location unavailable"_ or _"No named place"_. (The bulk
+  `formatErrors` mode this once followed was removed when UPS made every
+  format hold every point; add a choice back here if leaving the cell empty
+  is wanted.) Row
   `status` is unchanged, because location is an extra, not part of
   conversion.
 - If the provider is unavailable for every miss, the request still succeeds

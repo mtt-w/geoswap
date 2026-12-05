@@ -17,6 +17,7 @@ import {
   toPackedDDM,
   toPackedDMS,
   toPlusCode,
+  toUPS,
   toUSNG,
   toUTM,
   toWKT
@@ -56,9 +57,8 @@ import type {
 
 const UTM_MIN_LAT = -80
 const UTM_MAX_LAT = 84
-/** What UTM, MGRS, and USNG hold for a point outside the UTM latitudes. */
-export const UTM_UNSUPPORTED_VALUE = 'Not supported (outside UTM limits)'
 
+// Outside these latitudes the UTM output holds UPS instead.
 function isWithinUtmLimits(lat: number): boolean {
   return lat >= UTM_MIN_LAT && lat <= UTM_MAX_LAT
 }
@@ -91,9 +91,11 @@ function convertToAllFormats(
       dms: toDMS(lat, lng, options),
       packedDdm: toPackedDDM(lat, lng, options),
       packedDms: toPackedDMS(lat, lng, options),
-      utm: withinUtmLimits ? toUTM(lat, lng, options) : UTM_UNSUPPORTED_VALUE,
-      mgrs: withinUtmLimits ? toMGRS(lat, lng, options) : UTM_UNSUPPORTED_VALUE,
-      usng: withinUtmLimits ? toUSNG(lat, lng, options) : UTM_UNSUPPORTED_VALUE,
+      utm: withinUtmLimits
+        ? toUTM(lat, lng, options)
+        : toUPS(lat, lng, options),
+      mgrs: toMGRS(lat, lng, options),
+      usng: toUSNG(lat, lng, options),
       maidenhead: toMaidenhead(lat, lng, options),
       ecef: toECEF(lat, lng, altitude),
       geohash: toGeohash(lat, lng, options),
@@ -144,11 +146,13 @@ function convertToFormat(
     case 'DMS_PACKED':
       return toPackedDMS(lat, lng, options)
     case 'UTM':
-      return withinUtmLimits ? toUTM(lat, lng, options) : UTM_UNSUPPORTED_VALUE
+      return withinUtmLimits
+        ? toUTM(lat, lng, options)
+        : toUPS(lat, lng, options)
     case 'MGRS':
-      return withinUtmLimits ? toMGRS(lat, lng, options) : UTM_UNSUPPORTED_VALUE
+      return toMGRS(lat, lng, options)
     case 'USNG':
-      return withinUtmLimits ? toUSNG(lat, lng, options) : UTM_UNSUPPORTED_VALUE
+      return toUSNG(lat, lng, options)
     case 'Maidenhead':
       return toMaidenhead(lat, lng, options)
     case 'ECEF': {

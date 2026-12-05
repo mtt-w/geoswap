@@ -8,7 +8,7 @@ export type ErrorCode =
   | 'OUT_OF_RANGE' // Values outside valid bounds
   | 'AMBIGUOUS_FORMAT' // Could match multiple formats (rare)
   | 'ALTITUDE_NOT_ALLOWED' // Altitude provided for UTM/MGRS/USNG
-  | 'POLAR_NOT_SUPPORTED' // UPS regions not implemented
+  | 'POLAR_NOT_SUPPORTED' // Unused: polar points convert through UPS
 
 // Which value the input gave first: latitude or longitude.
 export type CoordinateOrder = 'lat,lng' | 'lng,lat'

@@ -85,7 +85,6 @@ export function useBulkWorkbench(
       values.coordinateColumn,
       values.csvMappingType,
       values.errorRows,
-      values.formatErrors,
       values.formatSelections,
       values.latitudeColumn,
       values.longitudeColumn,

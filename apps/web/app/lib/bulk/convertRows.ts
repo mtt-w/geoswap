@@ -1,8 +1,7 @@
 import {
   basicPrecisionPresets,
   buildConversionRows,
-  parseUniversal,
-  UTM_UNSUPPORTED_VALUE
+  parseUniversal
 } from '@geoswap/core'
 import type {
   BasicPrecisionLevel,
@@ -15,8 +14,7 @@ import {
   formatColumnKey,
   formatToken,
   isOrderedPairFormat,
-  type CoordinateOutputOrder,
-  type FormatErrorMode
+  type CoordinateOutputOrder
 } from './constants'
 import type {
   InputRow,
@@ -85,13 +83,8 @@ const valueForOutputOrder = (
 }
 
 type FormattingOptions = BasicPrecisionPreset & {
-  formatErrors: FormatErrorMode
   padDecimals: boolean
 }
-
-// Polar points have no UTM, MGRS, or USNG; the cell says so, or stays empty.
-const formatCell = (value: string, formatErrors: FormatErrorMode) =>
-  formatErrors === 'blank' && value === UTM_UNSUPPORTED_VALUE ? '' : value
 
 function formatsFor(
   output: ConversionOutput,
@@ -117,10 +110,7 @@ function formatsFor(
         )
       }
     } else if (selected.has(row.abbr)) {
-      formats[formatColumnKey(row.abbr)] = formatCell(
-        row.value,
-        formatting.formatErrors
-      )
+      formats[formatColumnKey(row.abbr)] = row.value
     }
   }
 
@@ -217,14 +207,12 @@ export function convertRows(
     formats: string[]
     precision: BasicPrecisionLevel
     padDecimals: boolean
-    formatErrors?: FormatErrorMode
   }
 ): OutputRow[] {
   const rows: OutputRow[] = []
   const formatting: FormattingOptions = {
     ...basicPrecisionPresets[options.precision],
-    padDecimals: options.padDecimals,
-    formatErrors: options.formatErrors ?? 'reason'
+    padDecimals: options.padDecimals
   }
 
   for (const row of input.rows) {

@@ -1,6 +1,7 @@
 /**
  * Parse MGRS (Military Grid Reference System) format
  * Supports: 33TWN0000410000 (compact) | 33T WN 00004 10000 (spaced)
+ * and polar MGRS in zones A, B, Y and Z: ZAH0000000000 | Z AH 00000 00000
  */
 
 import Mgrs from 'geodesy/mgrs.js'
@@ -11,10 +12,11 @@ import {
   removeWhitespace
 } from '../normalize'
 import type { DecimalCoordinate, ParseError } from '../types'
+import { polarMgrsToUps, upsToLatLng } from '../ups'
 
 // Grid reference digits (one run, or easting/northing runs) plus a trailing number
 const MGRS_WITH_TRAILING_NUMBER_PATTERN =
-  /^(\d{1,2})\s*([C-HJ-NP-X])\s*([A-HJ-NP-Z]{2})\s*(\d+)(?:\s+(\d+))?\s+([+-]?\d+(?:\.\d+)?)\s*(m)?$/i
+  /^(\d{1,2}\s*[C-HJ-NP-X]|[ABYZ])\s*([A-HJ-NP-Z]{2})\s*(\d+)(?:\s+(\d+))?\s+([+-]?\d+(?:\.\d+)?)\s*(m)?$/i
 
 /**
  * True when the input is an MGRS/USNG reference with a trailing altitude value.
@@ -28,7 +30,7 @@ export function hasMGRSAltitude(input: string): boolean {
     return false
   }
 
-  const [, , , , first, second, trailing, unit] = match
+  const [, , , first, second, trailing, unit] = match
 
   if (second !== undefined) {
     // "17T NE 89138 47781 250": equal easting/northing runs, then altitude
@@ -63,6 +65,12 @@ export function parseMGRS(
 
   // MGRS format: zone letter grid-square easting northing
   // Example: 33TWN0000410000 or 17TNE8913847781
+
+  // geodesy has no polar MGRS; zones A, B, Y and Z are read as UPS.
+  const polar = polarMgrsToUps(compact)
+  if (polar) {
+    return upsToLatLng(polar)
+  }
 
   try {
     // geodesy library accepts compact MGRS strings

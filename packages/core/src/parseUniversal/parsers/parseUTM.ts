@@ -1,12 +1,14 @@
 /**
  * Parse UTM (Universal Transverse Mercator) format
  * Supports: 17 N 589138.14 4477813.19 | 17N 589138 4477813 | 31U 452483 5411728
+ * and, in the polar regions UTM leaves out, UPS: Z 2426773mE 1530125mN
  */
 
 import Utm from 'geodesy/utm.js'
 
 import { isValidCoordinate, normalizeInput } from '../normalize'
 import type { DecimalCoordinate, ParseError } from '../types'
+import { hasUPSAltitude, isUPS, parseUPS } from './parseUPS'
 
 const UTM_BANDS = 'CDEFGHJKLMNPQRSTUVWX'
 const UTM_PATTERN = /^(\d{1,2})\s*([C-HJ-NP-X])\s+(\d+\.?\d*)\s+(\d+\.?\d*)$/i
@@ -46,6 +48,11 @@ export function parseUTM(
   input: string
 ): DecimalCoordinate | { error: ParseError } {
   const normalized = normalizeInput(input)
+
+  // UPS is the polar half of the UTM output, so UTM reads it too.
+  if (isUPS(normalized) || hasUPSAltitude(normalized)) {
+    return parseUPS(normalized)
+  }
 
   if (hasUTMAltitude(normalized)) {
     return {
