@@ -7,25 +7,26 @@ import { LiveGlobe } from '@/components/landing/liveGlobe'
 import { Logo } from '@/components/ui'
 import { Box, Flex, Link, Text } from '@chakra-ui/react'
 
-// Privacy and Terms have no pages yet, so they render as plain text rather
-// than links that go nowhere.
+// Privacy and Terms aren't published yet, so they render as plain text rather
+// than links. In-page links start with / so they also work from the privacy
+// policy page, which shares this footer.
 const Footer = ({ preferredStore }: { preferredStore: ExtensionStore }) => {
   const columns = [
     {
       heading: 'Product',
       links: [
-        { label: 'Converter', href: '#converter' },
+        { label: 'Converter', href: '/#converter' },
         {
           label: 'Browser extension',
           href: extensionStores[preferredStore].url
         },
-        { label: 'Pricing', href: '#pricing' }
+        { label: 'Pricing', href: '/#pricing' }
       ]
     },
     {
       heading: 'Reference',
       links: [
-        { label: 'Formats', href: '#formats' },
+        { label: 'Formats', href: '/#formats' },
         { label: 'Privacy (coming soon)' },
         { label: 'Terms (coming soon)' }
       ]
