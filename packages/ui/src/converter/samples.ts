@@ -90,7 +90,7 @@ export const demoPresets: DemoPreset[] = [
     valid: true,
     ambiguous: false,
     primary: giza,
-    note: 'Hemisphere letters pin the order — read as Latitude, Longitude.'
+    note: 'Hemisphere letters pin the order, so it reads as Latitude, Longitude.'
   },
   {
     tab: 'DMS',
@@ -99,7 +99,7 @@ export const demoPresets: DemoPreset[] = [
     valid: true,
     ambiguous: false,
     primary: giza,
-    note: 'Hemisphere glyphs fix the order — no ambiguity possible.'
+    note: 'Hemisphere glyphs fix the order, so there is no ambiguity.'
   },
   {
     tab: 'MGRS',
@@ -108,7 +108,7 @@ export const demoPresets: DemoPreset[] = [
     valid: true,
     ambiguous: false,
     primary: giza,
-    note: 'Grid reference — single unambiguous cell.'
+    note: 'Grid reference: a single unambiguous cell.'
   },
   {
     tab: 'Ambiguous',

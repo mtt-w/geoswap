@@ -18,7 +18,7 @@ import { LuLogOut } from 'react-icons/lu'
 import type { Route } from './+types/account'
 
 export const meta: Route.MetaFunction = () => [
-  { title: 'Your account — GeoSwap' }
+  { title: 'Your account | GeoSwap' }
 ]
 
 export function loader({ request, context }: Route.LoaderArgs) {

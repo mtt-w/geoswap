@@ -8,8 +8,11 @@ const mapAttributionLinks = {
   openStreetMap: 'https://www.openstreetmap.org/copyright'
 } as const
 
+// Rendered inside the map rather than portalled, so MapLibre's gesture
+// overlay covers it like the rest of the map.
 const MapAttributionInfoTip = () => (
   <InfoTip
+    portalled={false}
     positioning={{ placement: 'left' }}
     buttonProps={{
       position: 'absolute',

@@ -36,7 +36,7 @@ import {
 
 import type { Route } from './+types/convert'
 
-export const meta: Route.MetaFunction = () => [{ title: 'Convert — GeoSwap' }]
+export const meta: Route.MetaFunction = () => [{ title: 'Convert | GeoSwap' }]
 
 export async function loader({ context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext)
@@ -46,6 +46,7 @@ export async function loader({ context }: Route.LoaderArgs) {
     canPickPoint: hasTier(user.tier, 'pro'),
     // Pro location lookups. The API checks the tier again on every request.
     canLocate: hasTier(user.tier, 'pro'),
+    canProject: hasTier(user.tier, 'pro'),
     preferences: await getCoordinatePreferences(env, userId)
   }
 }
@@ -252,6 +253,7 @@ export default function Convert({ loaderData }: Route.ComponentProps) {
         }
         result={result}
         scrollLock={scrollLock}
+        showProjections={loaderData.canProject}
       />
     </AppShell>
   )

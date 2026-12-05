@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, use, useRef, useState, type ReactNode } from 'react'
 import {
   Badge,
   Box,
@@ -14,10 +14,15 @@ import {
   type FlexProps
 } from '@chakra-ui/react'
 import {
+  crsShortName,
+  findCrs,
+  getEffectivePrecision,
   preferenceParseOptions,
+  UTM_UNSUPPORTED_VALUE,
   type AxisOrder,
   type CoordinateFormat,
-  type CoordinatePreferences
+  type CoordinatePreferences,
+  type CrsDefinition
 } from '@geoswap/core'
 import { LuArrowLeftRight } from 'react-icons/lu'
 
@@ -42,6 +47,14 @@ import {
 import type { MapFocus } from './readingsMap'
 
 const ReadingsMap = lazy(() => import('./readingsMap'))
+
+// proj4 loads only once there are projections to show, keeping it out of the
+// homepage's bundle. Kept, so a remounted rail doesn't wait for it again.
+let projector:
+  | Promise<typeof import('@geoswap/core/projections/toProjected')>
+  | undefined
+const loadProjector = () =>
+  (projector ??= import('@geoswap/core/projections/toProjected'))
 
 // A responsive value, or, in a workspace that is always laid out wide, its lg
 // value at every size.
@@ -187,11 +200,9 @@ const CopyRow = ({
               </Badge>
             )}
           </Span>
-          <Tooltip content={row.value}>
-            <Span fontFamily='mono' truncate>
-              {row.value}
-            </Span>
-          </Tooltip>
+          <Span fontFamily='mono' truncate>
+            {row.value}
+          </Span>
         </Span>
         <Clipboard.Context>
           {({ copied }) => (
@@ -357,11 +368,108 @@ const LocationRow = ({
     </Flex>
   )
 
+// A row with nothing to copy, such as UTM near the poles or a projected
+// system the reading is outside of. Laid out like a copy row, so the format
+// codes line up.
+const NoteRow = ({
+  abbr,
+  corners,
+  label,
+  note
+}: {
+  abbr: string
+  corners: Corners
+  label: string
+  note: string
+}) => (
+  <Flex
+    alignItems='center'
+    gap={3}
+    color='fg.muted'
+    fontSize='xs'
+    background='bg.muted'
+    borderWidth={1}
+    borderColor='border'
+    paddingX={4}
+    paddingY={2.5}
+    {...corners}
+  >
+    <Span flex='none' width='11' fontFamily='mono'>
+      {abbr}
+    </Span>
+    <Span display='grid'>
+      {label}
+      <Span color='fg'>{note}</Span>
+    </Span>
+  </Flex>
+)
+
+// The reading in each projected system the user added (Pro), after the other
+// formats. Easting comes first, as these systems write it; Flip leaves it.
+const ProjectionRows = ({
+  color,
+  definitions,
+  padDecimals,
+  precision,
+  reading
+}: {
+  color: HeroReading['color']
+  definitions: CrsDefinition[]
+  padDecimals: boolean
+  precision: number
+  reading: HeroReading
+}) => {
+  const { toProjected } = use(loadProjector())
+
+  return (
+    <RowGroup>
+      {definitions.map((definition, index) => {
+        const corners = stackCorners(index, definitions.length)
+        const projected = toProjected(reading.lat, reading.lng, definition, {
+          precision,
+          padDecimals
+        })
+
+        return projected.status === 'projected' ? (
+          <CopyRow
+            key={definition.code}
+            row={{
+              abbr: String(definition.code),
+              label: crsShortName(definition),
+              badge: 'E, N',
+              value: projected.value
+            }}
+            color={color}
+            corners={corners}
+          />
+        ) : (
+          <NoteRow
+            key={definition.code}
+            abbr={String(definition.code)}
+            corners={corners}
+            label={crsShortName(definition)}
+            note='Outside this system’s area'
+          />
+        )
+      })}
+    </RowGroup>
+  )
+}
+
+const ProjectionRowsSkeleton = ({ count }: { count: number }) => (
+  <RowGroup>
+    {Array.from({ length: count }, (_, index) => (
+      <Skeleton key={index} height='13.5' {...stackCorners(index, count)} />
+    ))}
+  </RowGroup>
+)
+
 const ConversionsRail = ({
   flowsBelowLg = false,
   location,
   preferences,
   reading,
+  showProjections = false,
   wide = false
 }: {
   // Below lg, part of the page's own scroll rather than a box of its own,
@@ -370,6 +478,8 @@ const ConversionsRail = ({
   location?: ReadingLocation
   preferences?: CoordinatePreferences
   reading: HeroReading
+  // The user's projected systems are shown (Pro).
+  showProjections?: boolean
   // Laid out as from lg at every size.
   wide?: boolean
 }) => {
@@ -384,6 +494,10 @@ const ConversionsRail = ({
   const [pairRows, ...otherGroups] = groupFormatRows(
     preferences ? visibleFormatRows(rows, preferences.outputFormats) : rows
   )
+  const projections =
+    showProjections && preferences
+      ? preferences.projections.flatMap((code) => findCrs(code) ?? [])
+      : []
   return (
     <Box
       as='aside'
@@ -432,22 +546,26 @@ const ConversionsRail = ({
         </Text>
         {/* Swaps the order of the pair formats, as in the previous demo. */}
         {pairRows.length ? (
-          <Button
-            flexShrink={0}
-            fontFamily='body'
-            letterSpacing='normal'
-            textTransform='none'
-            aria-pressed={axisOrder === 'xy'}
-            colorPalette={reading.color}
-            onClick={() =>
-              setAxisOrder((current) => (current === 'yx' ? 'xy' : 'yx'))
-            }
-            size='2xs'
-            variant='subtle'
+          <Tooltip
+            content={`Only flips ${axisOrder === 'yx' ? 'lat/lng' : 'lng/lat'} formats.`}
           >
-            <LuArrowLeftRight />
-            Flip coordinates
-          </Button>
+            <Button
+              flexShrink={0}
+              fontFamily='body'
+              letterSpacing='normal'
+              textTransform='none'
+              aria-pressed={axisOrder === 'xy'}
+              colorPalette={reading.color}
+              onClick={() =>
+                setAxisOrder((current) => (current === 'yx' ? 'xy' : 'yx'))
+              }
+              size='2xs'
+              variant='subtle'
+            >
+              <LuArrowLeftRight />
+              Flip coordinates
+            </Button>
+          </Tooltip>
         ) : null}
       </Flex>
       <Flex flexDirection='column' gap={2} containerType='inline-size'>
@@ -477,16 +595,40 @@ const ConversionsRail = ({
           .filter((rows) => rows.length)
           .map((rows) => (
             <RowGroup key={rows[0]?.abbr}>
-              {rows.map((row, index) => (
-                <CopyRow
-                  key={row.abbr}
-                  row={row}
-                  color={reading.color}
-                  corners={stackCorners(index, rows.length)}
-                />
-              ))}
+              {rows.map((row, index) =>
+                // UTM, MGRS and USNG stop short of the poles.
+                row.value === UTM_UNSUPPORTED_VALUE ? (
+                  <NoteRow
+                    key={row.abbr}
+                    abbr={row.abbr}
+                    corners={stackCorners(index, rows.length)}
+                    label={row.label}
+                    note='Outside UTM limits'
+                  />
+                ) : (
+                  <CopyRow
+                    key={row.abbr}
+                    row={row}
+                    color={reading.color}
+                    corners={stackCorners(index, rows.length)}
+                  />
+                )
+              )}
             </RowGroup>
           ))}
+        {preferences && projections.length ? (
+          <Suspense
+            fallback={<ProjectionRowsSkeleton count={projections.length} />}
+          >
+            <ProjectionRows
+              color={reading.color}
+              definitions={projections}
+              padDecimals={preferences.padDecimals}
+              precision={getEffectivePrecision(preferences).projected}
+              reading={reading}
+            />
+          </Suspense>
+        ) : null}
       </Flex>
     </Box>
   )
@@ -509,6 +651,8 @@ interface ReadingsWorkspaceProps {
   fillsPage?: boolean
   // Each reading's location lookup (Pro, signed-in Convert page only).
   locations?: Partial<Record<HeroReading['letter'], ReadingLocation>>
+  // Shows the projected systems in the preferences (Pro).
+  showProjections?: boolean
   onPickPoint?: (coordinate: string) => void
   // Laid out as from lg at every size, with the map and rail side by side:
   // the extension popup is narrower than lg but has room for both.
@@ -534,6 +678,7 @@ export const ReadingsWorkspace = ({
   preferences,
   onPickPoint,
   scrollLock = true,
+  showProjections = false,
   wide = false,
   animateRail = false
 }: ReadingsWorkspaceProps) => {
@@ -565,6 +710,7 @@ export const ReadingsWorkspace = ({
       location={locations?.[activeReading.letter]}
       preferences={preferences}
       reading={activeReading}
+      showProjections={showProjections}
     />
   ) : null
 

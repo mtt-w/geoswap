@@ -13,11 +13,13 @@ const settingsPages: Array<{ icon: IconType; label: string; to: string }> = [
 ]
 
 // The settings pages' own menu, as in Linear's settings: a column down the
-// panel's side from lg, a row of links across the top below it.
+// panel's side from lg, scrolling on its own, and a row of links across the
+// top below it.
 const SettingsNav = () => (
   <Box
     as='nav'
     flexShrink={0}
+    overflowY={{ lg: 'auto' }}
     width={{ lg: '220px' }}
     borderColor='border'
     borderRightWidth={{ lg: 1 }}
@@ -83,6 +85,7 @@ interface SettingsLayoutProps {
 }
 
 // A settings page: the settings menu beside a capped column of sections.
+// From lg the two scroll apart, so the menu stays put.
 export const SettingsLayout = ({
   actions,
   children,
@@ -97,19 +100,26 @@ export const SettingsLayout = ({
     title={title}
     user={user}
   >
-    <Flex flexDirection={{ base: 'column', lg: 'row' }} flex={1}>
+    <Flex
+      flexDirection={{ base: 'column', lg: 'row' }}
+      flex={1}
+      overflow={{ lg: 'hidden' }}
+    >
       <SettingsNav />
-      <Stack
-        flex={1}
-        gap={{ base: 5, md: 6 }}
-        maxWidth='3xl'
-        paddingTop={{ base: 5, md: 6 }}
-        paddingBottom={{ base: 10, md: 12 }}
-        marginX='auto'
-        paddingX={{ base: 4, md: 6, lg: 8 }}
-      >
-        {children}
-      </Stack>
+      {/* The scroll area spans the panel, so its scrollbar sits at the
+          panel's edge rather than the column's. */}
+      <Box flex={1} overflowY={{ lg: 'auto' }}>
+        <Stack
+          gap={{ base: 5, md: 6 }}
+          maxWidth='3xl'
+          paddingTop={{ base: 5, md: 6 }}
+          paddingBottom={{ base: 10, md: 12 }}
+          marginX='auto'
+          paddingX={{ base: 4, md: 6, lg: 8 }}
+        >
+          {children}
+        </Stack>
+      </Box>
     </Flex>
   </AppShell>
 )

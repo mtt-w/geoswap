@@ -17,7 +17,11 @@ export type BasicPrecisionPreset = Required<
     | 'plusCode'
     | 'ecef'
   >
->
+> & {
+  // Decimals for projected systems' easting and northing (Pro). Display
+  // only: the parser never sees it.
+  projected: number
+}
 
 export const basicPrecisionPresets = {
   low: {
@@ -29,7 +33,8 @@ export const basicPrecisionPresets = {
     maidenhead: 8,
     geohash: 7,
     plusCode: 8,
-    ecef: 0
+    ecef: 0,
+    projected: 0
   },
   medium: {
     decimal: 5,
@@ -40,7 +45,8 @@ export const basicPrecisionPresets = {
     maidenhead: 12,
     geohash: 10,
     plusCode: 12,
-    ecef: 0
+    ecef: 0,
+    projected: 0
   },
   high: {
     decimal: 7,
@@ -51,6 +57,7 @@ export const basicPrecisionPresets = {
     maidenhead: 14,
     geohash: 12,
     plusCode: 15,
-    ecef: 2
+    ecef: 2,
+    projected: 2
   }
 } as const satisfies Record<BasicPrecisionLevel, BasicPrecisionPreset>

@@ -4,6 +4,7 @@ import {
   type BasicPrecisionLevel,
   type BasicPrecisionPreset
 } from './precision'
+import { findCrs } from './projections'
 
 // How a person likes coordinates shown: the settings the extension stores in
 // browser storage and the web app stores on the account. Both read stored
@@ -42,6 +43,9 @@ export interface CoordinatePreferences {
   advancedPrecision: AdvancedPrecisionSettings
   padDecimals: boolean
   preserveAltitude: boolean
+  // EPSG codes of the projected systems shown with each reading (Pro), in
+  // the order they were added.
+  projections: number[]
 }
 
 export type CoordinatePreferencesInput = Partial<
@@ -73,7 +77,8 @@ export const defaultCoordinatePreferences: CoordinatePreferences = {
   basicPrecision: 'medium',
   advancedPrecision: basicPrecisionPresets.medium,
   padDecimals: false,
-  preserveAltitude: true
+  preserveAltitude: true,
+  projections: []
 }
 
 export const advancedPrecisionOptions = [
@@ -145,6 +150,14 @@ export const advancedPrecisionOptions = [
     key: 'ecef',
     label: 'ECEF',
     valueLabel: 'Decimal places for X/Y/Z',
+    min: 0,
+    max: 3,
+    step: 1
+  },
+  {
+    key: 'projected',
+    label: 'Projections',
+    valueLabel: 'Easting/Northing decimals',
     min: 0,
     max: 3,
     step: 1
@@ -222,6 +235,19 @@ const normalizeBasicPrecision = (value: unknown): BasicPrecisionLevel => {
 const booleanOr = (value: unknown, fallback: boolean) =>
   typeof value === 'boolean' ? value : fallback
 
+// Known systems only, each once, in the order they were added.
+const normalizeProjections = (value: unknown): number[] =>
+  Array.isArray(value)
+    ? [
+        ...new Set(
+          value.filter(
+            (code): code is number =>
+              typeof code === 'number' && findCrs(code) !== undefined
+          )
+        )
+      ]
+    : []
+
 // Accepts anything, so it can read untrusted stored or submitted values.
 export const normalizeCoordinatePreferences = (
   preferences?: CoordinatePreferencesInput | null
@@ -257,7 +283,8 @@ export const normalizeCoordinatePreferences = (
     preserveAltitude: booleanOr(
       input?.preserveAltitude,
       defaultCoordinatePreferences.preserveAltitude
-    )
+    ),
+    projections: normalizeProjections(input?.projections)
   }
 }
 
@@ -271,11 +298,17 @@ export const getEffectivePrecision = (
     ? basicPrecisionPresets[preferences.basicPrecision]
     : preferences.advancedPrecision
 
-// The parser options that apply the preferences at submit time.
+// The parser options that apply the preferences at submit time. Projected
+// precision is display only, so it stays out.
 export const preferenceParseOptions = (
   preferences: CoordinatePreferences
-): PrecisionOptions => ({
-  ...getEffectivePrecision(preferences),
-  padDecimals: preferences.padDecimals,
-  preserveAltitude: preferences.preserveAltitude
-})
+): PrecisionOptions => {
+  const { projected: _projected, ...precision } =
+    getEffectivePrecision(preferences)
+
+  return {
+    ...precision,
+    padDecimals: preferences.padDecimals,
+    preserveAltitude: preferences.preserveAltitude
+  }
+}

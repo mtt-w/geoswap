@@ -110,7 +110,8 @@ describe('settings', () => {
       maidenhead: 8,
       geohash: 7,
       plusCode: 8,
-      ecef: 0
+      ecef: 0,
+      projected: 0
     })
     expect(basicPrecisionPresets.medium).toEqual({
       decimal: 5,
@@ -121,7 +122,8 @@ describe('settings', () => {
       maidenhead: 12,
       geohash: 10,
       plusCode: 12,
-      ecef: 0
+      ecef: 0,
+      projected: 0
     })
     expect(basicPrecisionPresets.high).toEqual({
       decimal: 7,
@@ -132,7 +134,8 @@ describe('settings', () => {
       maidenhead: 14,
       geohash: 12,
       plusCode: 15,
-      ecef: 2
+      ecef: 2,
+      projected: 2
     })
   })
 

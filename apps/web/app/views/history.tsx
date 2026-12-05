@@ -4,7 +4,7 @@ import { appSessionContext } from '@/lib/appUser.server'
 
 import type { Route } from './+types/history'
 
-export const meta: Route.MetaFunction = () => [{ title: 'History — GeoSwap' }]
+export const meta: Route.MetaFunction = () => [{ title: 'History | GeoSwap' }]
 
 const description =
   'Coordinate lookups saved from the web app and browser extension will appear here, synced across your devices.'

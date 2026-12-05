@@ -13,7 +13,7 @@ import { href, isRouteErrorResponse, Link } from 'react-router'
 import type { Route } from './+types/bulk'
 
 export const meta: Route.MetaFunction = () => [
-  { title: 'Bulk conversion — GeoSwap' }
+  { title: 'Bulk conversion | GeoSwap' }
 ]
 
 const title = 'Bulk conversion'

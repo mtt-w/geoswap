@@ -173,8 +173,7 @@ export const pricingTiers: PricingTier[] = [
       'Bulk CSV / GeoJSON conversion',
       'Interactive map mode',
       'On-webpage coordinate popover',
-      'Alternate projections (PROJ4JS)',
-      'Advanced coordinate formats'
+      'National grids & projections (EPSG)'
     ]
   },
   {

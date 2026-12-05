@@ -14,6 +14,13 @@ export {
 export { detectFormat } from './parseUniversal/parsers/detectFormat'
 export { basicPrecisionLevels, basicPrecisionPresets } from './precision'
 export {
+  crsDefinitions,
+  crsShortName,
+  findCrs,
+  isInCrsBounds
+} from './projections'
+export type { CrsDefinition } from './projections'
+export {
   advancedPrecisionOptions,
   createOutputFormatSettings,
   defaultCoordinatePreferences,

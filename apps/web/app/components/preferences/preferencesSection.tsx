@@ -59,8 +59,10 @@ export const PreferencesResetButton = ({
 // The coordinate preferences, the same settings as the extension's. Each
 // change saves at once and shows before the save finishes.
 export const PreferencesSection = ({
+  canUseProjections,
   preferences: saved
 }: {
+  canUseProjections: boolean
   preferences: CoordinatePreferences
 }) => {
   const { preferences, save, saveError } = usePreferences(saved)
@@ -72,7 +74,11 @@ export const PreferencesSection = ({
           {saveError}
         </Text>
       ) : null}
-      <PreferencesFields preferences={preferences} save={save} />
+      <PreferencesFields
+        canUseProjections={canUseProjections}
+        preferences={preferences}
+        save={save}
+      />
     </>
   )
 }

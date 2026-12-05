@@ -160,12 +160,11 @@ Keep these listed features intact when working on Pro UI, gating, placeholders,
 planning, or future implementation:
 
 - Reverse geocoding: location name from coordinates.
-- Additional output formats: extended conversion options.
 - Saved/Synced History: list of coordinate lookups.
 - Bulk conversion: upload CSV/GeoJSON and output CSV of converted coordinates.
 - Interactive map mode: click map to get coordinates.
 - On-page coordinate popover: right-click or highlight coordinates anywhere on the web and show the full conversion sheet in-page without copying, pasting, or leaving the source page.
-- Alternate map projections: PROJ4JS implementation with selectable projection results.
+- Alternate map projections: proj4js conversion to a curated list of projected systems (national grids, state plane, polar and world projections), chosen in Preferences. The list lives in `packages/core/src/projections/`; regenerate it with `packages/core/scripts/generateCrsDefinitions.mjs`.
 
 The `useIsProAccount` hook in `apps/extension/src/hooks/useIsProAccount.ts`
 controls feature gating. It returns `user.isPro` when auth provides a boolean.
