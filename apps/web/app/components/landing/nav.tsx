@@ -23,11 +23,13 @@ import {
 import { LuAppWindow, LuLogIn, LuMenu } from 'react-icons/lu'
 import { href, Link as RouterLink } from 'react-router'
 
+// Rooted at / so they also work from the privacy policy page, which shares
+// this nav.
 const links = [
-  { label: 'Converter', href: '#converter' },
-  { label: 'Formats', href: '#formats' },
-  { label: 'Use cases', href: '#use-cases' },
-  { label: 'Pricing', href: '#pricing' }
+  { label: 'Converter', href: '/#converter' },
+  { label: 'Formats', href: '/#formats' },
+  { label: 'Use cases', href: '/#use-cases' },
+  { label: 'Pricing', href: '/#pricing' }
 ]
 
 type NavProps = {
