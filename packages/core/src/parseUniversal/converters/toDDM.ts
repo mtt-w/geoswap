@@ -3,8 +3,8 @@
  */
 
 import { formatNumberPrecision } from '../../formatNumber'
+import { splitDegreesMinutes } from '../splitDegrees'
 import type { DDMCoordinate, PrecisionOptions } from '../types'
-import { toDegreesMinutes } from './sexagesimal'
 
 export function toDDM(
   lat: number,
@@ -15,11 +15,11 @@ export function toDDM(
   const latDir = lat >= 0 ? 'N' : 'S'
   const lngDir = lng >= 0 ? 'E' : 'W'
 
-  const { degrees: latDeg, minutes: latMin } = toDegreesMinutes(
+  const { degrees: latDeg, minutes: latMin } = splitDegreesMinutes(
     Math.abs(lat),
     precision
   )
-  const { degrees: lngDeg, minutes: lngMin } = toDegreesMinutes(
+  const { degrees: lngDeg, minutes: lngMin } = splitDegreesMinutes(
     Math.abs(lng),
     precision
   )

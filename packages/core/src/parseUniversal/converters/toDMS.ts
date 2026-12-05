@@ -3,8 +3,8 @@
  */
 
 import { formatNumberPrecision } from '../../formatNumber'
+import { splitDegreesMinutesSeconds } from '../splitDegrees'
 import type { DMSCoordinate, PrecisionOptions } from '../types'
-import { toDegreesMinutesSeconds } from './sexagesimal'
 
 export function toDMS(
   lat: number,
@@ -20,12 +20,12 @@ export function toDMS(
     degrees: latDeg,
     minutes: latMin,
     seconds: latSec
-  } = toDegreesMinutesSeconds(Math.abs(lat), precision)
+  } = splitDegreesMinutesSeconds(Math.abs(lat), precision)
   const {
     degrees: lngDeg,
     minutes: lngMin,
     seconds: lngSec
-  } = toDegreesMinutesSeconds(Math.abs(lng), precision)
+  } = splitDegreesMinutesSeconds(Math.abs(lng), precision)
 
   return {
     lat: `${latDeg}° ${latMin}' ${formatNumberPrecision(latSec, precision, options?.padDecimals === true)}" ${latDir}`,

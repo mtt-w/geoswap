@@ -6,7 +6,7 @@
  * of showing 60 (9° 60').
  */
 
-export function toDegreesMinutes(
+export function splitDegreesMinutes(
   absDegrees: number,
   precision: number
 ): { degrees: number; minutes: number } {
@@ -17,7 +17,7 @@ export function toDegreesMinutes(
   return { degrees, minutes: (units - degrees * 60 * scale) / scale }
 }
 
-export function toDegreesMinutesSeconds(
+export function splitDegreesMinutesSeconds(
   absDegrees: number,
   precision: number
 ): { degrees: number; minutes: number; seconds: number } {

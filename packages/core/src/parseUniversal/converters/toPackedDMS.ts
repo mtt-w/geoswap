@@ -3,8 +3,8 @@
  */
 
 import { formatNumberPrecision } from '../../formatNumber'
+import { splitDegreesMinutesSeconds } from '../splitDegrees'
 import type { PrecisionOptions } from '../types'
-import { toDegreesMinutesSeconds } from './sexagesimal'
 
 const padLeft = (value: number, length: number): string =>
   value.toString().padStart(length, '0')
@@ -34,12 +34,12 @@ export function toPackedDMS(
     degrees: latDeg,
     minutes: latMin,
     seconds: latSec
-  } = toDegreesMinutesSeconds(Math.abs(lat), precision)
+  } = splitDegreesMinutesSeconds(Math.abs(lat), precision)
   const {
     degrees: lngDeg,
     minutes: lngMin,
     seconds: lngSec
-  } = toDegreesMinutesSeconds(Math.abs(lng), precision)
+  } = splitDegreesMinutesSeconds(Math.abs(lng), precision)
 
   const latDegStr = padLeft(latDeg, 2)
   const lngDegStr = padLeft(lngDeg, 3)
