@@ -20,7 +20,6 @@ const csvOptions = (overrides: Partial<BulkOptions> = {}): BulkOptions => ({
   precision: 'medium',
   padDecimals: false,
   errorRows: 'all',
-  formatErrors: 'reason',
   ...overrides
 })
 

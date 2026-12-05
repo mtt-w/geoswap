@@ -3,10 +3,8 @@ import { basicPrecisionLevels, type BasicPrecisionLevel } from '@geoswap/core'
 import {
   decodeFormatToken,
   errorRowModes,
-  formatErrorModes,
   isOrderedPairFormat,
-  type ErrorRowMode,
-  type FormatErrorMode
+  type ErrorRowMode
 } from './constants'
 import { allFormatAbbrs } from './convertRows'
 import { BulkError, type CsvCoordinateMapping, type OrderMode } from './types'
@@ -19,7 +17,6 @@ export interface BulkOptions {
   precision: BasicPrecisionLevel
   padDecimals: boolean
   errorRows: ErrorRowMode
-  formatErrors: FormatErrorMode
 }
 
 const fileTypes = new Set<BulkOptions['fileType']>(['csv', 'geojson', 'txt'])
@@ -148,8 +145,8 @@ export function validateBulkOptions(value: unknown): BulkOptions {
     formats,
     precision,
     padDecimals,
-    errorRows = 'all',
-    formatErrors = 'reason'
+    // Older clients also send formatErrors, which no longer does anything.
+    errorRows = 'all'
   } = value
 
   if (!isFileType(fileType)) {
@@ -175,13 +172,6 @@ export function validateBulkOptions(value: unknown): BulkOptions {
     throw invalidOptions('Choose all, failed-inputs, or none for error rows.')
   }
 
-  if (
-    typeof formatErrors !== 'string' ||
-    !formatErrorModes.includes(formatErrors as FormatErrorMode)
-  ) {
-    throw invalidOptions('Choose reason or blank for format errors.')
-  }
-
   return {
     fileType,
     csvMapping: fileType === 'csv' ? parseCsvMapping(csvMapping) : undefined,
@@ -189,7 +179,6 @@ export function validateBulkOptions(value: unknown): BulkOptions {
     formats: parseFormats(formats),
     precision,
     padDecimals,
-    errorRows: errorRows as ErrorRowMode,
-    formatErrors: formatErrors as FormatErrorMode
+    errorRows: errorRows as ErrorRowMode
   }
 }

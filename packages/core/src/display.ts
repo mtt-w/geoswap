@@ -88,7 +88,12 @@ export const buildConversionRows = (
       abbr: 'DDM',
       value: `${output.ddm.lat}, ${output.ddm.lng}`
     },
-    { label: 'UTM', abbr: 'UTM', value: output.utm },
+    // Polar points hold UPS in the UTM row: its zone is a letter, not a number.
+    {
+      label: /^[ABYZ] /.test(output.utm) ? 'UPS' : 'UTM',
+      abbr: 'UTM',
+      value: output.utm
+    },
     { label: 'MGRS', abbr: 'MGRS', value: output.mgrs },
     { label: 'USNG', abbr: 'USNG', value: output.usng },
     { label: 'Plus Code', abbr: 'PLUS', value: output.plusCode },

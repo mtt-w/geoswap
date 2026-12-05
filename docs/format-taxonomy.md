@@ -76,6 +76,16 @@ Compact or spaced grid reference.
 - `33T WN 00004 10000`
 - `17TNE8913847781`
 
+## UPS (Universal Polar Stereographic) and polar MGRS
+
+Polar zone (`A`, `B`, `Y`, `Z`) + easting + northing, or polar MGRS. Covers
+north of 84°N and south of 80°S.
+
+- `Z 2426773mE 1530125mN`
+- `Z 2106113.16 1398202.34`
+- `ZAH0000000000`
+- `Y ZB 03545 52981`
+
 ## USNG (U.S. National Grid)
 
 Spaced MGRS variant.

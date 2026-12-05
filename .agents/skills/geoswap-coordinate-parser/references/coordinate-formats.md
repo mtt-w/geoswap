@@ -123,9 +123,34 @@ USNG is functionally a spaced MGRS representation.
 
 ### UPS / Polar MGRS
 
-UPS is not implemented. Inputs in polar regions, roughly 84N to 90N and 80S to
-90S, should remain documented as unsupported unless UPS support is explicitly
-added.
+UPS covers the latitudes UTM leaves out: north of 84N and south of 80S. The
+math and the polar MGRS letters live in `packages/core/src/parseUniversal/ups.ts`.
+
+UPS format: `zone easting northing`, with optional `mE`/`mN` units.
+
+- `Z 2426773mE 1530125mN`
+- `Z 2106113.16 1398202.34`
+- `A 1292051.12mE 2707948.88mN`
+
+Polar MGRS format: `zone 100km-square easting northing`, compact or spaced.
+
+- `ZAH0000000000` (North Pole)
+- `B AN 00000 00000` (South Pole)
+- `Y ZB 03545 52981`
+
+Rules:
+
+- Zones `Y` and `Z` are north, `A` and `B` south. `A` and `Y` lie west of the
+  0°/180° meridian, `B` and `Z` east of it.
+- UPS easting and northing are 6 or 7 digits and must lie on the zone's polar
+  grid (one 100 km tile of margin past the MGRS squares).
+- Polar MGRS column and row letters follow NGA's polar tables; other letters
+  are not polar MGRS.
+- UPS input is detected as `UTM`, and polar MGRS input as `MGRS`.
+- Output: the UTM output holds UPS (`Z 2106113.16mE 1398202.34mN`, using UTM
+  precision) and MGRS and USNG hold polar MGRS (using MGRS precision) for a
+  point outside 80S to 84N. Exactly 84N and 80S stay UTM.
+- Altitude is not allowed.
 
 ## Other Supported Inputs
 

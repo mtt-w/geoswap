@@ -4,6 +4,7 @@
 
 import { formatNumberPrecision } from '../../formatNumber'
 import type { PrecisionOptions } from '../types'
+import { toDegreesMinutesSeconds } from './sexagesimal'
 
 const padLeft = (value: number, length: number): string =>
   value.toString().padStart(length, '0')
@@ -29,18 +30,16 @@ export function toPackedDMS(
   const latDir = lat >= 0 ? 'N' : 'S'
   const lngDir = lng >= 0 ? 'E' : 'W'
 
-  const absLat = Math.abs(lat)
-  const absLng = Math.abs(lng)
-
-  const latDeg = Math.floor(absLat)
-  const latMinDecimal = (absLat - latDeg) * 60
-  const latMin = Math.floor(latMinDecimal)
-  const latSec = (latMinDecimal - latMin) * 60
-
-  const lngDeg = Math.floor(absLng)
-  const lngMinDecimal = (absLng - lngDeg) * 60
-  const lngMin = Math.floor(lngMinDecimal)
-  const lngSec = (lngMinDecimal - lngMin) * 60
+  const {
+    degrees: latDeg,
+    minutes: latMin,
+    seconds: latSec
+  } = toDegreesMinutesSeconds(Math.abs(lat), precision)
+  const {
+    degrees: lngDeg,
+    minutes: lngMin,
+    seconds: lngSec
+  } = toDegreesMinutesSeconds(Math.abs(lng), precision)
 
   const latDegStr = padLeft(latDeg, 2)
   const lngDegStr = padLeft(lngDeg, 3)

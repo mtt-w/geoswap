@@ -18,7 +18,6 @@ import {
   findCrs,
   getEffectivePrecision,
   preferenceParseOptions,
-  UTM_UNSUPPORTED_VALUE,
   type AxisOrder,
   type CoordinateFormat,
   type CoordinatePreferences,
@@ -595,25 +594,14 @@ const ConversionsRail = ({
           .filter((rows) => rows.length)
           .map((rows) => (
             <RowGroup key={rows[0]?.abbr}>
-              {rows.map((row, index) =>
-                // UTM, MGRS and USNG stop short of the poles.
-                row.value === UTM_UNSUPPORTED_VALUE ? (
-                  <NoteRow
-                    key={row.abbr}
-                    abbr={row.abbr}
-                    corners={stackCorners(index, rows.length)}
-                    label={row.label}
-                    note='Outside UTM limits'
-                  />
-                ) : (
-                  <CopyRow
-                    key={row.abbr}
-                    row={row}
-                    color={reading.color}
-                    corners={stackCorners(index, rows.length)}
-                  />
-                )
-              )}
+              {rows.map((row, index) => (
+                <CopyRow
+                  key={row.abbr}
+                  row={row}
+                  color={reading.color}
+                  corners={stackCorners(index, rows.length)}
+                />
+              ))}
             </RowGroup>
           ))}
         {preferences && projections.length ? (

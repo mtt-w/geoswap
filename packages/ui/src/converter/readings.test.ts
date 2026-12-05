@@ -266,6 +266,20 @@ describe('heroConversionRows', () => {
     ])
   })
 
+  it('labels the UTM row UPS for a polar point and keeps its UTM tag', () => {
+    const [polar] = readingsFor(
+      parseWithFormatFallback('85 N, 10 W', 'Unknown')
+    )
+    const utmRow = (output: typeof polar.output) =>
+      heroConversionRows(output, 'yx').find((row) => row.abbr === 'UTM')
+
+    expect(utmRow(polar.output)).toMatchObject({
+      label: 'UPS',
+      value: 'Y 1903545.84mE 1452981.25mN'
+    })
+    expect(utmRow(reading.output)?.label).toBe('UTM')
+  })
+
   it('badges each value with its axis order', () => {
     expect(valueOf('yx', 'DD')?.badge).toBe('Y, X')
     expect(valueOf('xy', 'DMS')?.badge).toBe('X, Y')

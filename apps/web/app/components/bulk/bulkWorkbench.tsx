@@ -173,11 +173,7 @@ export const BulkWorkbench = ({
       />
       <ErrorHandlingStep
         errorRows={values.errorRows}
-        formatErrors={values.formatErrors}
         onErrorRowsChange={(mode) => form.setFieldValue('errorRows', mode)}
-        onFormatErrorsChange={(mode) =>
-          form.setFieldValue('formatErrors', mode)
-        }
       />
       <DownloadResultsStep
         onOutputCheckedChange={setOutputChecked}

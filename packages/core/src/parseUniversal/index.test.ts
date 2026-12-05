@@ -4,11 +4,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import {
-  convertCoordinate,
-  parseUniversal,
-  UTM_UNSUPPORTED_VALUE
-} from './index'
+import { convertCoordinate, parseUniversal } from './index'
 import { detectFormat } from './parsers/detectFormat'
 import type { ConversionOutput } from './types'
 
@@ -537,6 +533,120 @@ describe('parseUniversal', () => {
     })
   })
 
+  describe('UPS format', () => {
+    it('gives polar points UPS in the UTM output and polar MGRS', () => {
+      expect(parseUniversal('85 N, 10 W')).toMatchObject({
+        utm: 'Y 1903545.84mE 1452981.25mN',
+        mgrs: 'Y ZB 03545 52981',
+        usng: 'Y ZB 03545 52981'
+      })
+      expect(parseUniversal('81 S, 45 E')).toMatchObject({
+        utm: 'B 2707948.88mE 2707948.88mN',
+        mgrs: 'B KV 07948 07948',
+        usng: 'B KV 07948 07948'
+      })
+    })
+
+    it('keeps UTM up to 84°N and down to 80°S, and UPS past them', () => {
+      expect(parseUniversal('84 N, 0.5 E')).toMatchObject({
+        utm: expect.stringMatching(/^31N /),
+        mgrs: expect.stringMatching(/^31X /)
+      })
+      expect(parseUniversal('84.0001 N, 0.5 E')).toMatchObject({
+        utm: 'Z 2005818.13mE 1333308.81mN',
+        mgrs: 'Z AA 05818 33308'
+      })
+      expect(parseUniversal('80 S, 0.5 W')).toMatchObject({
+        utm: expect.stringMatching(/^30S /),
+        mgrs: expect.stringMatching(/^30C /)
+      })
+      expect(parseUniversal('80.0001 S, 0.5 W')).toMatchObject({
+        utm: 'A 1990287.89mE 3112897.58mN',
+        mgrs: 'A ZZ 90287 12897'
+      })
+    })
+
+    it('converts longitude 180 to the same polar grid references as -180', () => {
+      for (const lat of ['85 N', '85 S']) {
+        const east = parseUniversal(`${lat}, 180 E`) as ConversionOutput
+        const west = parseUniversal(`${lat}, 180 W`) as ConversionOutput
+
+        expect(east.utm).toMatch(/^[BZ] 2000000mE /)
+        expect(east).toMatchObject({
+          utm: west.utm,
+          mgrs: west.mgrs,
+          usng: west.usng
+        })
+      }
+    })
+
+    it('applies UTM precision to UPS and MGRS precision to polar MGRS', () => {
+      expect(parseUniversal('90 N, 0 E', { utm: 0, mgrs: 4 })).toMatchObject({
+        utm: 'Z 2000000mE 2000000mN',
+        mgrs: 'Z AH 00 00',
+        usng: 'Z AH 00 00'
+      })
+      expect(
+        parseUniversal('90 S, 0 E', { utm: 3, padDecimals: true })
+      ).toMatchObject({ utm: 'B 2000000.000mE 2000000.000mN' })
+    })
+
+    it.each([
+      'Z 2106113.16mE 1398202.34mN',
+      'Z 2106113.16 1398202.34',
+      'z 2106113.16 me 1398202.34 mn',
+      'Z2106113.16E, 1398202.34N'
+    ])('parses UPS input as UTM: %s', (input) => {
+      expect(detectFormat(input)).toBe('UTM')
+
+      const result = parseUniversal(input)
+      expect(result).not.toHaveProperty('error')
+      if (!('error' in result) && !('interpretations' in result)) {
+        expect(result.detectedFormat).toBe('UTM')
+        expect(result.decimal.lat).toBeCloseTo(84.5, 6)
+        expect(result.decimal.lng).toBeCloseTo(10, 6)
+        expect(result.utm).toBe('Z 2106113.16mE 1398202.34mN')
+      }
+    })
+
+    it('parses UPS south of 80°S and west of 0°', () => {
+      expectParsed('A 1292051.1214mE 2707948.8786mN', -81, -45)
+    })
+
+    it('parses UPS when UTM is the selected format', () => {
+      const result = parseUniversal('Y 1903545.84mE 1452981.25mN', {
+        overrideFormat: 'UTM'
+      })
+      expect(result).toMatchObject({ detectedFormat: 'UTM' })
+      if (!('error' in result) && !('interpretations' in result)) {
+        expect(result.decimal.lat).toBeCloseTo(85, 6)
+        expect(result.decimal.lng).toBeCloseTo(-10, 6)
+      }
+    })
+
+    it('rejects UPS easting and northing off the polar grid', () => {
+      const result = parseUniversal('Z 3500000 2000000')
+      expect(result).toHaveProperty('error')
+      if ('error' in result) {
+        expect(result.error.code).toBe('OUT_OF_RANGE')
+      }
+    })
+
+    it.each(['Z 2106113 1398202 250', 'Z 2106113mE 1398202mN 12.5 m'])(
+      'rejects UPS with altitude as UTM: %s',
+      (input) => {
+        expect(detectFormat(input)).toBe('UTM')
+
+        const result = parseUniversal(input)
+        expect(result).toHaveProperty('error')
+        if ('error' in result) {
+          expect(result.error.code).toBe('ALTITUDE_NOT_ALLOWED')
+          expect(result.error.message).toContain('UPS')
+        }
+      }
+    )
+  })
+
   describe('MGRS format', () => {
     it('parses compact MGRS', () => {
       const result = parseUniversal('17TNE8632877758')
@@ -573,6 +683,57 @@ describe('parseUniversal', () => {
       if ('error' in result) {
         expect(result.error.code).toBe('ALTITUDE_NOT_ALLOWED')
       }
+    })
+  })
+
+  describe('Polar MGRS format', () => {
+    it.each([
+      ['ZAH0000000000', 90, 0],
+      ['Z AH 00000 00000', 90, 0],
+      ['BAN0000000000', -90, 0],
+      ['b an 00000 00000', -90, 0]
+    ])('parses the pole %s', (input, lat, lng) => {
+      expect(detectFormat(input)).toBe('MGRS')
+      expectParsed(input, lat, lng)
+    })
+
+    it.each([
+      ['Y ZB 03545 52981', 85, -10],
+      ['ZAK0048477601', 87.5, 179.9],
+      ['A ZG 99030 44543', -85, -179.9]
+    ])('parses %s to within a metre', (input, lat, lng) => {
+      const result = parseUniversal(input)
+      expect(result).not.toHaveProperty('error')
+      if (!('error' in result) && !('interpretations' in result)) {
+        expect(result.detectedFormat).toBe('MGRS')
+        expect(result.decimal.lat).toBeCloseTo(lat, 4)
+        expect(result.decimal.lng).toBeCloseTo(lng, 3)
+        expect(result.mgrs.replace(/\s/g, '')).toBe(input.replace(/\s/g, ''))
+      }
+    })
+
+    it('parses polar MGRS when USNG is the selected format', () => {
+      const result = parseUniversal('Y ZB 03545 52981', {
+        overrideFormat: 'USNG'
+      })
+      expect(result).toMatchObject({
+        detectedFormat: 'USNG',
+        usng: 'Y ZB 03545 52981'
+      })
+    })
+
+    it('rejects polar MGRS with altitude', () => {
+      expect(detectFormat('Z AH 00000 00000 250')).toBe('MGRS')
+
+      const result = parseUniversal('ZAH0000000000 250m')
+      expect(result).toHaveProperty('error')
+      if ('error' in result) {
+        expect(result.error.code).toBe('ALTITUDE_NOT_ALLOWED')
+      }
+    })
+
+    it('does not read letters outside the polar grid as MGRS', () => {
+      expect(detectFormat('YAH0000000000')).not.toBe('MGRS')
     })
   })
 
@@ -889,6 +1050,46 @@ describe('parseUniversal', () => {
         expect(result).toHaveProperty('geojson')
         expect(result).toHaveProperty('wkt')
       }
+    })
+
+    it('carries minutes and seconds that round up to 60', () => {
+      expect(parseUniversal('84.49999998 N, 9.9999999 E')).toMatchObject({
+        ddm: { lat: "84° 30' N", lng: "10° 0' E" },
+        dms: { lat: `84° 30' 0" N`, lng: `10° 0' 0" E` },
+        packedDdm: '8430N01000E',
+        packedDms: '843000N0100000E'
+      })
+    })
+
+    it('carries into the next degree up to 180', () => {
+      expect(parseUniversal('0 N, 179.99999999 W')).toMatchObject({
+        ddm: { lng: "180° 0' W" },
+        dms: { lng: `180° 0' 0" W` },
+        packedDdm: '0000N18000W',
+        packedDms: '000000N1800000W'
+      })
+    })
+
+    it('carries at the requested precision', () => {
+      // 40° 26' 59.6" N
+      const input = '40.449888889 N, 79 W'
+
+      expect(parseUniversal(input, { dms: 0 })).toMatchObject({
+        dms: { lat: `40° 27' 0" N` },
+        packedDms: '402700N0790000W'
+      })
+      expect(parseUniversal(input, { dms: 1 })).toMatchObject({
+        dms: { lat: `40° 26' 59.6" N` }
+      })
+      expect(
+        parseUniversal('9.9999999 N, 9.9999999 E', {
+          ddm: 3,
+          padDecimals: true
+        })
+      ).toMatchObject({
+        ddm: { lat: "10° 0.000' N", lng: "10° 0.000' E" },
+        packedDdm: '1000.000N01000.000E'
+      })
     })
 
     it('respects precision options', () => {
@@ -1324,19 +1525,27 @@ describe('convertCoordinate', () => {
     })
   })
 
-  it('gives UTM grids outside UTM limits the same value as parseUniversal', () => {
+  it('gives polar points UPS and polar MGRS, as parseUniversal does', () => {
     expect(convertCoordinate('85 N, 10 E', 'UTM')).toEqual({
       detectedFormat: 'DD',
       order: 'lat,lng',
-      value: UTM_UNSUPPORTED_VALUE
+      value: 'Z 2096454.16mE 1452981.25mN'
     })
 
     const ambiguous = convertCoordinate('85, 10', 'MGRS')
     if (!('interpretations' in ambiguous)) {
       throw new Error('Expected both interpretations')
     }
-    expect(ambiguous.interpretations[0].value).toBe(UTM_UNSUPPORTED_VALUE)
-    expect(ambiguous.interpretations[1].value).not.toBe(UTM_UNSUPPORTED_VALUE)
+    expect(ambiguous.interpretations[0].value).toBe('Z AB 96454 52981')
+    expect(ambiguous.interpretations[1].value).toMatch(/^45P /)
+    expect(convertCoordinate('85, 10', 'USNG')).toEqual(
+      expect.objectContaining({
+        interpretations: [
+          expect.objectContaining({ value: 'Z AB 96454 52981' }),
+          expect.anything()
+        ]
+      })
+    )
   })
 
   it('passes through parse errors', () => {
