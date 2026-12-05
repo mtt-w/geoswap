@@ -150,8 +150,7 @@ describe('landing marketing content', () => {
       /bulk/i,
       /map mode/i,
       /popover/i,
-      /PROJ4JS/,
-      /advanced coordinate formats/i
+      /projections/i
     ]) {
       expect(copy).toMatch(feature)
     }

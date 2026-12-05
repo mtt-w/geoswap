@@ -6,6 +6,7 @@ import {
 } from '@/components/preferences'
 import { appSessionContext } from '@/lib/appUser.server'
 import { cloudflareContext } from '@/lib/cloudflare.server'
+import { hasTier } from '@/lib/entitlements.server'
 import {
   getCoordinatePreferences,
   setCoordinatePreferences
@@ -15,14 +16,20 @@ import { data } from 'react-router'
 import type { Route } from './+types/preferences'
 
 export const meta: Route.MetaFunction = () => [
-  { title: 'Preferences — GeoSwap' }
+  { title: 'Preferences | GeoSwap' }
 ]
 
 export async function loader({ context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext)
   const { user, userId } = context.get(appSessionContext)
 
-  return { user, preferences: await getCoordinatePreferences(env, userId) }
+  return {
+    user,
+    // Projections are Pro. Saving keeps them either way, so a plan change
+    // doesn't lose them.
+    canUseProjections: hasTier(user.tier, 'pro'),
+    preferences: await getCoordinatePreferences(env, userId)
+  }
 }
 
 // Saves the preferences. The body is untrusted JSON; saving keeps only known
@@ -62,7 +69,7 @@ export async function action({ request, context }: Route.ActionArgs) {
 }
 
 export default function Preferences({ loaderData }: Route.ComponentProps) {
-  const { user, preferences } = loaderData
+  const { canUseProjections, user, preferences } = loaderData
 
   return (
     <SettingsLayout
@@ -71,7 +78,10 @@ export default function Preferences({ loaderData }: Route.ComponentProps) {
       title='Preferences'
       user={user}
     >
-      <PreferencesSection preferences={preferences} />
+      <PreferencesSection
+        canUseProjections={canUseProjections}
+        preferences={preferences}
+      />
     </SettingsLayout>
   )
 }

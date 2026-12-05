@@ -1,4 +1,5 @@
 import { PageHeader } from '@/components/layout'
+import useIsProAccount from '@/hooks/useIsProAccount'
 import { useStorage } from '@/hooks/useStorage'
 import {
   defaultUserSettings,
@@ -40,6 +41,7 @@ export const Settings = () => {
   const { value: storedSettings, setValue: setStoredSettings } =
     useStorage(storeUserSettings)
   const settings = normalizeUserSettings(storedSettings)
+  const isPro = useIsProAccount()
   const save = (next: Partial<UserSettings>) =>
     setStoredSettings(normalizeUserSettings({ ...settings, ...next }))
 
@@ -74,7 +76,11 @@ export const Settings = () => {
           How GeoSwap shows your coordinates. Changes save automatically and
           sync through your browser.
         </Text>
-        <PreferencesFields preferences={settings} save={save} />
+        <PreferencesFields
+          canUseProjections={isPro}
+          preferences={settings}
+          save={save}
+        />
         {import.meta.env.DEV && (
           <SettingsSection label='Development'>
             {devSwitches.map((devSwitch) => (

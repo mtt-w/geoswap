@@ -74,6 +74,25 @@ describe('normalizeCoordinatePreferences', () => {
       Object.keys(normalizeCoordinatePreferences(null).outputFormats).sort()
     ).toEqual(outputFormatOptions.map(({ key }) => key).sort())
   })
+
+  it('keeps known projections once each, in the order they were added', () => {
+    expect(
+      normalizeCoordinatePreferences({ projections: [27700, 3857] }).projections
+    ).toEqual([27700, 3857])
+    expect(
+      normalizeCoordinatePreferences(
+        untrusted({ projections: [3857, '27700', 99999, 3857, null, 2263.5] })
+      ).projections
+    ).toEqual([3857])
+  })
+
+  it('treats projections that are not a list as none', () => {
+    for (const projections of ['27700', 27700, { 0: 27700 }, null]) {
+      expect(
+        normalizeCoordinatePreferences(untrusted({ projections })).projections
+      ).toEqual([])
+    }
+  })
 })
 
 describe('preferenceParseOptions', () => {
@@ -84,11 +103,23 @@ describe('preferenceParseOptions', () => {
       preserveAltitude: false
     })
 
+    const { projected: _projected, ...parsePreset } = basicPrecisionPresets.high
+
     expect(preferenceParseOptions(preferences)).toEqual({
-      ...basicPrecisionPresets.high,
+      ...parsePreset,
       padDecimals: true,
       preserveAltitude: false
     })
+  })
+
+  it('leaves projected precision to the display', () => {
+    const preferences = normalizeCoordinatePreferences({
+      precisionMode: 'advanced',
+      advancedPrecision: { projected: 3 }
+    })
+
+    expect(preferences.advancedPrecision.projected).toBe(3)
+    expect(preferenceParseOptions(preferences)).not.toHaveProperty('projected')
   })
 
   it('uses the per-format values in advanced mode', () => {

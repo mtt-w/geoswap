@@ -8,7 +8,8 @@
     "./formatNumber": "./src/formatNumber.ts",
     "./parseUniversal": "./src/parseUniversal/index.ts",
     "./parseUniversal/types": "./src/parseUniversal/types.ts",
-    "./parseUniversal/parsers/detectFormat": "./src/parseUniversal/parsers/detectFormat.ts"
+    "./parseUniversal/parsers/detectFormat": "./src/parseUniversal/parsers/detectFormat.ts",
+    "./projections/toProjected": "./src/projections/toProjected.ts"
   },
   "scripts": {
     "test": "vitest run",
@@ -20,7 +21,8 @@
     "@turf/invariant": "^7.3.5",
     "gars-utils": "^0.0.1",
     "geodesy": "^2.4.0",
-    "ngeohash": "^0.6.3"
+    "ngeohash": "^0.6.3",
+    "proj4": "^2.23.0"
   },
   "devDependencies": {
     "@types/geodesy": "^2.2.8",

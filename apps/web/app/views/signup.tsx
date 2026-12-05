@@ -9,7 +9,7 @@ import { href, Link, redirect } from 'react-router'
 import type { Route } from './+types/signup'
 
 export const meta: Route.MetaFunction = () => [
-  { title: 'Create account — GeoSwap' }
+  { title: 'Create account | GeoSwap' }
 ]
 
 export async function loader({ request, context }: Route.LoaderArgs) {

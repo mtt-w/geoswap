@@ -195,6 +195,7 @@ export const Home = () => {
       preferences={preferences}
       result={result}
       scrollLock={false}
+      showProjections={isPro}
       wide
     />
   )

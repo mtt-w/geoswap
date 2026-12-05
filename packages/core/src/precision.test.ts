@@ -20,7 +20,8 @@ describe('basic precision presets', () => {
       'maidenhead',
       'geohash',
       'plusCode',
-      'ecef'
+      'ecef',
+      'projected'
     ]
 
     for (const precision of basicPrecisionLevels) {

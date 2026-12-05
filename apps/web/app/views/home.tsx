@@ -18,7 +18,7 @@ import { Box } from '@chakra-ui/react'
 import type { Route } from './+types/home'
 
 export const meta: Route.MetaFunction = () => [
-  { title: 'GeoSwap — A smarter coordinate converter' },
+  { title: 'GeoSwap | A smarter coordinate converter' },
   {
     name: 'description',
     content:

@@ -20,8 +20,7 @@ const proFeatures = [
   'Bulk CSV / GeoJSON conversion, on the web',
   'Interactive map mode',
   'On-webpage coordinate popover',
-  'Alternate projections (PROJ4JS)',
-  'Advanced coordinate formats'
+  'National grids & projections (EPSG)'
 ]
 
 // The Pro teaser, like the web app's Pro feature page: a gold-edged plan

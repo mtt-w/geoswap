@@ -8,7 +8,7 @@ import { href, Link, redirect } from 'react-router'
 
 import type { Route } from './+types/login'
 
-export const meta: Route.MetaFunction = () => [{ title: 'Sign in — GeoSwap' }]
+export const meta: Route.MetaFunction = () => [{ title: 'Sign in | GeoSwap' }]
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   if (!(await isAuthEnabled(context.get(cloudflareContext).env, request))) {
