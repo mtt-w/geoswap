@@ -23,7 +23,7 @@ export const privacyPolicy: LegalDocumentContent = {
   subtitle:
     'This policy describes what GeoSwap collects when you use the geoswap.io website and web app, the GeoSwap API or the GeoSwap browser extension, why we collect it, and what you can do about it.',
   effectiveDate: '2026-12-05',
-  lastUpdated: '2026-12-05',
+  lastUpdated: '2026-12-06',
   sections: [
     {
       id: 'introduction',
@@ -39,7 +39,7 @@ export const privacyPolicy: LegalDocumentContent = {
         },
         {
           type: 'paragraph',
-          text: 'GeoSwap has no advertising, and no analytics or tracking scripts, on the website or in the extension.'
+          text: 'GeoSwap has no advertising and doesn’t track you across other websites. The website uses Cloudflare Web Analytics, which doesn’t use cookies, to count visits and measure how fast pages load. The extension has no analytics.'
         }
       ]
     },
@@ -86,15 +86,25 @@ export const privacyPolicy: LegalDocumentContent = {
           blocks: [
             {
               type: 'paragraph',
-              text: 'When you create an account, we ask for your name, email address and a password. We store the password only as a secure hash, never as you typed it. If you sign in with Google instead, Google shares your name, email address and profile picture with us, along with the sign-in tokens it issues. We also store your plan (Free or Pro) so we know which features you can use.'
+              text: 'When you create an account, we ask for your name, email address and a password. We store the password only as a secure hash, never as you typed it. If you sign in with Google instead, Google shares your name, email address and profile picture with us, along with the sign-in tokens it issues. We also store your plan (Free or Pro), so we know which features you can use, and whether you’ve confirmed your email address.'
             },
             {
               type: 'paragraph',
               text: 'Signed-in accounts save their coordinate preferences, such as coordinate order, precision and output formats, so they’re the same on every device.'
+            }
+          ]
+        },
+        {
+          id: 'account-emails',
+          title: 'Emails we send you',
+          blocks: [
+            {
+              type: 'paragraph',
+              text: 'We email you only to run your account: a link to confirm your email address when you create an account with a password, or sign in before you’ve confirmed it, and a link to reset your password when you ask for one. Each link expires after an hour. We don’t send newsletters or marketing email.'
             },
             {
               type: 'paragraph',
-              text: 'We use your email address to run your account, for example to reset your password. We don’t send newsletters or marketing email.'
+              text: 'Cloudflare sends these emails for us, so it receives your name, your email address and the email itself. It keeps a delivery record of each one: the address it went to, its subject and whether it arrived. It also keeps a copy of each email for about 7 days, so we can check how it looked if something goes wrong. If an email to your address bounces or is reported as spam, Cloudflare adds the address to a list so we stop sending to it. Our emails have no tracking pixels, and their links aren’t tracked.'
             }
           ]
         },
@@ -114,7 +124,17 @@ export const privacyPolicy: LegalDocumentContent = {
           blocks: [
             {
               type: 'paragraph',
-              text: 'Our servers run on Cloudflare, which logs each request to GeoSwap: the address requested, the time and technical details about the connection. For place-name lookups, the address includes the coordinates. We use these logs only to find and fix problems, and they’re deleted after 7 days.'
+              text: 'Our servers run on Cloudflare, which logs each request to GeoSwap: the address requested, the time and technical details about the connection. We remove the part of each address after “?”, which is where coordinates and the codes in emailed links travel, so neither reaches the logs. We use these logs only to find and fix problems, and they’re deleted after 7 days.'
+            }
+          ]
+        },
+        {
+          id: 'analytics',
+          title: 'Website analytics',
+          blocks: [
+            {
+              type: 'paragraph',
+              text: 'geoswap.io uses Cloudflare Web Analytics to count page views and measure how quickly pages load. A small script sends Cloudflare the page you visited, without the part of the address after “?”, so coordinates in the address aren’t included. It also sends the page you came from, your browser and device type, and how long the page took to load. Cloudflare works out your country from your connection. The script doesn’t set cookies or use browser storage, and we see only totals, not individual visitors.'
             }
           ]
         },
@@ -199,6 +219,7 @@ export const privacyPolicy: LegalDocumentContent = {
             'run GeoSwap and the features you ask for;',
             'apply your plan, including Pro features and monthly limits;',
             'keep accounts secure and prevent abuse;',
+            'see how many people visit geoswap.io and keep its pages fast;',
             'answer you when you contact us;',
             'meet our legal obligations.'
           ]
@@ -229,7 +250,7 @@ export const privacyPolicy: LegalDocumentContent = {
                   name: 'Cloudflare',
                   entity: 'Cloudflare, Inc.',
                   purpose:
-                    'We use Cloudflare to host geoswap.io, run our servers, keep server logs and limit abusive traffic.',
+                    'We use Cloudflare to host geoswap.io, run our servers, keep server logs, send account emails, limit abusive traffic and measure site visits and page speed.',
                   privacyUrl: 'https://www.cloudflare.com/privacypolicy/'
                 },
                 {
@@ -365,7 +386,7 @@ export const privacyPolicy: LegalDocumentContent = {
           blocks: [
             {
               type: 'paragraph',
-              text: 'We use your account information, preferences and place-name lookups to provide the service you signed up for. We keep sign-in records, request counts and server logs because we have a legitimate interest in keeping GeoSwap secure and working. Where we ask for your consent, you can withdraw it at any time.'
+              text: 'We use your account information, preferences and place-name lookups to provide the service you signed up for. We keep sign-in records, request counts, server logs and website analytics because we have a legitimate interest in keeping GeoSwap secure, working and fast. Where we ask for your consent, you can withdraw it at any time.'
             }
           ]
         },
@@ -387,7 +408,7 @@ export const privacyPolicy: LegalDocumentContent = {
                 ],
                 [
                   { strong: 'Internet and device information:' },
-                  ' IP addresses, browser details and server logs.'
+                  ' IP addresses, browser details, server logs and website analytics.'
                 ],
                 [
                   { strong: 'Location information:' },
@@ -434,6 +455,14 @@ export const privacyPolicy: LegalDocumentContent = {
               ' one short-lived counter per IP address, replaced as new requests arrive.'
             ],
             [{ strong: 'Server logs:' }, ' deleted after 7 days.'],
+            [
+              { strong: 'Email delivery records:' },
+              ' kept by Cloudflare for up to 30 days. Copies of the emails themselves are deleted after about 7 days. An address on the list of addresses we can’t email stays there until the entry expires or we remove it.'
+            ],
+            [
+              { strong: 'Website analytics:' },
+              ' kept by Cloudflare for up to six months, reduced to a sample after 7 days.'
+            ],
             [
               { strong: 'Emails you send us:' },
               ' for as long as we need them to help you.'

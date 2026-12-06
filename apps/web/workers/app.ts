@@ -20,6 +20,8 @@ declare global {
     BIGDATACLOUD_API_KEY?: string
     // Per-IP limit for the homepage location preview (wrangler ratelimits).
     GEOCODE_PREVIEW_LIMITER?: RateLimit
+    // Email Sending (wrangler send_email) for verification and password reset.
+    EMAIL: SendEmail
   }
 
   interface CloudflareEnvironment extends Env {}

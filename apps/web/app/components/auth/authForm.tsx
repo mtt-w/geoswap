@@ -2,11 +2,17 @@ import { useState } from 'react'
 import { PasswordInput } from '@/components/ui'
 import { appEntryPath } from '@/lib/appEntry'
 import { authClient } from '@/lib/authClient'
-import { validateEmail, validateName, validatePassword } from '@/lib/authForm'
+import {
+  authErrorMessage,
+  validateEmail,
+  validateName,
+  validatePassword
+} from '@/lib/authForm'
 import {
   Alert,
   Box,
   Button,
+  Link as ChakraLink,
   Field,
   Flex,
   Icon,
@@ -17,25 +23,19 @@ import {
 } from '@chakra-ui/react'
 import { useForm } from '@tanstack/react-form'
 import { FaGoogle } from 'react-icons/fa'
-import { LuCircleAlert } from 'react-icons/lu'
-import { useNavigate } from 'react-router'
+import { LuCircleAlert, LuMailCheck } from 'react-icons/lu'
+import { href, Link, useNavigate } from 'react-router'
 
 interface AuthFormProps {
   mode: 'login' | 'signup'
-}
-
-function errorMessage(error: unknown) {
-  if (error instanceof Error && error.message) {
-    return error.message
-  }
-
-  return 'Please try again.'
 }
 
 const AuthForm = ({ mode }: AuthFormProps) => {
   const navigate = useNavigate()
   const [submitError, setSubmitError] = useState<string>()
   const [isGooglePending, setIsGooglePending] = useState(false)
+  // The address a verification link went to, while it waits to be opened.
+  const [verificationSentTo, setVerificationSentTo] = useState<string>()
   const isSignup = mode === 'signup'
 
   const form = useForm({
@@ -46,28 +46,48 @@ const AuthForm = ({ mode }: AuthFormProps) => {
     },
     onSubmit: async ({ value }) => {
       setSubmitError(undefined)
+      const email = value.email.trim()
+
+      // Where the emailed verification link lands. /login sends a now
+      // signed-in user on into the app, and shows the error when the link has
+      // expired. A protected page would bounce to /login and drop the error.
+      const callbackURL = href('/login')
 
       try {
         const result = isSignup
           ? await authClient.signUp.email({
               name: value.name.trim(),
-              email: value.email.trim(),
+              email,
               password: value.password,
-              callbackURL: appEntryPath
+              callbackURL
             })
           : await authClient.signIn.email({
-              email: value.email.trim(),
+              email,
               password: value.password,
-              callbackURL: appEntryPath
+              callbackURL
             })
+
+        // An unverified sign-in is refused, and the server sends a new link.
+        if (result.error?.code === 'EMAIL_NOT_VERIFIED') {
+          setVerificationSentTo(email)
+          return
+        }
 
         if (result.error) {
           throw new Error(result.error.message)
         }
 
+        // Sign-up starts no session until the email is verified. Signing up
+        // with an address that already has an account looks the same, so the
+        // copy below can't promise an email went out.
+        if (!result.data.token) {
+          setVerificationSentTo(email)
+          return
+        }
+
         navigate(appEntryPath)
       } catch (error) {
-        setSubmitError(errorMessage(error))
+        setSubmitError(authErrorMessage(error))
       }
     }
   })
@@ -86,16 +106,50 @@ const AuthForm = ({ mode }: AuthFormProps) => {
         throw new Error(result.error.message)
       }
     } catch (error) {
-      setSubmitError(errorMessage(error))
+      setSubmitError(authErrorMessage(error))
       setIsGooglePending(false)
     }
+  }
+
+  if (verificationSentTo) {
+    return (
+      <Alert.Root status='info' variant='subtle'>
+        <Alert.Indicator>
+          <LuMailCheck />
+        </Alert.Indicator>
+        <Alert.Content>
+          <Alert.Title>Check your inbox</Alert.Title>
+          <Alert.Description>
+            {isSignup ? (
+              <>
+                If {verificationSentTo} is new to GeoSwap, we sent it a link to
+                finish creating your account. The link expires in 1 hour.
+                Already have an account?{' '}
+                <ChakraLink fontWeight='semibold' asChild>
+                  <Link to={href('/login')}>Sign in</Link>
+                </ChakraLink>{' '}
+                or{' '}
+                <ChakraLink fontWeight='semibold' asChild>
+                  <Link to={href('/forgot-password')}>reset your password</Link>
+                </ChakraLink>
+                .
+              </>
+            ) : (
+              `Verify your email before signing in. We sent a new link to ${verificationSentTo}. The link expires in 1 hour.`
+            )}
+          </Alert.Description>
+        </Alert.Content>
+      </Alert.Root>
+    )
   }
 
   return (
     <Stack gap={5}>
       <Button
+        borderColor='border'
         loading={isGooglePending}
         onClick={signInWithGoogle}
+        rounded='md'
         type='button'
         variant='outline'
       >
@@ -189,7 +243,20 @@ const AuthForm = ({ mode }: AuthFormProps) => {
                 }
                 required
               >
-                <Field.Label>Password</Field.Label>
+                <Flex
+                  alignItems='baseline'
+                  justifyContent='space-between'
+                  width='full'
+                >
+                  <Field.Label>Password</Field.Label>
+                  {isSignup ? null : (
+                    <ChakraLink color='blue.fg' fontSize='sm' asChild>
+                      <Link to={href('/forgot-password')}>
+                        Forgot password?
+                      </Link>
+                    </ChakraLink>
+                  )}
+                </Flex>
                 <PasswordInput
                   autoComplete={isSignup ? 'new-password' : 'current-password'}
                   name={field.name}
@@ -226,9 +293,11 @@ const AuthForm = ({ mode }: AuthFormProps) => {
           >
             {([canSubmit, isSubmitting]) => (
               <Button
+                layerStyle='raised'
                 colorPalette='blue'
                 disabled={!canSubmit}
                 loading={isSubmitting}
+                rounded='md'
                 type='submit'
               >
                 {isSignup ? 'Create account' : 'Sign in'}

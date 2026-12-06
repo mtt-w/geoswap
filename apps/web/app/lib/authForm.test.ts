@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { validateEmail, validateName, validatePassword } from './authForm'
+import {
+  authErrorMessage,
+  validateEmail,
+  validateName,
+  validatePassword
+} from './authForm'
 
 describe('auth form validation', () => {
   it('requires a display name', () => {
@@ -22,5 +27,13 @@ describe('auth form validation', () => {
       'Password must be 128 characters or fewer.'
     )
     expect(validatePassword('correct horse')).toBeUndefined()
+  })
+})
+
+describe('authErrorMessage', () => {
+  it('shows the server message, or a fallback without one', () => {
+    expect(authErrorMessage(new Error('Invalid token'))).toBe('Invalid token')
+    expect(authErrorMessage(new Error(''))).toBe('Please try again.')
+    expect(authErrorMessage('boom')).toBe('Please try again.')
   })
 })
