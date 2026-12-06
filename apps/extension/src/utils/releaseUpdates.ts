@@ -50,6 +50,16 @@ export const whatsNewSince = (
   )
 }
 
+// For the debug drawer: the released versions that, set as the last seen
+// one, make the popup show release notes again. Newest first.
+export const replayableVersions = (
+  currentVersion: string,
+  notes: ReleaseNote[] = releaseNotes
+) =>
+  notes
+    .map((note) => note.version)
+    .filter((version) => isFeatureUpdate(version, currentVersion))
+
 type InstalledDetails = {
   reason: string
   previousVersion?: string

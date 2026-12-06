@@ -7,6 +7,7 @@ import {
   handleInstalled,
   isFeatureUpdate,
   isMajorUpdate,
+  replayableVersions,
   whatsNewSince
 } from './releaseUpdates'
 
@@ -85,6 +86,29 @@ describe('whatsNewSince', () => {
 
   it('shows nothing without a last seen version', () => {
     expect(whatsNewSince(null, '2.0.0', notes)).toEqual([])
+  })
+})
+
+describe('replayableVersions', () => {
+  it('lists the versions that bring the notes back, newest first', () => {
+    expect(replayableVersions('2.1.0', notes)).toEqual([
+      '2.0.1',
+      '2.0.0',
+      '1.1.0',
+      '1.0.3'
+    ])
+
+    for (const version of replayableVersions('2.1.0', notes)) {
+      expect(whatsNewSince(version, '2.1.0', notes)).not.toEqual([])
+    }
+  })
+
+  it('leaves out patches of the current minor release', () => {
+    expect(replayableVersions('2.0.1', notes)).toEqual(['1.1.0', '1.0.3'])
+  })
+
+  it('is empty when no earlier feature release exists', () => {
+    expect(replayableVersions('1.0.3', notes)).toEqual([])
   })
 })
 
