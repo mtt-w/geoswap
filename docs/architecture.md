@@ -24,7 +24,10 @@ docs/          this directory
 
 - **Extension** (`apps/extension`): WXT, React 19 + React Compiler, React
   Router (`MemoryRouter`), Chakra UI v3, WXT typed storage synced through
-  browser storage. Only the `storage` permission is declared.
+  browser storage. Only the `storage` permission is declared. A background
+  script listens for `runtime.onInstalled` to set up release notes and open
+  the changelog after a major update; see
+  [ADR 0001](adr/0001-extension-permissions.md) before adding permissions.
 - **Web** (`apps/web`): React Router v8 framework mode with SSR and React
   Compiler, deployed to Cloudflare Workers via the Cloudflare Vite plugin.
   Chakra UI v3, MapLibre GL through `react-map-gl/maplibre`.
@@ -81,6 +84,11 @@ The extension releases separately via two chained workflows:
 version, commits, tags `extension-v<version>`, and dispatches
 `deploy-extension.yml` ("Extension: Build & Submit"), which builds and submits
 to the Chrome and Firefox stores. See the README's Deployment section.
+
+Release notes live in `packages/core/src/releaseNotes.ts`. The extension shows
+the ones a user hasn't seen after a major or minor update ("What's new", with
+the last seen version in `local:lastSeenVersion`), and the web app lists them
+all on `/changelog`.
 
 ## Environment handling
 

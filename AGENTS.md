@@ -65,6 +65,8 @@ visual confirmation.
 Important directories:
 
 - `apps/extension/src/entrypoints/popup/` - Extension popup entry point.
+- `apps/extension/src/entrypoints/background.ts` - Background script: `runtime.onInstalled` only (release notes setup, changelog tab on major updates).
+- `packages/core/src/releaseNotes.ts` - Extension release notes, shown in the popup's "What's new" and on the web app's `/changelog`.
 - `apps/extension/src/router/views/` - Extension views: Home (the converter), Pro, Settings.
 - `apps/extension/src/components/coordinateForm/` - Input form and submit parsing flow.
 - `packages/ui/src/converter/` - The converter shared by both apps: readings workspace, readings map, conversion rows, and demo samples (`@geoswap/ui/converter`).
@@ -216,7 +218,7 @@ Extension constraints:
 
 - Bundle size matters; the extension runs in browser-extension contexts.
 - Use `sync:` storage for cross-device sync and `local:` for device-only data.
-- Only the `storage` permission is currently declared in `apps/extension/wxt.config.ts`; do not add permissions casually.
+- Only the `storage` permission is currently declared in `apps/extension/wxt.config.ts`; do not add permissions casually. Follow `docs/adr/0001-extension-permissions.md` for Pro features that need more.
 
 Code style:
 

@@ -249,6 +249,12 @@ The browser extension releases through two workflows:
   deploy; run it with `dry-run` to validate both store credentials without
   uploading.
 
+Before a `minor` or `major` release, add its entry to
+`packages/core/src/releaseNotes.ts`: the extension's tests fail without it,
+and the entry is what users see in "What's new" and on `/changelog`. Release
+with the bump type rather than editing the version by hand: the release
+workflow sets it.
+
 To roll back a release, roll forward: `git revert` the bad change and release
 a `patch`. Avoid the stores' rollback UI — it publishes a new version number
 the repo doesn't know about; if that happens, resync by releasing with an

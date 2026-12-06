@@ -36,3 +36,11 @@ export const storeUserSettings = storage.defineItem<UserSettings>(
   'sync:userSettings',
   { fallback: defaultUserSettings, version: 1 }
 )
+
+// The newest version whose release notes the user has seen. Device-only:
+// each browser updates on its own schedule. Null until the background script
+// sets it on install or update.
+export const storeLastSeenVersion = storage.defineItem<string>(
+  'local:lastSeenVersion',
+  { version: 1 }
+)
