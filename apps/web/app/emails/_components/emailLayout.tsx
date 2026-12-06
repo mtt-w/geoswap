@@ -91,7 +91,8 @@ const styles = {
     lineHeight: '18px',
     wordBreak: 'break-all' as const
   },
-  hr: { margin: '24px 0', borderColor: colors.border },
+  // Hr sets its own light gray top border, so replace it with the hairline.
+  hr: { margin: '24px 0', borderTop: `1px solid ${colors.border}` },
   footer: {
     margin: '20px 0 0',
     color: colors.subtle,
