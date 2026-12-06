@@ -97,9 +97,12 @@ const AuthForm = ({ mode }: AuthFormProps) => {
     setIsGooglePending(true)
 
     try {
+      // A failure, such as an email that already has an account Google
+      // isn't linked to, comes back to /login with ?error=.
       const result = await authClient.signIn.social({
         provider: 'google',
-        callbackURL: appEntryPath
+        callbackURL: appEntryPath,
+        errorCallbackURL: href('/login')
       })
 
       if (result.error) {

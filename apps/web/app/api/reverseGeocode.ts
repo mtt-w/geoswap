@@ -13,6 +13,7 @@ import {
   type GeoPoint,
   type LocationDetail
 } from '@/lib/geocode/types'
+import { logServerError } from '@/lib/logError.server'
 
 import type { Route } from './+types/reverseGeocode'
 
@@ -55,7 +56,7 @@ export async function loader({ request, url, context }: Route.LoaderArgs) {
   } catch (response) {
     if (response instanceof Response) return withCors(response)
 
-    console.error('Location lookup account check failed', response)
+    logServerError(response, { event: 'Location lookup account check failed' })
     return errorResponse(
       new GeocodeError(
         'account_check_failed',
@@ -87,7 +88,7 @@ export async function loader({ request, url, context }: Route.LoaderArgs) {
     if (error instanceof GeocodeError) return errorResponse(error)
 
     // Never log the coordinates: the error alone is enough to debug.
-    console.error('Location lookup failed', error)
+    logServerError(error, { event: 'Location lookup failed', userId: user.id })
     return errorResponse(
       new GeocodeError(
         'lookup_failed',

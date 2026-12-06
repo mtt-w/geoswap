@@ -26,6 +26,15 @@ vi.mock('@/lib/session.server', () => ({
   getSession: (request: Request, env: Env) => getSession(request, env)
 }))
 
+const getSignInProviders = vi.fn<
+  (env: Env, userId: string) => Promise<string[]>
+>(async () => ['credential'])
+
+vi.mock('@/lib/accountData.server', () => ({
+  getSignInProviders: (env: Env, userId: string) =>
+    getSignInProviders(env, userId)
+}))
+
 vi.mock('@/lib/preferences.server', () => ({
   getCoordinatePreferences: (env: Env, userId: string) =>
     getCoordinatePreferences(env, userId),
@@ -136,6 +145,23 @@ describe.each(Object.keys(routes) as (keyof typeof routes)[])(
     })
   }
 )
+
+describe('/account sign-in methods', () => {
+  it.each([
+    [['credential'], { hasPassword: true, hasGoogle: false }],
+    [['google'], { hasPassword: false, hasGoogle: true }],
+    [['credential', 'google'], { hasPassword: true, hasGoogle: true }]
+  ])('reads %j as %j', async (providers, expected) => {
+    isAuthEnabled.mockResolvedValueOnce(true)
+    getSession.mockResolvedValueOnce({
+      user: { id: 'user-7', email: 'a@example.com', name: 'A', tier: 'free' }
+    })
+    getSignInProviders.mockResolvedValueOnce(providers)
+
+    await expect(runLoader('/account')).resolves.toMatchObject(expected)
+    expect(getSignInProviders).toHaveBeenLastCalledWith({}, 'user-7')
+  })
+})
 
 describe('Convert map point access', () => {
   it.each([

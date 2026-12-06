@@ -80,7 +80,14 @@ export const SettingRow = ({
           {title}
         </Text>
         {description ? (
-          <Text as='div' color='fg.muted' fontSize='13px'>
+          // A long unbroken value, such as an email address, wraps rather
+          // than pushing the control off a phone's screen.
+          <Text
+            as='div'
+            color='fg.muted'
+            fontSize='13px'
+            overflowWrap='anywhere'
+          >
             {description}
           </Text>
         ) : null}

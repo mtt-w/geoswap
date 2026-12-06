@@ -71,9 +71,30 @@ describe('/login verification errors', () => {
     getSession.mockResolvedValueOnce(null)
 
     await expect(runLoader('/login', search)).resolves.toEqual({
+      googleError: null,
       verificationError
     })
   })
+})
+
+// Continue with Google never links to an existing account by email, and the
+// OAuth callback sends that and other Google failures back here.
+describe('/login Google errors', () => {
+  it.each([
+    ['account_not_linked', 'not-linked'],
+    ['access_denied', 'cancelled'],
+    ['state_mismatch', 'failed']
+  ])(
+    'reads %j as %j, not a bad verification link',
+    async (code, googleError) => {
+      isAuthEnabled.mockResolvedValueOnce(true)
+
+      await expect(runLoader('/login', `?error=${code}`)).resolves.toEqual({
+        googleError,
+        verificationError: null
+      })
+    }
+  )
 })
 
 // On a shared browser another account can be signed in when a failed link
@@ -85,6 +106,7 @@ it('/login shows a verification error even when someone is signed in', async () 
   })
 
   await expect(runLoader('/login', '?error=TOKEN_EXPIRED')).resolves.toEqual({
+    googleError: null,
     verificationError: 'expired'
   })
   getSession.mockReset()

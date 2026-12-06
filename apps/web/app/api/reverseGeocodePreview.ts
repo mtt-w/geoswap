@@ -12,6 +12,7 @@ import { geocoderFor } from '@/lib/geocode/provider.server'
 import { previewGeocode } from '@/lib/geocode/reverseGeocode.server'
 import { createGeocodeStore } from '@/lib/geocode/store.server'
 import { GeocodeError } from '@/lib/geocode/types'
+import { logServerError } from '@/lib/logError.server'
 
 import type { Route } from './+types/reverseGeocodePreview'
 
@@ -94,7 +95,7 @@ export async function loader({ request, url, context }: Route.LoaderArgs) {
     if (error instanceof GeocodeError) return errorResponse(error)
 
     // Never log the coordinates: the error alone is enough to debug.
-    console.error('Location preview failed', error)
+    logServerError(error, { event: 'Location preview failed' })
     return errorResponse(
       new GeocodeError(
         'lookup_failed',

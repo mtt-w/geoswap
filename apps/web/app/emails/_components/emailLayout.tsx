@@ -16,7 +16,8 @@ import {
 
 // Mail clients ignore the Chakra theme, so these hex values copy its tokens:
 // gray.100 page, white surface, gray.200 hairlines, gray.950 header band,
-// gray.900 / 600 / 500 text, and blue.600 / 700 for the raised button.
+// gray.900 / 600 / 500 text, blue.600 / 700 for the raised button, and
+// red.600 / 700 for a destructive one.
 const colors = {
   page: '#f1f5f9',
   surface: '#ffffff',
@@ -26,7 +27,9 @@ const colors = {
   muted: '#475569',
   subtle: '#64748b',
   solid: '#0284c7',
-  solidEdge: '#0369a1'
+  solidEdge: '#0369a1',
+  danger: '#dc2626',
+  dangerEdge: '#b91c1c'
 }
 
 // The theme's fonts are the system stacks, so emails use them too.
@@ -110,7 +113,8 @@ interface EmailLayoutProps {
   preview: string
   heading: string
   children: ReactNode
-  action: { label: string; url: string }
+  // destructive: a red button, for an action that can't be undone.
+  action: { label: string; url: string; destructive?: boolean }
   note: string
 }
 
@@ -143,7 +147,18 @@ export const EmailLayout = ({
             {heading}
           </Heading>
           {children}
-          <Button href={action.url} style={styles.button}>
+          <Button
+            href={action.url}
+            style={
+              action.destructive
+                ? {
+                    ...styles.button,
+                    background: colors.danger,
+                    border: `1px solid ${colors.dangerEdge}`
+                  }
+                : styles.button
+            }
+          >
             {action.label}
           </Button>
           {/* Plain text already carries the link beside the button label. */}

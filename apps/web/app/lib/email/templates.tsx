@@ -1,6 +1,9 @@
 import type { ReactElement } from 'react'
+import { ApproveEmailChange } from '@/emails/approveEmailChange'
+import { DeleteAccountEmail } from '@/emails/deleteAccount'
 import { ResetPasswordEmail } from '@/emails/resetPassword'
 import { VerifyEmail } from '@/emails/verifyEmail'
+import { VerifyNewEmail } from '@/emails/verifyNewEmail'
 import { render } from 'react-email'
 
 export interface EmailContent {
@@ -39,5 +42,35 @@ export function passwordResetEmail({ name, url }: ActionEmail) {
   return renderEmail(
     'Reset your GeoSwap password',
     <ResetPasswordEmail baseUrl={new URL(url).origin} name={name} url={url} />
+  )
+}
+
+export function approveEmailChangeEmail({
+  name,
+  newEmail,
+  url
+}: ActionEmail & { newEmail: string }) {
+  return renderEmail(
+    'Approve your GeoSwap email change',
+    <ApproveEmailChange
+      baseUrl={new URL(url).origin}
+      name={name}
+      newEmail={newEmail}
+      url={url}
+    />
+  )
+}
+
+export function newEmailVerificationEmail({ name, url }: ActionEmail) {
+  return renderEmail(
+    'Confirm your new GeoSwap email',
+    <VerifyNewEmail baseUrl={new URL(url).origin} name={name} url={url} />
+  )
+}
+
+export function deleteAccountEmail({ name, url }: ActionEmail) {
+  return renderEmail(
+    'Confirm deleting your GeoSwap account',
+    <DeleteAccountEmail baseUrl={new URL(url).origin} name={name} url={url} />
   )
 }

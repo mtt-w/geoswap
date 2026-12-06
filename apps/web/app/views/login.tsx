@@ -34,7 +34,25 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     }
   }
 
+  // Continue with Google that failed lands here too. Its codes are lower
+  // case, such as access_denied when the user cancels at Google, and
+  // account_not_linked for an email that already has an account: Google only
+  // links from the account page, once signed in. Verification link codes are
+  // upper case.
+  if (error && error !== error.toUpperCase()) {
+    return {
+      googleError:
+        error === 'account_not_linked'
+          ? ('not-linked' as const)
+          : error === 'access_denied'
+            ? ('cancelled' as const)
+            : ('failed' as const),
+      verificationError: null
+    }
+  }
+
   return {
+    googleError: null,
     verificationError: error
       ? error === 'TOKEN_EXPIRED'
         ? ('expired' as const)
@@ -43,8 +61,24 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   }
 }
 
+const googleErrors = {
+  'not-linked': {
+    title: 'This email already has a GeoSwap account',
+    description:
+      'Sign in with your password, then connect Google from your account page.'
+  },
+  cancelled: {
+    title: 'Google sign-in was cancelled',
+    description: 'Try again, or sign in with your email and password.'
+  },
+  failed: {
+    title: "Couldn't sign in with Google",
+    description: 'Try again, or sign in with your email and password.'
+  }
+}
+
 export default function Login({ loaderData }: Route.ComponentProps) {
-  const { verificationError } = loaderData
+  const { googleError, verificationError } = loaderData
 
   return (
     <AuthPage
@@ -60,8 +94,21 @@ export default function Login({ loaderData }: Route.ComponentProps) {
       }
     >
       <Stack gap={5}>
+        {googleError ? (
+          <Alert.Root role='alert' status='error' variant='subtle'>
+            <Alert.Indicator>
+              <LuCircleAlert />
+            </Alert.Indicator>
+            <Alert.Content>
+              <Alert.Title>{googleErrors[googleError].title}</Alert.Title>
+              <Alert.Description>
+                {googleErrors[googleError].description}
+              </Alert.Description>
+            </Alert.Content>
+          </Alert.Root>
+        ) : null}
         {verificationError ? (
-          <Alert.Root status='error' variant='subtle'>
+          <Alert.Root role='alert' status='error' variant='subtle'>
             <Alert.Indicator>
               <LuCircleAlert />
             </Alert.Indicator>

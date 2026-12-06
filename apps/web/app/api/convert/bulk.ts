@@ -19,6 +19,7 @@ import { cloudflareContext } from '@/lib/cloudflare.server'
 import { withCors } from '@/lib/cors.server'
 import { requireTier } from '@/lib/entitlements.server'
 import { isAuthEnabled } from '@/lib/featureFlags.server'
+import { logServerError } from '@/lib/logError.server'
 
 import type { Route } from './+types/bulk'
 
@@ -137,7 +138,7 @@ export async function action({ request, url, context }: Route.ActionArgs) {
     // Anything else (e.g. the database is unreachable) is a server fault, not
     // an auth failure. Keep it inside the JSON + CORS error contract so
     // cross-origin callers can read it instead of seeing a CORS failure.
-    console.error('Bulk conversion account check failed', response)
+    logServerError(response, { event: 'Bulk conversion account check failed' })
 
     return errorResponse(
       new BulkError(
