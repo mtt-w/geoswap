@@ -15,7 +15,8 @@ vi.mock('@/lib/session.server', () => ({
 
 const routes = {
   '/login': await import('./login'),
-  '/signup': await import('./signup')
+  '/signup': await import('./signup'),
+  '/forgot-password': await import('./forgotPassword')
 }
 
 const context = createCloudflareContext({} as Env, {} as ExecutionContext)
@@ -56,3 +57,39 @@ describe.each(Object.keys(routes) as (keyof typeof routes)[])(
     })
   }
 )
+
+describe('/reset-password loader', async () => {
+  const resetPassword = await import('./resetPassword')
+
+  const runResetLoader = (search: string) =>
+    resetPassword.loader({
+      request: new Request(`https://geoswap.io/reset-password${search}`),
+      context,
+      params: {}
+    } as never)
+
+  it('hands the emailed token to the form', async () => {
+    isAuthEnabled.mockResolvedValueOnce(true)
+
+    await expect(runResetLoader('?token=t1')).resolves.toEqual({ token: 't1' })
+  })
+
+  it.each(['?error=INVALID_TOKEN', '?token=t1&error=INVALID_TOKEN', ''])(
+    'shows the expired-link message for %j',
+    async (search) => {
+      isAuthEnabled.mockResolvedValueOnce(true)
+
+      await expect(runResetLoader(search)).resolves.toEqual({ token: null })
+    }
+  )
+
+  it('is not found while auth is off', async () => {
+    isAuthEnabled.mockResolvedValueOnce(false)
+
+    const response = (await runResetLoader('?token=t1').catch(
+      (error) => error as Response
+    )) as Response
+
+    expect(response.status).toBe(404)
+  })
+})

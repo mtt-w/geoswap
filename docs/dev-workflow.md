@@ -100,6 +100,12 @@ Postgres 18 uses `/var/lib/postgresql` as the official container volume path.
 The compose project therefore uses a new `pgdata18` volume; an old Postgres 17
 development volume is left untouched rather than being upgraded in place.
 
+## Email templates
+
+Auth emails are React Email components in `apps/web/app/emails/`. Preview
+them with `npm run email:dev -w @geoswap/web` at `http://localhost:3030`.
+Keep the web dev server running too: the previews load the logo from it.
+
 ## Test accounts
 
 Two shared accounts cover the signed-in web app in local development. Use
@@ -119,12 +125,14 @@ database volume, recreate them:
 
 1. Start the web dev server (`./script/server web`) and sign up each email at
    `/signup` with the password above.
-2. Grant Pro to the Pro account. Signup always creates `free` users, and the
-   tier can't be set from the signup form:
+2. Mark both emails verified, since sign-in requires it and `.test` addresses
+   get no mail, and grant Pro to the Pro account. Signup always creates
+   unverified `free` users, and neither can be set from the signup form:
 
    ```bash
    docker compose -f packages/db/docker-compose.yml exec postgres \
      psql -U postgres -d geoswap \
+     -c "update \"user\" set email_verified = true where email like 'design-%@geoswap.test'" \
      -c "update \"user\" set tier = 'pro' where email = 'design-pro@geoswap.test'"
    ```
 

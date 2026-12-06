@@ -3,7 +3,7 @@ import { appEntryPath } from '@/lib/appEntry'
 import { cloudflareContext } from '@/lib/cloudflare.server'
 import { isAuthEnabled } from '@/lib/featureFlags.server'
 import { getSession } from '@/lib/session.server'
-import { Link as ChakraLink, Text } from '@chakra-ui/react'
+import { Link as ChakraLink } from '@chakra-ui/react'
 import { href, Link, redirect } from 'react-router'
 
 import type { Route } from './+types/signup'
@@ -32,12 +32,12 @@ export default function Signup() {
       title='Create your account'
       description='Start with a free GeoSwap account.'
       footer={
-        <Text color='fg.muted' fontSize='sm'>
+        <>
           Already have an account?{' '}
           <ChakraLink color='blue.fg' fontWeight='semibold' asChild>
             <Link to={href('/login')}>Sign in</Link>
           </ChakraLink>
-        </Text>
+        </>
       }
     >
       <AuthForm mode='signup' />

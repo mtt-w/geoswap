@@ -94,6 +94,14 @@ all on `/changelog`.
 
 - `apps/web/.env` — read by the Cloudflare vite plugin for local Worker secrets.
   The database is provided separately through the Wrangler `HYPERDRIVE` binding.
+- Auth email (verification and password reset) goes through the Wrangler
+  `EMAIL` `send_email` binding, from `noreply@geoswap.io`
+  (`apps/web/app/lib/email/`). It needs no secret. The templates are React
+  Email components in `apps/web/app/emails/`, and their logo is
+  `apps/web/public/email/logo.png`. Local dev only simulates
+  sends: the dev server logs each email and saves it to a file, so open the
+  link from there. On the Workers Free plan, deployed Workers can only send to
+  addresses verified in the Cloudflare account.
 - `packages/db/.env` — read by the drizzle-kit CLI via dotenv. In CI the
   `DATABASE_URL` env var wins because dotenv never overrides existing
   variables.

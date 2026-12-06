@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { createAuth, shouldRateLimit, shouldUseOAuthProxy } from './auth.server'
 
@@ -79,6 +79,68 @@ describe('createAuth', () => {
     expect(auth.options.advanced?.ipAddress?.ipAddressHeaders).toEqual([
       'cf-connecting-ip'
     ])
+  })
+
+  it('requires a verified email before an email and password sign-in', () => {
+    const auth = createAuth(configuredEnv as Env)
+
+    expect(auth.options.emailAndPassword).toMatchObject({
+      requireEmailVerification: true,
+      revokeSessionsOnPasswordReset: true
+    })
+    expect(auth.options.emailVerification).toMatchObject({
+      sendOnSignUp: true,
+      sendOnSignIn: true,
+      autoSignInAfterVerification: true
+    })
+  })
+
+  it.each([
+    ['verification', 'Verify your GeoSwap email'],
+    ['password reset', 'Reset your GeoSwap password']
+  ])('sends the %s email through the EMAIL binding', async (kind, subject) => {
+    const send = vi.fn().mockResolvedValue({ messageId: 'm1' })
+    const auth = createAuth({
+      ...configuredEnv,
+      EMAIL: { send }
+    } as unknown as Env)
+    const data = {
+      user: { name: 'Ada', email: 'ada@example.com' },
+      url: 'https://geoswap.io/api/auth/link?token=t1',
+      token: 't1'
+    } as never
+
+    await (kind === 'verification'
+      ? auth.options.emailVerification?.sendVerificationEmail?.(data)
+      : auth.options.emailAndPassword?.sendResetPassword?.(data))
+
+    expect(send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: 'ada@example.com',
+        subject,
+        text: expect.stringContaining(
+          'https://geoswap.io/api/auth/link?token=t1'
+        )
+      })
+    )
+  })
+
+  it('sends auth email after the response when given the request context', () => {
+    const waitUntil = vi.fn()
+    const auth = createAuth(
+      configuredEnv as Env,
+      {
+        waitUntil
+      } as unknown as ExecutionContext
+    )
+    const task = Promise.resolve()
+
+    auth.options.advanced?.backgroundTasks?.handler(task)
+
+    expect(waitUntil).toHaveBeenCalledWith(task)
+    expect(
+      createAuth(configuredEnv as Env).options.advanced?.backgroundTasks
+    ).toBeUndefined()
   })
 
   it('requires the Hyperdrive binding', () => {

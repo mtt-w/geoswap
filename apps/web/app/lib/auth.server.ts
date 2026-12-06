@@ -4,6 +4,8 @@ import { betterAuth } from 'better-auth/minimal'
 import { bearer, oAuthProxy } from 'better-auth/plugins'
 
 import { createDb } from './db.server'
+import { sendEmail } from './email/send.server'
+import { passwordResetEmail, verificationEmail } from './email/templates'
 
 const localAuthHosts = new Set(['localhost', '127.0.0.1', '[::1]'])
 
@@ -21,7 +23,10 @@ export function shouldRateLimit(baseURL: string) {
   return !isLocalAuthURL(baseURL)
 }
 
-export function createAuth(env: Env) {
+// ctx lets better-auth send email after the response, so a reply for an
+// unknown address takes as long as one for a real account. Without it (as in
+// getSession) emails are sent before responding.
+export function createAuth(env: Env, ctx?: ExecutionContext) {
   const requiredBindings = [
     'BETTER_AUTH_SECRET',
     'BETTER_AUTH_URL',
@@ -58,7 +63,28 @@ export function createAuth(env: Env) {
       schema
     }),
     emailAndPassword: {
-      enabled: true
+      enabled: true,
+      requireEmailVerification: true,
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: async ({ user, url }) =>
+        sendEmail(
+          env,
+          user.email,
+          await passwordResetEmail({ name: user.name, url })
+        )
+    },
+    emailVerification: {
+      sendOnSignUp: true,
+      // An unverified sign-in gets a fresh link, so an expired one is no
+      // dead end.
+      sendOnSignIn: true,
+      autoSignInAfterVerification: true,
+      sendVerificationEmail: async ({ user, url }) =>
+        sendEmail(
+          env,
+          user.email,
+          await verificationEmail({ name: user.name, url })
+        )
     },
     socialProviders: {
       google: {
@@ -73,6 +99,9 @@ export function createAuth(env: Env) {
       storage: 'database'
     },
     advanced: {
+      backgroundTasks: ctx
+        ? { handler: (promise) => ctx.waitUntil(promise) }
+        : undefined,
       ipAddress: {
         // Cloudflare sets CF-Connecting-IP itself and overwrites any value the
         // client sends. better-auth's default, X-Forwarded-For, can arrive

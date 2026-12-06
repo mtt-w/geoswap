@@ -30,6 +30,14 @@
       "simple": { "limit": 10, "period": 60 }
     }
   ],
+  // Auth emails. Local dev simulates sends: the dev server logs each email
+  // and saves it to a file instead of delivering it.
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["noreply@geoswap.io"]
+    }
+  ],
   // Local dev evaluates Flagship's local flag store, which script/update
   // seeds, so the dev server needs no Cloudflare login.
   "flagship": [

@@ -27,3 +27,11 @@ export function validatePassword(value: string) {
     ? undefined
     : 'Password must be 128 characters or fewer.'
 }
+
+export function authErrorMessage(error: unknown) {
+  if (error instanceof Error && error.message) {
+    return error.message
+  }
+
+  return 'Please try again.'
+}

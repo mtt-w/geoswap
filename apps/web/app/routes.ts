@@ -9,6 +9,8 @@ export default [
   index('views/home.tsx'),
   route('/login', 'views/login.tsx'),
   route('/signup', 'views/signup.tsx'),
+  route('/forgot-password', 'views/forgotPassword.tsx'),
+  route('/reset-password', 'views/resetPassword.tsx'),
   route('/privacy-policy', 'views/privacyPolicy.tsx'),
   route('/changelog', 'views/changelog.tsx'),
   layout('views/appLayout.tsx', [
