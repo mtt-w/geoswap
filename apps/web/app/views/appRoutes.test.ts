@@ -167,7 +167,6 @@ describe('Convert map point access', () => {
   it.each([
     ['free', false],
     ['pro', true],
-    ['team', true],
     ['unknown', false]
   ])('sets access for %s accounts', async (tier, canPickPoint) => {
     isAuthEnabled.mockResolvedValueOnce(true)

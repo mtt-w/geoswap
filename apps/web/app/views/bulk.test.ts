@@ -100,7 +100,7 @@ describe('/bulk loader', () => {
     await expect(runLoader()).resolves.toMatchObject({ access: 'upgrade' })
   })
 
-  it.each(['pro', 'team'])(
+  it.each(['pro'])(
     'returns labeled conversion formats to a %s user',
     async (tier) => {
       signInAs(tier)

@@ -4,6 +4,9 @@ Date: 2026-12-01
 Status: in progress (server and Convert done; bulk, extension and docs to follow)
 Branch: `feature/reverse-geocoding`
 
+> **Note (2026-12-06):** The Team plan was dropped (#49), so `MONTHLY_UNITS`
+> has no `team` entry and the Team part of open question 2 is moot.
+
 ## Context
 
 Reverse geocoding (a place name for a coordinate) is roadmap item 2 in
@@ -548,7 +551,8 @@ provider is a fake `ReverseGeocoder` or a stubbed `fetch`.
    paid product may use the free tier. This blocks production launch, not
    development.
 2. **Quota size.** Is 10,000 units/month per Pro user right? Does Team get
-   more, per seat or pooled? (Team has no seats yet.)
+   more, per seat or pooled? (Team has no seats yet.) Moot for Team, which
+   was dropped (#49).
 3. **Showing remaining units.** Show them on `/account`, in Convert, or only
    when low?
 4. **Pay-as-you-go.** Turn on BigDataCloud's pay-as-you-go when moving to

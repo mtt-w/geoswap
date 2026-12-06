@@ -8,7 +8,7 @@ describe('hasTier', () => {
   })
 
   it('allows a higher tier through a lower gate', () => {
-    expect(hasTier('team', 'pro')).toBe(true)
+    expect(hasTier('pro', 'free')).toBe(true)
   })
 
   it('denies a lower tier at a higher gate', () => {
@@ -35,7 +35,7 @@ describe('hasTier', () => {
 describe('normalizeTier', () => {
   it('keeps known tiers and fails closed to free', () => {
     expect(normalizeTier('pro')).toBe('pro')
-    expect(normalizeTier('team')).toBe('team')
+    expect(normalizeTier('team')).toBe('free')
     expect(normalizeTier('enterprise')).toBe('free')
     expect(normalizeTier(undefined)).toBe('free')
   })

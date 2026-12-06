@@ -53,7 +53,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <TrustStrip />
       <Formats />
       <UseCases />
-      <Pricing />
+      <Pricing
+        authEnabled={loaderData.authEnabled}
+        preferredStore={loaderData.preferredStore}
+      />
       <Footer preferredStore={loaderData.preferredStore} />
     </Box>
   )

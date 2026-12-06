@@ -167,6 +167,7 @@ planning, or future implementation:
 - Interactive map mode: click map to get coordinates.
 - On-page coordinate popover: right-click or highlight coordinates anywhere on the web and show the full conversion sheet in-page without copying, pasting, or leaving the source page.
 - Alternate map projections: proj4js conversion to a curated list of projected systems (national grids, state plane, polar and world projections), chosen in Preferences. The list lives in `packages/core/src/projections/`; regenerate it with `packages/core/scripts/generateCrsDefinitions.mjs`.
+- API access: programmatic conversion for your own tools and scripts. Not built yet.
 
 The `useIsProAccount` hook in `apps/extension/src/hooks/useIsProAccount.ts`
 controls feature gating. It returns `user.isPro` when auth provides a boolean.

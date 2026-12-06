@@ -123,7 +123,7 @@ describe('GET /api/reverse-geocode', () => {
     log.mockRestore()
   })
 
-  it.each(['pro', 'team'])(
+  it.each(['pro'])(
     'answers a %s user with the place and usage',
     async (tier) => {
       signIn(tier)
