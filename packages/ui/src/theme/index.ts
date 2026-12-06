@@ -48,6 +48,33 @@ const segmentGroupSlotRecipe = defineSlotRecipe({
   }
 })
 
+// Alerts as flat panels like the rest of the app: a faint wash of the status
+// colour behind the text and a hairline edge in the same colour, instead of
+// Chakra's solid tinted block. The colour stays on the icon; the text keeps
+// the page's own colours. Success uses the brand lime, not Chakra's green.
+const alertSlotRecipe = defineSlotRecipe({
+  slots: ['root', 'title', 'description', 'indicator', 'content'],
+  variants: {
+    status: {
+      success: { root: { colorPalette: 'lime' } }
+    },
+    variant: {
+      subtle: {
+        root: {
+          bg: 'colorPalette.solid/6',
+          borderWidth: '1px',
+          borderColor: 'colorPalette.solid/25',
+          borderRadius: 'lg',
+          color: 'fg'
+        },
+        indicator: { color: 'colorPalette.fg' },
+        // Muted under a title; a message on its own reads as the title.
+        description: { color: 'fg.muted', '&:only-child': { color: 'fg' } }
+      }
+    }
+  }
+})
+
 const sharedConfig = {
   theme: {
     tokens: {
@@ -157,6 +184,7 @@ const sharedConfig = {
       }
     }),
     slotRecipes: {
+      alert: alertSlotRecipe,
       select: selectSlotRecipe,
       segmentGroup: segmentGroupSlotRecipe
     }
