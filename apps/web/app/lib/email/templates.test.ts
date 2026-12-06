@@ -1,13 +1,35 @@
 import { describe, expect, it } from 'vitest'
 
-import { passwordResetEmail, verificationEmail } from './templates'
+import {
+  approveEmailChangeEmail,
+  deleteAccountEmail,
+  newEmailVerificationEmail,
+  passwordResetEmail,
+  verificationEmail
+} from './templates'
 
 const url = 'https://geoswap.io/api/auth/verify-email?token=abc&callbackURL=%2F'
 
 describe('auth email templates', () => {
   it.each([
     ['verification', verificationEmail, 'Verify your GeoSwap email'],
-    ['password reset', passwordResetEmail, 'Reset your GeoSwap password']
+    ['password reset', passwordResetEmail, 'Reset your GeoSwap password'],
+    [
+      'email change approval',
+      (email: { name: string; url: string }) =>
+        approveEmailChangeEmail({ ...email, newEmail: 'new@example.com' }),
+      'Approve your GeoSwap email change'
+    ],
+    [
+      'new email verification',
+      newEmailVerificationEmail,
+      'Confirm your new GeoSwap email'
+    ],
+    [
+      'account deletion',
+      deleteAccountEmail,
+      'Confirm deleting your GeoSwap account'
+    ]
   ])(
     'renders the %s email with the link in both parts',
     async (_, build, subject) => {
@@ -22,6 +44,26 @@ describe('auth email templates', () => {
       expect(email.text).not.toContain('<')
     }
   )
+
+  it('names the new address in the email change approval', async () => {
+    const email = await approveEmailChangeEmail({
+      name: 'Ada',
+      newEmail: '<b>new@example.com</b>',
+      url
+    })
+
+    expect(email.text).toContain('<b>new@example.com</b>')
+    expect(email.html).toContain('&lt;b&gt;new@example.com&lt;/b&gt;')
+  })
+
+  it('makes only the deletion button red', async () => {
+    const deletion = await deleteAccountEmail({ name: 'Ada', url })
+    const verification = await verificationEmail({ name: 'Ada', url })
+
+    expect(deletion.html).toContain('background:#dc2626')
+    expect(verification.html).not.toContain('#dc2626')
+    expect(verification.html).toContain('background:#0284c7')
+  })
 
   it('loads the logo from the link origin', async () => {
     const local = await verificationEmail({

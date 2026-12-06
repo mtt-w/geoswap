@@ -86,7 +86,7 @@ export const privacyPolicy: LegalDocumentContent = {
           blocks: [
             {
               type: 'paragraph',
-              text: 'When you create an account, we ask for your name, email address and a password. We store the password only as a secure hash, never as you typed it. If you sign in with Google instead, Google shares your name, email address and profile picture with us, along with the sign-in tokens it issues. We also store your plan (Free or Pro), so we know which features you can use, and whether you’ve confirmed your email address.'
+              text: 'When you create an account, we ask for your name, email address and a password. We store the password only as a secure hash, never as you typed it. If you sign in with Google instead, Google shares your name, email address and profile picture with us. We don’t keep the tokens Google issues, because we only use Google to sign you in. We also store your plan (Free or Pro), so we know which features you can use, and whether you’ve confirmed your email address.'
             },
             {
               type: 'paragraph',
@@ -100,7 +100,7 @@ export const privacyPolicy: LegalDocumentContent = {
           blocks: [
             {
               type: 'paragraph',
-              text: 'We email you only to run your account: a link to confirm your email address when you create an account with a password, or sign in before you’ve confirmed it, and a link to reset your password when you ask for one. Each link expires after an hour. We don’t send newsletters or marketing email.'
+              text: 'We email you only to run your account: a link to confirm your email address when you create an account with a password, or sign in before you’ve confirmed it; a link to reset your password when you ask for one; links to approve and confirm a change of email address; and a link to confirm that you want to delete your account. Account deletion links expire after 24 hours, and the others after an hour. We don’t send newsletters or marketing email.'
             },
             {
               type: 'paragraph',
@@ -124,7 +124,7 @@ export const privacyPolicy: LegalDocumentContent = {
           blocks: [
             {
               type: 'paragraph',
-              text: 'Our servers run on Cloudflare, which logs each request to GeoSwap: the address requested, the time and technical details about the connection. We remove the part of each address after “?”, which is where coordinates and the codes in emailed links travel, so neither reaches the logs. We use these logs only to find and fix problems, and they’re deleted after 7 days.'
+              text: 'Our servers run on Cloudflare, which logs each request to GeoSwap: the address requested, the time and technical details about the connection. We remove the part of each address after “?”, which is where coordinates and the codes in emailed links travel, so neither reaches the logs. When something goes wrong while you’re signed in, the log also records your account ID, so we can find what happened. We use these logs only to find and fix problems, and they’re deleted after 7 days.'
             }
           ]
         },
@@ -369,7 +369,7 @@ export const privacyPolicy: LegalDocumentContent = {
         {
           type: 'paragraph',
           text: [
-            'You can change your preferences yourself in the web app. For anything else, including correcting or deleting your account, email us at ',
+            'You can do most of this yourself on your account page: change your name, email address and password, connect or disconnect Google, download your data as a JSON file, and delete your account. You can change your preferences in the web app too. For anything else, email us at ',
             emailUs,
             '. We’ll answer within 30 days. We may need to confirm that you own the account first, usually by replying from the account’s email address. If someone asks on your behalf, we need your signed, written permission.'
           ]
@@ -404,7 +404,7 @@ export const privacyPolicy: LegalDocumentContent = {
                 [{ strong: 'Identifiers:' }, ' your name and email address.'],
                 [
                   { strong: 'Login information:' },
-                  ' your password hash and sign-in tokens.'
+                  ' your password hash and the session tokens that keep you signed in.'
                 ],
                 [
                   { strong: 'Internet and device information:' },
@@ -444,7 +444,7 @@ export const privacyPolicy: LegalDocumentContent = {
                 strong:
                   'Account information, preferences, lookup counts and sign-in records:'
               },
-              ' for as long as your account exists. When you delete your account, we delete them within 30 days.'
+              ' for as long as your account exists. When you delete your account, they’re deleted at once.'
             ],
             [
               { strong: 'Place-name cache:' },
@@ -471,7 +471,7 @@ export const privacyPolicy: LegalDocumentContent = {
         },
         {
           type: 'paragraph',
-          text: 'Copies of deleted data can stay in our database provider’s encrypted backups for a limited time before those backups expire. We may keep information longer when the law requires it or to resolve disputes.'
+          text: 'Copies of deleted data can stay in our database provider’s encrypted backups until those backups expire, after a limited time. We may keep information longer when the law requires it or to resolve disputes.'
         }
       ]
     },

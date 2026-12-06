@@ -7,6 +7,7 @@ import {
 import { appSessionContext } from '@/lib/appUser.server'
 import { cloudflareContext } from '@/lib/cloudflare.server'
 import { hasTier } from '@/lib/entitlements.server'
+import { logServerError } from '@/lib/logError.server'
 import {
   getCoordinatePreferences,
   setCoordinatePreferences
@@ -57,7 +58,7 @@ export async function action({ request, context }: Route.ActionArgs) {
   try {
     await setCoordinatePreferences(env, userId, input)
   } catch (error) {
-    console.error('Saving preferences failed', error)
+    logServerError(error, { event: 'Saving preferences failed', userId })
 
     return data<PreferencesActionData>(
       { error: 'Your preferences could not be saved. Try again.' },

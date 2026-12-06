@@ -4,7 +4,14 @@ import type { EmailContent } from './templates'
 // wrangler.jsonc, and its domain must be onboarded to Email Sending.
 export const emailSender = { email: 'noreply@geoswap.io', name: 'GeoSwap' }
 
-export async function sendEmail(env: Env, to: string, content: EmailContent) {
+// userId, the recipient's account id, goes in the log if the send fails, so
+// the failure can be traced to their requests. Never the address itself.
+export async function sendEmail(
+  env: Env,
+  to: string,
+  content: EmailContent,
+  { userId }: { userId?: string } = {}
+) {
   if (!env.EMAIL) {
     throw new Error('Missing email binding: EMAIL')
   }
@@ -19,7 +26,7 @@ export async function sendEmail(env: Env, to: string, content: EmailContent) {
       error && typeof error === 'object' && 'code' in error
         ? String(error.code)
         : 'unknown'
-    console.error('Email send failed', code)
+    console.error({ message: 'Email send failed', code, userId })
     // No `cause`: logging this error would print the cause, recipient and all.
     // eslint-disable-next-line preserve-caught-error
     throw new Error(`Email send failed: ${code}`)

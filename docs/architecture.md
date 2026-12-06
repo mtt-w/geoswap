@@ -65,6 +65,16 @@ in `appSessionContext`, which those loaders and actions read. Server
 middleware only runs when the router requests data from the server, so every
 page under the layout needs a loader.
 
+`/account` manages the account through better-auth's own endpoints (name,
+email, password, Google, deletion) and one of ours: the data export,
+`GET /api/auth/export-data`, a small better-auth plugin in
+`apps/web/app/lib/accountData.server.ts`, so it shares auth's session check
+and rate limiting. Deleting an account is a hard delete confirmed by an
+emailed link; the user's rows go with it through `onDelete: 'cascade'`, and
+anything without a foreign key to `user` must be removed in
+`deleteUser.afterDelete`. GeoSwap only uses Google to sign in, so account
+rows never keep Google's tokens.
+
 ## Deploy pipeline
 
 `.github/workflows/deploy-web.yml`:
@@ -94,7 +104,8 @@ all on `/changelog`.
 
 - `apps/web/.env` — read by the Cloudflare vite plugin for local Worker secrets.
   The database is provided separately through the Wrangler `HYPERDRIVE` binding.
-- Auth email (verification and password reset) goes through the Wrangler
+- Auth email (verification, password reset, email change and account
+  deletion) goes through the Wrangler
   `EMAIL` `send_email` binding, from `noreply@geoswap.io`
   (`apps/web/app/lib/email/`). It needs no secret. The templates are React
   Email components in `apps/web/app/emails/`, and their logo is

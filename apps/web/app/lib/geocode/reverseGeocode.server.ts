@@ -1,4 +1,5 @@
 import { normalizeTier } from '@/lib/entitlements.server'
+import { logServerError } from '@/lib/logError.server'
 
 import {
   BULK_LOCATION_POINT_CAP,
@@ -104,7 +105,7 @@ async function writeCacheQuietly(
   try {
     await store.writeCache(entries)
   } catch (error) {
-    console.error('Location cache write failed', error)
+    logServerError(error, { event: 'Location cache write failed' })
   }
 }
 

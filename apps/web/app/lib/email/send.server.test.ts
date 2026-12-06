@@ -34,7 +34,7 @@ describe('sendEmail', () => {
     ).rejects.toThrow('Missing email binding: EMAIL')
   })
 
-  it('logs and throws only the error code, never the recipient or link', async () => {
+  it('logs the error code and account id, never the recipient or link', async () => {
     const error = Object.assign(new Error('rejected ada@example.com'), {
       code: 'E_RECIPIENT_PLAN_RESTRICTED'
     })
@@ -43,21 +43,21 @@ describe('sendEmail', () => {
 
     // better-auth logs what a background send throws, so the thrown error
     // must be as clean as our own log line.
-    const thrown = await sendEmail(
-      envWith(send),
-      'ada@example.com',
-      content
-    ).catch((reason: unknown) => reason)
+    const thrown = await sendEmail(envWith(send), 'ada@example.com', content, {
+      userId: 'user-1'
+    }).catch((reason: unknown) => reason)
 
     expect(thrown).toBeInstanceOf(Error)
     expect((thrown as Error).message).toBe(
       'Email send failed: E_RECIPIENT_PLAN_RESTRICTED'
     )
     expect(thrown).not.toBe(error)
-    expect(log).toHaveBeenCalledWith(
-      'Email send failed',
-      'E_RECIPIENT_PLAN_RESTRICTED'
-    )
+    // The account id traces the failure to the user's requests.
+    expect(log).toHaveBeenCalledWith({
+      message: 'Email send failed',
+      code: 'E_RECIPIENT_PLAN_RESTRICTED',
+      userId: 'user-1'
+    })
     expect(JSON.stringify(log.mock.calls)).not.toContain('ada@example.com')
     expect(JSON.stringify(log.mock.calls)).not.toContain('secret-link')
   })
