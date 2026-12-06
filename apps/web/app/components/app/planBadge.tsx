@@ -3,15 +3,13 @@ import { Badge, type BadgeProps } from '@chakra-ui/react'
 
 export const tierLabels: Record<Tier, string> = {
   free: 'Free',
-  pro: 'Pro',
-  team: 'Team'
+  pro: 'Pro'
 }
 
-// Pro keeps the landing page's gold accent; Team uses the brand blue.
+// Pro keeps the landing page's gold accent.
 const tierPalettes = {
   free: 'gray',
-  pro: 'yellow',
-  team: 'blue'
+  pro: 'yellow'
 } satisfies Record<Tier, BadgeProps['colorPalette']>
 
 export const PlanBadge = ({ tier, ...rest }: BadgeProps & { tier: Tier }) => (

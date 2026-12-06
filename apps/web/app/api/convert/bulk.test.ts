@@ -203,19 +203,6 @@ describe('POST /api/convert/bulk', () => {
     expect(body).toContain('"29.970, 31.130"')
   })
 
-  it('lets a team user through the pro gate', async () => {
-    isAuthEnabled.mockResolvedValueOnce(true)
-    getSession.mockResolvedValueOnce({
-      user: { id: '1', email: 'a@b.c', name: 'A', tier: 'team' }
-    })
-
-    const response = await run(
-      uploadRequest('name,location\nGiza,29.97 31.13\n')
-    )
-
-    expect(response.status).toBe(200)
-  })
-
   it('rejects a file over the row cap with the counts in the body', async () => {
     isAuthEnabled.mockResolvedValueOnce(true)
     getSession.mockResolvedValueOnce({

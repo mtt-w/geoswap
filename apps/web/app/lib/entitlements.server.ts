@@ -1,6 +1,6 @@
 import { getSession } from './session.server'
 
-const tierRank = { free: 0, pro: 1, team: 2 } as const
+const tierRank = { free: 0, pro: 1 } as const
 
 export type Tier = keyof typeof tierRank
 

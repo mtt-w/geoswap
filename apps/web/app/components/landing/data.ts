@@ -135,7 +135,11 @@ export interface PricingTier {
   availability: 'available' | 'comingSoon'
   highlight: boolean
   blurb: string
+  featuresLabel: string
   features: string[]
+  // Planned for this tier but not built yet; shown with a "Coming soon"
+  // badge. Move an item into features when it ships.
+  comingSoon?: string[]
 }
 
 export const pricingTiers: PricingTier[] = [
@@ -146,52 +150,42 @@ export const pricingTiers: PricingTier[] = [
     cta: 'Use GeoSwap free',
     availability: 'available',
     highlight: false,
-    blurb: 'Core tools for individual coordinate checks.',
+    blurb: 'Everything you need to convert and check a single coordinate.',
+    featuresLabel: "What's included:",
     features: [
-      'Single coordinate conversion',
-      'Format detection',
-      'Basic validation',
-      'Map preview',
-      'Custom precision settings',
-      'Preferred output formats',
-      'Decimal padding & altitude',
-      'Browser extension'
+      'Convert between 16 coordinate formats',
+      'Automatic format detection',
+      'Ambiguous latitude/longitude order detection',
+      'Coordinate validation',
+      'Precision, padding & altitude controls'
+    ],
+    comingSoon: [
+      'Place names for coordinates (reverse geocoding)',
+      'Preferences synced with the extension',
+      'Recent conversion history'
     ]
   },
   {
     name: 'Pro',
     price: 'Coming soon',
     unit: '',
-    cta: 'Coming soon',
+    cta: 'Launching soon',
     availability: 'comingSoon',
     highlight: true,
-    blurb: 'For frequent coordinate work.',
+    blurb:
+      'Convert datasets in bulk, find place names, and automate coordinate workflows through the API.',
+    featuresLabel: 'Everything in Free, plus:',
     features: [
-      'Everything in Free',
-      'Reverse geocoding',
-      'Saved & synced history',
       'Bulk CSV / GeoJSON conversion',
-      'Interactive map mode',
-      'On-webpage coordinate popover',
-      'National grids & projections (EPSG)'
-    ]
-  },
-  {
-    name: 'Team',
-    price: 'Coming soon',
-    unit: '',
-    cta: 'Coming soon',
-    availability: 'comingSoon',
-    highlight: false,
-    blurb: 'For teams that need shared settings and administration.',
-    features: [
-      'Everything in Pro',
-      'Shared workspace',
-      'Team settings',
-      'Centralised billing',
+      'National grids & projections, like State Plane',
+      'Place names for coordinates (reverse geocoding)',
+      'Click a map location for coordinates'
+    ],
+    comingSoon: [
       'API access',
-      'Admin controls',
-      'Priority support'
+      'Highlight coordinates on any webpage to convert them',
+      'Saved history, synced across devices',
+      'MCP server for AI assistants'
     ]
   }
 ]

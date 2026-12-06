@@ -25,7 +25,6 @@ describe('app destinations', () => {
   it('tags Bulk as Pro only for Free users', () => {
     expect(destinationTag(byPath('/bulk'), 'free')).toBe('pro')
     expect(destinationTag(byPath('/bulk'), 'pro')).toBeNull()
-    expect(destinationTag(byPath('/bulk'), 'team')).toBeNull()
   })
 
   it('skips the Pro tag when the user is unknown', () => {

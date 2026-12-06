@@ -7,8 +7,7 @@ import type { LocationDetail } from './types'
 // revisit with real usage.
 export const MONTHLY_UNITS: Record<Tier, number> = {
   free: 0,
-  pro: 10_000,
-  team: 10_000
+  pro: 10_000
 }
 
 // Units one lookup costs at each detail level. Street level will weigh more.

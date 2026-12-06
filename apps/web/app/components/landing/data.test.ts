@@ -108,13 +108,13 @@ describe('landing marketing content', () => {
 
   it('marks paid pricing tiers as coming soon', () => {
     const paidTiers = pricingTiers.filter((tier) => tier.name !== 'Free')
-    expect(paidTiers.map((tier) => tier.name)).toEqual(['Pro', 'Team'])
+    expect(paidTiers.map((tier) => tier.name)).toEqual(['Pro'])
     expect(
       paidTiers.every(
         (tier) =>
           tier.availability === 'comingSoon' &&
           tier.price === 'Coming soon' &&
-          tier.cta === 'Coming soon'
+          tier.cta === 'Launching soon'
       )
     ).toBe(true)
   })
@@ -141,16 +141,28 @@ describe('landing marketing content', () => {
     expect(trustItems).toHaveLength(4)
   })
 
+  it('lists a coming-soon feature only until it ships', () => {
+    for (const tier of pricingTiers) {
+      for (const item of tier.comingSoon ?? []) {
+        expect(tier.features).not.toContain(item)
+      }
+    }
+  })
+
   it('keeps the Pro list aligned with the documented Pro features', () => {
     const pro = pricingTiers.find((tier) => tier.name === 'Pro')
-    const copy = pro?.features.join(' ') ?? ''
+    // A documented feature may be live or still coming soon.
+    const copy = [...(pro?.features ?? []), ...(pro?.comingSoon ?? [])].join(
+      ' '
+    )
     for (const feature of [
       /reverse geocoding/i,
       /history/i,
       /bulk/i,
-      /map mode/i,
-      /popover/i,
-      /projections/i
+      /map location/i,
+      /webpage/i,
+      /projections/i,
+      /api/i
     ]) {
       expect(copy).toMatch(feature)
     }

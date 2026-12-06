@@ -4,6 +4,9 @@ Date: 2026-07-28
 Status: approved, ready for implementation planning
 Branch: `feature/bulk-conversion`
 
+> **Note (2026-12-06):** The Team plan was dropped (#49). Tiers are now
+> `free` < `pro`. The Team references below are kept as history.
+
 ## Context
 
 Bulk conversion is the first GeoSwap Pro feature. Per the 2026-07-28 reorder in

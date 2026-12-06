@@ -24,7 +24,7 @@ export async function loader({ context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext)
   const { user, userId } = context.get(appSessionContext)
 
-  // The destination is visible to every signed-in user; only Pro/Team get the
+  // The destination is visible to every signed-in user; only Pro gets the
   // workbench. /api/convert/bulk enforces the same tier independently.
   if (!hasTier(user.tier, 'pro')) {
     return { user, access: 'upgrade' as const }
