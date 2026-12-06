@@ -13,17 +13,17 @@ vi.mock('@/lib/session.server', () => ({
   getSession: (request: Request, env: Env) => getSession(request, env)
 }))
 
+// Pages that send a signed-in visitor into the app.
 const routes = {
   '/login': await import('./login'),
-  '/signup': await import('./signup'),
-  '/forgot-password': await import('./forgotPassword')
+  '/signup': await import('./signup')
 }
 
 const context = createCloudflareContext({} as Env, {} as ExecutionContext)
 
-const runLoader = (path: keyof typeof routes) =>
+const runLoader = (path: keyof typeof routes, search = '') =>
   routes[path].loader({
-    request: new Request(`https://geoswap.io${path}`),
+    request: new Request(`https://geoswap.io${path}${search}`),
     context,
     params: {}
   } as never)
@@ -53,12 +53,65 @@ describe.each(Object.keys(routes) as (keyof typeof routes)[])(
       isAuthEnabled.mockResolvedValueOnce(true)
       getSession.mockResolvedValueOnce(null)
 
-      await expect(runLoader(path)).resolves.toBeNull()
+      await expect(runLoader(path)).resolves.not.toBeInstanceOf(Response)
     })
   }
 )
 
-describe('/reset-password loader', async () => {
+// Emailed verification links land on /login: signed in when they work, with
+// ?error= when they don't.
+describe('/login verification errors', () => {
+  it.each([
+    ['', null],
+    ['?error=TOKEN_EXPIRED', 'expired'],
+    ['?error=INVALID_TOKEN', 'invalid'],
+    ['?error=USER_NOT_FOUND', 'invalid']
+  ])('reads %j as %j', async (search, verificationError) => {
+    isAuthEnabled.mockResolvedValueOnce(true)
+    getSession.mockResolvedValueOnce(null)
+
+    await expect(runLoader('/login', search)).resolves.toEqual({
+      verificationError
+    })
+  })
+})
+
+// On a shared browser another account can be signed in when a failed link
+// lands, and the error must still show.
+it('/login shows a verification error even when someone is signed in', async () => {
+  isAuthEnabled.mockResolvedValueOnce(true)
+  getSession.mockReset().mockResolvedValue({
+    user: { email: 'a@example.com' }
+  })
+
+  await expect(runLoader('/login', '?error=TOKEN_EXPIRED')).resolves.toEqual({
+    verificationError: 'expired'
+  })
+  getSession.mockReset()
+})
+
+describe('/forgot-password loader', async () => {
+  const forgotPassword = await import('./forgotPassword')
+
+  // A signed-in user reaches it from an expired reset link.
+  it('shows the form whether or not the visitor is signed in', async () => {
+    isAuthEnabled.mockResolvedValueOnce(true)
+
+    await expect(
+      forgotPassword.loader({
+        request: new Request('https://geoswap.io/forgot-password'),
+        context,
+        params: {}
+      } as never)
+    ).resolves.toBeNull()
+    expect(getSession).not.toHaveBeenCalledWith(
+      expect.objectContaining({ url: 'https://geoswap.io/forgot-password' }),
+      expect.anything()
+    )
+  })
+})
+
+describe('/reset-password loaders', async () => {
   const resetPassword = await import('./resetPassword')
 
   const runResetLoader = (search: string) =>
@@ -68,25 +121,60 @@ describe('/reset-password loader', async () => {
       params: {}
     } as never)
 
-  it('hands the emailed token to the form', async () => {
-    isAuthEnabled.mockResolvedValueOnce(true)
+  // The token lives in the fragment, which only the browser sees.
+  const runClientLoader = async (url: string) => {
+    const location = new URL(url)
+    const replaceState = vi.fn()
+    vi.stubGlobal('window', {
+      location,
+      history: { state: { key: 'k' }, replaceState }
+    })
+    const data = await resetPassword.clientLoader({
+      serverLoader: async () => null
+    } as never)
+    vi.unstubAllGlobals()
 
-    await expect(runResetLoader('?token=t1')).resolves.toEqual({ token: 't1' })
+    return { data, replaceState }
+  }
+
+  it('reads the token from the fragment', async () => {
+    const { data } = await runClientLoader(
+      'https://geoswap.io/reset-password#token=t%2F1'
+    )
+
+    expect(data).toEqual({ token: 't/1' })
   })
 
-  it.each(['?error=INVALID_TOKEN', '?token=t1&error=INVALID_TOKEN', ''])(
-    'shows the expired-link message for %j',
-    async (search) => {
-      isAuthEnabled.mockResolvedValueOnce(true)
+  // The link only drops the token once it's spent (see forgetToken), so
+  // loading the page again still finds it.
+  it('keeps the token in the URL so a refresh still works', async () => {
+    const url = 'https://geoswap.io/reset-password#token=t1'
+    const first = await runClientLoader(url)
+    const second = await runClientLoader(url)
 
-      await expect(runResetLoader(search)).resolves.toEqual({ token: null })
-    }
-  )
+    expect(first.replaceState).not.toHaveBeenCalled()
+    expect(second.data).toEqual({ token: 't1' })
+  })
+
+  it('shows the expired-link message without a token', async () => {
+    const { data } = await runClientLoader('https://geoswap.io/reset-password')
+
+    expect(data).toEqual({ token: null })
+  })
+
+  it('never reads a token from the query string', async () => {
+    isAuthEnabled.mockResolvedValueOnce(true)
+
+    await expect(runResetLoader('?token=t1')).resolves.toBeNull()
+    await expect(
+      runClientLoader('https://geoswap.io/reset-password?token=t1')
+    ).resolves.toMatchObject({ data: { token: null } })
+  })
 
   it('is not found while auth is off', async () => {
     isAuthEnabled.mockResolvedValueOnce(false)
 
-    const response = (await runResetLoader('?token=t1').catch(
+    const response = (await runResetLoader('').catch(
       (error) => error as Response
     )) as Response
 

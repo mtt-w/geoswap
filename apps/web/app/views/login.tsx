@@ -3,7 +3,8 @@ import { appEntryPath } from '@/lib/appEntry'
 import { cloudflareContext } from '@/lib/cloudflare.server'
 import { isAuthEnabled } from '@/lib/featureFlags.server'
 import { getSession } from '@/lib/session.server'
-import { Link as ChakraLink } from '@chakra-ui/react'
+import { Alert, Link as ChakraLink, Stack } from '@chakra-ui/react'
+import { LuCircleAlert } from 'react-icons/lu'
 import { href, Link, redirect } from 'react-router'
 
 import type { Route } from './+types/login'
@@ -15,16 +16,36 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     throw new Response('Not found', { status: 404 })
   }
 
-  const session = await getSession(request, context.get(cloudflareContext).env)
+  // An emailed verification link that failed lands here with ?error=, such
+  // as TOKEN_EXPIRED. A link that worked signs the user in, so the redirect
+  // below takes them into the app. A failed link shows its error even when
+  // someone is signed in: on a shared browser that can be another account,
+  // and signing in here as the link's account emails it a fresh link.
+  const error = new URL(request.url).searchParams.get('error')
 
-  if (session) {
-    throw redirect(appEntryPath)
+  if (!error) {
+    const session = await getSession(
+      request,
+      context.get(cloudflareContext).env
+    )
+
+    if (session) {
+      throw redirect(appEntryPath)
+    }
   }
 
-  return null
+  return {
+    verificationError: error
+      ? error === 'TOKEN_EXPIRED'
+        ? ('expired' as const)
+        : ('invalid' as const)
+      : null
+  }
 }
 
-export default function Login() {
+export default function Login({ loaderData }: Route.ComponentProps) {
+  const { verificationError } = loaderData
+
   return (
     <AuthPage
       title='Welcome back'
@@ -38,7 +59,26 @@ export default function Login() {
         </>
       }
     >
-      <AuthForm mode='login' />
+      <Stack gap={5}>
+        {verificationError ? (
+          <Alert.Root status='error' variant='subtle'>
+            <Alert.Indicator>
+              <LuCircleAlert />
+            </Alert.Indicator>
+            <Alert.Content>
+              <Alert.Title>
+                {verificationError === 'expired'
+                  ? 'This verification link has expired'
+                  : "This verification link didn't work"}
+              </Alert.Title>
+              <Alert.Description>
+                Sign in and we'll email you a new one.
+              </Alert.Description>
+            </Alert.Content>
+          </Alert.Root>
+        ) : null}
+        <AuthForm mode='login' />
+      </Stack>
     </AuthPage>
   )
 }

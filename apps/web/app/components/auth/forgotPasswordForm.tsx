@@ -4,7 +4,6 @@ import { authErrorMessage, validateEmail } from '@/lib/authForm'
 import { Alert, Box, Button, Field, Input, Stack } from '@chakra-ui/react'
 import { useForm } from '@tanstack/react-form'
 import { LuCircleAlert, LuMailCheck } from 'react-icons/lu'
-import { href } from 'react-router'
 
 const ForgotPasswordForm = () => {
   const [submitError, setSubmitError] = useState<string>()
@@ -17,10 +16,9 @@ const ForgotPasswordForm = () => {
       const email = value.email.trim()
 
       try {
-        const result = await authClient.requestPasswordReset({
-          email,
-          redirectTo: href('/reset-password')
-        })
+        // The server builds the link itself (see passwordResetLink), so no
+        // redirectTo.
+        const result = await authClient.requestPasswordReset({ email })
 
         if (result.error) {
           throw new Error(result.error.message)

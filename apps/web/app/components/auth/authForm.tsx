@@ -48,18 +48,23 @@ const AuthForm = ({ mode }: AuthFormProps) => {
       setSubmitError(undefined)
       const email = value.email.trim()
 
+      // Where the emailed verification link lands. /login sends a now
+      // signed-in user on into the app, and shows the error when the link has
+      // expired. A protected page would bounce to /login and drop the error.
+      const callbackURL = href('/login')
+
       try {
         const result = isSignup
           ? await authClient.signUp.email({
               name: value.name.trim(),
               email,
               password: value.password,
-              callbackURL: appEntryPath
+              callbackURL
             })
           : await authClient.signIn.email({
               email,
               password: value.password,
-              callbackURL: appEntryPath
+              callbackURL
             })
 
         // An unverified sign-in is refused, and the server sends a new link.
@@ -72,7 +77,9 @@ const AuthForm = ({ mode }: AuthFormProps) => {
           throw new Error(result.error.message)
         }
 
-        // Sign-up starts no session until the email is verified.
+        // Sign-up starts no session until the email is verified. Signing up
+        // with an address that already has an account looks the same, so the
+        // copy below can't promise an email went out.
         if (!result.data.token) {
           setVerificationSentTo(email)
           return
@@ -113,10 +120,23 @@ const AuthForm = ({ mode }: AuthFormProps) => {
         <Alert.Content>
           <Alert.Title>Check your inbox</Alert.Title>
           <Alert.Description>
-            {isSignup
-              ? `We sent a verification link to ${verificationSentTo}. Open it to finish creating your account.`
-              : `Verify your email before signing in. We sent a new link to ${verificationSentTo}.`}{' '}
-            The link expires in 1 hour.
+            {isSignup ? (
+              <>
+                If {verificationSentTo} is new to GeoSwap, we sent it a link to
+                finish creating your account. The link expires in 1 hour.
+                Already have an account?{' '}
+                <ChakraLink fontWeight='semibold' asChild>
+                  <Link to={href('/login')}>Sign in</Link>
+                </ChakraLink>{' '}
+                or{' '}
+                <ChakraLink fontWeight='semibold' asChild>
+                  <Link to={href('/forgot-password')}>reset your password</Link>
+                </ChakraLink>
+                .
+              </>
+            ) : (
+              `Verify your email before signing in. We sent a new link to ${verificationSentTo}. The link expires in 1 hour.`
+            )}
           </Alert.Description>
         </Alert.Content>
       </Alert.Root>

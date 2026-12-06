@@ -9,9 +9,17 @@ import { href, Link } from 'react-router'
 
 interface ResetPasswordFormProps {
   token: string
+  // The token was used or has expired.
+  onExpired: () => void
+  // The password changed, which spends the token.
+  onReset: () => void
 }
 
-const ResetPasswordForm = ({ token }: ResetPasswordFormProps) => {
+const ResetPasswordForm = ({
+  token,
+  onExpired,
+  onReset
+}: ResetPasswordFormProps) => {
   const [submitError, setSubmitError] = useState<string>()
   const [isReset, setIsReset] = useState(false)
 
@@ -26,10 +34,16 @@ const ResetPasswordForm = ({ token }: ResetPasswordFormProps) => {
           token
         })
 
+        if (result.error?.code === 'INVALID_TOKEN') {
+          onExpired()
+          return
+        }
+
         if (result.error) {
           throw new Error(result.error.message)
         }
 
+        onReset()
         setIsReset(true)
       } catch (error) {
         setSubmitError(authErrorMessage(error))

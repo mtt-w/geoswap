@@ -12,8 +12,12 @@
   "vars": {
     "BETTER_AUTH_URL": "https://geoswap.io"
   },
+  // Query strings stay out of logs and traces: auth links carry one-time
+  // tokens there (email verification, OAuth callbacks), and /convert?q= holds
+  // the user's coordinates.
   "observability": {
-    "enabled": true
+    "enabled": true,
+    "redact_query_string": true
   },
   "hyperdrive": [
     {

@@ -1,10 +1,8 @@
 import { AuthPage, ForgotPasswordForm } from '@/components/auth'
-import { appEntryPath } from '@/lib/appEntry'
 import { cloudflareContext } from '@/lib/cloudflare.server'
 import { isAuthEnabled } from '@/lib/featureFlags.server'
-import { getSession } from '@/lib/session.server'
 import { Link as ChakraLink } from '@chakra-ui/react'
-import { href, Link, redirect } from 'react-router'
+import { href, Link } from 'react-router'
 
 import type { Route } from './+types/forgotPassword'
 
@@ -17,12 +15,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     throw new Response('Not found', { status: 404 })
   }
 
-  const session = await getSession(request, context.get(cloudflareContext).env)
-
-  if (session) {
-    throw redirect(appEntryPath)
-  }
-
+  // No redirect for a signed-in user: /reset-password lets them reset, and
+  // its expired-link message sends them here for a new link.
   return null
 }
 

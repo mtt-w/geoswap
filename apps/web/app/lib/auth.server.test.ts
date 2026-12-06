@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { createAuth, shouldRateLimit, shouldUseOAuthProxy } from './auth.server'
+import {
+  createAuth,
+  emailLinkOrigin,
+  shouldRateLimit,
+  shouldUseOAuthProxy
+} from './auth.server'
 
 const configuredEnv = {
   HYPERDRIVE: {
@@ -95,34 +100,91 @@ describe('createAuth', () => {
     })
   })
 
-  it.each([
-    ['verification', 'Verify your GeoSwap email'],
-    ['password reset', 'Reset your GeoSwap password']
-  ])('sends the %s email through the EMAIL binding', async (kind, subject) => {
-    const send = vi.fn().mockResolvedValue({ messageId: 'm1' })
-    const auth = createAuth({
-      ...configuredEnv,
-      EMAIL: { send }
-    } as unknown as Env)
-    const data = {
-      user: { name: 'Ada', email: 'ada@example.com' },
-      url: 'https://geoswap.io/api/auth/link?token=t1',
-      token: 't1'
-    } as never
+  describe('auth email links', () => {
+    const preview = 'https://abc123-geoswap-web.mttwllms.workers.dev'
+    const user = { name: 'Ada', email: 'ada@example.com' }
+    // better-auth always builds its links on BETTER_AUTH_URL.
+    const verifyUrl =
+      'https://geoswap.io/api/auth/verify-email?token=t1&callbackURL=%2Flogin'
 
-    await (kind === 'verification'
-      ? auth.options.emailVerification?.sendVerificationEmail?.(data)
-      : auth.options.emailAndPassword?.sendResetPassword?.(data))
+    const productionAuth = (send: SendEmail['send']) =>
+      createAuth({
+        ...configuredEnv,
+        BETTER_AUTH_URL: 'https://geoswap.io',
+        EMAIL: { send }
+      } as unknown as Env)
 
-    expect(send).toHaveBeenCalledWith(
-      expect.objectContaining({
-        to: 'ada@example.com',
-        subject,
-        text: expect.stringContaining(
-          'https://geoswap.io/api/auth/link?token=t1'
-        )
-      })
-    )
+    const sentText = (send: ReturnType<typeof vi.fn>) =>
+      (send.mock.calls[0][0] as { text: string }).text
+
+    it('keeps the request origin only for hosts auth serves', () => {
+      const from = (url: string) =>
+        emailLinkOrigin('https://geoswap.io', new Request(url))
+
+      expect(from(`${preview}/api/auth/sign-up/email`)).toBe(preview)
+      expect(from('http://localhost:5174/api/auth/x')).toBe(
+        'http://localhost:5174'
+      )
+      expect(from('https://geoswap.io/api/auth/x')).toBe('https://geoswap.io')
+      expect(from('https://evil.example/api/auth/x')).toBe('https://geoswap.io')
+      expect(
+        from('https://abc-geoswap-web.mttwllms.workers.dev.evil.example/x')
+      ).toBe('https://geoswap.io')
+      expect(emailLinkOrigin('https://geoswap.io')).toBe('https://geoswap.io')
+    })
+
+    it('sends a preview verification link to the preview', async () => {
+      const send = vi.fn().mockResolvedValue({ messageId: 'm1' })
+
+      await productionAuth(
+        send
+      ).options.emailVerification?.sendVerificationEmail?.(
+        { user, url: verifyUrl, token: 't1' } as never,
+        new Request(`${preview}/api/auth/sign-up/email`)
+      )
+
+      expect(send).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: 'ada@example.com',
+          subject: 'Verify your GeoSwap email'
+        })
+      )
+      expect(sentText(send)).toContain(
+        `${preview}/api/auth/verify-email?token=t1&callbackURL=%2Flogin`
+      )
+    })
+
+    it('keeps the reset token out of the URL the server sees', async () => {
+      const send = vi.fn().mockResolvedValue({ messageId: 'm1' })
+
+      await productionAuth(send).options.emailAndPassword?.sendResetPassword?.(
+        {
+          user,
+          url: 'https://geoswap.io/api/auth/reset-password/t1?callbackURL=',
+          token: 't1'
+        } as never,
+        new Request(`${preview}/api/auth/request-password-reset`)
+      )
+
+      expect(send).toHaveBeenCalledWith(
+        expect.objectContaining({ subject: 'Reset your GeoSwap password' })
+      )
+      expect(sentText(send)).toContain(`${preview}/reset-password#token=t1`)
+      expect(sentText(send)).not.toContain('/api/auth/reset-password/')
+    })
+
+    it('falls back to BETTER_AUTH_URL without a request', async () => {
+      const send = vi.fn().mockResolvedValue({ messageId: 'm1' })
+
+      await productionAuth(send).options.emailAndPassword?.sendResetPassword?.(
+        { user, url: '', token: 't/1' } as never,
+        undefined
+      )
+
+      expect(sentText(send)).toContain(
+        'https://geoswap.io/reset-password#token=t%2F1'
+      )
+    })
   })
 
   it('sends auth email after the response when given the request context', () => {

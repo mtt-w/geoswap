@@ -12,13 +12,16 @@ export async function sendEmail(env: Env, to: string, content: EmailContent) {
   try {
     await env.EMAIL.send({ from: emailSender, to, ...content })
   } catch (error) {
-    // Log only the error code: the message carries a one-time link, and the
-    // recipient address is personal data.
+    // Keep only the error code: the provider's message can name the
+    // recipient, which is personal data, and better-auth logs whatever this
+    // throws from a background send.
     const code =
       error && typeof error === 'object' && 'code' in error
         ? String(error.code)
         : 'unknown'
     console.error('Email send failed', code)
-    throw error
+    // No `cause`: logging this error would print the cause, recipient and all.
+    // eslint-disable-next-line preserve-caught-error
+    throw new Error(`Email send failed: ${code}`)
   }
 }
