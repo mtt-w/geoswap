@@ -9,7 +9,8 @@
     "./parseUniversal": "./src/parseUniversal/index.ts",
     "./parseUniversal/types": "./src/parseUniversal/types.ts",
     "./parseUniversal/parsers/detectFormat": "./src/parseUniversal/parsers/detectFormat.ts",
-    "./projections/toProjected": "./src/projections/toProjected.ts"
+    "./projections/toProjected": "./src/projections/toProjected.ts",
+    "./releaseNotes": "./src/releaseNotes.ts"
   },
   "scripts": {
     "test": "vitest run",

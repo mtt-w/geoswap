@@ -1,5 +1,4 @@
 export * from './legalDocument'
-export * from './legalPage'
 export * from './operator'
 export * from './privacyPolicy'
 export * from './types'

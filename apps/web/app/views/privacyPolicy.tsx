@@ -1,5 +1,6 @@
+import { DocumentPage } from '@/components/document'
 import { getPreferredExtensionStore } from '@/components/landing'
-import { LegalDocument, LegalPage, privacyPolicy } from '@/components/legal'
+import { LegalDocument, privacyPolicy } from '@/components/legal'
 import { cloudflareContext } from '@/lib/cloudflare.server'
 import { isAuthEnabled } from '@/lib/featureFlags.server'
 
@@ -24,8 +25,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 
 export default function PrivacyPolicy({ loaderData }: Route.ComponentProps) {
   return (
-    <LegalPage {...loaderData}>
+    <DocumentPage {...loaderData}>
       <LegalDocument document={privacyPolicy} />
-    </LegalPage>
+    </DocumentPage>
   )
 }
