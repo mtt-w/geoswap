@@ -91,7 +91,7 @@ export default function PublicConvert({ loaderData }: Route.ComponentProps) {
             store={preferredStore}
           />
         </Flex>
-        <HeroConverter locationToken={locationToken} />
+        <HeroConverter flowsInPage locationToken={locationToken} />
       </Box>
     </DocumentPage>
   )

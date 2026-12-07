@@ -464,7 +464,7 @@ const ProjectionRowsSkeleton = ({ count }: { count: number }) => (
 )
 
 const ConversionsRail = ({
-  flowsBelowLg = false,
+  stickyTop,
   location,
   preferences,
   reading,
@@ -472,8 +472,8 @@ const ConversionsRail = ({
   wide = false
 }: {
   // Below lg, part of the page's own scroll rather than a box of its own,
-  // with its header sticking under the app's top bar.
-  flowsBelowLg?: boolean
+  // with its header sticking this far down: under the page's sticky bar.
+  stickyTop?: number | string
   location?: ReadingLocation
   preferences?: CoordinatePreferences
   reading: HeroReading
@@ -485,6 +485,7 @@ const ConversionsRail = ({
   const [axisOrder, setAxisOrder] = useState<AxisOrder>(
     preferences?.coordinateOrder ?? 'yx'
   )
+  const flowsBelowLg = stickyTop !== undefined
   const display = preferences && rowDisplayFor(preferences)
   const axisRows = heroAxisRows(reading.output, display)
   const rows = heroConversionRows(reading.output, axisOrder, display)
@@ -521,9 +522,7 @@ const ConversionsRail = ({
       <Flex
         position='sticky'
         zIndex={1}
-        // 12: the signed-in top bar's height (the app's chromeRowHeight),
-        // not imported, to keep app code out of the homepage bundle.
-        top={fromLg(wide, { base: flowsBelowLg ? 12 : 0, lg: 0 })}
+        top={fromLg(wide, { base: stickyTop ?? 0, lg: 0 })}
         alignItems='center'
         gap={2}
         color='fg.muted'
@@ -637,6 +636,9 @@ interface ReadingsWorkspaceProps {
   // the map fills the screen until there is a reading, and the conversions
   // then flow on in the page rather than scrolling in a box of their own.
   fillsPage?: boolean
+  // Below lg the conversions flow on in the page, as with fillsPage, with
+  // their header sticking this far down: the height of the page's sticky bar.
+  railStickyTop?: number | string
   // Each reading's location lookup (Pro, signed-in Convert page only).
   locations?: Partial<Record<HeroReading['letter'], ReadingLocation>>
   // Shows the projected systems in the preferences (Pro).
@@ -659,6 +661,7 @@ const readingTitle = (reading: HeroReading, location?: ReadingLocation) =>
 // Shared by the homepage converter and the signed-in Convert page.
 export const ReadingsWorkspace = ({
   fillsPage = false,
+  railStickyTop,
   result,
   height,
   locations,
@@ -693,7 +696,9 @@ export const ReadingsWorkspace = ({
   const rail = activeReading ? (
     <ConversionsRail
       key={`${result.input}:${activeReading.letter}`}
-      flowsBelowLg={fillsPage}
+      // 12: the signed-in top bar's height (the app's chromeRowHeight), not
+      // imported, to keep app code out of the homepage bundle.
+      stickyTop={railStickyTop ?? (fillsPage ? 12 : undefined)}
       wide={wide}
       location={locations?.[activeReading.letter]}
       preferences={preferences}
