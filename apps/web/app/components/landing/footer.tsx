@@ -10,7 +10,13 @@ import { Box, Flex, Link, Text } from '@chakra-ui/react'
 // Privacy and Terms aren't published yet, so they render as plain text rather
 // than links. In-page links start with / so they also work from the privacy
 // policy and changelog pages, which share this footer.
-const Footer = ({ preferredStore }: { preferredStore: ExtensionStore }) => {
+const Footer = ({
+  authEnabled,
+  preferredStore
+}: {
+  authEnabled: boolean
+  preferredStore: ExtensionStore
+}) => {
   const columns = [
     {
       heading: 'Product',
@@ -20,7 +26,8 @@ const Footer = ({ preferredStore }: { preferredStore: ExtensionStore }) => {
           label: 'Browser extension',
           href: extensionStores[preferredStore].url
         },
-        { label: 'Pricing', href: '/#pricing' },
+        // The pricing section only renders while auth is on.
+        ...(authEnabled ? [{ label: 'Pricing', href: '/#pricing' }] : []),
         { label: 'Changelog', href: '/changelog' }
       ]
     },

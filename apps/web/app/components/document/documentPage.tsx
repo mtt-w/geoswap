@@ -18,7 +18,7 @@ const DocumentPage = ({
   <Box minHeight='100svh' background='bg.page'>
     <LandingNav authEnabled={authEnabled} preferredStore={preferredStore} />
     <Box as='main'>{children}</Box>
-    <Footer preferredStore={preferredStore} />
+    <Footer authEnabled={authEnabled} preferredStore={preferredStore} />
   </Box>
 )
 

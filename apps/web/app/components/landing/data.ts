@@ -146,7 +146,7 @@ export const pricingTiers: PricingTier[] = [
   {
     name: 'Free',
     price: '$0',
-    unit: 'forever',
+    unit: 'no account',
     cta: 'Use GeoSwap free',
     availability: 'available',
     highlight: false,
@@ -158,17 +158,12 @@ export const pricingTiers: PricingTier[] = [
       'Ambiguous latitude/longitude order detection',
       'Coordinate validation',
       'Precision, padding & altitude controls'
-    ],
-    comingSoon: [
-      'Place names for coordinates (reverse geocoding)',
-      'Preferences synced with the extension',
-      'Recent conversion history'
     ]
   },
   {
     name: 'Pro',
     price: 'Coming soon',
-    unit: '',
+    unit: '14-day free trial',
     cta: 'Launching soon',
     availability: 'comingSoon',
     highlight: true,

@@ -32,6 +32,10 @@ const links = [
   { label: 'Pricing', href: '/#pricing' }
 ]
 
+// The pricing section only renders while auth is on.
+const visibleLinks = (authEnabled: boolean) =>
+  links.filter((link) => authEnabled || link.href !== '/#pricing')
+
 type NavProps = {
   authEnabled: boolean
   preferredStore: ExtensionStore
@@ -125,7 +129,7 @@ const LandingNav = ({ authEnabled, preferredStore }: NavProps) => (
         <Logo width='156px' height='auto' aria-hidden />
       </Link>
       <HStack gap={{ md: 4, lg: 7 }} hideBelow='md'>
-        {links.map(({ href, label }) => (
+        {visibleLinks(authEnabled).map(({ href, label }) => (
           <Link
             key={href}
             color='fg.muted'
