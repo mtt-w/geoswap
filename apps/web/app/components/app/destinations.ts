@@ -17,20 +17,25 @@ export const appDestinationGroups = ['Tools', 'Library'] as const
 export type AppDestinationGroup = (typeof appDestinationGroups)[number]
 
 export const appDestinations: AppDestination[] = [
-  { group: 'Tools', icon: LuRepeat, label: 'Convert', to: href('/convert') },
+  {
+    group: 'Tools',
+    icon: LuRepeat,
+    label: 'Convert',
+    to: href('/app/convert')
+  },
   {
     group: 'Tools',
     icon: LuFileSpreadsheet,
     label: 'Bulk conversion',
     status: 'pro',
-    to: href('/bulk')
+    to: href('/app/bulk')
   },
   {
     group: 'Library',
     icon: LuHistory,
     label: 'History',
     status: 'comingSoon',
-    to: href('/history')
+    to: href('/app/history')
   }
 ]
 

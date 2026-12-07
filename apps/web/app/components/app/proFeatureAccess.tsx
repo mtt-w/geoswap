@@ -109,10 +109,10 @@ export const ProFeatureAccess = ({
       <Stack alignItems='center' gap={3}>
         <Flex justifyContent='center' flexWrap='wrap' gap={2}>
           <Button layerStyle='raised' asChild colorPalette='blue' size='sm'>
-            <Link to={href('/convert')}>Convert a coordinate</Link>
+            <Link to={href('/app/convert')}>Convert a coordinate</Link>
           </Button>
           <Button asChild size='sm' variant='outline'>
-            <Link to={href('/account')}>View your plan</Link>
+            <Link to={href('/app/account')}>View your plan</Link>
           </Button>
         </Flex>
         <Text color='fg.subtle' fontSize='xs'>

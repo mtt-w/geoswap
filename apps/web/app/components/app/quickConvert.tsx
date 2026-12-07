@@ -11,7 +11,7 @@ import {
 import { LuSearch } from 'react-icons/lu'
 import { href, useLocation, useNavigate, useSearchParams } from 'react-router'
 
-export const convertPath = href('/convert')
+export const convertPath = href('/app/convert')
 export const convertQueryParam = 'q'
 
 /** The Convert page URL that converts `input`. */

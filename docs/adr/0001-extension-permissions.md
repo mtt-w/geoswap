@@ -27,7 +27,7 @@ locally; the on-page popover is the only feature that needs more.
 | ------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | Reverse geocoding         | None            | Call `/api/reverse-geocode` from the popup with a bearer token. Never call BigDataCloud directly: that needs host access to its domain. |
 | Saved/synced history      | None            | Through the web API. The history endpoints need `withCors` and bearer support, as the bulk and reverse-geocode endpoints have.          |
-| Bulk conversion           | None            | Web app only. The extension's Pro screen links to `/bulk` with a plain `target="_blank"` link; no bulk UI in the extension.             |
+| Bulk conversion           | None            | Web app only. The extension's Pro screen links to `/app/bulk` with a plain `target="_blank"` link; no bulk UI in the extension.         |
 | Interactive map mode      | None            | MapLibre already runs in the popup.                                                                                                     |
 | Alternate map projections | None            | proj4js runs locally, loaded lazily through `@geoswap/core/projections/toProjected`. Watch bundle size.                                 |
 | On-page popover           | Yes             | See below.                                                                                                                              |

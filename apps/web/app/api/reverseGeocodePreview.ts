@@ -16,8 +16,8 @@ import { logServerError } from '@/lib/logError.server'
 
 import type { Route } from './+types/reverseGeocodePreview'
 
-// No CORS headers: unlike the Pro endpoint, this one is for the GeoSwap
-// homepage only.
+// No CORS headers: unlike the Pro endpoint, this one is for GeoSwap's public
+// converter pages only.
 const errorResponse = (error: GeocodeError) =>
   Response.json(
     { error: { code: error.code, message: error.message, ...error.detail } },
@@ -28,7 +28,7 @@ const forbidden = (message: string) =>
   errorResponse(new GeocodeError('forbidden', message, 403))
 
 // GET /api/reverse-geocode/preview?lat&lon&t — city-level place names for the
-// homepage converter, for visitors who are not signed in. The checks run
+// public converter, for visitors who are not signed in. The checks run
 // cheapest first: environment and flag, then the request's origin and token,
 // then the per-IP rate limit, and only then the database and provider.
 export async function loader({ request, url, context }: Route.LoaderArgs) {
@@ -40,7 +40,7 @@ export async function loader({ request, url, context }: Route.LoaderArgs) {
   }
 
   if (!isHomepageFetch(request)) {
-    return forbidden('Place names are only available on the GeoSwap homepage.')
+    return forbidden('Place names are only available on the GeoSwap converter.')
   }
 
   const ip = previewClientIp(request, environment)

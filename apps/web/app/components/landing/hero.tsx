@@ -80,7 +80,7 @@ const Hero = ({
               size='lg'
               variant='outline'
             >
-              <a href='#converter'>Try the converter</a>
+              <a href='/convert'>Try the converter</a>
             </Button>
           </Flex>
         </Flex>

@@ -2,6 +2,7 @@ import { createRequestHandler } from 'react-router'
 
 import { createCloudflareContext } from '../app/lib/cloudflare.server'
 import { corsPreflightResponse } from '../app/lib/cors.server'
+import { legacyAppRedirect } from '../app/lib/legacyAppPaths.server'
 
 declare global {
   interface Env {
@@ -37,12 +38,14 @@ const requestHandler = createRequestHandler(
 
 export default {
   async fetch(request, env, ctx) {
-    if (
-      request.method === 'OPTIONS' &&
-      corsPaths.has(new URL(request.url).pathname)
-    ) {
+    const url = new URL(request.url)
+
+    if (request.method === 'OPTIONS' && corsPaths.has(url.pathname)) {
       return corsPreflightResponse()
     }
+
+    const redirect = legacyAppRedirect(url)
+    if (redirect) return redirect
 
     return requestHandler(request, createCloudflareContext(env, ctx))
   }

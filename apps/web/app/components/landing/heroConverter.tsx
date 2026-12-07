@@ -190,11 +190,15 @@ const ConverterToolbar = ({
   )
 }
 
-// `locationToken` turns on the homepage location preview: the homepage
-// loader issues it only on GeoSwap's own hosts with the preview flag on.
+// `locationToken` turns on the homepage location preview: the homepage and
+// /convert loaders issue it only on GeoSwap's own hosts with the preview flag
+// on. `flowsInPage` (on /convert) lets the conversions run on in the page
+// below lg rather than scrolling in a box inside it.
 const HeroConverter = ({
+  flowsInPage = false,
   locationToken
 }: {
+  flowsInPage?: boolean
   locationToken?: string | null
 }) => {
   const [result, setResult] = useState(() =>
@@ -211,7 +215,9 @@ const HeroConverter = ({
   return (
     <Box
       as='section'
-      overflow='hidden'
+      // Clip rather than hidden, which would stop the conversions' header
+      // sticking to the page's scroll.
+      overflow='clip'
       background='bg.page'
       borderWidth={1}
       borderColor='border'
@@ -232,6 +238,8 @@ const HeroConverter = ({
         key={conversion}
         height={{ base: '420px', md: '500px', lg: '620px' }}
         locations={locations}
+        // The landing nav's height, with its border.
+        railStickyTop={flowsInPage ? '65px' : undefined}
         result={result}
       />
     </Box>

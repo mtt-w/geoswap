@@ -58,14 +58,21 @@ The Worker creates a `RouterContextProvider` per request using
 and actions read bindings with `context.get(cloudflareContext)`. Context
 instances must stay scoped to one request.
 
-The signed-in app pages (`/convert`, `/bulk`, `/history`, `/account`,
-`/preferences`) sit under the `views/appLayout.tsx` layout route. Its
-middleware runs `requireAppSession()` once per request and stores the result
-in `appSessionContext`, which those loaders and actions read. Server
-middleware only runs when the router requests data from the server, so every
-page under the layout needs a loader.
+The signed-in app pages live under `/app` (`/app/convert`, `/app/bulk`,
+`/app/history`, `/app/account`, `/app/preferences`) and sit under the
+`views/appLayout.tsx` layout route; `/app` on its own redirects to
+`/app/convert`. Its middleware runs `requireAppSession()` once per request and
+stores the result in `appSessionContext`, which those loaders and actions
+read. Server middleware only runs when the router requests data from the
+server, so every page under the layout needs a loader. The Worker answers the
+pages' old paths (`/bulk`, `/history`, `/account`, `/preferences`) with a 301
+to their `/app` path, before the router, so bookmarks and emailed links keep
+working (`apps/web/app/lib/legacyAppPaths.server.ts`).
 
-`/account` manages the account through better-auth's own endpoints (name,
+The public site is the rest: the homepage, `/convert` (the public converter,
+no account needed), `/changelog`, `/privacy-policy` and the auth pages.
+
+`/app/account` manages the account through better-auth's own endpoints (name,
 email, password, Google, deletion) and one of ours: the data export,
 `GET /api/auth/export-data`, a small better-auth plugin in
 `apps/web/app/lib/accountData.server.ts`, so it shares auth's session check

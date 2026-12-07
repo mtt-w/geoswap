@@ -26,7 +26,7 @@ export const VerifyEmail = ({ baseUrl, name, url }: VerifyEmailProps) => (
 VerifyEmail.PreviewProps = {
   baseUrl: 'http://localhost:5174',
   name: 'Ada Lovelace',
-  url: 'http://localhost:5174/api/auth/verify-email?token=preview&callbackURL=%2Fconvert'
+  url: 'http://localhost:5174/api/auth/verify-email?token=preview&callbackURL=%2Fapp%2Fconvert'
 } satisfies VerifyEmailProps
 
 export default VerifyEmail

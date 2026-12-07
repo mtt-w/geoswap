@@ -9,7 +9,7 @@ import type { PreviewEnvironment } from './reverseGeocode.server'
 // The guards around the homepage location preview. None of them stops a
 // determined script on its own (headers can be forged outside a browser);
 // together with the per-IP rate limit and the monthly pool they keep the
-// preview to the GeoSwap homepage and its cost bounded.
+// preview to GeoSwap's public converter pages and its cost bounded.
 
 // The hosts whose homepage may use the preview, and the budget pool each
 // draws on. Anything else, including the Worker's bare workers.dev address,
@@ -35,9 +35,12 @@ export function previewClientIp(
   return environment === 'local' ? 'local' : null
 }
 
-// A same-origin fetch from the homepage. Browsers set Sec-Fetch-Site
-// themselves, so another website cannot call the preview through a
-// visitor's browser; the Referer keeps other pages of the site out.
+// The public pages with the converter: the homepage and /convert.
+const previewPagePaths = new Set(['/', '/convert'])
+
+// A same-origin fetch from a public converter page. Browsers set
+// Sec-Fetch-Site themselves, so another website cannot call the preview
+// through a visitor's browser; the Referer keeps other pages of the site out.
 export function isHomepageFetch(request: Request): boolean {
   if (request.headers.get('sec-fetch-site') !== 'same-origin') return false
 
@@ -46,7 +49,10 @@ export function isHomepageFetch(request: Request): boolean {
 
   try {
     const from = new URL(referer)
-    return from.origin === new URL(request.url).origin && from.pathname === '/'
+    return (
+      from.origin === new URL(request.url).origin &&
+      previewPagePaths.has(from.pathname)
+    )
   } catch {
     return false
   }

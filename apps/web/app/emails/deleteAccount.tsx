@@ -29,7 +29,7 @@ export const DeleteAccountEmail = ({
 DeleteAccountEmail.PreviewProps = {
   baseUrl: 'http://localhost:5174',
   name: 'Ada Lovelace',
-  url: 'http://localhost:5174/account#delete-token=preview'
+  url: 'http://localhost:5174/app/account#delete-token=preview'
 } satisfies DeleteAccountEmailProps
 
 export default DeleteAccountEmail

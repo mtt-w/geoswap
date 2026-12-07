@@ -64,3 +64,36 @@ describe('Worker request context', () => {
     }
   )
 })
+
+describe('Old app paths', () => {
+  const fetchPath = (path: string) =>
+    worker.fetch(
+      incomingRequest(`https://geoswap.io${path}`),
+      {} as Env,
+      {} as ExecutionContext
+    )
+
+  it.each([
+    ['/bulk', '/app/bulk'],
+    ['/history', '/app/history'],
+    ['/account', '/app/account'],
+    ['/account?error=access_denied', '/app/account?error=access_denied'],
+    ['/preferences', '/app/preferences']
+  ])('redirects %s to %s for good', async (path, location) => {
+    const response = await fetchPath(path)
+
+    expect(response.status).toBe(301)
+    expect(response.headers.get('Location')).toBe(location)
+    expect(handleRequest).not.toHaveBeenCalled()
+  })
+
+  // /convert is the public converter now, not an old app path.
+  it.each(['/convert', '/app/account', '/account/settings'])(
+    'leaves %s to the router',
+    async (path) => {
+      await fetchPath(path)
+
+      expect(handleRequest).toHaveBeenCalledOnce()
+    }
+  )
+})

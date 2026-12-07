@@ -33,7 +33,7 @@ ApproveEmailChange.PreviewProps = {
   baseUrl: 'http://localhost:5174',
   name: 'Ada Lovelace',
   newEmail: 'ada@analytical.example',
-  url: 'http://localhost:5174/api/auth/verify-email?token=preview&callbackURL=%2Faccount'
+  url: 'http://localhost:5174/api/auth/verify-email?token=preview&callbackURL=%2Fapp%2Faccount'
 } satisfies ApproveEmailChangeProps
 
 export default ApproveEmailChange

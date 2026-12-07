@@ -43,10 +43,10 @@ vi.mock('@/lib/preferences.server', () => ({
 }))
 
 const routes = {
-  '/convert': await import('./convert'),
-  '/history': await import('./history'),
-  '/account': await import('./account'),
-  '/preferences': await import('./preferences')
+  '/app/convert': await import('./convert'),
+  '/app/history': await import('./history'),
+  '/app/account': await import('./account'),
+  '/app/preferences': await import('./preferences')
 }
 
 const { middleware } = await import('./appLayout')
@@ -75,7 +75,7 @@ const runLoader = (path: keyof typeof routes) =>
   )
 
 describe('app layout', () => {
-  const signedInPages = [...Object.keys(routes), '/bulk']
+  const signedInPages = ['/app', ...Object.keys(routes), '/app/bulk']
 
   it('wraps every signed-in page', async () => {
     const { default: config } = await import('../routes')
@@ -146,7 +146,42 @@ describe.each(Object.keys(routes) as (keyof typeof routes)[])(
   }
 )
 
-describe('/account sign-in methods', () => {
+describe('/app', () => {
+  const runIndex = async () => {
+    const { loader } = await import('./appIndex')
+    return runAppRoute<unknown>(loader, new Request('https://geoswap.io/app'))
+  }
+
+  beforeEach(() => {
+    isAuthEnabled.mockReset()
+    getSession.mockReset()
+  })
+
+  it('opens Convert for a signed-in user', async () => {
+    isAuthEnabled.mockResolvedValueOnce(true)
+    getSession.mockResolvedValueOnce({
+      user: { id: '1', email: 'a@example.com', name: 'A', tier: 'free' }
+    })
+
+    const response = (await runIndex()) as Response
+
+    expect(response.status).toBe(302)
+    expect(response.headers.get('Location')).toBe('/app/convert')
+  })
+
+  it('sends an anonymous visitor to login first', async () => {
+    isAuthEnabled.mockResolvedValueOnce(true)
+    getSession.mockResolvedValueOnce(null)
+
+    const response = (await runIndex().catch(
+      (error) => error as Response
+    )) as Response
+
+    expect(response.headers.get('Location')).toBe('/login')
+  })
+})
+
+describe('/app/account sign-in methods', () => {
   it.each([
     [['credential'], { hasPassword: true, hasGoogle: false }],
     [['google'], { hasPassword: false, hasGoogle: true }],
@@ -158,7 +193,7 @@ describe('/account sign-in methods', () => {
     })
     getSignInProviders.mockResolvedValueOnce(providers)
 
-    await expect(runLoader('/account')).resolves.toMatchObject(expected)
+    await expect(runLoader('/app/account')).resolves.toMatchObject(expected)
     expect(getSignInProviders).toHaveBeenLastCalledWith({}, 'user-7')
   })
 })
@@ -173,11 +208,13 @@ describe('Convert map point access', () => {
     getSession.mockResolvedValueOnce({
       user: { id: '1', email: 'user@example.com', name: 'User', tier }
     })
-    await expect(runLoader('/convert')).resolves.toMatchObject({ canPickPoint })
+    await expect(runLoader('/app/convert')).resolves.toMatchObject({
+      canPickPoint
+    })
   })
 })
 
-describe.each(['/convert', '/preferences'] as const)(
+describe.each(['/app/convert', '/app/preferences'] as const)(
   '%s preferences',
   (path) => {
     it('loads the signed-in user’s saved preferences', async () => {
@@ -200,8 +237,8 @@ describe.each(['/convert', '/preferences'] as const)(
 describe('Preferences action', () => {
   const runAction = (body: string, contentType = 'application/json') =>
     runAppRoute(
-      routes['/preferences'].action,
-      new Request('https://geoswap.io/preferences', {
+      routes['/app/preferences'].action,
+      new Request('https://geoswap.io/app/preferences', {
         method: 'POST',
         headers: { 'Content-Type': contentType },
         body
@@ -278,12 +315,12 @@ describe('Convert query navigation', () => {
     const router = createMemoryRouter(
       [
         {
-          path: '/convert',
+          path: '/app/convert',
           loader,
-          shouldRevalidate: routes['/convert'].shouldRevalidate
+          shouldRevalidate: routes['/app/convert'].shouldRevalidate
         }
       ],
-      { initialEntries: ['/convert'] }
+      { initialEntries: ['/app/convert'] }
     )
 
     try {

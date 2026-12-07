@@ -151,7 +151,7 @@ const ChangeEmailForm = ({ email }: { email: string }) => {
         // Both emailed links come back here.
         const { error } = await authClient.changeEmail({
           newEmail,
-          callbackURL: href('/account')
+          callbackURL: href('/app/account')
         })
 
         if (error) {

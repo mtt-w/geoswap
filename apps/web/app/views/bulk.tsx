@@ -109,12 +109,12 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
       </Alert.Root>
       <Flex flexWrap='wrap' gap={3}>
         <Button layerStyle='raised' asChild colorPalette='blue' size='sm'>
-          <Link reloadDocument to={href('/bulk')}>
+          <Link reloadDocument to={href('/app/bulk')}>
             Try again
           </Link>
         </Button>
         <Button asChild size='sm' variant='outline'>
-          <Link to={href('/convert')}>Back to Convert</Link>
+          <Link to={href('/app/convert')}>Back to Convert</Link>
         </Button>
       </Flex>
     </AppShell>

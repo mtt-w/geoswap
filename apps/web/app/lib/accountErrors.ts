@@ -30,7 +30,7 @@ export function accountActionErrorMessage(
   )
 }
 
-// better-auth sends the browser back to /account?error=… when connecting
+// better-auth sends the browser back to /app/account?error=… when connecting
 // Google or opening an email change link fails.
 const redirectMessages = new Map([
   [
