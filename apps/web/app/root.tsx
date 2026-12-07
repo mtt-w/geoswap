@@ -1,4 +1,5 @@
 import { AppWrapper } from '@/components/layout'
+import { NotFoundPage } from '@/components/notFound'
 import { Provider as ThemeProvider } from '@/components/ui'
 import { routeErrorMessage } from '@/lib/routeError'
 import { Box, Heading, Text } from '@chakra-ui/react'
@@ -55,6 +56,11 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  // Unmatched URLs and hidden routes both land here as 404s.
+  if (isRouteErrorResponse(error) && error.status === 404) {
+    return <NotFoundPage />
+  }
+
   let title = 'Something went wrong'
   let message = 'The page could not be loaded.'
 
