@@ -412,7 +412,7 @@ params: ${token}`,
       ).options.emailVerification?.sendVerificationEmail?.(
         {
           user: { ...user, email: 'new@example.com' },
-          url: `https://geoswap.io/api/auth/verify-email?token=${token}&callbackURL=%2Faccount`,
+          url: `https://geoswap.io/api/auth/verify-email?token=${token}&callbackURL=%2Fapp%2Faccount`,
           token
         } as never,
         new Request(`${preview}/api/auth/verify-email`)
@@ -438,7 +438,7 @@ params: ${token}`,
         {
           user,
           newEmail: 'new@example.com',
-          url: 'https://geoswap.io/api/auth/verify-email?token=t1&callbackURL=%2Faccount',
+          url: 'https://geoswap.io/api/auth/verify-email?token=t1&callbackURL=%2Fapp%2Faccount',
           token: 't1'
         } as never,
         new Request(`${preview}/api/auth/change-email`)
@@ -452,7 +452,7 @@ params: ${token}`,
       )
       expect(sentText(send)).toContain('new@example.com')
       expect(sentText(send)).toContain(
-        `${preview}/api/auth/verify-email?token=t1&callbackURL=%2Faccount`
+        `${preview}/api/auth/verify-email?token=t1&callbackURL=%2Fapp%2Faccount`
       )
     })
 
@@ -476,7 +476,7 @@ params: ${token}`,
           subject: 'Confirm deleting your GeoSwap account'
         })
       )
-      expect(sentText(send)).toContain(`${preview}/account#delete-token=t1`)
+      expect(sentText(send)).toContain(`${preview}/app/account#delete-token=t1`)
       expect(sentText(send)).not.toContain('/api/auth/delete-user')
     })
 

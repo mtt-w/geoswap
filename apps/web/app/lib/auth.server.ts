@@ -79,10 +79,10 @@ export function passwordResetLink(origin: string, token: string) {
   return `${origin}/reset-password#token=${encodeURIComponent(token)}`
 }
 
-// The same for the account deletion token: /account reads it client-side and
+// The same for the account deletion token: /app/account reads it client-side and
 // asks the user to confirm once more before it deletes anything.
 export function deleteAccountLink(origin: string, token: string) {
-  return `${origin}/account#delete-token=${encodeURIComponent(token)}`
+  return `${origin}/app/account#delete-token=${encodeURIComponent(token)}`
 }
 
 // better-auth also sends the new address in an email change through

@@ -97,7 +97,7 @@ export const AccountMenu = ({
         <Menu.Positioner>
           <Menu.Content padding={1.5} rounded='xl'>
             <Menu.Item asChild onSelect={onNavigate} value='account'>
-              <Link to={href('/account')}>
+              <Link to={href('/app/account')}>
                 <Icon>
                   <LuUserRound />
                 </Icon>
@@ -105,7 +105,7 @@ export const AccountMenu = ({
               </Link>
             </Menu.Item>
             <Menu.Item asChild onSelect={onNavigate} value='preferences'>
-              <Link to={href('/preferences')}>
+              <Link to={href('/app/preferences')}>
                 <Icon>
                   <LuSlidersHorizontal />
                 </Icon>

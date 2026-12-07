@@ -126,7 +126,7 @@ const ConversionSettingsLink = () => (
       size='xs'
       variant='ghost'
     >
-      <RouterLink to={href('/preferences')}>
+      <RouterLink to={href('/app/preferences')}>
         <LuSlidersHorizontal />
       </RouterLink>
     </IconButton>

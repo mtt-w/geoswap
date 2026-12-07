@@ -54,16 +54,14 @@ describe('isHomepageFetch', () => {
       headers
     })
 
-  it('accepts a same-origin fetch from the homepage', () => {
-    expect(
-      isHomepageFetch(
-        fetchFrom({
-          'sec-fetch-site': 'same-origin',
-          referer: 'https://geoswap.io/'
-        })
-      )
-    ).toBe(true)
-  })
+  it.each(['https://geoswap.io/', 'https://geoswap.io/convert'])(
+    'accepts a same-origin fetch from %s',
+    (referer) => {
+      expect(
+        isHomepageFetch(fetchFrom({ 'sec-fetch-site': 'same-origin', referer }))
+      ).toBe(true)
+    }
+  )
 
   it.each([
     [
@@ -73,8 +71,11 @@ describe('isHomepageFetch', () => {
     ['no fetch metadata', { referer: 'https://geoswap.io/' }],
     ['no referer', { 'sec-fetch-site': 'same-origin' }],
     [
-      'another page',
-      { 'sec-fetch-site': 'same-origin', referer: 'https://geoswap.io/convert' }
+      'the signed-in app',
+      {
+        'sec-fetch-site': 'same-origin',
+        referer: 'https://geoswap.io/app/convert'
+      }
     ],
     [
       'another origin',

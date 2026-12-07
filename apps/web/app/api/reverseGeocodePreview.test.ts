@@ -132,8 +132,8 @@ describe('GET /api/reverse-geocode/preview', () => {
   it.each([
     ['another site', { ...homepageHeaders, 'sec-fetch-site': 'cross-site' }],
     [
-      'another page',
-      { ...homepageHeaders, referer: 'https://geoswap.io/convert' }
+      'the signed-in app',
+      { ...homepageHeaders, referer: 'https://geoswap.io/app/convert' }
     ],
     ['a script with no fetch metadata', { 'cf-connecting-ip': ip }]
   ])('refuses a request from %s', async (_case, headers) => {

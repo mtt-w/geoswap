@@ -1,4 +1,4 @@
-// The deletion token in an emailed link (/account#delete-token=…). It stays
+// The deletion token in an emailed link (/app/account#delete-token=…). It stays
 // in the fragment, which never reaches the server, until the deletion is done,
 // the token is rejected or the user cancels, so a refresh still has it.
 export function deleteTokenFromHash(hash: string) {

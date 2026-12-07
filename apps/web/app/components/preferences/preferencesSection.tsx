@@ -28,7 +28,7 @@ const usePreferences = (saved: CoordinatePreferences) => {
       { ...preferences, ...next },
       {
         method: 'post',
-        action: href('/preferences'),
+        action: href('/app/preferences'),
         encType: 'application/json'
       }
     )

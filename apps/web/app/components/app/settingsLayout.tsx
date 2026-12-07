@@ -8,8 +8,12 @@ import { href, NavLink } from 'react-router'
 import { AppShell } from './appShell'
 
 const settingsPages: Array<{ icon: IconType; label: string; to: string }> = [
-  { icon: LuUserRound, label: 'Account', to: href('/account') },
-  { icon: LuSlidersHorizontal, label: 'Preferences', to: href('/preferences') }
+  { icon: LuUserRound, label: 'Account', to: href('/app/account') },
+  {
+    icon: LuSlidersHorizontal,
+    label: 'Preferences',
+    to: href('/app/preferences')
+  }
 ]
 
 // The settings pages' own menu, as in Linear's settings: a column down the

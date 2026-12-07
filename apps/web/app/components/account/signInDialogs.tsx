@@ -189,7 +189,7 @@ export const ChangePasswordDialog = () => {
   )
 }
 
-// Connecting leaves for Google and comes back to /account, with ?error=… if
+// Connecting leaves for Google and comes back to /app/account, with ?error=… if
 // it failed.
 export const ConnectGoogleButton = () => {
   const [isPending, setIsPending] = useState(false)
@@ -209,8 +209,8 @@ export const ConnectGoogleButton = () => {
     try {
       const { error } = await authClient.linkSocial({
         provider: 'google',
-        callbackURL: href('/account'),
-        errorCallbackURL: href('/account')
+        callbackURL: href('/app/account'),
+        errorCallbackURL: href('/app/account')
       })
 
       if (error) {

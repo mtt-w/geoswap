@@ -195,7 +195,7 @@ describe.skipIf(!url)('account management (Postgres)', () => {
     )
     const text = (call![0] as { text: string }).text
     return decodeURIComponent(
-      text.match(/\/account#delete-token=([^\s)\]]+)/)![1]
+      text.match(/\/app\/account#delete-token=([^\s)\]]+)/)![1]
     )
   }
 
@@ -286,7 +286,7 @@ describe.skipIf(!url)('account management (Postgres)', () => {
         accessToken: 'google-access-token',
         idToken: 'google-id-token'
       },
-      callbackURL: '/convert'
+      callbackURL: '/app/convert'
     })
 
     it('signs in an account Google is already linked to', async () => {
@@ -397,7 +397,7 @@ describe.skipIf(!url)('account management (Postgres)', () => {
       for (const user of [ada, bob]) {
         const started = await request(user.cookie, '/link-social', {
           provider: 'google',
-          callbackURL: '/account',
+          callbackURL: '/app/account',
           disableRedirect: true
         })
         expect(started.status).toBe(200)
@@ -472,7 +472,7 @@ describe.skipIf(!url)('account management (Postgres)', () => {
 
       const response = await request(ada.cookie, '/change-email', {
         newEmail: `changed-${run}@example.test`,
-        callbackURL: '/account'
+        callbackURL: '/app/account'
       })
 
       expect(response.status).toBe(200)

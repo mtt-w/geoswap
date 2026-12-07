@@ -30,7 +30,7 @@ const runLoader = (path: keyof typeof routes, search = '') =>
 
 describe('app entry', () => {
   it('lands signed-in users on Convert', () => {
-    expect(appEntryPath).toBe('/convert')
+    expect(appEntryPath).toBe('/app/convert')
   })
 })
 
@@ -46,7 +46,7 @@ describe.each(Object.keys(routes) as (keyof typeof routes)[])(
       )) as Response
 
       expect(response.status).toBe(302)
-      expect(response.headers.get('Location')).toBe('/convert')
+      expect(response.headers.get('Location')).toBe('/app/convert')
     })
 
     it('shows the form to an anonymous visitor', async () => {

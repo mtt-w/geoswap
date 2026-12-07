@@ -190,8 +190,9 @@ const ConverterToolbar = ({
   )
 }
 
-// `locationToken` turns on the homepage location preview: the homepage
-// loader issues it only on GeoSwap's own hosts with the preview flag on.
+// `locationToken` turns on the homepage location preview: the homepage and
+// /convert loaders issue it only on GeoSwap's own hosts with the preview flag
+// on.
 const HeroConverter = ({
   locationToken
 }: {
