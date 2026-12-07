@@ -50,11 +50,10 @@ const FeatureList = ({
 )
 
 interface PricingProps {
-  authEnabled: boolean
   preferredStore: ExtensionStore
 }
 
-const Pricing = ({ authEnabled, preferredStore }: PricingProps) => (
+const Pricing = ({ preferredStore }: PricingProps) => (
   <Section
     id='pricing'
     borderTop='1px solid'
@@ -134,8 +133,7 @@ const Pricing = ({ authEnabled, preferredStore }: PricingProps) => (
               {tier.cta}
             </Button>
           ) : (
-            // Sign-up only exists while web auth is on; otherwise the free
-            // plan is the converter at the top of the page.
+            // Free needs no account: it's the converter at the top of the page.
             <Button
               layerStyle='raised'
               width='full'
@@ -144,11 +142,7 @@ const Pricing = ({ authEnabled, preferredStore }: PricingProps) => (
               rounded='md'
               variant='solid'
             >
-              {authEnabled ? (
-                <a href='/signup'>Sign up free</a>
-              ) : (
-                <a href='#converter'>{tier.cta}</a>
-              )}
+              <a href='#converter'>{tier.cta}</a>
             </Button>
           )}
           <Text marginTop={4} fontSize='sm' fontWeight='semibold'>
@@ -159,8 +153,7 @@ const Pricing = ({ authEnabled, preferredStore }: PricingProps) => (
             items={tier.features}
           />
           {tier.comingSoon && (
-            // Pinned to the bottom so both cards' toggles line up.
-            <Collapsible.Root marginTop='auto' paddingTop={2}>
+            <Collapsible.Root paddingTop={2}>
               <Collapsible.Trigger asChild>
                 <chakra.button
                   alignItems='center'

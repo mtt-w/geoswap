@@ -53,11 +53,14 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <TrustStrip />
       <Formats />
       <UseCases />
-      <Pricing
+      {/* Pricing sells Pro, which needs an account, so it waits for auth. */}
+      {loaderData.authEnabled && (
+        <Pricing preferredStore={loaderData.preferredStore} />
+      )}
+      <Footer
         authEnabled={loaderData.authEnabled}
         preferredStore={loaderData.preferredStore}
       />
-      <Footer preferredStore={loaderData.preferredStore} />
     </Box>
   )
 }
