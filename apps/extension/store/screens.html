@@ -1,0 +1,626 @@
+<!doctype html>
+<!--
+  The store listing frames. capture.mjs renders each one with ?frame=<id>
+  around the popup captures in out/popup/. Without ?frame every frame shows,
+  stacked, for review. See README.md.
+
+  The look follows the geoswap.io homepage: a flat page with the ordered-dither
+  backdrop, one-colour semibold headlines, mono micro-labels and hairline
+  borders. Colours are the theme's light and dark tokens.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>GeoSwap store screens</title>
+    <style>
+      :root {
+        --font:
+          Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica,
+          Arial, sans-serif;
+        --mono:
+          SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+          'Courier New', monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: #cbd5e1;
+        font-family: var(--font);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body.review {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 32px;
+        padding: 32px;
+      }
+
+      body:not(.review) .frame:not(.current) {
+        display: none;
+      }
+
+      /* Theme tokens: bg.page, fg, fg.muted, border, blue.subtle, blue.fg. */
+      .frame {
+        --page: #ffffff;
+        --fg: #09090b;
+        --muted: #475569;
+        --line: #e2e8f0;
+        --surface: #ffffff;
+        --badge-bg: #e0f2fe;
+        --badge-fg: #0369a1;
+        position: relative;
+        overflow: hidden;
+        flex-shrink: 0;
+        width: 1280px;
+        height: 800px;
+        background: var(--page);
+        color: var(--fg);
+      }
+
+      .frame.dark {
+        --page: #020617;
+        --fg: #f8fafc;
+        --muted: #94a3b8;
+        --line: #1e293b;
+        --surface: #0f172a;
+        --badge-bg: #0c4a6e;
+        --badge-fg: #7dd3fc;
+      }
+
+      /* The homepage's ordered-dither backdrop, drawn once by the script
+         below in the border colour. */
+      .dither {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        color: var(--line);
+        opacity: 0.55;
+        image-rendering: pixelated;
+      }
+
+      .logo {
+        position: absolute;
+        top: 56px;
+        left: 72px;
+        display: block;
+        height: 22px;
+        color: var(--fg);
+      }
+
+      .logo svg {
+        display: block;
+        width: auto;
+        height: 100%;
+      }
+
+      .copy {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 72px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 20px;
+        width: 440px;
+      }
+
+      .label {
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 13px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 46px;
+        font-weight: 600;
+        line-height: 1.04;
+        letter-spacing: -0.035em;
+      }
+
+      .lede {
+        margin: 0;
+        color: var(--muted);
+        font-size: 19px;
+        line-height: 1.55;
+      }
+
+      /* A popup capture. Captures are 2x, so --scale 1 shows the popup at its
+         real 800 x 600. Flat like the homepage converter: a hairline edge and
+         only a faint lift. */
+      .shot {
+        position: absolute;
+        width: calc(800px * var(--scale, 1));
+        height: calc(600px * var(--scale, 1));
+        border-radius: 10px;
+        background: var(--surface) center / cover no-repeat;
+        box-shadow:
+          0 0 0 1px var(--line),
+          0 24px 48px -28px rgba(15, 23, 42, 0.22);
+      }
+
+      .dark .shot {
+        box-shadow:
+          0 0 0 1px var(--line),
+          0 24px 48px -28px rgba(0, 0, 0, 0.8);
+      }
+
+      /* The right end of a browser toolbar: the address bar, two other
+         extensions, then GeoSwap. */
+      .toolbar {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 44px;
+        padding: 0 8px 0 14px;
+        border-radius: 10px;
+        background: var(--surface);
+        box-shadow: 0 0 0 1px var(--line);
+      }
+
+      .toolbar .address {
+        flex: 1;
+        height: 26px;
+        border-radius: 999px;
+        background: #f1f5f9;
+      }
+
+      .toolbar .ext {
+        width: 18px;
+        height: 18px;
+        border-radius: 5px;
+        background: var(--line);
+      }
+
+      .toolbar .geoswap {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 30px;
+        border-radius: 6px;
+        background: #f1f5f9;
+        box-shadow: inset 0 0 0 1px var(--line);
+      }
+
+      .toolbar .geoswap img {
+        width: 20px;
+      }
+
+      /* The homepage's format badge: mono, bold, uppercase, blue.subtle. */
+      .badge {
+        display: inline-block;
+        padding: 3px 7px;
+        border-radius: 4px;
+        background: var(--badge-bg);
+        color: var(--badge-fg);
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 16px;
+        text-transform: uppercase;
+      }
+
+      .badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      /* The trust strip's items: a hairline, a title and one muted line. */
+      .items {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin-top: 8px;
+      }
+
+      .item {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+      }
+
+      .item strong {
+        font-size: 17px;
+        font-weight: 600;
+      }
+
+      .item span {
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.5;
+      }
+
+      /* Frame: paste. A headline across the top, then inputs flowing into
+         the popup. */
+      .top-copy {
+        position: absolute;
+        top: 136px;
+        left: 72px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .inputs {
+        position: absolute;
+        top: 352px;
+        left: 72px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: 420px;
+      }
+
+      .inputs .label {
+        margin-bottom: 6px;
+      }
+
+      .input {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 44px;
+        padding: 0 14px;
+        border-radius: 8px;
+        background: var(--surface);
+        box-shadow: 0 0 0 1px var(--line);
+        font-family: var(--mono);
+        font-size: 15px;
+        white-space: nowrap;
+      }
+
+      .input .badge {
+        flex-shrink: 0;
+        min-width: 52px;
+        text-align: center;
+      }
+
+      .arrow {
+        position: absolute;
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 999px;
+        background: var(--surface);
+        box-shadow: 0 0 0 1px var(--line);
+      }
+
+      .arrow svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: var(--fg);
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* Promo tiles. */
+      .frame.tile {
+        width: 440px;
+        height: 280px;
+      }
+
+      .frame.marquee {
+        width: 1400px;
+        height: 560px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 1. Hero: the popup from the toolbar, with a converted point. -->
+    <section class="frame" id="hero">
+      <canvas class="dither" data-densest="top"></canvas>
+      <span class="logo"></span>
+      <div class="copy">
+        <span class="label">Browser extension</span>
+        <h1>Enter coordinates.<br />Convert to 16 formats.</h1>
+        <p class="lede">
+          A smarter coordinate converter in your toolbar. Paste coordinates
+          however you have them. GeoSwap detects the format and converts between
+          systems.
+        </p>
+      </div>
+      <div class="toolbar" style="top: 112px; left: 544px; width: 664px">
+        <span class="address"></span>
+        <span class="ext"></span>
+        <span class="ext"></span>
+        <span class="geoswap"
+          ><img src="../public/geoswap-mark.svg" alt=""
+        /></span>
+      </div>
+      <div
+        class="shot"
+        style="
+          --scale: 0.83;
+          top: 172px;
+          left: 544px;
+          background-image: url(out/popup/dms.png);
+        "
+      ></div>
+    </section>
+
+    <!-- 2. Ambiguity: an ambiguous pair, both readings on the map. -->
+    <section class="frame dark" id="swap">
+      <canvas class="dither" data-densest="top"></canvas>
+      <span class="logo"></span>
+      <div class="copy">
+        <span class="label">Ambiguity</span>
+        <h1>The ambiguity shown,<br />not hidden.</h1>
+        <p class="lede">
+          When both coordinate orders are valid, both readings land on the same
+          map. Pick the one you meant.
+        </p>
+      </div>
+      <div
+        class="shot"
+        style="
+          --scale: 0.88;
+          top: 136px;
+          left: 528px;
+          background-image: url(out/popup/ambiguous-dark.png);
+        "
+      ></div>
+    </section>
+
+    <!-- 3. Formats: every output format, and the grid formats in the rail. -->
+    <section class="frame" id="formats">
+      <canvas class="dither" data-densest="bottom"></canvas>
+      <span class="logo"></span>
+      <div class="copy">
+        <span class="label">Formats</span>
+        <h1>One point,<br />sixteen notations.</h1>
+        <p class="lede">
+          From decimal degrees to MGRS, Plus Codes and GeoJSON. Copy any of them
+          in one click.
+        </p>
+        <div class="badges">
+          <span class="badge">DD</span>
+          <span class="badge">DDM</span>
+          <span class="badge">DMS</span>
+          <span class="badge">PDDM</span>
+          <span class="badge">PDMS</span>
+          <span class="badge">UTM</span>
+          <span class="badge">MGRS</span>
+          <span class="badge">USNG</span>
+          <span class="badge">Grid</span>
+          <span class="badge">Geo</span>
+          <span class="badge">Plus</span>
+          <span class="badge">GARS</span>
+          <span class="badge">GEOREF</span>
+          <span class="badge">ECEF</span>
+          <span class="badge">JSON</span>
+          <span class="badge">WKT</span>
+        </div>
+      </div>
+      <div
+        class="shot"
+        style="
+          --scale: 0.88;
+          top: 136px;
+          left: 528px;
+          background-image: url(out/popup/mgrs.png);
+        "
+      ></div>
+    </section>
+
+    <!-- 4. Input: messy inputs, one answer. -->
+    <section class="frame" id="paste">
+      <canvas class="dither" data-densest="top"></canvas>
+      <span class="logo"></span>
+      <div class="top-copy">
+        <span class="label">Input</span>
+        <h1>Paste coordinates<br />however you have them.</h1>
+      </div>
+      <div class="inputs">
+        <span class="label">Every one is the Great Pyramid of Giza</span>
+        <div class="input">
+          <span class="badge">JSON</span>{"lat": 29.9794, "lng": 31.1342}
+        </div>
+        <div class="input">
+          <span class="badge">URL</span>lat=29.9794&amp;lon=31.1342
+        </div>
+        <div class="input">
+          <span class="badge">DMS</span>29°58'46"N 31°08'03"E
+        </div>
+        <div class="input">
+          <span class="badge">WKT</span>POINT(31.1342 29.9794)
+        </div>
+        <div class="input">
+          <span class="badge">MGRS</span>36R UU 19994 17967
+        </div>
+        <div class="input"><span class="badge">Plus</span>7GXHX4HM+QM</div>
+      </div>
+      <div class="arrow" style="top: 516px; left: 524px">
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </div>
+      <div
+        class="shot"
+        style="
+          --scale: 0.75;
+          top: 308px;
+          left: 600px;
+          background-image: url(out/popup/labeled.png);
+        "
+      ></div>
+    </section>
+
+    <!-- 5. Preferences, and what the extension asks for. -->
+    <section class="frame" id="private">
+      <canvas class="dither" data-densest="bottom"></canvas>
+      <span class="logo"></span>
+      <div class="copy">
+        <span class="label">Preferences</span>
+        <h1>Your settings,<br />on every device.</h1>
+        <p class="lede">
+          Set axis order, precision and output formats once. They sync across
+          your devices, in light or dark.
+        </p>
+        <div class="items">
+          <div class="item">
+            <strong>Converted on your device</strong>
+            <span>Coordinates are parsed and converted in the extension.</span>
+          </div>
+          <div class="item">
+            <strong>One permission</strong>
+            <span>Storage, to save your preferences.</span>
+          </div>
+          <div class="item">
+            <strong>Free, no account</strong>
+            <span>Install it and start converting.</span>
+          </div>
+        </div>
+      </div>
+      <div
+        class="shot"
+        style="
+          --scale: 0.72;
+          top: 96px;
+          left: 660px;
+          background-image: url(out/popup/dms-dark.png);
+        "
+      ></div>
+      <div
+        class="shot"
+        style="
+          --scale: 0.72;
+          top: 272px;
+          left: 532px;
+          background-image: url(out/popup/settings.png);
+        "
+      ></div>
+    </section>
+
+    <!-- Small promo tile, 440 x 280. -->
+    <section class="frame dark tile" id="tile">
+      <canvas class="dither" data-densest="top"></canvas>
+      <div
+        style="
+          position: absolute;
+          inset: 0 32px;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          gap: 18px;
+        "
+      >
+        <span class="logo" style="position: static; height: 24px"></span>
+        <h1 style="font-size: 34px">
+          Enter coordinates.<br />Convert to 16 formats.
+        </h1>
+      </div>
+    </section>
+
+    <!-- Marquee promo tile, 1400 x 560. -->
+    <section class="frame marquee" id="marquee">
+      <canvas class="dither" data-densest="top"></canvas>
+      <span class="logo" style="left: 88px"></span>
+      <div class="copy" style="left: 88px; width: 480px">
+        <h1 style="font-size: 48px">
+          Enter coordinates.<br />Convert to 16 formats.
+        </h1>
+        <p class="lede">
+          A smarter coordinate converter in your toolbar. When the order is
+          ambiguous, both readings land on the map.
+        </p>
+      </div>
+      <div
+        class="shot"
+        style="
+          --scale: 0.9;
+          top: 80px;
+          left: 640px;
+          background-image: url(out/popup/ambiguous.png);
+        "
+      ></div>
+    </section>
+
+    <script>
+      const frame = new URLSearchParams(location.search).get('frame')
+      if (frame) document.getElementById(frame).classList.add('current')
+      else document.body.classList.add('review')
+
+      // One still frame of the homepage's dither (apps/web landing/dither.ts):
+      // a drifting wave, densest at one edge, thresholded through a 4x4
+      // Bayer matrix on a 2px grid.
+      const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+      const drawDither = (canvas) => {
+        const cell = 2
+        const cols = Math.ceil(canvas.clientWidth / cell)
+        const rows = Math.ceil(canvas.clientHeight / cell)
+        canvas.width = cols
+        canvas.height = rows
+        const context = canvas.getContext('2d')
+        const image = context.createImageData(cols, rows)
+        const probe = document.createElement('canvas').getContext('2d')
+        probe.fillStyle = getComputedStyle(canvas).color
+        probe.fillRect(0, 0, 1, 1)
+        const [r, g, b] = probe.getImageData(0, 0, 1, 1).data
+        const top = canvas.dataset.densest === 'top'
+        const t = 1.7
+        for (let y = 0; y < rows; y++) {
+          const fieldY = top ? rows - 1 - y : y
+          const fade = Math.pow(fieldY / rows, 1.6) * 1.25
+          for (let x = 0; x < cols; x++) {
+            const wave =
+              Math.sin(
+                x * 0.0225 + t + Math.sin(fieldY * 0.03 - t * 0.6) * 1.4
+              ) *
+                0.5 +
+              Math.sin(x * 0.0065 - fieldY * 0.015 + t * 0.4) * 0.5
+            const v = (0.5 + 0.5 * wave) * fade
+            const i = (y * cols + x) * 4
+            image.data[i] = r
+            image.data[i + 1] = g
+            image.data[i + 2] = b
+            image.data[i + 3] =
+              v * 16 > bayer[(y & 3) * 4 + (x & 3)] + 0.5 ? 255 : 0
+          }
+        }
+        context.putImageData(image, 0, 0)
+      }
+
+      // Inline the logo so its wordmark can take the frame's text colour,
+      // and load the captures, then tell capture.mjs the page is ready.
+      const loadImage = (src) =>
+        new Promise((resolve) => {
+          const image = new Image()
+          image.onload = image.onerror = resolve
+          image.src = src
+        })
+      const captures = [...document.querySelectorAll('.shot')].map((shot) =>
+        loadImage(shot.style.backgroundImage.slice(5, -2))
+      )
+      const logo = fetch('../public/geoswap-logo.svg')
+        .then((response) => response.text())
+        .then((svg) => {
+          for (const element of document.querySelectorAll('.logo')) {
+            element.innerHTML = svg
+          }
+        })
+      for (const canvas of document.querySelectorAll(
+        '.frame.current .dither, .review .dither'
+      )) {
+        drawDither(canvas)
+      }
+      Promise.all([logo, document.fonts.ready, ...captures]).then(() => {
+        document.body.dataset.ready = 'true'
+      })
+    </script>
+  </body>
+</html>
