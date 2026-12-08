@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  previewLocationUrlFor,
   readingLocationFrom,
   readingLocationNote,
   readingLocationUrl
@@ -66,7 +65,6 @@ describe('readingLocationNote', () => {
     [{ status: 'loading' as const }, 'Looking up…'],
     [{ status: 'none' as const }, 'No named place'],
     [{ status: 'unavailable' as const }, 'Location unavailable'],
-    [{ status: 'locked' as const }, 'Available on Pro'],
     [
       { status: 'limit' as const, resetsAt: '2027-01-01T00:00:00.000Z' },
       'Location limit reached, resets 1 Jan'
@@ -81,14 +79,6 @@ describe('readingLocationUrl', () => {
   it('rounds to 6 decimal places', () => {
     expect(readingLocationUrl(30.04444449, -31.2)).toBe(
       '/api/reverse-geocode?lat=30.044444&lon=-31.200000'
-    )
-  })
-})
-
-describe('previewLocationUrlFor', () => {
-  it('rounds to the preview grid and carries the token', () => {
-    expect(previewLocationUrlFor('123.a-b_c')(30.04444, -31.2)).toBe(
-      '/api/reverse-geocode/preview?lat=30.04&lon=-31.20&t=123.a-b_c'
     )
   })
 })

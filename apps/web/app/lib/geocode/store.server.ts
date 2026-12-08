@@ -1,9 +1,5 @@
 import type { Database } from '@/lib/db.server'
-import {
-  reverseGeocodeCache,
-  reverseGeocodePoolUsage,
-  reverseGeocodeUsage
-} from '@geoswap/db/schema'
+import { reverseGeocodeCache, reverseGeocodeUsage } from '@geoswap/db/schema'
 import { and, eq, sql } from 'drizzle-orm'
 
 import type { CacheKey } from './keys'
@@ -29,14 +25,6 @@ export interface GeocodeStore {
   ): Promise<number | null>
   refund(userId: string, period: string, units: number): Promise<void>
   used(userId: string, period: string): Promise<number>
-  // The same, for a shared pool such as the homepage preview's.
-  reservePool(
-    pool: string,
-    period: string,
-    units: number,
-    limit: number
-  ): Promise<number | null>
-  refundPool(pool: string, period: string, units: number): Promise<void>
   // Keys must share provider, detail and language.
   readCache(keys: CacheKey[]): Promise<CachedPlace[]>
   writeCache(
@@ -92,41 +80,6 @@ export function createGeocodeStore(db: Database): GeocodeStore {
         .limit(1)
 
       return row?.units ?? 0
-    },
-
-    async reservePool(pool, period, units, limit) {
-      if (units > limit) return null
-
-      const rows = await db
-        .insert(reverseGeocodePoolUsage)
-        .values({ pool, period, units })
-        .onConflictDoUpdate({
-          target: [
-            reverseGeocodePoolUsage.pool,
-            reverseGeocodePoolUsage.period
-          ],
-          set: { units: sql`${reverseGeocodePoolUsage.units} + ${units}` },
-          setWhere: sql`${reverseGeocodePoolUsage.units} + ${units} <= ${limit}`
-        })
-        .returning({ units: reverseGeocodePoolUsage.units })
-
-      return rows[0]?.units ?? null
-    },
-
-    async refundPool(pool, period, units) {
-      if (units <= 0) return
-
-      await db
-        .update(reverseGeocodePoolUsage)
-        .set({
-          units: sql`greatest(${reverseGeocodePoolUsage.units} - ${units}, 0)`
-        })
-        .where(
-          and(
-            eq(reverseGeocodePoolUsage.pool, pool),
-            eq(reverseGeocodePoolUsage.period, period)
-          )
-        )
     },
 
     async readCache(keys) {

@@ -5,6 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./country": "./src/country/index.ts",
+    "./country/names": "./src/country/names.ts",
     "./formatNumber": "./src/formatNumber.ts",
     "./parseUniversal": "./src/parseUniversal/index.ts",
     "./parseUniversal/types": "./src/parseUniversal/types.ts",
@@ -19,6 +21,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@rapideditor/country-coder": "^6.0.0",
     "@turf/invariant": "^7.3.5",
     "gars-utils": "^0.0.1",
     "geodesy": "^2.4.0",

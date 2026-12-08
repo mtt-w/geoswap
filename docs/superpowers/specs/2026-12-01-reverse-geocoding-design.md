@@ -338,6 +338,11 @@ global counter of our own is not needed in v1.
 
 ## Web: Homepage preview
 
+> **Superseded (2026-12-08)** by `2026-12-08-offline-country-lookup-design.md`.
+> The homepage and the signed-out `/convert` now show the country, worked out
+> on the device, and this preview's endpoint, token, rate limit, flag and pool
+> are removed. The section is kept for the record.
+
 Added 2026-12-01. The homepage converter names readings for everyone,
 signed in or not, as a teaser for Pro. It is limited three ways: what it
 answers, where it works, and how much it can cost.

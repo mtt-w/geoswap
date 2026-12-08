@@ -26,14 +26,6 @@
       "localConnectionString": "postgres://postgres:postgres@127.0.0.1:5432/geoswap"
     }
   ],
-  // Homepage location preview: 10 lookups a minute per visitor IP.
-  "ratelimits": [
-    {
-      "name": "GEOCODE_PREVIEW_LIMITER",
-      "namespace_id": "1001",
-      "simple": { "limit": 10, "period": 60 }
-    }
-  ],
   // Auth emails. Local dev simulates sends: the dev server logs each email
   // and saves it to a file instead of delivering it.
   "send_email": [

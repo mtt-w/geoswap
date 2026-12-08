@@ -41,11 +41,3 @@ export const readingLocationUrl = (lat: number, lng: number) =>
   `/api/reverse-geocode?lat=${lat.toFixed(6)}&lon=${lng.toFixed(6)}`
 
 export type LocationUrlFor = (lat: number, lng: number) => string
-
-// The homepage preview's lookup URL. The coordinate leaves the browser
-// already rounded to the preview's ~1.1 km grid, and carries the token the
-// homepage loader issued.
-export const previewLocationUrlFor =
-  (token: string): LocationUrlFor =>
-  (lat, lng) =>
-    `/api/reverse-geocode/preview?lat=${lat.toFixed(2)}&lon=${lng.toFixed(2)}&t=${encodeURIComponent(token)}`

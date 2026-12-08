@@ -32,8 +32,6 @@ vi.mock('@/lib/geocode/store.server', () => ({
       used -= units
     },
     used: async () => used,
-    reservePool: async () => null,
-    refundPool: async () => undefined,
     readCache: async () => [],
     writeCache: async () => undefined
   })

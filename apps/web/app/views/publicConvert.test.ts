@@ -2,15 +2,9 @@ import { createCloudflareContext } from '@/lib/cloudflare.server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const isAuthEnabled = vi.fn()
-const homepagePreviewToken = vi.fn()
 
 vi.mock('@/lib/featureFlags.server', () => ({
   isAuthEnabled: (env: Env, request: Request) => isAuthEnabled(env, request)
-}))
-
-vi.mock('@/lib/geocode/preview.server', () => ({
-  homepagePreviewToken: (env: Env, request: Request) =>
-    homepagePreviewToken(env, request)
 }))
 
 const { loader, meta } = await import('./publicConvert')
@@ -27,7 +21,6 @@ const runLoader = (headers: Record<string, string> = {}) =>
 describe('/convert', () => {
   beforeEach(() => {
     isAuthEnabled.mockReset()
-    homepagePreviewToken.mockReset().mockResolvedValue(null)
   })
 
   it('is a public page, outside the signed-in app', async () => {
@@ -43,15 +36,6 @@ describe('/convert', () => {
     isAuthEnabled.mockResolvedValueOnce(authEnabled)
 
     await expect(runLoader()).resolves.toMatchObject({ authEnabled })
-  })
-
-  it('passes on the location preview token', async () => {
-    isAuthEnabled.mockResolvedValueOnce(false)
-    homepagePreviewToken.mockResolvedValueOnce('123.abc')
-
-    await expect(runLoader()).resolves.toMatchObject({
-      locationToken: '123.abc'
-    })
   })
 
   it('offers the visitor’s own browser store', async () => {
