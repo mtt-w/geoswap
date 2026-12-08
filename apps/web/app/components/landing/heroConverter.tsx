@@ -1,6 +1,4 @@
 import { useState } from 'react'
-import { previewLocationUrlFor } from '@/components/converter/readingLocation'
-import { useReadingLocations } from '@/components/converter/useReadingLocations'
 import {
   Box,
   Button,
@@ -190,23 +188,14 @@ const ConverterToolbar = ({
   )
 }
 
-// `locationToken` turns on the homepage location preview: the homepage and
-// /convert loaders issue it only on GeoSwap's own hosts with the preview flag
-// on. `flowsInPage` (on /convert) lets the conversions run on in the page
-// below lg rather than scrolling in a box inside it.
-const HeroConverter = ({
-  flowsInPage = false,
-  locationToken
-}: {
-  flowsInPage?: boolean
-  locationToken?: string | null
-}) => {
+// The converter on the homepage and the signed-out /convert. Each reading
+// shows its country, sea or ocean, worked out on the device, with a gold Pro
+// badge: Pro shows the city. `flowsInPage` (on /convert) lets the
+// conversions run on in the page below lg rather than scrolling in a box
+// inside it.
+const HeroConverter = ({ flowsInPage = false }: { flowsInPage?: boolean }) => {
   const [result, setResult] = useState(() =>
     convertInput(defaultHeroSample.raw)
-  )
-  const locations = useReadingLocations(
-    result.readings,
-    locationToken ? previewLocationUrlFor(locationToken) : undefined
   )
   // Bumped on every conversion, so the workspace resets even when the same
   // input is converted again.
@@ -237,7 +226,8 @@ const HeroConverter = ({
       <ReadingsWorkspace
         key={conversion}
         height={{ base: '420px', md: '500px', lg: '620px' }}
-        locations={locations}
+        // These pages don't look up the session, so everyone sees the badge.
+        locationUpsell
         // The landing nav's height, with its border.
         railStickyTop={flowsInPage ? '65px' : undefined}
         result={result}

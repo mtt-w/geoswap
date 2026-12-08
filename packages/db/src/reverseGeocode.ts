@@ -51,17 +51,3 @@ export const reverseGeocodeUsage = pgTable(
   },
   (table) => [primaryKey({ columns: [table.userId, table.period] })]
 )
-
-// Location units spent per calendar month by a shared pool rather than a user:
-// the homepage preview for visitors who are not signed in, one pool per
-// environment ('homepage:production', 'homepage:preview', 'homepage:local').
-// Counts only.
-export const reverseGeocodePoolUsage = pgTable(
-  'reverse_geocode_pool_usage',
-  {
-    pool: text('pool').notNull(),
-    period: text('period').notNull(),
-    units: integer('units').notNull().default(0)
-  },
-  (table) => [primaryKey({ columns: [table.pool, table.period] })]
-)

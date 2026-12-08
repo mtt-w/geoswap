@@ -17,16 +17,19 @@ import {
   advancedPrecisionOptions,
   createOutputFormatSettings,
   defaultCoordinatePreferences,
+  effectiveLocationDetail,
   normalizeCoordinatePreferences,
   outputFormatOptions,
   type AdvancedPrecisionSettings,
   type AxisOrder,
   type BasicPrecisionLevel,
   type CoordinatePreferences,
+  type LocationDetailLevel,
   type OutputFormatKey,
   type PrecisionMode
 } from '@geoswap/core'
 
+import { ProBadge } from '../components/proBadge'
 import { AxisChip, FmtTag } from '../converter/primitives'
 import { formatGroups, outputFormatAbbrs } from '../converter/readings'
 import { ProjectionsFields } from './projectionsFields'
@@ -53,6 +56,57 @@ const precisionNotes: Record<BasicPrecisionLevel, string> = {
   low: 'Rounded to about 100 m.',
   medium: 'Rounded to about 1 m.',
   high: 'Rounded to about 1 cm.'
+}
+
+const locationDetailNotes: Record<LocationDetailLevel, string> = {
+  low: 'The country, sea or ocean.',
+  medium: 'The city or district. Each lookup counts toward your monthly limit.',
+  high: 'The street address.'
+}
+
+// How much a reading's Location row says. Medium is Pro; High isn't built
+// yet, so it is shown as coming soon and can't be chosen.
+const LocationDetailRow = ({
+  pro,
+  setting,
+  save
+}: {
+  pro: boolean
+  setting: LocationDetailLevel
+  save: (locationDetail: LocationDetailLevel) => void
+}) => {
+  const level = effectiveLocationDetail(setting, { pro })
+
+  return (
+    <SettingRow description={locationDetailNotes[level]} title='Detail' wide>
+      <SegmentGroup.Root
+        aria-label='Location detail'
+        onValueChange={(details) =>
+          save(details.value === 'low' ? 'low' : 'medium')
+        }
+        size='xs'
+        value={level}
+      >
+        <SegmentGroup.Indicator />
+        <SegmentGroup.Item value='low'>
+          <SegmentGroup.ItemText>Country</SegmentGroup.ItemText>
+          <SegmentGroup.ItemHiddenInput />
+        </SegmentGroup.Item>
+        <SegmentGroup.Item disabled={!pro} value='medium'>
+          <SegmentGroup.ItemText>City</SegmentGroup.ItemText>
+          {pro ? null : <ProBadge />}
+          <SegmentGroup.ItemHiddenInput />
+        </SegmentGroup.Item>
+        <SegmentGroup.Item disabled value='high'>
+          <SegmentGroup.ItemText>Address</SegmentGroup.ItemText>
+          <Span color='fg.subtle' fontSize='2xs'>
+            Coming soon
+          </Span>
+          <SegmentGroup.ItemHiddenInput />
+        </SegmentGroup.Item>
+      </SegmentGroup.Root>
+    </SettingRow>
+  )
 }
 
 // The converter's names where the short label would only repeat the tag.
@@ -184,11 +238,15 @@ export const ResetPreferencesButton = ({
 // Each change saves at once.
 export const PreferencesFields = ({
   canUseProjections = false,
+  locationDetail,
   preferences,
   save
 }: {
   // Projections are a Pro feature; without it the section says so.
   canUseProjections?: boolean
+  // Shows the Location section, for an app that looks places up. City
+  // (Medium) needs Pro.
+  locationDetail?: { pro: boolean }
   preferences: CoordinatePreferences
   // Saves a change. The fields show `preferences`, so a caller that saves
   // asynchronously passes the pending value to show it at once.
@@ -424,6 +482,16 @@ export const PreferencesFields = ({
           </SimpleGrid>
         </Stack>
       </SettingsSection>
+
+      {locationDetail ? (
+        <SettingsSection label='Location'>
+          <LocationDetailRow
+            pro={locationDetail.pro}
+            setting={preferences.locationDetail}
+            save={(next) => save({ locationDetail: next })}
+          />
+        </SettingsSection>
+      ) : null}
 
       <ProjectionsFields
         canUseProjections={canUseProjections}

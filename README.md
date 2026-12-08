@@ -132,8 +132,6 @@ variable in `apps/web/wrangler.jsonc`.
 The web app gates unreleased functionality with Cloudflare Flagship:
 
 - `web-auth` controls the authentication UI and `/api/auth/*` routes.
-- `web-location-preview` controls the homepage location preview for visitors
-  who are not signed in.
 
 Each flag fails closed: a missing binding, missing flag, or evaluation failure
 resolves to `false`. Each request includes an `environment` targeting value:

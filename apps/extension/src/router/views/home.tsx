@@ -18,8 +18,7 @@ import {
   demoPresets,
   FmtTag,
   formatHintFor,
-  ReadingsWorkspace,
-  type ReadingLocation
+  ReadingsWorkspace
 } from '@geoswap/ui/converter'
 import { LuShuffle } from 'react-icons/lu'
 
@@ -172,16 +171,6 @@ export const Home = () => {
     () => storedConversion(submitted, inputValue, fallbackInfo),
     [fallbackInfo, inputValue, submitted]
   )
-  // Location lookups aren't in the extension yet. Free accounts see the row
-  // locked, as a Pro feature.
-  const locations = isPro
-    ? undefined
-    : Object.fromEntries(
-        result.readings.map((reading) => [
-          reading.letter,
-          { status: 'locked' } satisfies ReadingLocation
-        ])
-      )
   const convert = (input: string) => submit(input, formatHintFor(input))
 
   return (
@@ -189,7 +178,9 @@ export const Home = () => {
       animateRail
       fillsPage
       height={{ base: 'full', md: 'full', lg: 'full' }}
-      locations={locations}
+      // Every reading shows its country, worked out on the device. City
+      // lookups aren't in the extension yet; free accounts see the Pro badge.
+      locationUpsell={!isPro}
       onPickPoint={isPro ? convert : undefined}
       placeholder={<Examples canPickPoint={isPro} onExample={convert} />}
       preferences={preferences}

@@ -18,7 +18,11 @@ import {
   Stack,
   Text
 } from '@chakra-ui/react'
-import { coordinateFormatOptions, type CoordinateFormat } from '@geoswap/core'
+import {
+  coordinateFormatOptions,
+  effectiveLocationDetail,
+  type CoordinateFormat
+} from '@geoswap/core'
 import {
   convertInput,
   demoPresets,
@@ -197,19 +201,16 @@ export default function Convert({ loaderData }: Route.ComponentProps) {
     () => convertInput(input, format, preferences),
     [format, input, preferences]
   )
-  const lookedUp = useReadingLocations(
+  // Every reading shows its country (Low). Pro accounts on City (Medium)
+  // also look up the place; free accounts see the Pro badge instead.
+  const looksUpPlaces =
+    effectiveLocationDetail(preferences.locationDetail, {
+      pro: loaderData.canLocate
+    }) === 'medium'
+  const locations = useReadingLocations(
     result.readings,
-    loaderData.canLocate ? readingLocationUrl : undefined
+    looksUpPlaces ? readingLocationUrl : undefined
   )
-  // Free accounts see the Location row locked, as a Pro feature.
-  const locations = loaderData.canLocate
-    ? lookedUp
-    : Object.fromEntries(
-        result.readings.map((reading) => [
-          reading.letter,
-          { status: 'locked' } as const
-        ])
-      )
   // Below lg the page scrolls past the map, so the map takes two fingers.
   const scrollLock = useMobileScrollLock()
 
@@ -236,6 +237,7 @@ export default function Convert({ loaderData }: Route.ComponentProps) {
         fillsPage
         height={{ base: '420px', md: '520px', lg: 'full' }}
         locations={locations}
+        locationUpsell={!loaderData.canLocate}
         placeholder={<Examples canPickPoint={loaderData.canPickPoint} />}
         preferences={preferences}
         onPickPoint={

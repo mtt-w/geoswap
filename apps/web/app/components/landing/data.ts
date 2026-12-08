@@ -157,6 +157,7 @@ export const pricingTiers: PricingTier[] = [
       'Automatic format detection',
       'Ambiguous latitude/longitude order detection',
       'Coordinate validation',
+      'Country names for coordinates (reverse geocoding)',
       'Precision, padding & altitude controls'
     ]
   },

@@ -23,7 +23,7 @@ export const privacyPolicy: LegalDocumentContent = {
   subtitle:
     'This policy describes what GeoSwap collects when you use the geoswap.io website and web app, the GeoSwap API or the GeoSwap browser extension, why we collect it, and what you can do about it.',
   effectiveDate: '2026-12-05',
-  lastUpdated: '2026-12-06',
+  lastUpdated: '2026-12-08',
   sections: [
     {
       id: 'introduction',
@@ -66,11 +66,7 @@ export const privacyPolicy: LegalDocumentContent = {
               items: [
                 [
                   { strong: 'Place names (Pro).' },
-                  ' When a Pro account looks up where a coordinate is, your browser sends the coordinate to our server, which asks BigDataCloud for the place name. We keep the coordinate, rounded to about 11 meters, and the place name in a shared cache so the next lookup of the same spot doesn’t go to BigDataCloud again. The cache doesn’t record who asked. We also count your lookups each month to apply your plan’s limit.'
-                ],
-                [
-                  { strong: 'Homepage place preview.' },
-                  ' When you try the converter on the homepage, coordinates rounded to about 1 kilometer are sent to our server to show the nearest city. These lookups use the same shared cache, with no account attached. Your IP address is used to limit how many lookups each visitor can make, and isn’t stored by us.'
+                  ' When a Pro account looks up where a coordinate is, your browser sends the coordinate to our server, which asks BigDataCloud for the place name. We keep the coordinate, rounded to about 11 meters, and the place name in a shared cache so the next lookup of the same spot doesn’t go to BigDataCloud again. The cache doesn’t record who asked. We also count your lookups each month to apply your plan’s limit. The country, sea or ocean a coordinate falls in is worked out on your device and isn’t sent.'
                 ],
                 [
                   { strong: 'The GeoSwap API.' },

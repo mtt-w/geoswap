@@ -42,6 +42,7 @@ export const releaseNotes: ReleaseNote[] = [
     changes: {
       new: [
         'Coordinates near the poles: UPS and polar MGRS work north of 84°N and south of 80°S.',
+        'Each reading shows its country, or the sea or ocean it’s in.',
         'Examples to try with one click.',
         'What’s new after each update.',
         'A preview of GeoSwap Pro.'

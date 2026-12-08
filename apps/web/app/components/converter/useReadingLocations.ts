@@ -13,11 +13,10 @@ export type ReadingLocations = Partial<Record<Letter, ReadingLocation>>
 
 const loading: ReadingLocation = { status: 'loading' }
 
-// Looks up the place each reading falls in. Lookups run when the readings
-// change (a submitted coordinate or a map pick), never per keystroke.
-// `urlFor` picks the endpoint: the Pro lookup on Convert, the preview on the
-// homepage. Without it nothing is requested, so free accounts on Convert,
-// and the homepage with the preview off, make no requests.
+// Looks up the place each reading falls in (Medium, Pro). Lookups run when
+// the readings change (a submitted coordinate or a map pick), never per
+// keystroke. Without `urlFor` nothing is requested, so free accounts, and
+// Pro accounts set to Country, make no requests.
 export function useReadingLocations(
   readings: HeroReading[],
   urlFor: LocationUrlFor | undefined
