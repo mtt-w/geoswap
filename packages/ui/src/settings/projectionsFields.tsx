@@ -1,5 +1,4 @@
 import {
-  Badge,
   Combobox,
   Flex,
   IconButton,
@@ -18,6 +17,7 @@ import {
 } from '@geoswap/core'
 import { LuX } from 'react-icons/lu'
 
+import { ProBadge } from '../components/proBadge'
 import { Tooltip } from '../components/ui'
 import { FmtTag } from '../converter/primitives'
 import { SettingRow, SettingsSection } from './settingsSection'
@@ -27,18 +27,6 @@ import { trackRowStyle, TrackStack } from './track'
 // EPSG states it. Systems on WGS 84 need no shift.
 const projectionNote = ({ accuracy, region }: CrsDefinition) =>
   accuracy ? `${region} · ±${accuracy} m` : region
-
-const ProBadge = () => (
-  <Badge
-    fontFamily='mono'
-    fontWeight='bold'
-    colorPalette='yellow'
-    size='xs'
-    variant='subtle'
-  >
-    Pro
-  </Badge>
-)
 
 // Searches the curated systems by name, place or EPSG code. Choosing one adds
 // it; the systems already added are left out of the list. Typing highlights

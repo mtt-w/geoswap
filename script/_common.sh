@@ -73,7 +73,7 @@ seed_local_flags() {
   log_step "Seeding local feature flags"
   existing="$(run_npm --workspace @geoswap/web exec -- \
     wrangler flagship flags list "$app_id" --local --json)"
-  for flag in web-auth web-location-preview; do
+  for flag in web-auth; do
     if ! grep -q "\"key\": \"$flag\"" <<<"$existing"; then
       run_npm --workspace @geoswap/web exec -- \
         wrangler flagship flags create "$app_id" "$flag" --local \

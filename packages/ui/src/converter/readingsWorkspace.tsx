@@ -27,9 +27,16 @@ import { LuArrowLeftRight } from 'react-icons/lu'
 
 import noiseImage from '../assets/noise.png'
 import { MapAttributionInfoTip } from '../components/mapAttribution'
+import { ProBadge } from '../components/proBadge'
 import { Tooltip, useColorMode } from '../components/ui'
 import { cooperativeGestureStyles } from '../maps/gestures'
-import { readingLocationNote, type ReadingLocation } from './readingLocation'
+import {
+  locationRowContent,
+  readingHeading,
+  type LocationRowContent,
+  type ReadingCountry,
+  type ReadingLocation
+} from './readingLocation'
 import {
   convertedInputFrom,
   groupFormatRows,
@@ -44,6 +51,7 @@ import {
 } from './readings'
 // Type-only, so the lazy-loaded map chunk is not pulled in eagerly.
 import type { MapFocus } from './readingsMap'
+import { useReadingCountries } from './useReadingCountries'
 
 const ReadingsMap = lazy(() => import('./readingsMap'))
 
@@ -106,12 +114,18 @@ const CopyRow = ({
   row,
   color,
   corners,
-  compact = false
+  compact = false,
+  labelExtra,
+  muted = false
 }: {
   row: HeroRow
   color: HeroReading['color']
   corners?: Corners
   compact?: boolean
+  // Shown after the label, such as the Location row's badges.
+  labelExtra?: ReactNode
+  // A value standing in while a better one loads.
+  muted?: boolean
 }) => (
   // Compact rows share a line. Clipping lets each shrink to its share when the
   // pill grows from Copy to Copied, instead of widening the rail.
@@ -198,8 +212,13 @@ const CopyRow = ({
                 {row.badge}
               </Badge>
             )}
+            {labelExtra}
           </Span>
-          <Span fontFamily='mono' truncate>
+          <Span
+            color={muted ? 'fg.muted' : undefined}
+            fontFamily='mono'
+            truncate
+          >
             {row.value}
           </Span>
         </Span>
@@ -291,61 +310,41 @@ const AxisRowGroup = ({
   )
 }
 
-// The place a reading falls in (Pro). Once found it copies like any other
-// row; until then it says why there is nothing to copy. It heads the latitude
-// and longitude group, so only its top corners are rounded. A free account
-// sees the row locked: a gold Pro badge over a skeleton.
+// Where a reading falls: the place on Pro (Medium), otherwise the country,
+// sea or ocean (Low). It copies like any other row, with a Disputed badge
+// for a disputed area and a gold Pro badge where Pro would say more. With
+// nothing to copy yet, it says why. It heads the latitude and longitude
+// group, so only its top corners are rounded.
 const LocationRow = ({
   color,
-  location
+  content
 }: {
   color: HeroReading['color']
-  location: ReadingLocation
+  content: LocationRowContent
 }) =>
-  location.status === 'locked' ? (
-    <Flex
-      flexDirection='column'
-      color='fg.muted'
-      fontSize='xs'
-      background='bg.muted'
-      borderWidth={1}
-      borderColor='border'
-      borderTopRadius='xl'
-      paddingX={4}
-      paddingY={2.5}
-    >
-      <Span alignItems='center' gap={1.5} display='flex'>
-        Location
-        <Badge
-          fontFamily='mono'
-          fontWeight='bold'
-          colorPalette='yellow'
-          size='xs'
-          variant='subtle'
-        >
-          Pro
-        </Badge>
-      </Span>
-      {/* As in the extension's Pro location card. */}
-      <Skeleton
-        background='fg.muted'
-        opacity={0.3}
-        aria-label='Available on Pro'
-        filter='blur(3px)'
-        marginY={1}
-        role='img'
-        variant='none'
-      >
-        <Text textStyle='2xs' fontWeight='bold'>
-          Available on Pro
-        </Text>
-      </Skeleton>
-    </Flex>
-  ) : location.status === 'found' ? (
+  content.kind === 'copy' ? (
     <CopyRow
-      row={{ abbr: '', label: 'Location', value: location.place.label }}
+      row={{ abbr: '', label: 'Location', value: content.value }}
       color={color}
       corners={stackCorners(0, 2)}
+      muted={content.muted}
+      labelExtra={
+        <>
+          {content.disputed ? (
+            <Tooltip content={content.disputed.claim}>
+              <Badge colorPalette='gray' size='xs' variant='subtle'>
+                Disputed
+              </Badge>
+            </Tooltip>
+          ) : null}
+          {content.upsell ? (
+            <Tooltip content='Pro shows the city'>
+              <ProBadge />
+            </Tooltip>
+          ) : null}
+          {content.note ? <Span truncate>{content.note}</Span> : null}
+        </>
+      }
     />
   ) : (
     <Flex
@@ -361,9 +360,7 @@ const LocationRow = ({
       role='status'
     >
       Location
-      <Span color={location.status === 'loading' ? undefined : 'fg'}>
-        {readingLocationNote(location)}
-      </Span>
+      <Span>{content.note}</Span>
     </Flex>
   )
 
@@ -474,7 +471,7 @@ const ConversionsRail = ({
   // Below lg, part of the page's own scroll rather than a box of its own,
   // with its header sticking this far down: under the page's sticky bar.
   stickyTop?: number | string
-  location?: ReadingLocation
+  location: LocationRowContent | null
   preferences?: CoordinatePreferences
   reading: HeroReading
   // The user's projected systems are shown (Pro).
@@ -569,7 +566,7 @@ const ConversionsRail = ({
       <Flex flexDirection='column' gap={2} containerType='inline-size'>
         <RowGroup>
           {location ? (
-            <LocationRow color={reading.color} location={location} />
+            <LocationRow color={reading.color} content={location} />
           ) : null}
           <AxisRowGroup count={axisRows.length} joinsAbove={!!location}>
             {axisRows.map((row) => (
@@ -639,8 +636,12 @@ interface ReadingsWorkspaceProps {
   // Below lg the conversions flow on in the page, as with fillsPage, with
   // their header sticking this far down: the height of the page's sticky bar.
   railStickyTop?: number | string
-  // Each reading's location lookup (Pro, signed-in Convert page only).
+  // Each reading's place lookup (Medium, Pro, on Convert). Every reading
+  // also gets its country, sea or ocean (Low), worked out on the device.
   locations?: Partial<Record<HeroReading['letter'], ReadingLocation>>
+  // The account isn't Pro: the Location row's gold badge says Pro shows
+  // more.
+  locationUpsell?: boolean
   // Shows the projected systems in the preferences (Pro).
   showProjections?: boolean
   onPickPoint?: (coordinate: string) => void
@@ -652,12 +653,6 @@ interface ReadingsWorkspaceProps {
   animateRail?: boolean
 }
 
-// A found place names its reading; otherwise the reading keeps its letter.
-const readingTitle = (reading: HeroReading, location?: ReadingLocation) =>
-  location?.status === 'found' && !reading.named
-    ? location.place.label
-    : reading.place
-
 // Shared by the homepage converter and the signed-in Convert page.
 export const ReadingsWorkspace = ({
   fillsPage = false,
@@ -665,6 +660,7 @@ export const ReadingsWorkspace = ({
   result,
   height,
   locations,
+  locationUpsell = false,
   placeholder,
   preferences,
   onPickPoint,
@@ -690,6 +686,8 @@ export const ReadingsWorkspace = ({
   const { colorMode } = useColorMode()
   const { fallback: fallbackWarning, note, readings } = result
   const activeReading = readings[selected]
+  const countries: Partial<Record<HeroReading['letter'], ReadingCountry>> =
+    useReadingCountries(readings)
   const ambiguous = readings.length === 2
   const waiting = !result.input && placeholder
   const fallback = <Skeleton position='absolute' inset={0} />
@@ -700,7 +698,11 @@ export const ReadingsWorkspace = ({
       // imported, to keep app code out of the homepage bundle.
       stickyTop={railStickyTop ?? (fillsPage ? 12 : undefined)}
       wide={wide}
-      location={locations?.[activeReading.letter]}
+      location={locationRowContent(
+        locations?.[activeReading.letter],
+        countries[activeReading.letter],
+        { upsell: locationUpsell }
+      )}
       preferences={preferences}
       reading={activeReading}
       showProjections={showProjections}
@@ -829,7 +831,11 @@ export const ReadingsWorkspace = ({
                     fontSize='sm'
                     fontWeight='medium'
                   >
-                    {readingTitle(reading, locations?.[reading.letter])}
+                    {readingHeading(
+                      reading,
+                      locations?.[reading.letter],
+                      countries[reading.letter]
+                    )}
                     <Span
                       color='fg.muted'
                       fontFamily='mono'

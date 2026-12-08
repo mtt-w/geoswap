@@ -12,7 +12,6 @@ import {
 } from '@/components/landing'
 import { cloudflareContext } from '@/lib/cloudflare.server'
 import { isAuthEnabled } from '@/lib/featureFlags.server'
-import { homepagePreviewToken } from '@/lib/geocode/preview.server'
 import { Box } from '@chakra-ui/react'
 
 import type { Route } from './+types/home'
@@ -31,8 +30,6 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 
   return {
     authEnabled: await isAuthEnabled(env, request),
-    // Null unless the location preview is on for this host.
-    locationToken: await homepagePreviewToken(env, request),
     preferredStore: getPreferredExtensionStore(
       request.headers.get('user-agent')
     )
@@ -46,10 +43,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         authEnabled={loaderData.authEnabled}
         preferredStore={loaderData.preferredStore}
       />
-      <Hero
-        locationToken={loaderData.locationToken}
-        preferredStore={loaderData.preferredStore}
-      />
+      <Hero preferredStore={loaderData.preferredStore} />
       <TrustStrip />
       <Formats />
       <UseCases />

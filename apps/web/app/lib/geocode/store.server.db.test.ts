@@ -33,23 +33,7 @@ describe.skipIf(!url)('createGeocodeStore (Postgres)', () => {
     await db
       .delete(schema.reverseGeocodeCache)
       .where(eq(schema.reverseGeocodeCache.provider, provider))
-    await db
-      .delete(schema.reverseGeocodePoolUsage)
-      .where(eq(schema.reverseGeocodePoolUsage.pool, `test:${userId}`))
     await pool.end()
-  })
-
-  it('reserves, refuses and refunds a shared pool the same way', async () => {
-    const name = `test:${userId}`
-
-    const results = await Promise.all(
-      Array.from({ length: 12 }, () => store.reservePool(name, '2026-12', 1, 5))
-    )
-    expect(results.filter((used) => used !== null)).toHaveLength(5)
-
-    await store.refundPool(name, '2026-12', 2)
-    expect(await store.reservePool(name, '2026-12', 2, 5)).toBe(5)
-    expect(await store.reservePool(name, '2026-12', 1, 5)).toBeNull()
   })
 
   it('reserves within the limit, refuses past it, and refunds', async () => {

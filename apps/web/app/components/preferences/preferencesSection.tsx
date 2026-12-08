@@ -76,6 +76,8 @@ export const PreferencesSection = ({
       ) : null}
       <PreferencesFields
         canUseProjections={canUseProjections}
+        // City lookups are Pro, like projections.
+        locationDetail={{ pro: canUseProjections }}
         preferences={preferences}
         save={save}
       />

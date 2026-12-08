@@ -55,7 +55,9 @@ export const reverseGeocodeUsage = pgTable(
 // Location units spent per calendar month by a shared pool rather than a user:
 // the homepage preview for visitors who are not signed in, one pool per
 // environment ('homepage:production', 'homepage:preview', 'homepage:local').
-// Counts only.
+// Counts only. Unused since the homepage shows the offline country instead
+// (2026-12-08); dropping the table is its own migration, once that has
+// deployed.
 export const reverseGeocodePoolUsage = pgTable(
   'reverse_geocode_pool_usage',
   {

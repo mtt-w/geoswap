@@ -1,16 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import {
-  BULK_LOCATION_POINT_CAP,
-  MONTHLY_UNITS,
-  PREVIEW_MONTHLY_UNITS
-} from './constants'
+import { BULK_LOCATION_POINT_CAP, MONTHLY_UNITS } from './constants'
 import { gridId, gridIdForPoint, type CacheKey } from './keys'
-import {
-  previewGeocode,
-  reverseGeocode,
-  reverseGeocodeMany
-} from './reverseGeocode.server'
+import { reverseGeocode, reverseGeocodeMany } from './reverseGeocode.server'
 import type { CachedPlace, GeocodeStore } from './store.server'
 import {
   geocoderFailed,
@@ -53,17 +45,6 @@ const memoryStore = (used = 0) => {
     used: vi.fn(
       async (userId, period) => units.get(`${userId}:${period}`) ?? 0
     ),
-    // Pools share the map, keyed the same way by pool name.
-    reservePool: vi.fn(async (pool, period, amount, limit) => {
-      const next = (units.get(`${pool}:${period}`) ?? 0) + amount
-      if (next > limit) return null
-      units.set(`${pool}:${period}`, next)
-      return next
-    }),
-    refundPool: vi.fn(async (pool, period, amount) => {
-      const id = `${pool}:${period}`
-      units.set(id, Math.max((units.get(id) ?? 0) - amount, 0))
-    }),
     readCache: vi.fn(async (keys: CacheKey[]) =>
       keys.flatMap((key) => cache.get(gridId(key)) ?? [])
     ),
@@ -76,9 +57,6 @@ const memoryStore = (used = 0) => {
   return {
     store,
     units: () => units.get('user-1:2026-12'),
-    poolUnits: (pool: string) => units.get(`${pool}:2026-12`) ?? 0,
-    setPoolUnits: (pool: string, used: number) =>
-      units.set(`${pool}:2026-12`, used),
     cache
   }
 }
@@ -398,125 +376,5 @@ describe('reverseGeocodeMany', () => {
       reverseGeocodeMany({ store, geocoder, now }, account, [], 'locality')
     ).resolves.toEqual({ outcomes: new Map(), usage: null })
     expect(store.reserve).not.toHaveBeenCalled()
-  })
-})
-
-describe('previewGeocode', () => {
-  const cairo: Place = {
-    label: 'Bulaq Abu al Ila, Cairo, Al Qahirah, Egypt',
-    locality: 'Bulaq Abu al Ila',
-    city: 'Cairo',
-    region: 'Al Qahirah',
-    regionCode: 'EG-C',
-    country: 'Egypt',
-    countryCode: 'EG',
-    postcode: '11519',
-    street: null,
-    housenumber: null
-  }
-  const pool = 'homepage:production'
-
-  it('asks about the ~1 km grid point and answers at city level', async () => {
-    const { store, poolUnits, units } = memoryStore()
-    const { geocoder, reverse } = fakeGeocoder(async () => cairo)
-
-    const result = await previewGeocode(
-      { store, geocoder, now },
-      'production',
-      { lat: 30.04444, lon: 31.23575 }
-    )
-
-    expect(reverse).toHaveBeenCalledWith(
-      { lat: 30.04, lon: 31.24 },
-      expect.objectContaining({ detail: 'locality' })
-    )
-    expect(result.place).toMatchObject({
-      label: 'Cairo, Egypt',
-      locality: null,
-      postcode: null
-    })
-    expect(poolUnits(pool)).toBe(1)
-    expect(units()).toBe(0)
-  })
-
-  it('answers nearby points from the cache for free', async () => {
-    const { store, poolUnits } = memoryStore()
-    const { geocoder, reverse } = fakeGeocoder(async () => cairo)
-    const deps = { store, geocoder, now }
-
-    await previewGeocode(deps, 'production', { lat: 30.044, lon: 31.236 })
-    await previewGeocode(deps, 'production', { lat: 30.036, lon: 31.244 })
-
-    expect(reverse).toHaveBeenCalledTimes(1)
-    expect(poolUnits(pool)).toBe(1)
-  })
-
-  it('cuts a full cached Pro answer to city level', async () => {
-    const { store, poolUnits } = memoryStore()
-    const { geocoder, reverse } = fakeGeocoder(async () => cairo)
-
-    // A Pro lookup that happens to sit on the preview grid.
-    await reverseGeocode(
-      { store, geocoder, now },
-      account,
-      { lat: 30.04, lon: 31.24 },
-      'locality'
-    )
-    const result = await previewGeocode(
-      { store, geocoder, now },
-      'production',
-      {
-        lat: 30.04,
-        lon: 31.24
-      }
-    )
-
-    expect(reverse).toHaveBeenCalledTimes(1)
-    expect(result.place?.label).toBe('Cairo, Egypt')
-    expect(poolUnits(pool)).toBe(0)
-  })
-
-  it('stops asking the provider once the pool is spent', async () => {
-    const { store, setPoolUnits } = memoryStore()
-    setPoolUnits('homepage:preview', PREVIEW_MONTHLY_UNITS.preview)
-    const { geocoder, reverse } = fakeGeocoder(async () => cairo)
-
-    await expect(
-      previewGeocode({ store, geocoder, now }, 'preview', giza)
-    ).rejects.toMatchObject({ code: 'preview_unavailable', status: 503 })
-    expect(reverse).not.toHaveBeenCalled()
-  })
-
-  it('draws on its own environment pool only', async () => {
-    const { store, poolUnits, setPoolUnits } = memoryStore()
-    setPoolUnits('homepage:preview', PREVIEW_MONTHLY_UNITS.preview)
-    const { geocoder } = fakeGeocoder(async () => cairo)
-
-    await previewGeocode({ store, geocoder, now }, 'production', giza)
-
-    expect(poolUnits('homepage:production')).toBe(1)
-    expect(poolUnits('homepage:preview')).toBe(PREVIEW_MONTHLY_UNITS.preview)
-  })
-
-  it('refunds the pool when the provider fails', async () => {
-    const { store, poolUnits, cache } = memoryStore()
-    const { geocoder } = fakeGeocoder(async () => {
-      throw geocoderFailed()
-    })
-
-    await expect(
-      previewGeocode({ store, geocoder, now }, 'production', giza)
-    ).rejects.toMatchObject({ code: 'geocoder_failed' })
-    expect(poolUnits(pool)).toBe(0)
-    expect(cache.size).toBe(0)
-  })
-
-  it('is unavailable without a provider, charging nothing', async () => {
-    const { store, poolUnits } = memoryStore()
-
-    await expect(
-      previewGeocode({ store, geocoder: null, now }, 'production', giza)
-    ).rejects.toMatchObject({ code: 'geocoder_unavailable' })
-    expect(poolUnits(pool)).toBe(0)
   })
 })

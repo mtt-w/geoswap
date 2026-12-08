@@ -1,7 +1,7 @@
 # Offline Country Lookup — Design
 
 Date: 2026-12-08
-Status: ready to build
+Status: in progress (built on `feat/offline-country-lookup`; release note to add)
 Branch: not started
 
 ## Context
@@ -318,9 +318,10 @@ row.
 - **Pro badge.** It's the upgrade badge for anyone who isn't Pro. Its
   Chakra Tooltip says _"Pro shows the city"_. It replaces the locked
   skeleton and keeps its upsell.
-- **Pro on the homepage.** Pro accounts see the country with no badge,
-  because there is nothing to upgrade. Their place lookups are on Convert.
-- **Disputed.** A small "Disputed" badge sits beside any label for a point
+- **The homepage and the signed-out `/convert`.** Everyone sees the badge,
+  Pro accounts included. These pages don't look up the session, and the
+  tooltip stays true for Pro: their place lookups are on Convert.
+- **Disputed.** A small gray "Disputed" badge sits beside any label for a point
   in a disputed area, whether the label came from the country module or
   from Pro. Its Chakra Tooltip holds the claim. It never uses the `title`
   attribute.
@@ -344,16 +345,18 @@ locationDetail: LocationDetailLevel
 - **The level used** is the lower of the setting and what the account
   allows: everyone gets Low, Pro gets Medium. A free account keeps
   `'medium'` stored and sees Low, so upgrading needs no settings change.
-- **The control.** A Chakra `Select` named _"Location detail"_ in the shared
-  preferences fields (`packages/ui/src/settings/preferencesFields.tsx`),
-  beside precision:
+- **The control.** A segmented control (Chakra `SegmentGroup`), like the
+  precision level beside it, named _"Location detail"_ in a new Location
+  section of the shared preferences fields
+  (`packages/ui/src/settings/preferencesFields.tsx`):
   - Low: _"Country"_;
   - Medium: _"City"_, with the gold Pro badge for free accounts, which can't
     select it;
   - High: _"Address"_, disabled, marked _"Coming soon"_.
-- **Where it applies.** `/convert` and, after Phase D, the extension.
-  Medium is what turns on the `/api/reverse-geocode` call. The homepage
-  always shows Low.
+- **Where it applies.** `/convert` and, after Phase D, the extension. The
+  section shows only where an app passes `locationDetail`, so the
+  extension's settings leave it out until then. Medium is what turns on the
+  `/api/reverse-geocode` call. The homepage always shows Low.
 
 ### Reading header
 
@@ -404,7 +407,8 @@ _"Reading A"_ and _"Reading B"_.
   loaded the first time the popup shows a reading.
 - **Permissions.** No new ones: nothing leaves the device.
 - **Release notes.** A user-facing line in `packages/core/src/releaseNotes.ts`,
-  for example: _"Readings now show their country."_
+  for example: _"Readings now show their country."_ Not added yet: it goes
+  in with the extension version that ships it.
 
 ### Shared hook
 
