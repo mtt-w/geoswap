@@ -35,6 +35,12 @@ export type OutputFormatSettings = Record<OutputFormatKey, boolean>
 export type PrecisionMode = 'basic' | 'advanced'
 export type AdvancedPrecisionSettings = BasicPrecisionPreset
 
+// How much a reading's location says. Low is the country, sea or ocean,
+// for everyone. Medium is the place (district, city), on Pro. High is the
+// street address, coming in a tier above Pro.
+export const locationDetailLevels = ['low', 'medium', 'high'] as const
+export type LocationDetailLevel = (typeof locationDetailLevels)[number]
+
 export interface CoordinatePreferences {
   coordinateOrder: AxisOrder
   outputFormats: OutputFormatSettings
@@ -46,6 +52,7 @@ export interface CoordinatePreferences {
   // EPSG codes of the projected systems shown with each reading (Pro), in
   // the order they were added.
   projections: number[]
+  locationDetail: LocationDetailLevel
 }
 
 export type CoordinatePreferencesInput = Partial<
@@ -78,7 +85,8 @@ export const defaultCoordinatePreferences: CoordinatePreferences = {
   advancedPrecision: basicPrecisionPresets.medium,
   padDecimals: false,
   preserveAltitude: true,
-  projections: []
+  projections: [],
+  locationDetail: 'medium'
 }
 
 export const advancedPrecisionOptions = [
@@ -248,6 +256,10 @@ const normalizeProjections = (value: unknown): number[] =>
       ]
     : []
 
+// High isn't built yet, so it reads as Medium until it is.
+const normalizeLocationDetail = (value: unknown): LocationDetailLevel =>
+  value === 'low' ? 'low' : defaultCoordinatePreferences.locationDetail
+
 // Accepts anything, so it can read untrusted stored or submitted values.
 export const normalizeCoordinatePreferences = (
   preferences?: CoordinatePreferencesInput | null
@@ -284,9 +296,18 @@ export const normalizeCoordinatePreferences = (
       input?.preserveAltitude,
       defaultCoordinatePreferences.preserveAltitude
     ),
-    projections: normalizeProjections(input?.projections)
+    projections: normalizeProjections(input?.projections),
+    locationDetail: normalizeLocationDetail(input?.locationDetail)
   }
 }
+
+// The level a reading's location is looked up at: the lower of the setting
+// and what the account allows. Everyone gets Low; Pro gets Medium. A free
+// account keeps its setting, so upgrading needs no settings change.
+export const effectiveLocationDetail = (
+  setting: LocationDetailLevel,
+  { pro }: { pro: boolean }
+): LocationDetailLevel => (pro && setting !== 'low' ? 'medium' : 'low')
 
 export const getEffectivePrecision = (
   preferences: Pick<

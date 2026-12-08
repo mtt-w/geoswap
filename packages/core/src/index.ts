@@ -21,7 +21,9 @@ export {
   createOutputFormatSettings,
   defaultCoordinatePreferences,
   defaultOutputFormats,
+  effectiveLocationDetail,
   getEffectivePrecision,
+  locationDetailLevels,
   normalizeCoordinatePreferences,
   outputFormatOptions,
   preferenceParseOptions
@@ -30,6 +32,7 @@ export type {
   AdvancedPrecisionSettings,
   CoordinatePreferences,
   CoordinatePreferencesInput,
+  LocationDetailLevel,
   OutputFormatKey,
   OutputFormatSettings,
   PrecisionMode
