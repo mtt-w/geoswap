@@ -33,6 +33,7 @@ export default defineConfig({
     sourcesRoot: path.resolve(__dirname, '../..'),
     excludeSources: [
       'apps/web/**',
+      'apps/extension/store/**',
       'packages/db/**',
       'docs/**',
       'script/**',
