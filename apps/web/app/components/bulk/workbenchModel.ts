@@ -1,4 +1,5 @@
-import type { BulkOutputFormat } from '@/lib/bulk/constants'
+import { runBulkInWorker } from '@/lib/bulk/bulkWorkerClient'
+import { MAX_FILE_BYTES, type BulkOutputFormat } from '@/lib/bulk/constants'
 import type { BulkConversionView } from '@/lib/bulk/conversionState'
 import type { BulkMapPoints } from '@/lib/bulk/mapPoints'
 import type { BulkOptions } from '@/lib/bulk/options'
@@ -6,10 +7,13 @@ import {
   bulkPageOfRow,
   readBulkFullResults,
   type BulkExportFeature,
+  type BulkFullResponses,
   type BulkFullResults,
   type BulkPageWindow
 } from '@/lib/bulk/results'
+import type { BulkRunInput } from '@/lib/bulk/runBulkInBrowser'
 import type { BulkSamplePreview } from '@/lib/bulk/sample'
+import { BulkError } from '@/lib/bulk/types'
 
 /** Everything a full conversion needs, built from the current form. */
 export interface BulkConvertRequest {
@@ -35,58 +39,39 @@ export interface BulkResultsChoice {
   map: boolean
 }
 
+export type BulkConversionRunner = (
+  input: BulkRunInput,
+  signal?: AbortSignal
+) => Promise<BulkFullResponses>
+
 const contentTypes: Record<BulkOutputFormat, string> = {
   csv: 'text/csv;charset=utf-8',
   geojson: 'application/geo+json'
 }
 
-const outputLabel = (output: BulkOutputFormat) =>
-  output === 'csv' ? 'CSV' : 'GeoJSON'
-
-async function requestOutput(
-  { file, options }: BulkConvertRequest,
-  output: BulkOutputFormat,
-  fetcher: typeof fetch
-): Promise<string> {
-  const body = new FormData()
-  body.set('file', file)
-  body.set('options', JSON.stringify(options))
-
-  const response = await fetcher(`/api/convert/bulk?output=${output}`, {
-    method: 'POST',
-    body
-  })
-
-  if (!response.ok) {
-    const error = (await response.json().catch(() => null)) as {
-      error?: { message?: string }
-    } | null
-
-    throw new Error(
-      `${outputLabel(output)} conversion failed: ${error?.error?.message ?? 'Conversion failed.'}`
-    )
-  }
-
-  return response.text()
-}
-
 /**
- * Runs the server-authorized conversion for every selected output. If any
- * request fails the whole run fails, so no partial results are offered.
+ * Runs the browser conversion once for every selected output and builds the
+ * download blobs from the generated bodies.
  */
 export async function runBulkConversion(
   request: BulkConvertRequest,
-  fetcher: typeof fetch = fetch
+  runner: BulkConversionRunner = runBulkInWorker,
+  signal?: AbortSignal
 ): Promise<BulkWorkbenchResults> {
-  const bodies = await Promise.all(
-    request.outputs.map(
-      async (output) =>
-        [output, await requestOutput(request, output, fetcher)] as const
-    )
+  if (request.file.size > MAX_FILE_BYTES) {
+    throw new BulkError('file_too_large', 'Files are limited to 10MB.', 413)
+  }
+
+  const text = await request.file.text()
+  const responses = await runner(
+    {
+      text,
+      options: request.options,
+      outputs: request.outputs,
+      fileSize: request.file.size
+    },
+    signal
   )
-  const responses = Object.fromEntries(bodies) as Partial<
-    Record<BulkOutputFormat, string>
-  >
 
   return {
     full: readBulkFullResults(responses, {
@@ -94,10 +79,12 @@ export async function runBulkConversion(
       options: request.options
     }),
     downloads: Object.fromEntries(
-      bodies.map(([output, text]) => [
-        output,
-        new Blob([text], { type: contentTypes[output] })
-      ])
+      request.outputs.flatMap((output) => {
+        const textBody = responses[output]
+        return textBody === undefined
+          ? []
+          : [[output, new Blob([textBody], { type: contentTypes[output] })]]
+      })
     )
   }
 }

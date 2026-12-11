@@ -39,8 +39,8 @@ interface RailActionsProps {
   view: BulkConversionView<BulkWorkbenchResults>
 }
 
-// The explicit, server-authorized conversion and its downloads: at the rail's
-// foot from lg, and at the foot of the page below it, with Settings beside.
+// The explicit conversion and its downloads: at the rail's foot from lg, and
+// at the foot of the page below it, with Settings beside.
 export const RailActions = ({
   canConvert,
   isSubmitting,

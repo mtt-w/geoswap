@@ -263,9 +263,12 @@ export const PreviewingNotice = ({ changed }: { changed: boolean }) => (
   <Flex
     position='sticky'
     zIndex={3}
-    // Below lg the page scrolls under the sticky app bar and page header;
+    // Below lg the page scrolls under the sticky top nav and page header;
     // stick just below them.
-    top={{ base: 'calc({sizes.12} + var(--page-header-height, 0px))', lg: 0 }}
+    top={{
+      base: 'calc(var(--workbench-top-offset, {sizes.12}) + var(--page-header-height, 0px))',
+      lg: 0
+    }}
     alignItems='flex-start'
     justifyContent='center'
     height={0}

@@ -17,18 +17,15 @@ describe('app destinations', () => {
   it('lists the three signed-in tools in order', () => {
     expect(appDestinations.map(({ to }) => to)).toEqual([
       '/app/convert',
-      '/app/bulk',
+      '/bulk',
       '/app/history'
     ])
   })
 
-  it('tags Bulk as Pro only for Free users', () => {
-    expect(destinationTag(byPath('/app/bulk'), 'free')).toBe('pro')
-    expect(destinationTag(byPath('/app/bulk'), 'pro')).toBeNull()
-  })
-
-  it('skips the Pro tag when the user is unknown', () => {
-    expect(destinationTag(byPath('/app/bulk'))).toBeNull()
+  it('leaves Bulk conversion untagged for every user', () => {
+    expect(destinationTag(byPath('/bulk'), 'free')).toBeNull()
+    expect(destinationTag(byPath('/bulk'), 'pro')).toBeNull()
+    expect(destinationTag(byPath('/bulk'))).toBeNull()
   })
 
   it('always marks History as coming soon', () => {
@@ -54,15 +51,11 @@ describe('destinationTooltip', () => {
     expect(destinationTooltip(byPath('/app/history'), 'pro')).toBe(
       'History · Coming soon'
     )
-    expect(destinationTooltip(byPath('/app/bulk'), 'free')).toBe(
-      'Bulk conversion · Pro'
-    )
   })
 
   it('is just the label when there is no tag', () => {
-    expect(destinationTooltip(byPath('/app/bulk'), 'pro')).toBe(
-      'Bulk conversion'
-    )
+    expect(destinationTooltip(byPath('/bulk'), 'free')).toBe('Bulk conversion')
+    expect(destinationTooltip(byPath('/bulk'), 'pro')).toBe('Bulk conversion')
     expect(destinationTooltip(byPath('/app/convert'))).toBe('Convert')
   })
 })

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useReducer } from 'react'
+import { useEffect, useMemo, useReducer, useRef } from 'react'
+import { isBulkAbortError } from '@/lib/bulk/bulkWorkerClient'
 import type { BulkOutputFormat } from '@/lib/bulk/constants'
 import {
   bulkConversionFingerprint,
@@ -36,8 +37,8 @@ const downloadBlob = (blob: Blob, filename: string, revokeDelay = 1_000) => {
 }
 
 /**
- * The bulk workbench: the parameter form, the live sample preview computed in
- * the browser, and the server-authorized full conversion with its downloads.
+ * The bulk workbench: the parameter form, the live sample preview, and the
+ * full browser conversion (in a Web Worker) with its downloads.
  */
 export function useBulkWorkbench(
   formatOptions: BulkFormatOption[],
@@ -47,28 +48,62 @@ export function useBulkWorkbench(
     bulkConversionReducer<BulkWorkbenchResults>,
     initialBulkConversionState
   )
+  const abortRef = useRef<AbortController | null>(null)
 
   const convert = async (request: BulkConvertRequest) => {
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
     const fingerprint = bulkConversionFingerprint(request)
 
     dispatch({ type: 'convert-started', fingerprint })
 
     try {
-      const results = await runBulkConversion(request)
+      const results = await runBulkConversion(
+        request,
+        undefined,
+        controller.signal
+      )
+      if (controller.signal.aborted) return
       dispatch({ type: 'convert-succeeded', fingerprint, results })
     } catch (caught) {
+      if (controller.signal.aborted || isBulkAbortError(caught)) return
       dispatch({
         type: 'convert-failed',
         fingerprint,
         error: caught instanceof Error ? caught.message : 'Conversion failed.'
       })
+    } finally {
+      if (abortRef.current === controller) {
+        abortRef.current = null
+      }
     }
   }
 
   const bulkForm = useBulkConversionForm(formatOptions, convert, defaults)
-  const { inspection, source } = bulkForm
-  const values = useStore(bulkForm.form.store, (formState) => formState.values)
+  const { form, inspection, source } = bulkForm
+  const values = useStore(form.store, (formState) => formState.values)
   const fileType = inspection?.fileType
+
+  // Keep untouched defaults synced with hydrated localStorage preferences
+  // before a file is active.
+  useEffect(() => {
+    if (!defaults || values.file) return
+
+    if (!form.getFieldMeta('precision')?.isDirty) {
+      form.setFieldValue('precision', defaults.precision, {
+        dontUpdateMeta: true,
+        dontValidate: true
+      })
+    }
+
+    if (!form.getFieldMeta('padDecimals')?.isDirty) {
+      form.setFieldValue('padDecimals', defaults.padDecimals, {
+        dontUpdateMeta: true,
+        dontValidate: true
+      })
+    }
+  }, [defaults, form, values.file])
 
   // Only the values that change the converted output; outputs and the file do
   // not change the sample, so they are not dependencies here.
@@ -116,8 +151,12 @@ export function useBulkWorkbench(
 
   // A new file starts over; this runs after the change above.
   useEffect(() => {
+    abortRef.current?.abort()
+    abortRef.current = null
     dispatch({ type: 'reset' })
   }, [values.file])
+
+  useEffect(() => () => abortRef.current?.abort(), [])
 
   const view = selectBulkConversion(state, fingerprint)
 

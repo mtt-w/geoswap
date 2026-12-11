@@ -48,7 +48,7 @@ export const allFormatSelections = (
     ])
   )
 
-// The options a signed-in user's preferences start the form with.
+// The options the user's preferences start the form with.
 export type BulkFormDefaults = Pick<BulkFormValues, 'padDecimals' | 'precision'>
 
 export const defaultBulkFormValues = (

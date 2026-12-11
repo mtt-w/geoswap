@@ -22,6 +22,7 @@ const Footer = ({
       heading: 'Product',
       links: [
         { label: 'Converter', href: '/convert' },
+        { label: 'Bulk conversion', href: '/bulk' },
         {
           label: 'Browser extension',
           href: extensionStores[preferredStore].url

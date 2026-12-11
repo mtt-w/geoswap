@@ -16,6 +16,8 @@ export interface PageHeaderProps {
    * and the page's own controls stay in reach.
    */
   sticky?: boolean
+  stickyTop?: number | string
+  roundedTop?: boolean
   title: string
   // Such as the open file: a row of its own below lg, then between the title
   // and the actions.
@@ -33,7 +35,9 @@ export const PageHeader = ({
   badge,
   leadWidth,
   ref,
+  roundedTop = true,
   sticky = false,
+  stickyTop = 12,
   title,
   toolbar
 }: PageHeaderProps) => (
@@ -42,7 +46,7 @@ export const PageHeader = ({
     as='header'
     position={sticky ? { base: 'sticky', lg: 'static' } : undefined}
     zIndex={sticky ? 'docked' : undefined}
-    top={sticky ? 12 : undefined}
+    top={sticky ? stickyTop : undefined}
     alignItems='stretch'
     flexWrap={{ base: 'wrap', lg: leadWidth ? 'nowrap' : 'wrap' }}
     flexShrink={0}
@@ -50,7 +54,7 @@ export const PageHeader = ({
     background={sticky ? 'bg.surface' : undefined}
     borderColor='border'
     borderBottomWidth={1}
-    roundedTop={sticky ? 'xl' : undefined}
+    roundedTop={sticky && roundedTop ? 'xl' : undefined}
   >
     <Flex
       alignItems='center'

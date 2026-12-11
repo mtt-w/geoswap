@@ -1,10 +1,10 @@
-import { createCloudflareContext } from '@/lib/cloudflare.server'
 import Papa from 'papaparse'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import { errorRowModes } from './constants'
 import type { BulkOptions } from './options'
 import { bulkCsvPage, bulkPageWindow, readBulkFullResults } from './results'
+import { runBulkTextConversion } from './runBulkInBrowser'
 import {
   bulkSampleSourceFromText,
   createBulkSamplePreviewer,
@@ -12,41 +12,22 @@ import {
 } from './sample'
 import type { OrderMode } from './types'
 
-// The real route, signed in as a pro user, is the source of truth.
-vi.mock('@/lib/session.server', () => ({
-  getSession: async () => ({ user: { tier: 'pro' } })
-}))
-vi.mock('@/lib/featureFlags.server', () => ({
-  isAuthEnabled: async () => true
-}))
-
-const { action } = await import('@/api/convert/bulk')
-const context = createCloudflareContext({} as Env, {} as ExecutionContext)
-
-const exportOf = async (
+const exportOf = (
   text: string,
-  filename: string,
   options: BulkOptions,
   output: 'csv' | 'geojson'
 ) => {
-  const form = new FormData()
-  form.set('file', new File([text], filename))
-  form.set('options', JSON.stringify(options))
+  const result = runBulkTextConversion({
+    text,
+    options,
+    outputs: [output]
+  }).responses[output]
 
-  const request = new Request(
-    `https://geoswap.io/api/convert/bulk?output=${output}`,
-    { method: 'POST', body: form }
-  )
-  const response = await action({
-    request,
-    url: new URL(request.url),
-    context,
-    params: {}
-  } as never)
+  if (result === undefined) {
+    throw new Error(`Missing ${output} output`)
+  }
 
-  expect(response.status).toBe(200)
-
-  return response.text()
+  return result
 }
 
 // More than ten inputs, covering every row outcome: ambiguous, valid in one
@@ -137,7 +118,7 @@ const cases = sources.flatMap(([filename, text, source]) =>
 const exportedRows = (preview: BulkSamplePreviewResult) =>
   preview.csv.entries.filter((entry) => entry.kind === 'row')
 
-describe('sample preview parity with the bulk route', () => {
+describe('sample preview parity with the browser pipeline', () => {
   it('uses fixtures that exercise doubled rows and omitted errors', () => {
     const preview = (index: number) => {
       const { text, options } = cases[index]
@@ -166,15 +147,15 @@ describe('sample preview parity with the bulk route', () => {
 
   it.each(cases)(
     '$filename $options.order $options.errorRows',
-    async ({ filename, text, options }) => {
+    ({ text, options }) => {
       const source = bulkSampleSourceFromText(text, options.fileType)
       const preview = createBulkSamplePreviewer(source)(options)
 
       expect(preview.status).toBe('ready')
       if (preview.status !== 'ready' || source.status !== 'ready') return
 
-      const csv = await exportOf(text, filename, options, 'csv')
-      const geojson = await exportOf(text, filename, options, 'geojson')
+      const csv = exportOf(text, options, 'csv')
+      const geojson = exportOf(text, options, 'geojson')
       const [columns, ...cells] = Papa.parse<string[]>(csv, {
         delimiter: ',',
         newline: '\n'

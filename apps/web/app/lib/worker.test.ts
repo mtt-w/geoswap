@@ -49,7 +49,7 @@ describe('Worker request context', () => {
     expect(handleRequest.mock.calls[1][0]).toBe(second)
   })
 
-  it.each(['/api/convert/bulk', '/api/reverse-geocode'])(
+  it.each(['/api/reverse-geocode'])(
     'keeps extension preflight requests to %s outside the router',
     async (path) => {
       const response = await worker.fetch(
@@ -74,7 +74,6 @@ describe('Old app paths', () => {
     )
 
   it.each([
-    ['/bulk', '/app/bulk'],
     ['/history', '/app/history'],
     ['/account', '/app/account'],
     ['/account?error=access_denied', '/app/account?error=access_denied'],
@@ -87,8 +86,8 @@ describe('Old app paths', () => {
     expect(handleRequest).not.toHaveBeenCalled()
   })
 
-  // /convert is the public converter now, not an old app path.
-  it.each(['/convert', '/app/account', '/account/settings'])(
+  // /convert and /bulk are public pages now, not old app paths.
+  it.each(['/convert', '/bulk', '/app/account', '/account/settings'])(
     'leaves %s to the router',
     async (path) => {
       await fetchPath(path)

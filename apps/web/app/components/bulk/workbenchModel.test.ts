@@ -4,14 +4,8 @@ import {
   initialBulkConversionState,
   selectBulkConversion
 } from '@/lib/bulk/conversionState'
-import { parseInput } from '@/lib/bulk/parseInput'
-import {
-  bulkCsv,
-  bulkGeoJson,
-  convertBulkRows,
-  exportedBulkRows
-} from '@/lib/bulk/pipeline'
 import { BULK_PAGE_SIZE, bulkCsvPage, bulkPageWindow } from '@/lib/bulk/results'
+import { runBulkTextConversion } from '@/lib/bulk/runBulkInBrowser'
 import {
   bulkSampleSourceFromText,
   createBulkSamplePreviewer
@@ -35,6 +29,7 @@ import {
   runBulkConversion,
   viewRowTarget,
   workbenchMapPoints,
+  type BulkConversionRunner,
   type BulkConvertRequest,
   type BulkWorkbenchResults
 } from './workbenchModel'
@@ -70,29 +65,15 @@ const request = (
   }
 }
 
-// Answers like /api/convert/bulk, from the same pipeline the route uses.
-const serverFetch = (failing?: 'csv' | 'geojson') =>
-  vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
-    const output = new URL(
-      String(url),
-      'https://geoswap.test'
-    ).searchParams.get('output')
-    const options = JSON.parse(String((init?.body as FormData).get('options')))
-
-    if (output === failing) {
-      return Response.json(
-        { error: { code: 'invalid_request', message: 'Server said no.' } },
-        { status: 422 }
-      )
+// Runs the browser pipeline once per conversion, mirroring the Web Worker.
+const localRunner = (failingMessage?: string): BulkConversionRunner =>
+  vi.fn(async (input) => {
+    if (failingMessage) {
+      throw new Error(failingMessage)
     }
 
-    const parsed = parseInput(csvText, options)
-    const rows = exportedBulkRows(convertBulkRows(parsed, options), options)
-
-    return output === 'csv'
-      ? new Response(bulkCsv(rows, parsed.headers, options))
-      : Response.json(bulkGeoJson(rows, parsed.headers, options))
-  }) as unknown as typeof fetch
+    return runBulkTextConversion(input).responses
+  })
 
 describe('bulkRequestOptions', () => {
   it('builds the submitted options from the form', () => {
@@ -165,14 +146,14 @@ describe('parameter-change invalidation', () => {
 })
 
 describe('runBulkConversion', () => {
-  it('reads every selected output and keeps the exact bodies as downloads', async () => {
-    const fetcher = serverFetch()
+  it('runs a single conversion pass and keeps the exact bodies as downloads', async () => {
+    const runner = localRunner()
     const results = await runBulkConversion(
       request({ outputs: ['csv', 'geojson'] }),
-      fetcher
+      runner
     )
 
-    expect(fetcher).toHaveBeenCalledTimes(2)
+    expect(runner).toHaveBeenCalledTimes(1)
     expect(results.full.rowCount).toBe(6)
     expect(results.full.csv?.rows).toHaveLength(6)
     // Only the rows with a point are GeoJSON features.
@@ -186,13 +167,13 @@ describe('runBulkConversion', () => {
     ).toMatchObject({ type: 'FeatureCollection' })
   })
 
-  it('fails the whole run when any output fails', async () => {
+  it('surfaces errors from the browser conversion runner', async () => {
     await expect(
       runBulkConversion(
         request({ outputs: ['csv', 'geojson'] }),
-        serverFetch('geojson')
+        localRunner('Conversion failed.')
       )
-    ).rejects.toThrow('GeoJSON conversion failed: Server said no.')
+    ).rejects.toThrow('Conversion failed.')
   })
 })
 
@@ -242,7 +223,7 @@ describe('map scope and source-row links', () => {
   const preview = createBulkSamplePreviewer(source)(request().options)
 
   it('maps sample points until full results exist', async () => {
-    const full = await runBulkConversion(request(), serverFetch())
+    const full = await runBulkConversion(request(), localRunner())
 
     expect(workbenchMapPoints({ results: null }, preview)).toMatchObject({
       scope: 'sample'
@@ -269,7 +250,7 @@ describe('map scope and source-row links', () => {
   it('identifies a point’s source record by its exported fields', async () => {
     const { full } = await runBulkConversion(
       request({ outputs: ['csv', 'geojson'] }),
-      serverFetch()
+      localRunner()
     )
     const point = full.map.points.features[1]
     const featureIndex =
@@ -318,7 +299,7 @@ describe('entryNumbering', () => {
   it('falls back to output rows when source records are unknown', async () => {
     const results = await runBulkConversion(
       request({ errorRows: 'none' }),
-      serverFetch()
+      localRunner()
     )
     const numbering = entryNumbering(
       bulkCsvPage(results.full, bulkPageWindow(results.full.rowCount, 0))

@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { AppShell } from '@/components/app'
+import { PageHeader } from '@/components/app/pageHeader'
+import { LandingNav, type ExtensionStore } from '@/components/landing'
 import { lgQuery, Tooltip, useMatchMedia } from '@/components/ui'
-import type { AppUser } from '@/lib/appUser.server'
 import { Flex, Span, Tabs } from '@chakra-ui/react'
 import { useStore } from '@tanstack/react-form'
 
@@ -29,28 +29,29 @@ import {
 
 export type { BulkFormatOption } from './bulkFormTypes'
 
+const railWidth = '340px'
+
 interface BulkWorkbenchProps {
-  // Where the form's options start, from the user's preferences.
+  authEnabled: boolean
+  // Where the form's options start, from the visitor's local preferences.
   defaults?: BulkFormDefaults
-  description: string
   formatOptions: BulkFormatOption[]
+  preferredStore: ExtensionStore
   title: string
-  user?: AppUser
 }
 
 const rejectedFileMessage =
   'Choose a CSV, TXT, or GeoJSON file no larger than 10MB.'
 
-// The bulk workbench: the upload, live sample preview, and full results fill
-// the content; once a file is chosen, conversion settings and actions sit in
-// the left-hand rail. The open file and the Data / Map tabs live in the page
-// header.
+// The public bulk workbench: navigation across the top, the file and Data / Map
+// tabs in the sub-header, and once a file is chosen, conversion settings and
+// actions in a 340px left-hand rail (or bottom drawer below lg).
 export const BulkWorkbench = ({
+  authEnabled,
   defaults,
-  description,
   formatOptions,
-  title,
-  user
+  preferredStore,
+  title
 }: BulkWorkbenchProps) => {
   const {
     download,
@@ -89,10 +90,8 @@ export const BulkWorkbench = ({
     onSelectedFile: (selected: File | null) => void handleSelectedFile(selected)
   }
 
-  // From lg, as the shell lays out its rail, the settings are a rail beside
-  // the results; below it they sit in a bottom drawer, opened from the action
-  // bar at the page's foot.
-  // Client only: the settings first show once a file is chosen.
+  // From lg, the settings are a left rail beside the results; below it they
+  // sit in a bottom drawer, opened from the action bar at the page's foot.
   const wide = useMatchMedia(lgQuery)
   const [settingsOpen, setSettingsOpen] = useState(false)
   // Below lg the action bar sits at the page's foot, and the results'
@@ -100,6 +99,17 @@ export const BulkWorkbench = ({
   // message makes it taller).
   const barBelowResults = values.file !== null && !wide
   const [barHeight, setBarHeight] = useState(0)
+  const measureHeader = (header: HTMLDivElement | null) => {
+    if (!header) return
+    const observer = new ResizeObserver(() =>
+      header.parentElement?.style.setProperty(
+        '--page-header-height',
+        `${header.offsetHeight}px`
+      )
+    )
+    observer.observe(header)
+    return () => observer.disconnect()
+  }
   const measureBar = (bar: HTMLDivElement | null) => {
     if (!bar) return
     const observer = new ResizeObserver(() => setBarHeight(bar.offsetHeight))
@@ -183,8 +193,8 @@ export const BulkWorkbench = ({
   )
 
   return (
-    // The tabs' root wraps the shell without a box of its own, so the list can
-    // sit in the header while the panels stay in the content.
+    // The tabs' root wraps the workbench without a box of its own, so the list
+    // can sit in the header while the panels stay in the content.
     <Tabs.Root
       display='contents'
       lazyMount
@@ -198,123 +208,155 @@ export const BulkWorkbench = ({
       value={tab}
       variant='enclosed'
     >
-      <AppShell
-        actions={
-          ready ? (
-            // One switch for both outputs and the map. Compact, so the
-            // header bar keeps its 48px height; an output that is not being
-            // written can't be previewed.
-            <Tabs.List padding={0.5}>
-              {resultsTabs.map(({ icon, label, value }) => {
-                const off = value !== 'map' && !values.outputs.includes(value)
-                const trigger = (
-                  <Tabs.Trigger
-                    key={value}
-                    height='7'
-                    disabled={off}
-                    paddingX={2.5}
-                    value={value}
-                  >
-                    {/* Text only on phones, so the tabs fit beside the title. */}
-                    <Span display='contents' hideBelow='sm'>
-                      {icon}
-                    </Span>
-                    {label}
-                  </Tabs.Trigger>
-                )
-
-                // A disabled tab takes no pointer events, so its tooltip
-                // hangs on a wrapper.
-                return off ? (
-                  <Tooltip
-                    key={value}
-                    content={`Turn on ${label} under Download file types to view it.`}
-                  >
-                    <Span display='inline-flex'>{trigger}</Span>
-                  </Tooltip>
-                ) : (
-                  trigger
-                )
-              })}
-            </Tabs.List>
-          ) : null
-        }
-        description={description}
-        fill
-        rail={
-          values.file && wide ? (
-            <SettingsRail {...actions}>{settings}</SettingsRail>
-          ) : undefined
-        }
-        railPlacement='start'
-        stickyHeader
-        title={title}
-        toolbar={
-          values.file ? (
-            <>
-              <FileTag
-                file={values.file}
-                inputCount={inputCount}
-                onRemove={() => void handleSelectedFile(null)}
-              />
-              <ChangeFileButton {...selection} />
-            </>
-          ) : null
-        }
-        user={user}
+      <Flex
+        flexDirection='column'
+        overflow={{ lg: 'hidden' }}
+        height={{ lg: '100dvh' }}
+        minHeight='100dvh'
+        background='bg.page'
+        css={{ '--workbench-top-offset': '{sizes.16}' }}
       >
-        {/* The results fill the content edge to edge; the upload is inset.
-            A column, so the results stretch to the shell's height. */}
+        <LandingNav authEnabled={authEnabled} preferredStore={preferredStore} />
         <Flex
           flexDirection='column'
           flex={1}
-          height={{ lg: 'full' }}
-          paddingTop={ready ? 0 : { base: 5, md: 6 }}
-          paddingBottom={ready ? 0 : { base: 4, md: 6 }}
-          css={{
-            '--bulk-actions-height': `${barBelowResults ? barHeight : 0}px`
-          }}
-          paddingX={ready ? 0 : { base: 4, md: 6 }}
+          overflow={{ lg: 'hidden' }}
+          background='bg.surface'
         >
-          {/* The live sample shows until a conversion finishes. */}
-          {ready && !view.results ? (
-            <PreviewingNotice changed={view.parametersChanged} />
-          ) : null}
-          <WorkbenchCenter
-            file={values.file}
-            fileError={error}
-            headers={source?.status === 'ready' ? source.headers : []}
-            isInspecting={isInspecting}
-            onSelectAllFormats={() =>
-              form.setFieldValue(
-                'formatSelections',
-                allFormatSelections(formatOptions)
-              )
+          <PageHeader
+            ref={measureHeader}
+            actions={
+              ready ? (
+                <Tabs.List padding={0.5}>
+                  {resultsTabs.map(({ icon, label, value }) => {
+                    const off =
+                      value !== 'map' && !values.outputs.includes(value)
+                    const trigger = (
+                      <Tabs.Trigger
+                        key={value}
+                        height='7'
+                        disabled={off}
+                        paddingX={2.5}
+                        value={value}
+                      >
+                        <Span display='contents' hideBelow='sm'>
+                          {icon}
+                        </Span>
+                        {label}
+                      </Tabs.Trigger>
+                    )
+
+                    return off ? (
+                      <Tooltip
+                        key={value}
+                        content={`Turn on ${label} under Download file types to view it.`}
+                      >
+                        <Span display='inline-flex'>{trigger}</Span>
+                      </Tooltip>
+                    ) : (
+                      trigger
+                    )
+                  })}
+                </Tabs.List>
+              ) : null
             }
-            onShowTab={(next) =>
-              setChoice((current) => chooseResultsTab(current, next))
+            leadWidth={values.file && wide ? railWidth : undefined}
+            roundedTop={false}
+            sticky
+            stickyTop={16}
+            title={title}
+            toolbar={
+              values.file ? (
+                <>
+                  <FileTag
+                    file={values.file}
+                    inputCount={inputCount}
+                    onRemove={() => void handleSelectedFile(null)}
+                  />
+                  <ChangeFileButton {...selection} />
+                </>
+              ) : null
             }
-            options={options}
-            outputs={values.outputs}
-            preview={preview}
-            tab={tab}
-            view={view}
-            {...selection}
           />
+          <Flex
+            flexDirection={{ base: 'column', lg: 'row' }}
+            flex={1}
+            overflow={{ lg: 'hidden' }}
+          >
+            {values.file && wide ? (
+              <Flex
+                as='aside'
+                flexDirection='column'
+                flexShrink={0}
+                overflow='hidden'
+                width={railWidth}
+                borderColor='border'
+                borderRightWidth={1}
+              >
+                <SettingsRail {...actions}>{settings}</SettingsRail>
+              </Flex>
+            ) : null}
+            <Flex
+              as='main'
+              flexDirection='column'
+              flex={1}
+              overflowY={{ lg: 'auto' }}
+            >
+              <Flex
+                flexDirection='column'
+                flex={1}
+                height={{ lg: 'full' }}
+                paddingTop={ready ? 0 : { base: 5, md: 6 }}
+                paddingBottom={ready ? 0 : { base: 4, md: 6 }}
+                css={{
+                  '--bulk-actions-height': `${barBelowResults ? barHeight : 0}px`
+                }}
+                paddingX={ready ? 0 : { base: 4, md: 6 }}
+              >
+                {ready && !view.results ? (
+                  <PreviewingNotice changed={view.parametersChanged} />
+                ) : null}
+                <WorkbenchCenter
+                  file={values.file}
+                  fileError={error}
+                  headers={source?.status === 'ready' ? source.headers : []}
+                  isInspecting={isInspecting}
+                  onSelectAllFormats={() =>
+                    form.setFieldValue(
+                      'formatSelections',
+                      allFormatSelections(formatOptions)
+                    )
+                  }
+                  onShowTab={(next) =>
+                    setChoice((current) => chooseResultsTab(current, next))
+                  }
+                  options={options}
+                  outputs={values.outputs}
+                  preview={preview}
+                  tab={tab}
+                  view={view}
+                  {...selection}
+                />
+              </Flex>
+            </Flex>
+          </Flex>
+          {barBelowResults ? (
+            <>
+              <SettingsDrawer
+                onOpenChange={setSettingsOpen}
+                open={settingsOpen}
+              >
+                {settings}
+              </SettingsDrawer>
+              <RailActions
+                ref={measureBar}
+                {...actions}
+                onOpenSettings={() => setSettingsOpen(true)}
+              />
+            </>
+          ) : null}
         </Flex>
-        {barBelowResults ? (
-          <>
-            <SettingsDrawer onOpenChange={setSettingsOpen} open={settingsOpen}>
-              {settings}
-            </SettingsDrawer>
-            <RailActions
-              ref={measureBar}
-              {...actions}
-              onOpenSettings={() => setSettingsOpen(true)}
-            />
-          </>
-        ) : null}
-      </AppShell>
+      </Flex>
     </Tabs.Root>
   )
 }
