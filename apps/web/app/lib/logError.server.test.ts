@@ -1,133 +1,57 @@
 import { handleError } from '@/entry.server'
-import { appSessionContext, type AppUser } from '@/lib/appUser.server'
 import { RouterContextProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { getSignInProviders } from './accountData.server'
-import { redactError } from './logError.server'
-
-const unreachableDb = {
-  HYPERDRIVE: {
-    connectionString: 'postgres://user:pass@127.0.0.1:1/geoswap'
-  } as Hyperdrive
-} as Env
-
-// The summary line; stack frames follow it.
-const firstLine = (logged: unknown) => String(logged).split('\n')[0]
+import { logServerError, serverErrorLog } from './logError.server'
 
 describe('server error logging', () => {
   afterEach(() => vi.restoreAllMocks())
 
-  it('keeps an ordinary error whole, stack and all', () => {
-    const error = new Error('Something broke')
+  it('formats an ordinary error with stack trace', () => {
+    const entry = serverErrorLog(new Error('Something broke'))
 
-    expect(redactError(error)).toBe(error)
-  })
-
-  it('logs a query error by name, code and SQL, without its parameters', () => {
-    const cause = Object.assign(new Error('connection reset'), {
-      code: 'ECONNRESET'
+    expect(entry).toEqual({
+      message: 'Server error',
+      error: expect.stringMatching(/^Error: Something broke\n/)
     })
-    const failure = Object.assign(
-      new Error('Failed query: select 1 where id = $1\nparams: user-secret'),
-      { name: 'DrizzleQueryError', params: ['user-secret'], cause }
-    )
-
-    expect(firstLine(redactError(failure))).toBe(
-      'Database query failed: select 1 where id = $1 (ECONNRESET)'
-    )
   })
 
-  // Where it failed, to debug it, without the message the stack starts with.
-  it('keeps the stack’s frames but none of its message', () => {
-    const failure = Object.assign(
-      new Error('Failed query: select 1 where id = $1\nparams: user-secret'),
-      { params: ['user-secret'] }
-    )
-    const [, ...frames] = String(redactError(failure)).split('\n')
-
-    expect(frames.join('\n')).toContain('logError.server.test.ts')
-    expect(frames.every((line) => /^\s+at /.test(line))).toBe(true)
-    expect(String(redactError(failure))).not.toContain('user-secret')
-  })
-
-  // A wrapper's message can name the user too, so none is copied.
-  it('finds a query error deep in a cause chain, and copies no wrapper', () => {
-    let error: Error = Object.assign(
-      new Error('Failed query: select 1 where id = $1\nparams: user-secret'),
-      { params: ['user-secret'] }
-    )
-
-    for (let depth = 0; depth < 6; depth++) {
-      error = new Error(`Couldn't load ada@example.test (${depth})`, {
-        cause: error
-      })
-    }
-
-    expect(firstLine(redactError(error))).toBe(
-      'Database query failed: select 1 where id = $1'
-    )
-    expect(String(redactError(error))).not.toContain('ada@example.test')
-  })
-
-  it('stops at a cause cycle', () => {
+  it('walks cause chains and stops cleanly at a cause cycle', () => {
     const first = new Error('first')
     const second = new Error('second', { cause: first })
     first.cause = second
 
-    expect(redactError(first)).toBe(first)
+    const entry = serverErrorLog(second, { event: 'Cycle test' })
+
+    expect(entry.message).toBe('Cycle test')
+    expect(entry.error).toContain('Error: second')
+    expect(entry.error).toContain('Caused by: Error: first')
   })
 
-  it('drops a code that isn’t a plain identifier', () => {
-    const failure = Object.assign(
-      new Error('Failed query: select 1\nparams: x'),
-      { params: ['x'], code: 'ada@example.test' }
-    )
-
-    expect(firstLine(redactError(failure))).toBe(
-      'Database query failed: select 1'
-    )
-  })
-
-  // A loader whose query fails throws to React Router, which logs through
-  // handleError. The /account loader's query carries the user's id.
-  // A loader whose query fails throws to React Router, which logs through
-  // handleError. The /account loader's query carries the user's id as a
-  // value: the error text leaves it out, and the entry names the signed-in
-  // user in its own field instead.
-  it('logs a loader’s failed query without its values, under the user', async () => {
-    const logged: unknown[] = []
-    vi.spyOn(console, 'error').mockImplementation((...args) => {
-      logged.push(...args)
+  it('includes a valid error code from the cause chain and ignores invalid ones', () => {
+    const withValidCode = Object.assign(new Error('outer'), {
+      cause: Object.assign(new Error('inner'), { code: 'ECONNRESET' })
     })
-    const userId = 'user-id-in-the-query'
-    const context = new RouterContextProvider()
-    context.set(appSessionContext, { userId, user: {} as AppUser })
-
-    const failure = await getSignInProviders(unreachableDb, userId).catch(
-      (error: unknown) => error
-    )
-    handleError(failure, {
-      request: new Request('https://geoswap.io/account'),
-      params: {},
-      context
+    const withInvalidCode = Object.assign(new Error('bad code'), {
+      code: 'not-a-valid code!'
     })
 
-    expect(failure).toBeInstanceOf(Error)
-    expect(logged).toEqual([
-      {
-        message: 'Request failed',
-        userId,
-        code: 'ECONNREFUSED',
-        error: expect.stringMatching(
-          /^Database query failed: select .* \(ECONNREFUSED\)\n\s+at /
-        )
-      }
-    ])
-    expect((logged[0] as { error: string }).error).not.toContain(userId)
+    expect(serverErrorLog(withValidCode).code).toBe('ECONNRESET')
+    expect(serverErrorLog(withInvalidCode)).not.toHaveProperty('code')
   })
 
-  it('logs without a user outside the signed-in pages', () => {
+  it('logs stringified non-Error values without crashing', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    logServerError('plain failure')
+
+    expect(error).toHaveBeenCalledWith({
+      message: 'Server error',
+      error: 'plain failure'
+    })
+  })
+
+  it('logs request errors via handleError', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
 
     handleError(new Error('Something broke'), {
@@ -148,7 +72,7 @@ describe('server error logging', () => {
     controller.abort()
 
     handleError(new Error('aborted'), {
-      request: new Request('https://geoswap.io/account', {
+      request: new Request('https://geoswap.io/convert', {
         signal: controller.signal
       }),
       params: {},

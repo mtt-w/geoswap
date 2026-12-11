@@ -64,15 +64,9 @@ describe('privacy policy content', () => {
       block.type === 'services' ? block.services.map((s) => s.name) : []
     )
 
-    // Hosting, database, Google sign-in, reverse geocoding and map tiles.
+    // Hosting, map tiles and support email.
     expect(names).toEqual(
-      expect.arrayContaining([
-        'Cloudflare',
-        'PlanetScale',
-        'Google',
-        'BigDataCloud',
-        'OpenFreeMap'
-      ])
+      expect.arrayContaining(['Cloudflare', 'OpenFreeMap', 'Zoho Mail'])
     )
   })
 

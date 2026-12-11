@@ -50,56 +50,6 @@ jobs:
 
       - run: npm run build:web
 
-      - name: Prepare Worker secrets
-        env:
-          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
-          OAUTH_PROXY_SECRET: ${{ secrets.OAUTH_PROXY_SECRET }}
-          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
-          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
-          BIGDATACLOUD_API_KEY: ${{ secrets.BIGDATACLOUD_API_KEY }}
-        run: |
-          node <<'NODE'
-          const fs = require('node:fs')
-
-          const names = [
-            'BETTER_AUTH_SECRET',
-            'OAUTH_PROXY_SECRET',
-            'GOOGLE_CLIENT_ID',
-            'GOOGLE_CLIENT_SECRET'
-          ]
-          // Without these the feature they serve reports itself unavailable.
-          const optionalNames = ['BIGDATACLOUD_API_KEY']
-          const missing = names.filter((name) => !process.env[name])
-
-          if (missing.length > 0) {
-            throw new Error(`Missing Worker bindings: ${missing.join(', ')}`)
-          }
-
-          const values = Object.fromEntries(
-            [...names, ...optionalNames.filter((name) => process.env[name])].map(
-              (name) => [name, process.env[name]]
-            )
-          )
-          fs.writeFileSync(
-            'apps/web/.worker-secrets.json',
-            JSON.stringify(values),
-            { mode: 0o600 }
-          )
-          NODE
-
-      # Runs before deploy, so migrations must stay backward-compatible with
-      # the currently deployed worker (additive first).
-      - name: Run database migrations
-        if: github.event_name == 'push'
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: |
-          if [ -f packages/db/migrations/meta/_journal.json ]; then
-            npm --workspace @geoswap/db run db:migrate
-          else
-            echo "No migrations yet, skipping"
-          fi
-
       - name: Deploy to production
         if: github.event_name == 'push'
         uses: cloudflare/wrangler-action@v4
@@ -107,7 +57,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: apps/web
-          command: deploy --secrets-file .worker-secrets.json
+          command: deploy
 
       - name: Upload preview version
         if: github.event_name == 'pull_request'
@@ -117,11 +67,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: apps/web
-          command: versions upload --secrets-file .worker-secrets.json
-
-      - name: Remove Worker secrets file
-        if: always()
-        run: rm -f apps/web/.worker-secrets.json
+          command: versions upload
 
       - name: Comment preview URL on PR
         if: github.event_name == 'pull_request' && steps.preview.outputs.deployment-url != ''

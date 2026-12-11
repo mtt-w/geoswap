@@ -34,7 +34,6 @@ export default defineConfig({
     excludeSources: [
       'apps/web/**',
       'apps/extension/store/**',
-      'packages/db/**',
       'docs/**',
       'script/**',
       'seeds/**',

@@ -23,7 +23,3 @@ _Avoid_: Demo results
 **Bulk results**:
 The results of converting the complete uploaded coordinate dataset.
 _Avoid_: Conversion preview
-
-**History**:
-A person's saved coordinate lookups, available to revisit across their devices.
-_Avoid_: Activity feed, conversion jobs

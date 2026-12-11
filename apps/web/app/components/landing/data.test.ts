@@ -11,7 +11,6 @@ import {
   geoswapUseCases,
   giza,
   liveFeed,
-  pricingTiers,
   trustItems
 } from './data'
 
@@ -100,25 +99,6 @@ describe('landing marketing content', () => {
     }
   })
 
-  it('highlights exactly one pricing tier (Pro)', () => {
-    const highlighted = pricingTiers.filter((tier) => tier.highlight)
-    expect(highlighted).toHaveLength(1)
-    expect(highlighted[0].name).toBe('Pro')
-  })
-
-  it('marks paid pricing tiers as coming soon', () => {
-    const paidTiers = pricingTiers.filter((tier) => tier.name !== 'Free')
-    expect(paidTiers.map((tier) => tier.name)).toEqual(['Pro'])
-    expect(
-      paidTiers.every(
-        (tier) =>
-          tier.availability === 'comingSoon' &&
-          tier.price === 'Coming soon' &&
-          tier.cta === 'Launching soon'
-      )
-    ).toBe(true)
-  })
-
   it('keeps the live feed inside valid coordinate ranges', () => {
     const ids = new Set<string>()
 
@@ -139,33 +119,6 @@ describe('landing marketing content', () => {
     expect(new Set(geoswapUseCases.map((u) => u.who)).size).toBe(8)
     expect(alsoUsedBy).toHaveLength(5)
     expect(trustItems).toHaveLength(4)
-  })
-
-  it('lists a coming-soon feature only until it ships', () => {
-    for (const tier of pricingTiers) {
-      for (const item of tier.comingSoon ?? []) {
-        expect(tier.features).not.toContain(item)
-      }
-    }
-  })
-
-  it('keeps the Pro list aligned with the documented Pro features', () => {
-    const pro = pricingTiers.find((tier) => tier.name === 'Pro')
-    // A documented feature may be live or still coming soon.
-    const copy = [...(pro?.features ?? []), ...(pro?.comingSoon ?? [])].join(
-      ' '
-    )
-    for (const feature of [
-      /reverse geocoding/i,
-      /history/i,
-      /bulk/i,
-      /map location/i,
-      /webpage/i,
-      /projections/i,
-      /api/i
-    ]) {
-      expect(copy).toMatch(feature)
-    }
   })
 
   it('describes supported formats without claiming every system', () => {

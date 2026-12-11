@@ -33,8 +33,7 @@ import {
   locationRowContent,
   readingHeading,
   type LocationRowContent,
-  type ReadingCountry,
-  type ReadingLocation
+  type ReadingCountry
 } from './readingLocation'
 import {
   convertedInputFrom,
@@ -74,7 +73,8 @@ const fromLg = <T,>(wide: boolean, value: { base?: T; md?: T; lg: T }) =>
 // point at with aria-describedby.
 export const readingsErrorId = 'hero-coordinate-error'
 
-// Preferences are a signed-in user's; the homepage demo converts without them.
+// Coordinate preferences optionally control order, visible formats, precision
+// and projections.
 export const convertInput = (
   input: string,
   format?: CoordinateFormat,
@@ -117,8 +117,7 @@ const CopyRow = ({
   color,
   corners,
   compact = false,
-  labelExtra,
-  muted = false
+  labelExtra
 }: {
   row: HeroRow
   color: HeroReading['color']
@@ -126,8 +125,6 @@ const CopyRow = ({
   compact?: boolean
   // Shown after the label, such as the Location row's badges.
   labelExtra?: ReactNode
-  // A value standing in while a better one loads.
-  muted?: boolean
 }) => (
   // Compact rows share a line. Clipping lets each shrink to its share when the
   // pill grows from Copy to Copied, instead of widening the rail.
@@ -216,11 +213,7 @@ const CopyRow = ({
             )}
             {labelExtra}
           </Span>
-          <Span
-            color={muted ? 'fg.muted' : undefined}
-            fontFamily='mono'
-            truncate
-          >
+          <Span fontFamily='mono' truncate>
             {row.value}
           </Span>
         </Span>
@@ -312,9 +305,9 @@ const AxisRowGroup = ({
   )
 }
 
-// Where a reading falls: the place (Medium), otherwise the country, sea or
-// ocean (Low). It copies like any other row, with a Disputed badge for a
-// disputed area. With nothing to copy yet, it says why. It heads the latitude and longitude
+// Where a reading falls: the country, sea or ocean, worked out on the device.
+// It copies like any other row, with a Disputed badge for a disputed area.
+// With nothing to copy yet, it says why. It heads the latitude and longitude
 // group, so only its top corners are rounded.
 const LocationRow = ({
   color,
@@ -328,18 +321,14 @@ const LocationRow = ({
       row={{ abbr: '', label: 'Location', value: content.value }}
       color={color}
       corners={stackCorners(0, 2)}
-      muted={content.muted}
       labelExtra={
-        <>
-          {content.disputed ? (
-            <Tooltip content={content.disputed.claim}>
-              <Badge colorPalette='gray' size='xs' variant='subtle'>
-                Disputed
-              </Badge>
-            </Tooltip>
-          ) : null}
-          {content.note ? <Span truncate>{content.note}</Span> : null}
-        </>
+        content.disputed ? (
+          <Tooltip content={content.disputed.claim}>
+            <Badge colorPalette='gray' size='xs' variant='subtle'>
+              Disputed
+            </Badge>
+          </Tooltip>
+        ) : null
       }
     />
   ) : (
@@ -625,20 +614,17 @@ interface ReadingsWorkspaceProps {
   height: { base: string; md: string; lg: string }
   // Shown in the readings card while there is no input yet.
   placeholder?: ReactNode
-  // A signed-in user's preferences: axis order, visible formats, precision.
+  // Coordinate preferences: axis order, visible formats, precision, projections.
   preferences?: CoordinatePreferences
   // Off when the map fills its page, so a plain scroll zooms it.
   scrollLock?: boolean
-  // The workspace is the whole page (the signed-in Convert page). Below lg
-  // the map fills the screen until there is a reading, and the conversions
-  // then flow on in the page rather than scrolling in a box of their own.
+  // The workspace fills its page. Below lg the map fills the screen until
+  // there is a reading, and the conversions then flow on in the page rather
+  // than scrolling in a box of their own.
   fillsPage?: boolean
   // Below lg the conversions flow on in the page, as with fillsPage, with
   // their header sticking this far down: the height of the page's sticky bar.
   railStickyTop?: number | string
-  // Each reading's place lookup (Medium, on Convert). Every reading also
-  // gets its country, sea or ocean (Low), worked out on the device.
-  locations?: Partial<Record<HeroReading['letter'], ReadingLocation>>
   onPickPoint?: (coordinate: string) => void
   // Laid out as from lg at every size, with the map and rail side by side:
   // the extension popup is narrower than lg but has room for both.
@@ -648,13 +634,12 @@ interface ReadingsWorkspaceProps {
   animateRail?: boolean
 }
 
-// Shared by the homepage converter and the signed-in Convert page.
+// Shared by the web converter and the extension.
 export const ReadingsWorkspace = ({
   fillsPage = false,
   railStickyTop,
   result,
   height,
-  locations,
   placeholder,
   preferences,
   onPickPoint,
@@ -692,10 +677,7 @@ export const ReadingsWorkspace = ({
       // imported, to keep app code out of the homepage bundle.
       stickyTop={railStickyTop ?? (fillsPage ? 12 : undefined)}
       wide={wide}
-      location={locationRowContent(
-        locations?.[activeReading.letter],
-        countries[activeReading.letter]
-      )}
+      location={locationRowContent(countries[activeReading.letter])}
       preferences={preferences}
       reading={activeReading}
     />
@@ -823,11 +805,7 @@ export const ReadingsWorkspace = ({
                     fontSize='sm'
                     fontWeight='medium'
                   >
-                    {readingHeading(
-                      reading,
-                      locations?.[reading.letter],
-                      countries[reading.letter]
-                    )}
+                    {readingHeading(reading, countries[reading.letter])}
                     <Span
                       color='fg.muted'
                       fontFamily='mono'

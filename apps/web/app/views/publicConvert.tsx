@@ -6,9 +6,8 @@ import {
   getPreferredExtensionStore,
   HeroConverter
 } from '@/components/landing'
-import { cloudflareContext } from '@/lib/cloudflare.server'
-import { isAuthEnabled } from '@/lib/featureFlags.server'
 import { Box, Flex, Heading, Text } from '@chakra-ui/react'
+import { useSearchParams } from 'react-router'
 
 import type { Route } from './+types/publicConvert'
 
@@ -25,13 +24,8 @@ export const meta: Route.MetaFunction = () => [
   { tagName: 'link', rel: 'canonical', href: canonicalUrl }
 ]
 
-// The public converter: the homepage's, on a page of its own. It needs no
-// account, so the auth flag only decides what the nav shows.
-export async function loader({ request, context }: Route.LoaderArgs) {
-  const { env } = context.get(cloudflareContext)
-
+export async function loader({ request }: Route.LoaderArgs) {
   return {
-    authEnabled: await isAuthEnabled(env, request),
     preferredStore: getPreferredExtensionStore(
       request.headers.get('user-agent')
     )
@@ -39,10 +33,12 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 }
 
 export default function PublicConvert({ loaderData }: Route.ComponentProps) {
-  const { authEnabled, preferredStore } = loaderData
+  const { preferredStore } = loaderData
+  const [searchParams, setSearchParams] = useSearchParams()
+  const initialInput = searchParams.get('q')?.trim() || undefined
 
   return (
-    <DocumentPage authEnabled={authEnabled} preferredStore={preferredStore}>
+    <DocumentPage preferredStore={preferredStore}>
       <Box
         maxWidth='1280px'
         paddingTop={{ base: 10, md: 14 }}
@@ -88,7 +84,17 @@ export default function PublicConvert({ loaderData }: Route.ComponentProps) {
             store={preferredStore}
           />
         </Flex>
-        <HeroConverter flowsInPage />
+        <HeroConverter
+          flowsInPage
+          initialInput={initialInput}
+          onInputChange={(value) => {
+            const trimmed = value.trim()
+            setSearchParams(trimmed ? { q: trimmed } : {}, {
+              preventScrollReset: true,
+              replace: true
+            })
+          }}
+        />
       </Box>
     </DocumentPage>
   )

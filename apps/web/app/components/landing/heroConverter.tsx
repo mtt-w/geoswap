@@ -192,17 +192,25 @@ const ConverterToolbar = ({
   )
 }
 
-// The converter on the homepage and the signed-out /convert. Each reading
-// shows its country, sea or ocean, worked out on the device. A point picked
-// on the map converts at once. `flowsInPage` (on /convert) lets the
-// conversions run on in the page below lg rather than scrolling in a box
-// inside it.
-const HeroConverter = ({ flowsInPage = false }: { flowsInPage?: boolean }) => {
+// The converter on the homepage and /convert. Each reading shows its
+// country, sea or ocean, worked out on the device. A point picked on the map
+// converts at once. `flowsInPage` (on /convert) lets the conversions run on in
+// the page below lg rather than scrolling in a box inside it.
+const HeroConverter = ({
+  flowsInPage = false,
+  initialInput,
+  onInputChange
+}: {
+  flowsInPage?: boolean
+  initialInput?: string
+  onInputChange?: (input: string) => void
+}) => {
   const { preferences } = useLocalPreferences()
+  const startingInput = initialInput?.trim() || defaultHeroSample.raw
   const [submitted, setSubmitted] = useState<{
     input: string
     format?: CoordinateFormat
-  }>({ input: defaultHeroSample.raw })
+  }>({ input: startingInput })
   const result = useMemo(
     () => convertInput(submitted.input, submitted.format, preferences),
     [submitted, preferences]
@@ -210,8 +218,8 @@ const HeroConverter = ({ flowsInPage = false }: { flowsInPage?: boolean }) => {
   // Bumped on every conversion, so the workspace resets even when the same
   // input is converted again.
   const [conversion, setConversion] = useState(0)
-  // The last point picked on the map. Each pick remounts the toolbar with it
-  // as the input; the map stays, so it isn't reloaded.
+  // The last point picked on the map. Each pick remounts the workspace
+  // toolbar with it as the input; the map stays, so it isn't reloaded.
   const [picked, setPicked] = useState({ count: 0, input: '' })
 
   return (
@@ -230,12 +238,13 @@ const HeroConverter = ({ flowsInPage = false }: { flowsInPage?: boolean }) => {
     >
       <ConverterToolbar
         key={`pick-${picked.count}`}
-        initialInput={picked.input || defaultHeroSample.raw}
+        initialInput={picked.input || startingInput}
         hasError={!result.readings.length}
         submittedInput={result.input}
         onConvert={(value, format) => {
           setSubmitted({ input: value, format })
           setConversion((count) => count + 1)
+          onInputChange?.(value)
         }}
       />
       <ReadingsWorkspace
@@ -247,6 +256,7 @@ const HeroConverter = ({ flowsInPage = false }: { flowsInPage?: boolean }) => {
             count: current.count + 1,
             input: coordinate
           }))
+          onInputChange?.(coordinate)
         }}
         preferences={preferences}
         // The landing nav's height, with its border.

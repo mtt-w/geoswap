@@ -70,12 +70,12 @@ case "$target" in
     run_npm run dev:web
     ;;
   extension)
-    "$ROOT_DIR/script/update" --skip-db
+    "$ROOT_DIR/script/update"
     log_step "Starting extension dev (Brave)"
     run_npm run dev:extension
     ;;
   extension:debug)
-    "$ROOT_DIR/script/update" --skip-db
+    "$ROOT_DIR/script/update"
     marker="$(mktemp)"
     launch_debug_brave "$marker" &
     loader_pid=$!
@@ -84,7 +84,7 @@ case "$target" in
     run_npm run dev:extension
     ;;
   extension:firefox)
-    "$ROOT_DIR/script/update" --skip-db
+    "$ROOT_DIR/script/update"
     log_step "Starting extension dev (Firefox)"
     run_npm run dev:extension:firefox
     ;;

@@ -9,37 +9,10 @@
   "assets": {
     "directory": "./build/client"
   },
-  "vars": {
-    "BETTER_AUTH_URL": "https://geoswap.io"
-  },
-  // Query strings stay out of logs and traces: auth links carry one-time
-  // tokens there (email verification, OAuth callbacks), and /convert?q= holds
-  // the user's coordinates.
+  // Query strings stay out of logs and traces because /convert?q= holds the
+  // user's coordinates.
   "observability": {
     "enabled": true,
     "redact_query_string": true
-  },
-  "hyperdrive": [
-    {
-      "binding": "HYPERDRIVE",
-      "id": "6e40c2a51be0438ea2fe4e2c75032de0",
-      "localConnectionString": "postgres://postgres:postgres@127.0.0.1:5432/geoswap"
-    }
-  ],
-  // Auth emails. Local dev simulates sends: the dev server logs each email
-  // and saves it to a file instead of delivering it.
-  "send_email": [
-    {
-      "name": "EMAIL",
-      "allowed_sender_addresses": ["noreply@geoswap.io"]
-    }
-  ],
-  // Local dev evaluates Flagship's local flag store, which script/update
-  // seeds, so the dev server needs no Cloudflare login.
-  "flagship": [
-    {
-      "binding": "FLAGS",
-      "app_id": "e455104a-19d5-43c4-937b-5b0602acb555"
-    }
-  ]
+  }
 }

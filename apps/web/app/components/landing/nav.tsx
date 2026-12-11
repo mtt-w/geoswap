@@ -1,5 +1,4 @@
 import type { MouseEvent } from 'react'
-import { AuthButton } from '@/components/auth'
 import {
   ExtensionInstallButton,
   storeIcons
@@ -10,8 +9,6 @@ import {
 } from '@/components/landing/extensionStore'
 import { PreferencesOverlay } from '@/components/preferences'
 import { ColorModeButton, Logo } from '@/components/ui'
-import { appEntryPath } from '@/lib/appEntry'
-import { authClient } from '@/lib/authClient'
 import {
   Box,
   Flex,
@@ -22,18 +19,10 @@ import {
   Menu,
   Portal
 } from '@chakra-ui/react'
-import {
-  LuAppWindow,
-  LuFileSpreadsheet,
-  LuHash,
-  LuLogIn,
-  LuMenu,
-  LuRepeat
-} from 'react-icons/lu'
+import { LuFileSpreadsheet, LuHash, LuMenu, LuRepeat } from 'react-icons/lu'
 import { href, NavLink, Link as RouterLink, useLocation } from 'react-router'
 
 type NavProps = {
-  authEnabled: boolean
   preferredStore: ExtensionStore
 }
 
@@ -45,23 +34,8 @@ const scrollToFormats = (pathname: string) => (event: MouseEvent) => {
   window.history.replaceState(null, '', '/#formats')
 }
 
-// Its own component so the session is only fetched when auth is on: the
-// hook requests /api/auth/get-session as soon as it mounts.
-const NavMenuAuthItem = () => {
-  const { data: session } = authClient.useSession()
-
-  return (
-    <Menu.Item asChild value='auth'>
-      <RouterLink to={session ? appEntryPath : href('/login')}>
-        <Icon>{session ? <LuAppWindow /> : <LuLogIn />}</Icon>
-        {session ? 'Open app' : 'Sign in'}
-      </RouterLink>
-    </Menu.Item>
-  )
-}
-
-// Below md the navigation links and install/sign-in actions move into a menu.
-const NavMenu = ({ authEnabled, preferredStore }: NavProps) => {
+// Below md the navigation links and install action move into a menu.
+const NavMenu = ({ preferredStore }: NavProps) => {
   const { pathname } = useLocation()
   const StoreIcon = storeIcons[preferredStore]
 
@@ -119,7 +93,6 @@ const NavMenu = ({ authEnabled, preferredStore }: NavProps) => {
                 Add to browser
               </a>
             </Menu.Item>
-            {authEnabled ? <NavMenuAuthItem /> : null}
           </Menu.Content>
         </Menu.Positioner>
       </Portal>
@@ -135,7 +108,7 @@ const navLinkStyle = {
   whiteSpace: 'nowrap'
 } as const
 
-const LandingNav = ({ authEnabled, preferredStore }: NavProps) => {
+const LandingNav = ({ preferredStore }: NavProps) => {
   const { pathname } = useLocation()
 
   return (
@@ -193,7 +166,6 @@ const LandingNav = ({ authEnabled, preferredStore }: NavProps) => {
             variant='outline'
           />
           <HStack gap={2} hideBelow='md'>
-            {authEnabled ? <AuthButton /> : null}
             <ExtensionInstallButton
               colorPalette='blue'
               layerStyle='raised'
@@ -205,7 +177,7 @@ const LandingNav = ({ authEnabled, preferredStore }: NavProps) => {
               store={preferredStore}
             />
           </HStack>
-          <NavMenu authEnabled={authEnabled} preferredStore={preferredStore} />
+          <NavMenu preferredStore={preferredStore} />
         </HStack>
       </Flex>
     </Box>

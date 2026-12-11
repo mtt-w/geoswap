@@ -1,6 +1,5 @@
-// Country names as labels show them. Shared by the offline country lookup
-// and the web app's Pro place labels, so a country reads the same in both.
-// Kept apart from the lookup, so importing names doesn't load its data.
+// Country names as labels show them. Kept apart from the lookup, so importing
+// names doesn't load its data.
 
 // Names that read oddly in a label as the runtime gives them ("Congo -
 // Kinshasa", "Hong Kong SAR China").

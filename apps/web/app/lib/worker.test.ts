@@ -20,8 +20,8 @@ beforeEach(() => {
 
 describe('Worker request context', () => {
   it('provides isolated Cloudflare bindings for concurrent requests', async () => {
-    const firstEnv = { BETTER_AUTH_URL: 'https://first.example' } as Env
-    const secondEnv = { BETTER_AUTH_URL: 'https://second.example' } as Env
+    const firstEnv = { tag: 'first' } as unknown as Env
+    const secondEnv = { tag: 'second' } as unknown as Env
     const firstCtx = { waitUntil: vi.fn() } as unknown as ExecutionContext
     const secondCtx = { waitUntil: vi.fn() } as unknown as ExecutionContext
     const first = incomingRequest('https://first.example/')
@@ -48,24 +48,9 @@ describe('Worker request context', () => {
     })
     expect(handleRequest.mock.calls[1][0]).toBe(second)
   })
-
-  it.each(['/api/reverse-geocode'])(
-    'keeps extension preflight requests to %s outside the router',
-    async (path) => {
-      const response = await worker.fetch(
-        incomingRequest(`https://geoswap.io${path}`, { method: 'OPTIONS' }),
-        {} as Env,
-        {} as ExecutionContext
-      )
-
-      expect(response.status).toBe(204)
-      expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*')
-      expect(handleRequest).not.toHaveBeenCalled()
-    }
-  )
 })
 
-describe('Old app paths', () => {
+describe('Retired /app paths', () => {
   const fetchPath = (path: string) =>
     worker.fetch(
       incomingRequest(`https://geoswap.io${path}`),
@@ -74,11 +59,15 @@ describe('Old app paths', () => {
     )
 
   it.each([
-    ['/history', '/app/history'],
-    ['/account', '/app/account'],
-    ['/account?error=access_denied', '/app/account?error=access_denied'],
-    ['/preferences', '/app/preferences']
-  ])('redirects %s to %s for good', async (path, location) => {
+    ['/app', '/convert'],
+    ['/app/', '/convert'],
+    ['/app?q=30,31', '/convert?q=30,31'],
+    ['/app/convert?q=30,31', '/convert?q=30,31'],
+    ['/app/bulk?source=nav', '/bulk?source=nav'],
+    ['/app/preferences', '/convert'],
+    ['/app/account', '/'],
+    ['/app/history', '/']
+  ])('redirects %s to %s permanently', async (path, location) => {
     const response = await fetchPath(path)
 
     expect(response.status).toBe(301)
@@ -86,13 +75,16 @@ describe('Old app paths', () => {
     expect(handleRequest).not.toHaveBeenCalled()
   })
 
-  // /convert and /bulk are public pages now, not old app paths.
-  it.each(['/convert', '/bulk', '/app/account', '/account/settings'])(
-    'leaves %s to the router',
-    async (path) => {
-      await fetchPath(path)
+  it.each([
+    '/',
+    '/convert',
+    '/bulk',
+    '/changelog',
+    '/privacy-policy',
+    '/app/unknown'
+  ])('leaves %s to the router', async (path) => {
+    await fetchPath(path)
 
-      expect(handleRequest).toHaveBeenCalledOnce()
-    }
-  )
+    expect(handleRequest).toHaveBeenCalledOnce()
+  })
 })
