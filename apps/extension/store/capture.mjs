@@ -58,6 +58,13 @@ const frames = [
   { id: 'paste', width: 1280, height: 800, firefox: true },
   { id: 'private', width: 1280, height: 800, firefox: true },
   { id: 'tile', width: 440, height: 280 },
+  {
+    id: 'tile-firefox',
+    width: 1280,
+    height: 800,
+    scale: firefoxScale,
+    file: 'firefox/tile.png'
+  },
   { id: 'marquee', width: 1400, height: 560 }
 ]
 
@@ -359,6 +366,18 @@ const renderFrames = async (cdp) => {
 
   try {
     for (const frame of frames) {
+      if (frame.file) {
+        await renderFrame(
+          cdp,
+          server,
+          frame,
+          frame.scale ?? 1,
+          path.join(outDir, frame.file)
+        )
+        console.log(`rendered frame: ${frame.file}`)
+        continue
+      }
+
       await renderFrame(
         cdp,
         server,

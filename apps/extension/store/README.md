@@ -23,10 +23,10 @@ map tiles load from CARTO, so it needs a network connection.
 Everything lands in `out/`. The finished store images are committed, so a
 change to them shows in review; the raw popup captures are not:
 
-| File                                                                      | Size        | Use                                    |
-| ------------------------------------------------------------------------- | ----------- | -------------------------------------- |
-| `hero.png`, `swap.png`, `formats.png`, `paste.png`, `private.png`         | 1280 x 800  | Chrome Web Store screenshots, in order |
-| `firefox/hero.png`, `swap.png`, `formats.png`, `paste.png`, `private.png` | 2400 x 1500 | Firefox Add-ons screenshots, in order  |
-| `tile.png`                                                                | 440 x 280   | Chrome small promo tile                |
-| `marquee.png`                                                             | 1400 x 560  | Chrome marquee promo tile              |
-| `popup/*.png`                                                             | 1600 x 1200 | The raw popup captures the frames use  |
+| File                                                                                  | Size        | Use                                    |
+| ------------------------------------------------------------------------------------- | ----------- | -------------------------------------- |
+| `hero.png`, `swap.png`, `formats.png`, `paste.png`, `private.png`                     | 1280 x 800  | Chrome Web Store screenshots, in order |
+| `firefox/tile.png`, `hero.png`, `swap.png`, `formats.png`, `paste.png`, `private.png` | 2400 x 1500 | Firefox Add-ons listing images         |
+| `tile.png`                                                                            | 440 x 280   | Chrome small promo tile                |
+| `marquee.png`                                                                         | 1400 x 560  | Chrome marquee promo tile              |
+| `popup/*.png`                                                                         | 1600 x 1200 | The raw popup captures the frames use  |
