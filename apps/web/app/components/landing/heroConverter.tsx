@@ -28,17 +28,20 @@ const inputId = 'hero-coordinate-input'
 const formatOptions = createListCollection({ items: coordinateFormatOptions })
 
 const ConverterToolbar = ({
+  initialInput,
   submittedInput,
   hasError,
   onConvert
 }: {
+  // Already converted when the toolbar mounts: the default sample, or a
+  // point picked on the map.
+  initialInput: string
   submittedInput: string
   hasError: boolean
   onConvert: (input: string, format: CoordinateFormat) => void
 }) => {
-  const [input, setInput] = useState(defaultHeroSample.raw)
+  const [input, setInput] = useState(initialInput)
   const [format, setFormat] = useState(() => formatHintFor(input))
-  // The page opens on the default sample already converted.
   const [submitted, setSubmitted] = useState({ input, format })
   const invalid = hasError && input.trim() === submittedInput
 
@@ -189,8 +192,8 @@ const ConverterToolbar = ({
 }
 
 // The converter on the homepage and the signed-out /convert. Each reading
-// shows its country, sea or ocean, worked out on the device, with a gold Pro
-// badge: Pro shows the city. `flowsInPage` (on /convert) lets the
+// shows its country, sea or ocean, worked out on the device. A point picked
+// on the map converts at once. `flowsInPage` (on /convert) lets the
 // conversions run on in the page below lg rather than scrolling in a box
 // inside it.
 const HeroConverter = ({ flowsInPage = false }: { flowsInPage?: boolean }) => {
@@ -200,6 +203,9 @@ const HeroConverter = ({ flowsInPage = false }: { flowsInPage?: boolean }) => {
   // Bumped on every conversion, so the workspace resets even when the same
   // input is converted again.
   const [conversion, setConversion] = useState(0)
+  // The last point picked on the map. Each pick remounts the toolbar with it
+  // as the input; the map stays, so it isn't reloaded.
+  const [picked, setPicked] = useState({ count: 0, input: '' })
 
   return (
     <Box
@@ -216,6 +222,8 @@ const HeroConverter = ({ flowsInPage = false }: { flowsInPage?: boolean }) => {
       scrollMarginTop='80px'
     >
       <ConverterToolbar
+        key={`pick-${picked.count}`}
+        initialInput={picked.input || defaultHeroSample.raw}
         hasError={!result.readings.length}
         submittedInput={result.input}
         onConvert={(value, format) => {
@@ -226,8 +234,13 @@ const HeroConverter = ({ flowsInPage = false }: { flowsInPage?: boolean }) => {
       <ReadingsWorkspace
         key={conversion}
         height={{ base: '420px', md: '500px', lg: '620px' }}
-        // These pages don't look up the session, so everyone sees the badge.
-        locationUpsell
+        onPickPoint={(coordinate) => {
+          setResult(convertInput(coordinate))
+          setPicked((current) => ({
+            count: current.count + 1,
+            input: coordinate
+          }))
+        }}
         // The landing nav's height, with its border.
         railStickyTop={flowsInPage ? '65px' : undefined}
         result={result}

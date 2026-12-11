@@ -26,9 +26,8 @@ export async function loader({ context }: Route.LoaderArgs) {
 
   return {
     user,
-    // Projections are Pro. Saving keeps them either way, so a plan change
-    // doesn't lose them.
-    canUseProjections: hasTier(user.tier, 'pro'),
+    // City lookups are Pro.
+    canLookUpCities: hasTier(user.tier, 'pro'),
     preferences: await getCoordinatePreferences(env, userId)
   }
 }
@@ -70,7 +69,7 @@ export async function action({ request, context }: Route.ActionArgs) {
 }
 
 export default function Preferences({ loaderData }: Route.ComponentProps) {
-  const { canUseProjections, user, preferences } = loaderData
+  const { canLookUpCities, user, preferences } = loaderData
 
   return (
     <SettingsLayout
@@ -80,7 +79,7 @@ export default function Preferences({ loaderData }: Route.ComponentProps) {
       user={user}
     >
       <PreferencesSection
-        canUseProjections={canUseProjections}
+        canLookUpCities={canLookUpCities}
         preferences={preferences}
       />
     </SettingsLayout>

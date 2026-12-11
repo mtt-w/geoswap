@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
-import { Badge, Button, Flex, Span, useChakraContext } from '@chakra-ui/react'
+import { Button, Flex, Span, useChakraContext } from '@chakra-ui/react'
 import { LuMapPin } from 'react-icons/lu'
 import Map, {
   Layer,
@@ -34,8 +34,7 @@ interface ReadingsMapProps {
   selected: number
   focus: MapFocus | null
   onSelect: (index: number) => void
-  // Without it (the homepage, a free account) the point button is shown
-  // locked, as a Pro feature.
+  // Without it there is no point button.
   onPickPoint?: (coordinate: string) => void
   colorMode: ColorMode
   // Ctrl + scroll to zoom, so a map in a scrolling page doesn't trap the
@@ -441,29 +440,7 @@ const ReadingsMap = ({
           >
             <LuMapPin />
           </MapControlButton>
-        ) : (
-          <MapControlButton
-            aria-disabled
-            aria-label='Set a point on the map (Pro)'
-            tooltip={
-              <Flex alignItems='center' gap={1.5}>
-                Set a point on the map
-                <Badge
-                  fontFamily='mono'
-                  fontWeight='bold'
-                  colorPalette='yellow'
-                  size='xs'
-                  variant='subtle'
-                >
-                  Pro
-                </Badge>
-              </Flex>
-            }
-            tooltipPlacement='left'
-          >
-            <LuMapPin />
-          </MapControlButton>
-        )}
+        ) : null}
       </MapZoomControls>
       {pickingPoint ? (
         <Flex

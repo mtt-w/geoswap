@@ -1,5 +1,4 @@
 import { PageHeader } from '@/components/layout'
-import useIsProAccount from '@/hooks/useIsProAccount'
 import { useStorage } from '@/hooks/useStorage'
 import {
   defaultUserSettings,
@@ -17,17 +16,12 @@ import {
 } from '@geoswap/ui/settings'
 
 type DevSwitch = {
-  key: 'enableProMode' | 'showDebugTools'
+  key: 'showDebugTools'
   title: string
   description: string
 }
 
 const devSwitches: DevSwitch[] = [
-  {
-    key: 'enableProMode',
-    title: 'Pro mode',
-    description: 'Shows Pro-gated UI while developing.'
-  },
   {
     key: 'showDebugTools',
     title: 'Debug tools',
@@ -41,7 +35,6 @@ export const Settings = () => {
   const { value: storedSettings, setValue: setStoredSettings } =
     useStorage(storeUserSettings)
   const settings = normalizeUserSettings(storedSettings)
-  const isPro = useIsProAccount()
   const save = (next: Partial<UserSettings>) =>
     setStoredSettings(normalizeUserSettings({ ...settings, ...next }))
 
@@ -55,7 +48,6 @@ export const Settings = () => {
             onReset={() =>
               save({
                 ...defaultUserSettings,
-                enableProMode: settings.enableProMode,
                 showDebugTools: settings.showDebugTools
               })
             }
@@ -76,11 +68,7 @@ export const Settings = () => {
           How GeoSwap shows your coordinates. Changes save automatically and
           sync through your browser.
         </Text>
-        <PreferencesFields
-          canUseProjections={isPro}
-          preferences={settings}
-          save={save}
-        />
+        <PreferencesFields preferences={settings} save={save} />
         {import.meta.env.DEV && (
           <SettingsSection label='Development'>
             {devSwitches.map((devSwitch) => (

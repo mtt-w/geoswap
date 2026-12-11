@@ -23,8 +23,7 @@ describe('settings', () => {
       },
       padDecimals: true,
       preserveAltitude: false,
-      showDebugTools: false,
-      enableProMode: false
+      showDebugTools: false
     })
 
     expect(settings.advancedPrecision.decimal).toBe(3)
@@ -34,7 +33,6 @@ describe('settings', () => {
     expect(settings.padDecimals).toBe(true)
     expect(settings.preserveAltitude).toBe(false)
     expect(settings.showDebugTools).toBe(false)
-    expect(settings.enableProMode).toBe(false)
     expect(Object.keys(settings.outputFormats).sort()).toEqual(
       outputFormatOptions.map(({ key }) => key).sort()
     )
@@ -43,12 +41,10 @@ describe('settings', () => {
   it('defaults dev mode settings when stored values are invalid', () => {
     expect(
       normalizeUserSettings({
-        showDebugTools: 'nope' as unknown as boolean,
-        enableProMode: 'nope' as unknown as boolean
+        showDebugTools: 'nope' as unknown as boolean
       })
     ).toMatchObject({
-      showDebugTools: defaultUserSettings.showDebugTools,
-      enableProMode: defaultUserSettings.enableProMode
+      showDebugTools: defaultUserSettings.showDebugTools
     })
   })
 

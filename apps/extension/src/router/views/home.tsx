@@ -3,7 +3,6 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import { useMemo, useState } from 'react'
 import { useSubmitCoordinates } from '@/components/coordinateForm'
 import { Tooltip } from '@/components/ui'
-import useIsProAccount from '@/hooks/useIsProAccount'
 import { useStorage } from '@/hooks/useStorage'
 import { normalizeUserSettings } from '@/utils/settings'
 import {
@@ -107,13 +106,7 @@ const FunFact = () => {
 
 // The readings card before anything is converted: where to type, the
 // examples (each converts at once), and a fun fact.
-const Examples = ({
-  canPickPoint,
-  onExample
-}: {
-  canPickPoint: boolean
-  onExample: (raw: string) => void
-}) => (
+const Examples = ({ onExample }: { onExample: (raw: string) => void }) => (
   <>
     <Stack gap={3} padding={3}>
       <Stack gap={1}>
@@ -121,9 +114,7 @@ const Examples = ({
           Convert a coordinate
         </Text>
         <Text color='fg.muted' fontSize='xs'>
-          {canPickPoint
-            ? 'Enter a coordinate, try an example, or use the pin button on the map.'
-            : 'Enter a coordinate above or try an example.'}
+          Enter a coordinate, try an example, or use the pin button on the map.
         </Text>
       </Stack>
       <Stack gap={1.5}>
@@ -161,7 +152,6 @@ const Examples = ({
 // never parses on render; display settings apply on top.
 export const Home = () => {
   const submit = useSubmitCoordinates()
-  const isPro = useIsProAccount()
   const { value: submitted } = useStorage(storeSubmitted)
   const { value: inputValue } = useStorage(storeSubmittedValue)
   const { value: fallbackInfo } = useStorage(storeFormatFallback)
@@ -178,15 +168,12 @@ export const Home = () => {
       animateRail
       fillsPage
       height={{ base: 'full', md: 'full', lg: 'full' }}
-      // Every reading shows its country, worked out on the device. City
-      // lookups aren't in the extension yet; free accounts see the Pro badge.
-      locationUpsell={!isPro}
-      onPickPoint={isPro ? convert : undefined}
-      placeholder={<Examples canPickPoint={isPro} onExample={convert} />}
+      // Every reading shows its country, worked out on the device.
+      onPickPoint={convert}
+      placeholder={<Examples onExample={convert} />}
       preferences={preferences}
       result={result}
       scrollLock={false}
-      showProjections={isPro}
       wide
     />
   )

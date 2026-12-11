@@ -237,13 +237,10 @@ export const ResetPreferencesButton = ({
 // The coordinate preferences, the same in the web app and the extension.
 // Each change saves at once.
 export const PreferencesFields = ({
-  canUseProjections = false,
   locationDetail,
   preferences,
   save
 }: {
-  // Projections are a Pro feature; without it the section says so.
-  canUseProjections?: boolean
   // Shows the Location section, for an app that looks places up. City
   // (Medium) needs Pro.
   locationDetail?: { pro: boolean }
@@ -362,36 +359,33 @@ export const PreferencesFields = ({
             </SegmentGroup.Root>
           </SettingRow>
         ) : (
-          advancedPrecisionOptions
-            // Projections are Pro, so only Pro accounts can round them.
-            .filter((option) => canUseProjections || option.key !== 'projected')
-            .map((option) => {
-              const value = preferences.advancedPrecision[option.key]
+          advancedPrecisionOptions.map((option) => {
+            const value = preferences.advancedPrecision[option.key]
 
-              return (
-                <SettingRow
-                  key={option.key}
-                  description={option.valueLabel}
-                  title={option.label}
-                  wide
-                >
-                  <PrecisionSlider
-                    // Remounts when the saved value changes, e.g. on reset.
-                    key={value}
-                    onCommit={(key, next) =>
-                      save({
-                        advancedPrecision: {
-                          ...preferences.advancedPrecision,
-                          [key]: next
-                        }
-                      })
-                    }
-                    option={option}
-                    value={value}
-                  />
-                </SettingRow>
-              )
-            })
+            return (
+              <SettingRow
+                key={option.key}
+                description={option.valueLabel}
+                title={option.label}
+                wide
+              >
+                <PrecisionSlider
+                  // Remounts when the saved value changes, e.g. on reset.
+                  key={value}
+                  onCommit={(key, next) =>
+                    save({
+                      advancedPrecision: {
+                        ...preferences.advancedPrecision,
+                        [key]: next
+                      }
+                    })
+                  }
+                  option={option}
+                  value={value}
+                />
+              </SettingRow>
+            )
+          })
         )}
       </SettingsSection>
 
@@ -494,7 +488,6 @@ export const PreferencesFields = ({
       ) : null}
 
       <ProjectionsFields
-        canUseProjections={canUseProjections}
         projections={preferences.projections}
         save={(projections) => save({ projections })}
       />

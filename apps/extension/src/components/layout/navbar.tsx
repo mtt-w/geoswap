@@ -8,7 +8,7 @@ import {
   storeSubmittedValue
 } from '@/utils/storage'
 import { chakra, Flex, IconButton } from '@chakra-ui/react'
-import { LuSlidersHorizontal, LuSparkles } from 'react-icons/lu'
+import { LuSlidersHorizontal } from 'react-icons/lu'
 import { NavLink, useNavigate } from 'react-router'
 
 const NavIconLink = ({
@@ -40,7 +40,7 @@ const NavIconLink = ({
 )
 
 // The top bar, on the chrome: the mark (a fresh start), the coordinate input,
-// then settings, Pro and the colour mode.
+// then settings and the colour mode.
 const Navbar = () => {
   const navigate = useNavigate()
 
@@ -71,9 +71,6 @@ const Navbar = () => {
       <Flex alignItems='center' gap={0.5}>
         <NavIconLink label='Settings' to='/settings'>
           <LuSlidersHorizontal />
-        </NavIconLink>
-        <NavIconLink color='gold' label='GeoSwap Pro' to='/pro'>
-          <LuSparkles />
         </NavIconLink>
         <ColorModeButton
           color='fg.muted'
