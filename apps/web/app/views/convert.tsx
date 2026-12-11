@@ -47,10 +47,8 @@ export async function loader({ context }: Route.LoaderArgs) {
   const { user, userId } = context.get(appSessionContext)
   return {
     user,
-    canPickPoint: hasTier(user.tier, 'pro'),
     // Pro location lookups. The API checks the tier again on every request.
     canLocate: hasTier(user.tier, 'pro'),
-    canProject: hasTier(user.tier, 'pro'),
     preferences: await getCoordinatePreferences(env, userId)
   }
 }
@@ -139,16 +137,14 @@ const ConversionSettingsLink = () => (
 
 // The readings card before anything is converted: where to type, and the
 // homepage examples as links that fill the top bar.
-const Examples = ({ canPickPoint }: { canPickPoint: boolean }) => (
+const Examples = () => (
   <Stack gap={3} padding={3}>
     <Stack gap={1}>
       <Text fontSize='sm' fontWeight='medium'>
         Convert a coordinate
       </Text>
       <Text color='fg.muted' fontSize='xs'>
-        {canPickPoint
-          ? 'Enter a coordinate, try an example, or use the pin button on the map.'
-          : 'Enter a coordinate above or try an example. Press / to jump to the input.'}
+        Enter a coordinate, try an example, or use the pin button on the map.
       </Text>
     </Stack>
     <Stack gap={1.5}>
@@ -202,7 +198,7 @@ export default function Convert({ loaderData }: Route.ComponentProps) {
     [format, input, preferences]
   )
   // Every reading shows its country (Low). Pro accounts on City (Medium)
-  // also look up the place; free accounts see the Pro badge instead.
+  // also look up the place.
   const looksUpPlaces =
     effectiveLocationDetail(preferences.locationDetail, {
       pro: loaderData.canLocate
@@ -237,25 +233,20 @@ export default function Convert({ loaderData }: Route.ComponentProps) {
         fillsPage
         height={{ base: '420px', md: '520px', lg: 'full' }}
         locations={locations}
-        locationUpsell={!loaderData.canLocate}
-        placeholder={<Examples canPickPoint={loaderData.canPickPoint} />}
+        placeholder={<Examples />}
         preferences={preferences}
-        onPickPoint={
-          loaderData.canPickPoint
-            ? (coordinate) =>
-                setSearchParams(
-                  (params) => {
-                    const next = new URLSearchParams(params)
-                    next.set(convertQueryParam, coordinate)
-                    return next
-                  },
-                  { preventScrollReset: true }
-                )
-            : undefined
+        onPickPoint={(coordinate) =>
+          setSearchParams(
+            (params) => {
+              const next = new URLSearchParams(params)
+              next.set(convertQueryParam, coordinate)
+              return next
+            },
+            { preventScrollReset: true }
+          )
         }
         result={result}
         scrollLock={scrollLock}
-        showProjections={loaderData.canProject}
       />
     </AppShell>
   )

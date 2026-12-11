@@ -1,6 +1,6 @@
 import type { DisputedArea } from '@geoswap/core/country'
 
-// Where a reading's place lookup (Medium, Pro) stands, as the converter
+// Where a reading's place lookup (Medium) stands, as the converter
 // shows it. Only the place's label is shown; the apps that look places up
 // hold the rest.
 export type ReadingLocation =
@@ -52,8 +52,6 @@ export type LocationRowContent =
       // Why the place isn't shown ('Location limit reached').
       note: string | null
       disputed: DisputedArea | null
-      // Show the Pro badge: a higher level is available on Pro.
-      upsell: boolean
     }
   // Nothing to copy yet.
   | { kind: 'note'; note: string }
@@ -63,8 +61,7 @@ export type LocationRowContent =
 // with no answer falls back to Low. Null when there is nothing to show.
 export function locationRowContent(
   location: ReadingLocation | undefined,
-  country: ReadingCountry | undefined,
-  { upsell }: { upsell: boolean }
+  country: ReadingCountry | undefined
 ): LocationRowContent | null {
   const low = country && country !== 'loading' ? country : null
   const copy = (
@@ -76,14 +73,13 @@ export function locationRowContent(
     muted: false,
     note: null,
     disputed: low?.disputed ?? null,
-    upsell: false,
     ...rest
   })
 
   if (location?.status === 'found') return copy(location.place.label, {})
 
   if (!location) {
-    if (low) return copy(low.label, { upsell })
+    if (low) return copy(low.label, {})
     return country === 'loading' ? { kind: 'note', note: 'Looking up…' } : null
   }
 

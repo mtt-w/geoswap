@@ -17,10 +17,9 @@ import {
 } from '@geoswap/core'
 import { LuX } from 'react-icons/lu'
 
-import { ProBadge } from '../components/proBadge'
 import { Tooltip } from '../components/ui'
 import { FmtTag } from '../converter/primitives'
-import { SettingRow, SettingsSection } from './settingsSection'
+import { SettingsSection } from './settingsSection'
 import { trackRowStyle, TrackStack } from './track'
 
 // Where a system applies, and how close its datum shift from WGS 84 is when
@@ -95,30 +94,16 @@ const AddProjection = ({
   )
 }
 
-// The projected systems shown with each reading (Pro): national grids, state
-// plane and other projections, from a curated list. Free accounts see the
-// section as a Pro feature.
+// The projected systems shown with each reading: national grids, state
+// plane and other projections, from a curated list.
 export const ProjectionsFields = ({
-  canUseProjections,
   projections,
   save
 }: {
-  canUseProjections: boolean
   projections: number[]
   save: (projections: number[]) => void
 }) => {
   const added = projections.flatMap((code) => findCrs(code) ?? [])
-
-  if (!canUseProjections) {
-    return (
-      <SettingsSection aside={<ProBadge />} label='Projections'>
-        <SettingRow
-          description='Show each reading in national grids, state plane and other projected coordinate systems.'
-          title='Available on Pro'
-        />
-      </SettingsSection>
-    )
-  }
 
   return (
     <SettingsSection

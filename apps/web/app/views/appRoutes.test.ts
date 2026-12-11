@@ -198,18 +198,18 @@ describe('/app/account sign-in methods', () => {
   })
 })
 
-describe('Convert map point access', () => {
+describe('Convert city lookup access', () => {
   it.each([
     ['free', false],
     ['pro', true],
     ['unknown', false]
-  ])('sets access for %s accounts', async (tier, canPickPoint) => {
+  ])('sets access for %s accounts', async (tier, canLocate) => {
     isAuthEnabled.mockResolvedValueOnce(true)
     getSession.mockResolvedValueOnce({
       user: { id: '1', email: 'user@example.com', name: 'User', tier }
     })
     await expect(runLoader('/app/convert')).resolves.toMatchObject({
-      canPickPoint
+      canLocate
     })
   })
 })
@@ -311,7 +311,7 @@ describe('Preferences action', () => {
 
 describe('Convert query navigation', () => {
   it('reads new coordinates and browser history without reloading the session', async () => {
-    const loader = vi.fn(() => ({ canPickPoint: true }))
+    const loader = vi.fn(() => ({ canLocate: true }))
     const router = createMemoryRouter(
       [
         {

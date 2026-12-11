@@ -28,16 +28,14 @@ export type CoordinateOrderPreference = AxisOrder
 
 export interface UserSettings extends CoordinatePreferences {
   showDebugTools: boolean
-  enableProMode: boolean
 }
 
 type UserSettingsInput = CoordinatePreferencesInput &
-  Partial<Pick<UserSettings, 'showDebugTools' | 'enableProMode'>>
+  Partial<Pick<UserSettings, 'showDebugTools'>>
 
 export const defaultUserSettings: UserSettings = {
   ...defaultCoordinatePreferences,
-  showDebugTools: true,
-  enableProMode: true
+  showDebugTools: true
 }
 
 export const normalizeUserSettings = (
@@ -47,9 +45,5 @@ export const normalizeUserSettings = (
   showDebugTools:
     typeof settings?.showDebugTools === 'boolean'
       ? settings.showDebugTools
-      : defaultUserSettings.showDebugTools,
-  enableProMode:
-    typeof settings?.enableProMode === 'boolean'
-      ? settings.enableProMode
-      : defaultUserSettings.enableProMode
+      : defaultUserSettings.showDebugTools
 })

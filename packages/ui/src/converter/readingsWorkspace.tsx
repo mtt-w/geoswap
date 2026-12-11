@@ -27,7 +27,6 @@ import { LuArrowLeftRight } from 'react-icons/lu'
 
 import noiseImage from '../assets/noise.png'
 import { MapAttributionInfoTip } from '../components/mapAttribution'
-import { ProBadge } from '../components/proBadge'
 import { Tooltip, useColorMode } from '../components/ui'
 import { cooperativeGestureStyles } from '../maps/gestures'
 import {
@@ -310,10 +309,9 @@ const AxisRowGroup = ({
   )
 }
 
-// Where a reading falls: the place on Pro (Medium), otherwise the country,
-// sea or ocean (Low). It copies like any other row, with a Disputed badge
-// for a disputed area and a gold Pro badge where Pro would say more. With
-// nothing to copy yet, it says why. It heads the latitude and longitude
+// Where a reading falls: the place (Medium), otherwise the country, sea or
+// ocean (Low). It copies like any other row, with a Disputed badge for a
+// disputed area. With nothing to copy yet, it says why. It heads the latitude and longitude
 // group, so only its top corners are rounded.
 const LocationRow = ({
   color,
@@ -335,11 +333,6 @@ const LocationRow = ({
               <Badge colorPalette='gray' size='xs' variant='subtle'>
                 Disputed
               </Badge>
-            </Tooltip>
-          ) : null}
-          {content.upsell ? (
-            <Tooltip content='Pro shows the city'>
-              <ProBadge />
             </Tooltip>
           ) : null}
           {content.note ? <Span truncate>{content.note}</Span> : null}
@@ -400,7 +393,7 @@ const NoteRow = ({
   </Flex>
 )
 
-// The reading in each projected system the user added (Pro), after the other
+// The reading in each projected system the user added, after the other
 // formats. Easting comes first, as these systems write it; Flip leaves it.
 const ProjectionRows = ({
   color,
@@ -465,7 +458,6 @@ const ConversionsRail = ({
   location,
   preferences,
   reading,
-  showProjections = false,
   wide = false
 }: {
   // Below lg, part of the page's own scroll rather than a box of its own,
@@ -474,8 +466,6 @@ const ConversionsRail = ({
   location: LocationRowContent | null
   preferences?: CoordinatePreferences
   reading: HeroReading
-  // The user's projected systems are shown (Pro).
-  showProjections?: boolean
   // Laid out as from lg at every size.
   wide?: boolean
 }) => {
@@ -492,9 +482,7 @@ const ConversionsRail = ({
     preferences ? visibleFormatRows(rows, preferences.outputFormats) : rows
   )
   const projections =
-    showProjections && preferences
-      ? preferences.projections.flatMap((code) => findCrs(code) ?? [])
-      : []
+    preferences?.projections.flatMap((code) => findCrs(code) ?? []) ?? []
   return (
     <Box
       as='aside'
@@ -636,14 +624,9 @@ interface ReadingsWorkspaceProps {
   // Below lg the conversions flow on in the page, as with fillsPage, with
   // their header sticking this far down: the height of the page's sticky bar.
   railStickyTop?: number | string
-  // Each reading's place lookup (Medium, Pro, on Convert). Every reading
-  // also gets its country, sea or ocean (Low), worked out on the device.
+  // Each reading's place lookup (Medium, on Convert). Every reading also
+  // gets its country, sea or ocean (Low), worked out on the device.
   locations?: Partial<Record<HeroReading['letter'], ReadingLocation>>
-  // The account isn't Pro: the Location row's gold badge says Pro shows
-  // more.
-  locationUpsell?: boolean
-  // Shows the projected systems in the preferences (Pro).
-  showProjections?: boolean
   onPickPoint?: (coordinate: string) => void
   // Laid out as from lg at every size, with the map and rail side by side:
   // the extension popup is narrower than lg but has room for both.
@@ -660,12 +643,10 @@ export const ReadingsWorkspace = ({
   result,
   height,
   locations,
-  locationUpsell = false,
   placeholder,
   preferences,
   onPickPoint,
   scrollLock = true,
-  showProjections = false,
   wide = false,
   animateRail = false
 }: ReadingsWorkspaceProps) => {
@@ -700,12 +681,10 @@ export const ReadingsWorkspace = ({
       wide={wide}
       location={locationRowContent(
         locations?.[activeReading.letter],
-        countries[activeReading.letter],
-        { upsell: locationUpsell }
+        countries[activeReading.letter]
       )}
       preferences={preferences}
       reading={activeReading}
-      showProjections={showProjections}
     />
   ) : null
 

@@ -24,37 +24,33 @@ const copy = (value: string, rest = {}) => ({
   muted: false,
   note: null,
   disputed: null,
-  upsell: false,
   ...rest
 })
 
 describe('locationRowContent', () => {
-  it('shows the place when Pro finds one', () => {
-    expect(locationRowContent(giza, egypt, { upsell: false })).toEqual(
-      copy('Giza, Egypt')
-    )
+  it('shows the place when the lookup finds one', () => {
+    expect(locationRowContent(giza, egypt)).toEqual(copy('Giza, Egypt'))
   })
 
   it('keeps the Disputed badge on a found place', () => {
     expect(
       locationRowContent(
         { status: 'found', place: { label: 'Simferopol' } },
-        crimea,
-        { upsell: false }
+        crimea
       )
     ).toEqual(copy('Simferopol', { disputed: crimea.disputed }))
   })
 
   it('shows the country, muted, while the place loads', () => {
-    expect(
-      locationRowContent({ status: 'loading' }, egypt, { upsell: false })
-    ).toEqual(copy('Egypt', { muted: true }))
+    expect(locationRowContent({ status: 'loading' }, egypt)).toEqual(
+      copy('Egypt', { muted: true })
+    )
   })
 
-  it('falls back to the sea when Pro finds no place', () => {
-    expect(
-      locationRowContent({ status: 'none' }, sea, { upsell: false })
-    ).toEqual(copy('Mediterranean Sea'))
+  it('falls back to the sea when the lookup finds no place', () => {
+    expect(locationRowContent({ status: 'none' }, sea)).toEqual(
+      copy('Mediterranean Sea')
+    )
   })
 
   it.each([
@@ -64,40 +60,35 @@ describe('locationRowContent', () => {
     ],
     [{ status: 'unavailable' } as const, 'Location unavailable']
   ])('shows the country with a note when %o', (location, note) => {
-    expect(locationRowContent(location, egypt, { upsell: false })).toEqual(
-      copy('Egypt', { note })
-    )
+    expect(locationRowContent(location, egypt)).toEqual(copy('Egypt', { note }))
   })
 
-  it('shows only the country, with the Pro badge, without Pro', () => {
-    expect(locationRowContent(undefined, egypt, { upsell: true })).toEqual(
-      copy('Egypt', { upsell: true })
-    )
+  it('shows only the country without a place lookup', () => {
+    expect(locationRowContent(undefined, egypt)).toEqual(copy('Egypt'))
   })
 
-  it('shows only the country, with no badge, for Pro set to Country', () => {
-    expect(locationRowContent(undefined, crimea, { upsell: false })).toEqual(
+  it('keeps the Disputed badge on a country', () => {
+    expect(locationRowContent(undefined, crimea)).toEqual(
       copy('Ukraine', { disputed: crimea.disputed })
     )
   })
 
   it('says it is looking up while the country module loads', () => {
-    expect(locationRowContent(undefined, 'loading', { upsell: true })).toEqual({
+    expect(locationRowContent(undefined, 'loading')).toEqual({
       kind: 'note',
       note: 'Looking up…'
     })
   })
 
   it('falls back to the place note when there is no country yet', () => {
-    expect(
-      locationRowContent({ status: 'none' }, 'loading', { upsell: false })
-    ).toEqual({ kind: 'note', note: 'No named place' })
+    expect(locationRowContent({ status: 'none' }, 'loading')).toEqual({
+      kind: 'note',
+      note: 'No named place'
+    })
   })
 
   it('leaves the row out with nothing to show', () => {
-    expect(locationRowContent(undefined, undefined, { upsell: true })).toBe(
-      null
-    )
+    expect(locationRowContent(undefined, undefined)).toBe(null)
   })
 })
 

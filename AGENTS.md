@@ -67,7 +67,7 @@ Important directories:
 - `apps/extension/src/entrypoints/popup/` - Extension popup entry point.
 - `apps/extension/src/entrypoints/background.ts` - Background script: `runtime.onInstalled` only (release notes setup, changelog tab on major updates).
 - `packages/core/src/releaseNotes.ts` - Extension release notes, shown in the popup's "What's new" and on the web app's `/changelog`.
-- `apps/extension/src/router/views/` - Extension views: Home (the converter), Pro, Settings.
+- `apps/extension/src/router/views/` - Extension views: Home (the converter), Settings.
 - `apps/extension/src/components/coordinateForm/` - Input form and submit parsing flow.
 - `packages/ui/src/converter/` - The converter shared by both apps: readings workspace, readings map, conversion rows, and demo samples (`@geoswap/ui/converter`).
 - `packages/ui/src/settings/` - Shared settings rows and the coordinate preferences fields (`@geoswap/ui/settings`).
@@ -150,30 +150,26 @@ Components and imports:
 - Use Chakra `Select` for dropdowns. Never use Chakra `NativeSelect`.
 - Chakra UI snippets live in `apps/extension/src/components/ui/`; add new snippets with `npm run chakra:add`.
 - Custom semantic colors include `blue`, `lime`, and `gray`; use Chakra's color palette system (`colorPalette`, semantic tokens, etc.).
-- The shared theme (`packages/ui/src/theme/index.ts`) also defines the app surfaces `bg.page`, `bg.surface`, `bg.sunken` and `bg.sunkenHover`, the Pro accent `gold`, the `raised` layer style for primary solid buttons, and the soft-track segment group styling. Use these instead of inline `{ base, _dark }` pairs for those roles. Ask before adding tokens, layer styles, or recipe variants: one-off light/dark pairs stay inline, and one-off restyles don't get variants.
+- The shared theme (`packages/ui/src/theme/index.ts`) also defines the app surfaces `bg.page`, `bg.surface`, `bg.sunken` and `bg.sunkenHover`, the accent `gold`, the `raised` layer style for primary solid buttons, and the soft-track segment group styling. Use these instead of inline `{ base, _dark }` pairs for those roles. Ask before adding tokens, layer styles, or recipe variants: one-off light/dark pairs stay inline, and one-off restyles don't get variants.
 
 Route placeholders:
 
 - If a route or feature is not implemented yet, add an explicit lightweight "coming soon" placeholder instead of leaving a bare heading or blank screen.
 
-## Pro account features
+## Features and the open source direction
 
-Keep these listed features intact when working on Pro UI, gating, placeholders,
-planning, or future implementation:
+GeoSwap is moving to a fully open source project with no accounts and no paid
+tier. Don't add tier gating, upsells, billing, or sign-in. Every feature is
+free:
 
-- Reverse geocoding: location name from coordinates.
-- Saved/Synced History: list of coordinate lookups.
-- Bulk conversion: upload CSV/GeoJSON and output CSV of converted coordinates.
-- Interactive map mode: click map to get coordinates.
-- On-page coordinate popover: right-click or highlight coordinates anywhere on the web and show the full conversion sheet in-page without copying, pasting, or leaving the source page.
+- Interactive map mode: click the map to convert that point.
 - Alternate map projections: proj4js conversion to a curated list of projected systems (national grids, state plane, polar and world projections), chosen in Preferences. The list lives in `packages/core/src/projections/`; regenerate it with `packages/core/scripts/generateCrsDefinitions.mjs`.
-- API access: programmatic conversion for your own tools and scripts. Not built yet.
+- Bulk conversion: upload CSV/GeoJSON and download the converted coordinates (web app only).
+- On-page coordinate popover: right-click or highlight coordinates anywhere on the web and show the full conversion sheet in-page. Not built yet.
+- Reverse geocoding: every reading shows its country, worked out on the device. Place-name lookups will be in the npm package, with the caller's own provider API key.
 
-The `useIsProAccount` hook in `apps/extension/src/hooks/useIsProAccount.ts`
-controls feature gating. It returns `user.isPro` when auth provides a boolean.
-Otherwise, it uses `settings.enableProMode` only in development builds and
-returns `false` in production. Keep pro-mode overrides development-only unless
-explicitly asked to change production behavior.
+The web app's signed-in pages, the `tier` field and hosted city lookups are
+still in the code while they're being removed. Don't build on them.
 
 ## Parser guidance
 
@@ -219,7 +215,7 @@ Extension constraints:
 
 - Bundle size matters; the extension runs in browser-extension contexts.
 - Use `sync:` storage for cross-device sync and `local:` for device-only data.
-- Only the `storage` permission is currently declared in `apps/extension/wxt.config.ts`; do not add permissions casually. Follow `docs/adr/0001-extension-permissions.md` for Pro features that need more.
+- Only the `storage` permission is currently declared in `apps/extension/wxt.config.ts`; do not add permissions casually. Follow `docs/adr/0001-extension-permissions.md` for features that need more.
 
 Code style:
 

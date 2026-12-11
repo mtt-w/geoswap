@@ -59,10 +59,10 @@ export const PreferencesResetButton = ({
 // The coordinate preferences, the same settings as the extension's. Each
 // change saves at once and shows before the save finishes.
 export const PreferencesSection = ({
-  canUseProjections,
+  canLookUpCities,
   preferences: saved
 }: {
-  canUseProjections: boolean
+  canLookUpCities: boolean
   preferences: CoordinatePreferences
 }) => {
   const { preferences, save, saveError } = usePreferences(saved)
@@ -75,9 +75,7 @@ export const PreferencesSection = ({
         </Text>
       ) : null}
       <PreferencesFields
-        canUseProjections={canUseProjections}
-        // City lookups are Pro, like projections.
-        locationDetail={{ pro: canUseProjections }}
+        locationDetail={{ pro: canLookUpCities }}
         preferences={preferences}
         save={save}
       />

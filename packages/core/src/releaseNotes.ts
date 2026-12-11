@@ -44,8 +44,9 @@ export const releaseNotes: ReleaseNote[] = [
         'Coordinates near the poles: UPS and polar MGRS work north of 84°N and south of 80°S.',
         'Each reading shows its country, or the sea or ocean it’s in.',
         'Examples to try with one click.',
-        'What’s new after each update.',
-        'A preview of GeoSwap Pro.'
+        'Pick a point on the map to convert it.',
+        'Show each reading in national grids, state plane and other projections, chosen in Settings.',
+        'What’s new after each update.'
       ],
       fixed: [
         'DMS and DDM no longer show 60 minutes or seconds after rounding.'
