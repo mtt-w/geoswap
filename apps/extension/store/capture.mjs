@@ -47,12 +47,16 @@ const popupShots = [
 ]
 
 // The listing images: the frame id in screens.html, its size and file name.
+// Firefox Add-ons supports up to 2400x1800, so the 16:10 screenshots also
+// render at 1.875x (2400x1500) without upscaling the 2x popup captures.
+const firefoxScale = 1.875
+
 const frames = [
-  { id: 'hero', width: 1280, height: 800 },
-  { id: 'swap', width: 1280, height: 800 },
-  { id: 'formats', width: 1280, height: 800 },
-  { id: 'paste', width: 1280, height: 800 },
-  { id: 'private', width: 1280, height: 800 },
+  { id: 'hero', width: 1280, height: 800, firefox: true },
+  { id: 'swap', width: 1280, height: 800, firefox: true },
+  { id: 'formats', width: 1280, height: 800, firefox: true },
+  { id: 'paste', width: 1280, height: 800, firefox: true },
+  { id: 'private', width: 1280, height: 800, firefox: true },
   { id: 'tile', width: 440, height: 280 },
   { id: 'marquee', width: 1400, height: 560 }
 ]
@@ -336,23 +340,44 @@ const serveExtensionFolder = async () => {
   }
 }
 
+const renderFrame = async (cdp, server, frame, scale, file) => {
+  const page = await openPage(cdp, { ...frame, scale })
+  await page.navigate(`${server.origin}/store/screens.html?frame=${frame.id}`)
+  await page.evaluate(`new Promise((resolve) => {
+    const check = () => document.body.dataset.ready ? resolve() : setTimeout(check, 50)
+    check()
+  })`)
+  await page.screenshot(file)
+  await page.close()
+}
+
 const renderFrames = async (cdp) => {
+  const firefoxDir = path.join(outDir, 'firefox')
   await mkdir(outDir, { recursive: true })
+  await mkdir(firefoxDir, { recursive: true })
   const server = await serveExtensionFolder()
 
   try {
     for (const frame of frames) {
-      const page = await openPage(cdp, { ...frame, scale: 1 })
-      await page.navigate(
-        `${server.origin}/store/screens.html?frame=${frame.id}`
+      await renderFrame(
+        cdp,
+        server,
+        frame,
+        1,
+        path.join(outDir, `${frame.id}.png`)
       )
-      await page.evaluate(`new Promise((resolve) => {
-        const check = () => document.body.dataset.ready ? resolve() : setTimeout(check, 50)
-        check()
-      })`)
-      await page.screenshot(path.join(outDir, `${frame.id}.png`))
-      await page.close()
       console.log(`rendered frame: ${frame.id}`)
+
+      if (frame.firefox) {
+        await renderFrame(
+          cdp,
+          server,
+          frame,
+          firefoxScale,
+          path.join(firefoxDir, `${frame.id}.png`)
+        )
+        console.log(`rendered firefox frame: ${frame.id}`)
+      }
     }
   } finally {
     server.close()
