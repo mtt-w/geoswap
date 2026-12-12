@@ -18,8 +18,8 @@ export type BasicPrecisionPreset = Required<
     | 'ecef'
   >
 > & {
-  // Decimals for projected systems' easting and northing (Pro). Display
-  // only: the parser never sees it.
+  // Decimals for projected systems' easting and northing. Display only: the
+  // parser never sees it.
   projected: number
 }
 

@@ -15,8 +15,6 @@ log_step "Installing workspace dependencies"
 # Root postinstall runs `wxt prepare` for the extension, so no separate step.
 run_npm install
 
-ensure_env "$WEB_DIR"
 ensure_env "$EXTENSION_DIR"
-ensure_env "$DB_DIR"
 
 log_step "Bootstrap complete"

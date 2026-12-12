@@ -54,13 +54,12 @@ visual confirmation.
 
 ## Architecture
 
-- Repo shape: npm workspaces with `apps/{extension,web}` and `packages/{core,ui,db}`; seed data convention lives in root `seeds/`.
+- Repo shape: npm workspaces with `apps/{extension,web}` and `packages/{core,ui}`; sample dataset convention lives in root `seeds/`.
 - Extension: WXT, React 19, React Compiler, React Router `MemoryRouter`, Chakra UI v3.
 - Web app: React Router framework mode with SSR enabled and Cloudflare Workers target.
-- Maps: MapLibre GL through `react-map-gl/maplibre` with CARTO basemaps.
-- Storage: WXT typed storage API (`storage.defineItem`) synced through browser storage.
+- Maps: MapLibre GL through `react-map-gl/maplibre` with OpenFreeMap / CARTO basemaps.
+- Storage: WXT typed storage API (`storage.defineItem`) synced through browser storage; browser `localStorage` on the web (`geoswap:preferences`).
 - Core parser: `packages/core/src/parseUniversal/` is the active parser and converter package.
-- Database: schema, migrations, and drizzle config live in `packages/db`. Import the schema via `@geoswap/db/schema` (the old `@database` alias is gone).
 
 Important directories:
 
@@ -78,7 +77,7 @@ Important directories:
 
 ## Project commands (use these exactly)
 
-- Fresh clone: `./script/setup` (add `--skip-db` when Docker is unavailable)
+- Fresh clone: `./script/setup`
 - Full check before pushing: `./script/test` (typecheck + tests + lint + format check, mirrors CI)
 - Dev servers: `./script/server [web|extension|extension:debug|extension:firefox]`
   (`extension:debug` also opens a DevTools-attachable Brave with the dev build
@@ -95,9 +94,6 @@ Important directories:
 - Format check: `npm run format:check`
 - Format (write): `npm run format`
 - Chakra snippets: `npm run chakra:add`
-
-For signed-in web checks in the browser, use the local Pro and Free test
-accounts in `docs/dev-workflow.md#test-accounts`.
 
 ### Codex sandbox Node/npm path
 
@@ -139,7 +135,7 @@ Settings:
 
 - Coordinate preferences (axis order, precision, output formats, padding, altitude) are shared by both apps in `packages/core/src/preferences.ts`. Add them through `CoordinatePreferences`, `defaultCoordinatePreferences`, and `normalizeCoordinatePreferences()` so older stored values remain compatible.
 - The extension's `apps/extension/src/utils/settings.ts` builds `UserSettings` on those, adds the development-only switches, and persists through `storeUserSettings`.
-- The web app stores them per account in the `user_preference` table, read and written through `apps/web/app/lib/preferences.server.ts`, and edits them on `/app/preferences`.
+- The web app stores them in browser `localStorage` via `apps/web/app/lib/localPreferences.ts` and edits them in `PreferencesOverlay` (`apps/web/app/components/preferences/preferencesOverlay.tsx`).
 - Use `outputFormatOptions` as the source of truth for result-format lists and bulk actions. Do not duplicate format keys in Settings UI.
 
 Components and imports:
@@ -150,7 +146,7 @@ Components and imports:
 - Use Chakra `Select` for dropdowns. Never use Chakra `NativeSelect`.
 - Chakra UI snippets live in `apps/extension/src/components/ui/`; add new snippets with `npm run chakra:add`.
 - Custom semantic colors include `blue`, `lime`, and `gray`; use Chakra's color palette system (`colorPalette`, semantic tokens, etc.).
-- The shared theme (`packages/ui/src/theme/index.ts`) also defines the app surfaces `bg.page`, `bg.surface`, `bg.sunken` and `bg.sunkenHover`, the accent `gold`, the `raised` layer style for primary solid buttons, and the soft-track segment group styling. Use these instead of inline `{ base, _dark }` pairs for those roles. Ask before adding tokens, layer styles, or recipe variants: one-off light/dark pairs stay inline, and one-off restyles don't get variants.
+- The shared theme (`packages/ui/src/theme/index.ts`) also defines the app surfaces `bg.page`, `bg.surface`, `bg.sunken` and `bg.sunkenHover`, the `raised` layer style for primary solid buttons, and the soft-track segment group styling. Use these instead of inline `{ base, _dark }` pairs for those roles. Ask before adding tokens, layer styles, or recipe variants: one-off light/dark pairs stay inline, and one-off restyles don't get variants.
 
 Route placeholders:
 
@@ -158,18 +154,14 @@ Route placeholders:
 
 ## Features and the open source direction
 
-GeoSwap is moving to a fully open source project with no accounts and no paid
-tier. Don't add tier gating, upsells, billing, or sign-in. Every feature is
-free:
+GeoSwap is a fully open source project with no accounts and no paid tier.
+Don't add tier gating, upsells, billing, or sign-in. Every feature is free:
 
 - Interactive map mode: click the map to convert that point.
 - Alternate map projections: proj4js conversion to a curated list of projected systems (national grids, state plane, polar and world projections), chosen in Preferences. The list lives in `packages/core/src/projections/`; regenerate it with `packages/core/scripts/generateCrsDefinitions.mjs`.
-- Bulk conversion: upload CSV/GeoJSON and download the converted coordinates (web app only).
+- Bulk conversion: upload CSV/TXT/GeoJSON and download converted coordinates in the browser (web app only).
 - On-page coordinate popover: right-click or highlight coordinates anywhere on the web and show the full conversion sheet in-page. Not built yet.
 - Reverse geocoding: every reading shows its country, worked out on the device. Place-name lookups will be in the npm package, with the caller's own provider API key.
-
-The web app's signed-in pages, the `tier` field and hosted city lookups are
-still in the code while they're being removed. Don't build on them.
 
 ## Parser guidance
 

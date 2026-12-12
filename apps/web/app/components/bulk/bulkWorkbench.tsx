@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { PageHeader } from '@/components/app/pageHeader'
 import { LandingNav, type ExtensionStore } from '@/components/landing'
 import { lgQuery, Tooltip, useMatchMedia } from '@/components/ui'
 import { Flex, Span, Tabs } from '@chakra-ui/react'
@@ -15,6 +14,7 @@ import { ConversionOptionsStep } from './conversionOptionsStep'
 import { CoordinateMappingStep } from './coordinateMappingStep'
 import { DownloadResultsStep } from './downloadResultsStep'
 import { ErrorHandlingStep } from './errorHandlingStep'
+import { PageHeader } from './pageHeader'
 import { resultsTabs } from './recordLinks'
 import { RailActions, SettingsDrawer, SettingsRail } from './settingsRail'
 import { ChangeFileButton } from './uploadDropzone'
@@ -32,7 +32,6 @@ export type { BulkFormatOption } from './bulkFormTypes'
 const railWidth = '340px'
 
 interface BulkWorkbenchProps {
-  authEnabled: boolean
   // Where the form's options start, from the visitor's local preferences.
   defaults?: BulkFormDefaults
   formatOptions: BulkFormatOption[]
@@ -47,7 +46,6 @@ const rejectedFileMessage =
 // tabs in the sub-header, and once a file is chosen, conversion settings and
 // actions in a 340px left-hand rail (or bottom drawer below lg).
 export const BulkWorkbench = ({
-  authEnabled,
   defaults,
   formatOptions,
   preferredStore,
@@ -216,7 +214,7 @@ export const BulkWorkbench = ({
         background='bg.page'
         css={{ '--workbench-top-offset': '{sizes.16}' }}
       >
-        <LandingNav authEnabled={authEnabled} preferredStore={preferredStore} />
+        <LandingNav preferredStore={preferredStore} />
         <Flex
           flexDirection='column'
           flex={1}

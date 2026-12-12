@@ -6,12 +6,9 @@ import {
   getPreferredExtensionStore,
   Hero,
   LandingNav,
-  Pricing,
   TrustStrip,
   UseCases
 } from '@/components/landing'
-import { cloudflareContext } from '@/lib/cloudflare.server'
-import { isAuthEnabled } from '@/lib/featureFlags.server'
 import { Box } from '@chakra-ui/react'
 
 import type { Route } from './+types/home'
@@ -25,11 +22,8 @@ export const meta: Route.MetaFunction = () => [
   }
 ]
 
-export async function loader({ request, context }: Route.LoaderArgs) {
-  const { env } = context.get(cloudflareContext)
-
+export async function loader({ request }: Route.LoaderArgs) {
   return {
-    authEnabled: await isAuthEnabled(env, request),
     preferredStore: getPreferredExtensionStore(
       request.headers.get('user-agent')
     )
@@ -39,22 +33,12 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 export default function Home({ loaderData }: Route.ComponentProps) {
   return (
     <Box minHeight='100svh' background='bg.page' scrollBehavior='smooth'>
-      <LandingNav
-        authEnabled={loaderData.authEnabled}
-        preferredStore={loaderData.preferredStore}
-      />
+      <LandingNav preferredStore={loaderData.preferredStore} />
       <Hero preferredStore={loaderData.preferredStore} />
       <TrustStrip />
       <Formats />
       <UseCases />
-      {/* Pricing sells Pro, which needs an account, so it waits for auth. */}
-      {loaderData.authEnabled && (
-        <Pricing preferredStore={loaderData.preferredStore} />
-      )}
-      <Footer
-        authEnabled={loaderData.authEnabled}
-        preferredStore={loaderData.preferredStore}
-      />
+      <Footer preferredStore={loaderData.preferredStore} />
     </Box>
   )
 }

@@ -1,14 +1,26 @@
-// The signed-in pages that moved under /app. Bookmarks and links in emails
-// already sent still use the old paths. /convert and /bulk are public pages.
-const legacyAppPaths = new Set(['/history', '/account', '/preferences'])
+type RedirectTarget = {
+  location: string
+  preserveSearch: boolean
+}
 
-// A permanent redirect to the page's /app path, keeping the query. Browsers
-// carry the fragment over themselves, so /account#delete-token=… still works.
+// The retired /app/* paths now redirect permanently to the public pages.
+const legacyAppRedirects = new Map<string, RedirectTarget>([
+  ['/app', { location: '/convert', preserveSearch: true }],
+  ['/app/', { location: '/convert', preserveSearch: true }],
+  ['/app/convert', { location: '/convert', preserveSearch: true }],
+  ['/app/bulk', { location: '/bulk', preserveSearch: true }],
+  ['/app/preferences', { location: '/convert', preserveSearch: false }],
+  ['/app/account', { location: '/', preserveSearch: false }],
+  ['/app/history', { location: '/', preserveSearch: false }]
+])
+
 export function legacyAppRedirect(url: URL): Response | null {
-  if (!legacyAppPaths.has(url.pathname)) return null
+  const target = legacyAppRedirects.get(url.pathname)
+  if (!target) return null
 
+  const search = target.preserveSearch ? url.search : ''
   return new Response(null, {
     status: 301,
-    headers: { Location: `/app${url.pathname}${url.search}` }
+    headers: { Location: `${target.location}${search}` }
   })
 }

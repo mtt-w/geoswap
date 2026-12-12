@@ -18,7 +18,7 @@ export const GradientText = ({ children }: { children: ReactNode }) => (
   </Span>
 )
 
-// Section tag chip ("Capabilities", "Pricing", …).
+// Section tag chip ("Capabilities", "Formats", …).
 export const SectionTag = ({ children }: { children: ReactNode }) => (
   <Badge
     color='fg.muted'

@@ -29,26 +29,35 @@ const inputId = 'hero-coordinate-input'
 const formatOptions = createListCollection({ items: coordinateFormatOptions })
 
 const ConverterToolbar = ({
+  initialFormat,
   initialInput,
   submittedInput,
   hasError,
-  onConvert
+  onConvert,
+  onUnchangedSubmit
 }: {
-  // Already converted when the toolbar mounts: the default sample, or a
-  // point picked on the map.
+  initialFormat?: CoordinateFormat
+  // Already converted when the toolbar mounts: the default sample, a ?q=
+  // coordinate, or a point picked on the map.
   initialInput: string
   submittedInput: string
   hasError: boolean
   onConvert: (input: string, format: CoordinateFormat) => void
+  onUnchangedSubmit?: (input: string) => void
 }) => {
   const [input, setInput] = useState(initialInput)
-  const [format, setFormat] = useState(() => formatHintFor(input))
+  const [format, setFormat] = useState(
+    () => initialFormat ?? formatHintFor(initialInput)
+  )
   const [submitted, setSubmitted] = useState({ input, format })
   const invalid = hasError && input.trim() === submittedInput
 
   const convert = (value: string, valueFormat: CoordinateFormat) => {
     const next = { input: value, format: valueFormat }
-    if (isUnchangedSubmission(submitted, next)) return
+    if (isUnchangedSubmission(submitted, next)) {
+      onUnchangedSubmit?.(value)
+      return
+    }
     setSubmitted(next)
     onConvert(value, valueFormat)
   }
@@ -192,26 +201,45 @@ const ConverterToolbar = ({
   )
 }
 
-// The converter on the homepage and the signed-out /convert. Each reading
-// shows its country, sea or ocean, worked out on the device. A point picked
-// on the map converts at once. `flowsInPage` (on /convert) lets the
-// conversions run on in the page below lg rather than scrolling in a box
-// inside it.
-const HeroConverter = ({ flowsInPage = false }: { flowsInPage?: boolean }) => {
+// The converter on the homepage and /convert. Each reading shows its
+// country, sea or ocean, worked out on the device. A point picked on the map
+// converts at once. `flowsInPage` (on /convert) lets the conversions run on in
+// the page below lg rather than scrolling in a box inside it.
+const HeroConverter = ({
+  flowsInPage = false,
+  initialInput,
+  onInputChange
+}: {
+  flowsInPage?: boolean
+  initialInput?: string
+  onInputChange?: (input: string) => void
+}) => {
   const { preferences } = useLocalPreferences()
-  const [submitted, setSubmitted] = useState<{
+  const isControlled = onInputChange !== undefined
+  const urlInput = initialInput?.trim() || defaultHeroSample.raw
+  const [localSubmitted, setLocalSubmitted] = useState<{
     input: string
     format?: CoordinateFormat
-  }>({ input: defaultHeroSample.raw })
+  }>({ input: urlInput })
+  const [formatChoice, setFormatChoice] = useState<{
+    input: string
+    format?: CoordinateFormat
+  }>({ input: urlInput })
+  const activeInput = isControlled ? urlInput : localSubmitted.input
+  const activeFormat = isControlled
+    ? formatChoice.input === activeInput
+      ? formatChoice.format
+      : undefined
+    : localSubmitted.format
   const result = useMemo(
-    () => convertInput(submitted.input, submitted.format, preferences),
-    [submitted, preferences]
+    () => convertInput(activeInput, activeFormat, preferences),
+    [activeInput, activeFormat, preferences]
   )
   // Bumped on every conversion, so the workspace resets even when the same
   // input is converted again.
   const [conversion, setConversion] = useState(0)
-  // The last point picked on the map. Each pick remounts the toolbar with it
-  // as the input; the map stays, so it isn't reloaded.
+  // The last point picked on the map. Each pick remounts the workspace
+  // toolbar with it as the input; the map stays, so it isn't reloaded.
   const [picked, setPicked] = useState({ count: 0, input: '' })
 
   return (
@@ -229,24 +257,46 @@ const HeroConverter = ({ flowsInPage = false }: { flowsInPage?: boolean }) => {
       scrollMarginTop='80px'
     >
       <ConverterToolbar
-        key={`pick-${picked.count}`}
-        initialInput={picked.input || defaultHeroSample.raw}
+        key={
+          isControlled
+            ? `url-${activeInput}-pick-${picked.count}`
+            : `pick-${picked.count}`
+        }
+        initialFormat={activeFormat}
+        initialInput={isControlled ? activeInput : picked.input || activeInput}
         hasError={!result.readings.length}
         submittedInput={result.input}
         onConvert={(value, format) => {
-          setSubmitted({ input: value, format })
-          setConversion((count) => count + 1)
+          if (isControlled) {
+            const trimmed = value.trim()
+            setFormatChoice({ input: trimmed, format })
+            setConversion((count) => count + 1)
+            onInputChange(trimmed)
+          } else {
+            setLocalSubmitted({ input: value, format })
+            setConversion((count) => count + 1)
+          }
         }}
+        onUnchangedSubmit={(value) => onInputChange?.(value)}
       />
       <ReadingsWorkspace
         key={conversion}
         height={{ base: '420px', md: '500px', lg: '620px' }}
         onPickPoint={(coordinate) => {
-          setSubmitted({ input: coordinate })
-          setPicked((current) => ({
-            count: current.count + 1,
-            input: coordinate
-          }))
+          if (isControlled) {
+            setFormatChoice({ input: coordinate.trim(), format: undefined })
+            setPicked((current) => ({
+              count: current.count + 1,
+              input: coordinate
+            }))
+            onInputChange(coordinate)
+          } else {
+            setLocalSubmitted({ input: coordinate })
+            setPicked((current) => ({
+              count: current.count + 1,
+              input: coordinate
+            }))
+          }
         }}
         preferences={preferences}
         // The landing nav's height, with its border.

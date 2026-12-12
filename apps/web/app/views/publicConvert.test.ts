@@ -1,13 +1,12 @@
 import { createCloudflareContext } from '@/lib/cloudflare.server'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-const isAuthEnabled = vi.fn()
-
-vi.mock('@/lib/featureFlags.server', () => ({
-  isAuthEnabled: (env: Env, request: Request) => isAuthEnabled(env, request)
-}))
-
-const { loader, meta } = await import('./publicConvert')
+import {
+  loader,
+  meta,
+  nextConvertSearchParams,
+  shouldRevalidate
+} from './publicConvert'
 
 const context = createCloudflareContext({} as Env, {} as ExecutionContext)
 
@@ -19,11 +18,7 @@ const runLoader = (headers: Record<string, string> = {}) =>
   } as never)
 
 describe('/convert', () => {
-  beforeEach(() => {
-    isAuthEnabled.mockReset()
-  })
-
-  it('is a public page, outside the signed-in app', async () => {
+  it('is a public page', async () => {
     const { default: config } = await import('../routes')
 
     expect(config.find((route) => route.path === '/convert')?.file).toBe(
@@ -31,16 +26,7 @@ describe('/convert', () => {
     )
   })
 
-  // It needs no account, so the auth flag only changes the nav.
-  it.each([true, false])('loads with auth %s', async (authEnabled) => {
-    isAuthEnabled.mockResolvedValueOnce(authEnabled)
-
-    await expect(runLoader()).resolves.toMatchObject({ authEnabled })
-  })
-
   it('offers the visitor’s own browser store', async () => {
-    isAuthEnabled.mockResolvedValueOnce(false)
-
     await expect(
       runLoader({
         'user-agent':
@@ -63,5 +49,73 @@ describe('/convert', () => {
         }
       ])
     )
+  })
+})
+
+describe('nextConvertSearchParams', () => {
+  it('adds ?q= when missing and updates it while preserving other params', () => {
+    const added = nextConvertSearchParams(
+      new URLSearchParams(),
+      ' 31.1342, 29.9794 '
+    )
+    expect(added?.toString()).toBe('q=31.1342%2C+29.9794')
+
+    const updated = nextConvertSearchParams(
+      new URLSearchParams('q=31.1342%2C+29.9794&source=share'),
+      '40.446, -79.982'
+    )
+    expect(updated?.get('q')).toBe('40.446, -79.982')
+    expect(updated?.get('source')).toBe('share')
+  })
+
+  it('returns null when the trimmed coordinate already matches ?q=', () => {
+    expect(
+      nextConvertSearchParams(
+        new URLSearchParams('q=31.1342%2C+29.9794'),
+        '  31.1342, 29.9794 '
+      )
+    ).toBeNull()
+  })
+
+  it('deletes q when empty or whitespace-only', () => {
+    const cleared = nextConvertSearchParams(
+      new URLSearchParams('q=31.1342%2C+29.9794&source=share'),
+      '   '
+    )
+    expect(cleared?.has('q')).toBe(false)
+    expect(cleared?.get('source')).toBe('share')
+  })
+})
+
+describe('shouldRevalidate', () => {
+  it('skips revalidation when only ?q= changes on /convert', () => {
+    expect(
+      shouldRevalidate({
+        currentUrl: new URL('https://geoswap.io/convert'),
+        nextUrl: new URL('https://geoswap.io/convert?q=40.446%2C+-79.982'),
+        formMethod: undefined,
+        defaultShouldRevalidate: true
+      } as never)
+    ).toBe(false)
+  })
+
+  it('defers to defaultShouldRevalidate for form submissions or path changes', () => {
+    expect(
+      shouldRevalidate({
+        currentUrl: new URL('https://geoswap.io/convert'),
+        nextUrl: new URL('https://geoswap.io/convert?q=40.446%2C+-79.982'),
+        formMethod: 'POST',
+        defaultShouldRevalidate: true
+      } as never)
+    ).toBe(true)
+
+    expect(
+      shouldRevalidate({
+        currentUrl: new URL('https://geoswap.io/convert'),
+        nextUrl: new URL('https://geoswap.io/bulk'),
+        formMethod: undefined,
+        defaultShouldRevalidate: true
+      } as never)
+    ).toBe(true)
   })
 })

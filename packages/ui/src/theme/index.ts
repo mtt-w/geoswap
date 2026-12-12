@@ -146,10 +146,6 @@ const sharedConfig = {
             }
           }
         },
-        // The Pro accent: always gold, independent of the blue brand palette.
-        gold: {
-          value: { _light: '{colors.yellow.600}', _dark: '{colors.yellow.400}' }
-        },
         lime: {
           contrast: {
             value: { _light: 'white', _dark: 'white' }

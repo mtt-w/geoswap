@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest'
 import { basicPrecisionPresets } from './precision'
 import {
   defaultCoordinatePreferences,
-  effectiveLocationDetail,
   normalizeCoordinatePreferences,
   outputFormatOptions,
   preferenceParseOptions,
@@ -39,7 +38,8 @@ describe('normalizeCoordinatePreferences', () => {
         padDecimals: 'yes',
         preserveAltitude: false,
         outputFormats: { ddm: false, utm: 'no', bogus: true },
-        advancedPrecision: { decimal: '4', geohash: 8 }
+        advancedPrecision: { decimal: '4', geohash: 8 },
+        locationDetail: 'medium'
       })
     )
 
@@ -51,6 +51,7 @@ describe('normalizeCoordinatePreferences', () => {
     expect(preferences.outputFormats.ddm).toBe(false)
     expect(preferences.outputFormats.utm).toBe(true)
     expect(preferences.outputFormats).not.toHaveProperty('bogus')
+    expect(preferences).not.toHaveProperty('locationDetail')
     expect(preferences.advancedPrecision.decimal).toBe(
       defaultCoordinatePreferences.advancedPrecision.decimal
     )
@@ -93,43 +94,6 @@ describe('normalizeCoordinatePreferences', () => {
         normalizeCoordinatePreferences(untrusted({ projections })).projections
       ).toEqual([])
     }
-  })
-})
-
-describe('locationDetail', () => {
-  it('defaults to Medium', () => {
-    expect(normalizeCoordinatePreferences(null).locationDetail).toBe('medium')
-  })
-
-  it('keeps Low and Medium', () => {
-    expect(
-      normalizeCoordinatePreferences({ locationDetail: 'low' }).locationDetail
-    ).toBe('low')
-    expect(
-      normalizeCoordinatePreferences({ locationDetail: 'medium' })
-        .locationDetail
-    ).toBe('medium')
-  })
-
-  it('reads High as Medium until it ships, and anything else as Medium', () => {
-    for (const locationDetail of ['high', 'street', 3, null]) {
-      expect(
-        normalizeCoordinatePreferences(untrusted({ locationDetail }))
-          .locationDetail
-      ).toBe('medium')
-    }
-  })
-
-  it('looks up at Low for free accounts, whatever the setting', () => {
-    for (const setting of ['low', 'medium', 'high'] as const) {
-      expect(effectiveLocationDetail(setting, { pro: false })).toBe('low')
-    }
-  })
-
-  it('looks up at the setting for Pro, at most Medium', () => {
-    expect(effectiveLocationDetail('low', { pro: true })).toBe('low')
-    expect(effectiveLocationDetail('medium', { pro: true })).toBe('medium')
-    expect(effectiveLocationDetail('high', { pro: true })).toBe('medium')
   })
 })
 

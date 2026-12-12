@@ -1,8 +1,6 @@
 import { BulkWorkbench } from '@/components/bulk'
 import { getPreferredExtensionStore, LandingNav } from '@/components/landing'
 import { allFormatOptions } from '@/lib/bulk/convertRows'
-import { cloudflareContext } from '@/lib/cloudflare.server'
-import { isAuthEnabled } from '@/lib/featureFlags.server'
 import { useLocalPreferences } from '@/lib/localPreferences'
 import { routeErrorMessage } from '@/lib/routeError'
 import { Alert, Box, Button, Flex } from '@chakra-ui/react'
@@ -23,11 +21,8 @@ export const meta: Route.MetaFunction = () => [
   { tagName: 'link', rel: 'canonical', href: canonicalUrl }
 ]
 
-export async function loader({ request, context }: Route.LoaderArgs) {
-  const { env } = context.get(cloudflareContext)
-
+export async function loader({ request }: Route.LoaderArgs) {
   return {
-    authEnabled: await isAuthEnabled(env, request),
     preferredStore: getPreferredExtensionStore(
       request.headers.get('user-agent')
     ),
@@ -40,7 +35,6 @@ export default function Bulk({ loaderData }: Route.ComponentProps) {
 
   return (
     <BulkWorkbench
-      authEnabled={loaderData.authEnabled}
       defaults={{
         order: preferences.coordinateOrder,
         outputFormats: preferences.outputFormats,
@@ -69,7 +63,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
   return (
     <Box minHeight='100svh' background='bg.page'>
-      <LandingNav authEnabled={false} preferredStore='chrome' />
+      <LandingNav preferredStore='chrome' />
       <Box as='main' maxWidth='720px' marginX='auto' paddingX={6} paddingY={10}>
         <Alert.Root status='error' variant='subtle' rounded='xl'>
           <Alert.Indicator />

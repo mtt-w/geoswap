@@ -6,11 +6,12 @@ import {
   getPreferredExtensionStore,
   HeroConverter
 } from '@/components/landing'
-import { cloudflareContext } from '@/lib/cloudflare.server'
-import { isAuthEnabled } from '@/lib/featureFlags.server'
 import { Box, Flex, Heading, Text } from '@chakra-ui/react'
+import { useSearchParams, type ShouldRevalidateFunction } from 'react-router'
 
 import type { Route } from './+types/publicConvert'
+
+export const convertQueryParam = 'q'
 
 // Preview deployments point search engines at the production page too.
 const canonicalUrl = 'https://geoswap.io/convert'
@@ -25,24 +26,56 @@ export const meta: Route.MetaFunction = () => [
   { tagName: 'link', rel: 'canonical', href: canonicalUrl }
 ]
 
-// The public converter: the homepage's, on a page of its own. It needs no
-// account, so the auth flag only decides what the nav shows.
-export async function loader({ request, context }: Route.LoaderArgs) {
-  const { env } = context.get(cloudflareContext)
-
+export async function loader({ request }: Route.LoaderArgs) {
   return {
-    authEnabled: await isAuthEnabled(env, request),
     preferredStore: getPreferredExtensionStore(
       request.headers.get('user-agent')
     )
   }
 }
 
+// Conversion input lives in ?q= and runs purely in the browser, so updating
+// the query param on /convert needs no loader round trip.
+export const shouldRevalidate: ShouldRevalidateFunction = ({
+  currentUrl,
+  nextUrl,
+  formMethod,
+  defaultShouldRevalidate
+}) =>
+  !formMethod &&
+  currentUrl.pathname === nextUrl.pathname &&
+  currentUrl.searchParams.get(convertQueryParam) !==
+    nextUrl.searchParams.get(convertQueryParam)
+    ? false
+    : defaultShouldRevalidate
+
+// Updates ?q= for a submitted coordinate without creating duplicate history
+// entries when the trimmed value is already reflected in the URL.
+export function nextConvertSearchParams(
+  current: URLSearchParams,
+  input: string
+): URLSearchParams | null {
+  const trimmed = input.trim()
+  const existing = current.get(convertQueryParam)?.trim() ?? ''
+
+  if (trimmed === existing) return null
+
+  const next = new URLSearchParams(current)
+  if (trimmed) {
+    next.set(convertQueryParam, trimmed)
+  } else {
+    next.delete(convertQueryParam)
+  }
+  return next
+}
+
 export default function PublicConvert({ loaderData }: Route.ComponentProps) {
-  const { authEnabled, preferredStore } = loaderData
+  const { preferredStore } = loaderData
+  const [searchParams, setSearchParams] = useSearchParams()
+  const initialInput = searchParams.get(convertQueryParam)?.trim() || undefined
 
   return (
-    <DocumentPage authEnabled={authEnabled} preferredStore={preferredStore}>
+    <DocumentPage preferredStore={preferredStore}>
       <Box
         maxWidth='1280px'
         paddingTop={{ base: 10, md: 14 }}
@@ -88,7 +121,14 @@ export default function PublicConvert({ loaderData }: Route.ComponentProps) {
             store={preferredStore}
           />
         </Flex>
-        <HeroConverter flowsInPage />
+        <HeroConverter
+          flowsInPage
+          initialInput={initialInput}
+          onInputChange={(value) => {
+            const next = nextConvertSearchParams(searchParams, value)
+            if (next) setSearchParams(next, { preventScrollReset: true })
+          }}
+        />
       </Box>
     </DocumentPage>
   )

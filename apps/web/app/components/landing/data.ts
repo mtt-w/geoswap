@@ -127,65 +127,6 @@ export const alsoUsedBy = [
   'Surveyors & engineers'
 ]
 
-export interface PricingTier {
-  name: string
-  price: string
-  unit: string
-  cta: string
-  availability: 'available' | 'comingSoon'
-  highlight: boolean
-  blurb: string
-  featuresLabel: string
-  features: string[]
-  // Planned for this tier but not built yet; shown with a "Coming soon"
-  // badge. Move an item into features when it ships.
-  comingSoon?: string[]
-}
-
-export const pricingTiers: PricingTier[] = [
-  {
-    name: 'Free',
-    price: '$0',
-    unit: 'no account',
-    cta: 'Use GeoSwap free',
-    availability: 'available',
-    highlight: false,
-    blurb: 'Everything you need to convert and check a single coordinate.',
-    featuresLabel: "What's included:",
-    features: [
-      'Convert between 16 coordinate formats',
-      'Automatic format detection',
-      'Ambiguous latitude/longitude order detection',
-      'Coordinate validation',
-      'Country names for coordinates (reverse geocoding)',
-      'Precision, padding & altitude controls'
-    ]
-  },
-  {
-    name: 'Pro',
-    price: 'Coming soon',
-    unit: '14-day free trial',
-    cta: 'Launching soon',
-    availability: 'comingSoon',
-    highlight: true,
-    blurb:
-      'Convert datasets in bulk, find place names, and automate coordinate workflows through the API.',
-    featuresLabel: 'Everything in Free, plus:',
-    features: [
-      'Bulk CSV / GeoJSON conversion',
-      'National grids & projections, like State Plane',
-      'Place names for coordinates (reverse geocoding)',
-      'Click a map location for coordinates'
-    ],
-    comingSoon: [
-      'API access',
-      'Highlight coordinates on any webpage to convert them',
-      'Saved history, synced across devices',
-      'MCP server for AI assistants'
-    ]
-  }
-]
-
 export interface TrustItem {
   title: string
   description: string

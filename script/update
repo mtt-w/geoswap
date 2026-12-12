@@ -4,23 +4,7 @@ set -euo pipefail
 
 source "$(dirname "$0")/_common.sh"
 
-# Refresh after a pull or branch switch. Pass --skip-db to skip Docker and
-# migrations.
-for arg in "$@"; do
-  case "$arg" in
-    --skip-db) SKIP_DB=1 ;;
-    *)
-      echo "Unknown argument: $arg (supported: --skip-db)" >&2
-      exit 1
-      ;;
-  esac
-done
-
 log_step "Refreshing dependencies"
 "$ROOT_DIR/script/bootstrap"
-
-ensure_db
-migrate_db
-seed_local_flags
 
 log_step "Update complete"
