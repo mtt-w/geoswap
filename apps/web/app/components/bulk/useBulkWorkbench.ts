@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useReducer, useRef } from 'react'
 import { isBulkAbortError } from '@/lib/bulk/bulkWorkerClient'
-import type { BulkOutputFormat } from '@/lib/bulk/constants'
 import {
   bulkConversionFingerprint,
   bulkConversionReducer,
@@ -9,6 +8,7 @@ import {
 } from '@/lib/bulk/conversionState'
 import { createBulkSamplePreviewer } from '@/lib/bulk/sample'
 import { useStore } from '@tanstack/react-form'
+import type { BulkOutputFormat } from 'geoswap/bulk'
 
 import { bulkDownloadName } from './bulkFile'
 import {

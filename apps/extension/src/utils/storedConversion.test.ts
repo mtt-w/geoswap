@@ -1,4 +1,4 @@
-import { parseUniversal, parseWithFormatFallback } from '@geoswap/core'
+import { parseUniversal, parseWithFormatFallback } from 'geoswap'
 import { describe, expect, it } from 'vitest'
 
 import { nothingSubmitted, storedConversion } from './storedConversion'

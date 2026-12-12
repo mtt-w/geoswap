@@ -1,5 +1,5 @@
-import type { ParseResult } from '@geoswap/core'
 import { storage } from '#imports'
+import type { ParseResult } from 'geoswap'
 
 import { migrateSubmittedResult } from './migrateSubmittedResult'
 import { defaultUserSettings, type UserSettings } from './settings'

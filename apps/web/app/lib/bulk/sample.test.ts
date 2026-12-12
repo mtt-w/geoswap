@@ -1,8 +1,8 @@
 import { performance } from 'node:perf_hooks'
+import { ROW_CAP, type BulkOptions } from 'geoswap/bulk'
 import { describe, expect, it } from 'vitest'
 
-import { MAX_FILE_BYTES, ROW_CAP } from './constants'
-import type { BulkOptions } from './options'
+import { MAX_FILE_BYTES } from './runBulkInBrowser'
 import {
   bulkSampleSourceFromText,
   createBulkSamplePreviewer,

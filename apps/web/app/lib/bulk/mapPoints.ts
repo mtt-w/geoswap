@@ -1,6 +1,5 @@
 import type { Feature, FeatureCollection, Point } from 'geojson'
-
-import type { Interpretation } from './types'
+import type { Interpretation } from 'geoswap/bulk'
 
 /**
  * Properties of one plotted result. Kept flat and small so a MapLibre

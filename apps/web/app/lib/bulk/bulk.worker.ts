@@ -1,6 +1,7 @@
+import { BulkError } from 'geoswap/bulk'
+
 import type { BulkFullResponses } from './results'
 import { runBulkTextConversion, type BulkRunInput } from './runBulkInBrowser'
-import { BulkError } from './types'
 
 export interface BulkWorkerRequest extends BulkRunInput {
   id: number

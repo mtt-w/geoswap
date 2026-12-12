@@ -1,4 +1,4 @@
-import { releaseNotes } from '@geoswap/core/releaseNotes'
+import { releaseNotes } from '@geoswap/ui/release-notes'
 import { describe, expect, it } from 'vitest'
 
 import { releaseAnchor } from './changelogDocument'

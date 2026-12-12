@@ -13,11 +13,11 @@ import {
   Text,
   type TextProps
 } from '@chakra-ui/react'
+import { FmtTag } from '@geoswap/ui/converter'
 import {
   releaseChangeKinds,
   releaseChangeLabels
-} from '@geoswap/core/releaseNotes'
-import { FmtTag } from '@geoswap/ui/converter'
+} from '@geoswap/ui/release-notes'
 import { LuArrowUpRight } from 'react-icons/lu'
 
 // Mono uppercase label, as on the web app's changelog.

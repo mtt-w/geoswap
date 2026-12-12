@@ -1,7 +1,5 @@
 import { useState } from 'react'
-import type { BulkOutputFormat } from '@/lib/bulk/constants'
 import type { BulkConversionView } from '@/lib/bulk/conversionState'
-import type { BulkOptions } from '@/lib/bulk/options'
 import {
   BULK_PAGE_SIZE,
   bulkCsvPage,
@@ -12,7 +10,6 @@ import type {
   BulkSamplePreview,
   BulkSamplePreviewResult
 } from '@/lib/bulk/sample'
-import { csvColumns } from '@/lib/bulk/serialize'
 import {
   Alert,
   Button,
@@ -28,6 +25,11 @@ import {
   Tag,
   Text
 } from '@chakra-ui/react'
+import {
+  csvColumns,
+  type BulkOptions,
+  type BulkOutputFormat
+} from 'geoswap/bulk'
 import {
   LuCheckCheck,
   LuChevronLeft,

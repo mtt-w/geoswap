@@ -1,16 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { AxisChip, FmtTag } from '@/components/landing/primitives'
-import type {
-  BulkCsvRowEntry,
-  BulkOmittedErrorEntry,
-  Interpretation
-} from '@/lib/bulk/types'
+import type { BulkCsvRowEntry, BulkOmittedErrorEntry } from '@/lib/bulk/types'
 import { Table } from '@chakra-ui/react'
 import {
   createColumnHelper,
   tableFeatures,
   useTable
 } from '@tanstack/react-table'
+import type { Interpretation } from 'geoswap/bulk'
 
 import { OmittedErrorNotice } from './omittedErrorNotice'
 import { RecordLinks, type RecordLinkTargets } from './recordLinks'

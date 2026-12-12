@@ -1,5 +1,4 @@
 import { useRef, type ReactNode, type Ref } from 'react'
-import type { BulkOutputFormat } from '@/lib/bulk/constants'
 import type { BulkConversionView } from '@/lib/bulk/conversionState'
 import {
   Alert,
@@ -11,6 +10,7 @@ import {
   Portal,
   Stack
 } from '@chakra-ui/react'
+import type { BulkOutputFormat } from 'geoswap/bulk'
 import {
   LuArrowRightLeft,
   LuDownload,

@@ -1,8 +1,7 @@
+import { errorRowModes, type BulkOptions, type OrderMode } from 'geoswap/bulk'
 import Papa from 'papaparse'
 import { describe, expect, it } from 'vitest'
 
-import { errorRowModes } from './constants'
-import type { BulkOptions } from './options'
 import { bulkCsvPage, bulkPageWindow, readBulkFullResults } from './results'
 import { runBulkTextConversion } from './runBulkInBrowser'
 import {
@@ -10,7 +9,6 @@ import {
   createBulkSamplePreviewer,
   type BulkSamplePreviewResult
 } from './sample'
-import type { OrderMode } from './types'
 
 const exportOf = (
   text: string,

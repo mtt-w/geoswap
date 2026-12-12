@@ -1,8 +1,8 @@
-import { formatNumberPrecision } from '@geoswap/core'
 import { featureCollection, point } from '@turf/helpers'
 import type { FeatureCollection, Point } from 'geojson'
 import Papa from 'papaparse'
 
+import { formatNumberPrecision } from '../formatNumber'
 import { formatColumnsFor, type FormatColumn } from './constants'
 import type { OutputRow } from './types'
 

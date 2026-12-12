@@ -1,10 +1,10 @@
 import { getEffectivePrecision, type UserSettings } from '@/utils/settings'
-import { parseWithFormatFallback } from '@geoswap/core'
-import type {
-  CoordinateFormat,
-  ParseResult,
-  SubmittedFormatFallback
-} from '@geoswap/core'
+import {
+  parseWithFormatFallback,
+  type CoordinateFormat,
+  type ParseResult,
+  type SubmittedFormatFallback
+} from 'geoswap'
 
 interface ParseSubmittedCoordinatesResult {
   parseResult: ParseResult

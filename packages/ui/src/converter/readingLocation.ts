@@ -1,4 +1,4 @@
-import type { DisputedArea } from '@geoswap/core/country'
+import type { DisputedArea } from 'geoswap/country'
 
 // A reading's country, sea or ocean, worked out on the device. 'loading'
 // until the country module has loaded.

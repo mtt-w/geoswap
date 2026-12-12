@@ -1,20 +1,89 @@
 {
-  "name": "@geoswap/core",
-  "private": true,
-  "version": "0.0.1",
+  "name": "geoswap",
+  "version": "0.1.0",
+  "description": "Universal geographic coordinate parser, converter, map projections, offline country lookup, bulk file converter, and reverse geocoding adapter.",
+  "license": "MIT",
+  "author": "Matt Williams <mpwilliams89@gmail.com>",
+  "homepage": "https://geoswap.io",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/designmatty/geoswap.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/designmatty/geoswap/issues"
+  },
+  "keywords": [
+    "coordinates",
+    "geospatial",
+    "gis",
+    "utm",
+    "ups",
+    "mgrs",
+    "usng",
+    "dms",
+    "ddm",
+    "geohash",
+    "plus-code",
+    "maidenhead",
+    "ecef",
+    "gars",
+    "georef",
+    "geojson",
+    "wkt",
+    "proj4",
+    "epsg",
+    "reverse-geocoding"
+  ],
   "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
   "exports": {
-    ".": "./src/index.ts",
-    "./country": "./src/country/index.ts",
-    "./country/names": "./src/country/names.ts",
-    "./formatNumber": "./src/formatNumber.ts",
-    "./parseUniversal": "./src/parseUniversal/index.ts",
-    "./parseUniversal/types": "./src/parseUniversal/types.ts",
-    "./parseUniversal/parsers/detectFormat": "./src/parseUniversal/parsers/detectFormat.ts",
-    "./projections/toProjected": "./src/projections/toProjected.ts",
-    "./releaseNotes": "./src/releaseNotes.ts"
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    },
+    "./projections": {
+      "types": "./dist/projections/index.d.mts",
+      "import": "./dist/projections/index.mjs"
+    },
+    "./projections/definitions": {
+      "types": "./dist/projections/definitions.d.mts",
+      "import": "./dist/projections/definitions.mjs"
+    },
+    "./country": {
+      "types": "./dist/country/index.d.mts",
+      "import": "./dist/country/index.mjs"
+    },
+    "./country/names": {
+      "types": "./dist/country/names.d.mts",
+      "import": "./dist/country/names.mjs"
+    },
+    "./bulk": {
+      "types": "./dist/bulk/index.d.mts",
+      "import": "./dist/bulk/index.mjs"
+    },
+    "./geocode": {
+      "types": "./dist/geocode/index.d.mts",
+      "import": "./dist/geocode/index.mjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "prepack": "npm run build",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
@@ -22,14 +91,18 @@
   },
   "dependencies": {
     "@rapideditor/country-coder": "^6.0.0",
+    "@turf/helpers": "^7.3.5",
     "@turf/invariant": "^7.3.5",
     "gars-utils": "^0.0.1",
     "geodesy": "^2.4.0",
     "ngeohash": "^0.6.3",
+    "papaparse": "^5.5.4",
     "proj4": "^2.23.0"
   },
   "devDependencies": {
     "@types/geodesy": "^2.2.8",
-    "@types/ngeohash": "^0.6.8"
+    "@types/ngeohash": "^0.6.8",
+    "@types/papaparse": "^5.5.2",
+    "tsdown": "^0.23.10"
   }
 }

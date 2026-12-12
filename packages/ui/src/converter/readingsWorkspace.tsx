@@ -13,22 +13,23 @@ import {
   type BoxProps,
   type FlexProps
 } from '@chakra-ui/react'
+import type { AxisOrder, CoordinateFormat } from 'geoswap'
 import {
   crsShortName,
   findCrs,
-  getEffectivePrecision,
-  preferenceParseOptions,
-  type AxisOrder,
-  type CoordinateFormat,
-  type CoordinatePreferences,
   type CrsDefinition
-} from '@geoswap/core'
+} from 'geoswap/projections/definitions'
 import { LuArrowLeftRight } from 'react-icons/lu'
 
 import noiseImage from '../assets/noise.png'
 import { MapAttributionInfoTip } from '../components/mapAttribution'
 import { Tooltip, useColorMode } from '../components/ui'
 import { cooperativeGestureStyles } from '../maps/gestures'
+import {
+  getEffectivePrecision,
+  preferenceParseOptions,
+  type CoordinatePreferences
+} from '../preferences'
 import {
   locationRowContent,
   readingHeading,
@@ -58,11 +59,8 @@ const ReadingsMap = lazy(() => import('./readingsMap'))
 
 // proj4 loads only once there are projections to show, keeping it out of the
 // homepage's bundle. Kept, so a remounted rail doesn't wait for it again.
-let projector:
-  | Promise<typeof import('@geoswap/core/projections/toProjected')>
-  | undefined
-const loadProjector = () =>
-  (projector ??= import('@geoswap/core/projections/toProjected'))
+let projector: Promise<typeof import('geoswap/projections')> | undefined
+const loadProjector = () => (projector ??= import('geoswap/projections'))
 
 // A responsive value, or, in a workspace that is always laid out wide, its lg
 // value at every size.

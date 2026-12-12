@@ -28,7 +28,7 @@ export interface DemoPreset {
 }
 
 // Full conversion set for 29.9794, 31.1342 (Great Pyramid of Giza).
-// Values are real @geoswap/core outputs for this point.
+// Values are real geoswap core outputs for this point.
 export const giza: DemoPoint = {
   lat: 29.9794,
   lng: 31.1342,

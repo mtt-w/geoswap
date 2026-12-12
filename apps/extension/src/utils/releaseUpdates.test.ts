@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { releaseNotes, type ReleaseNote } from '@geoswap/core/releaseNotes'
+import { releaseNotes, type ReleaseNote } from '@geoswap/ui/release-notes'
 import { describe, expect, it, vi } from 'vitest'
 
 import {

@@ -2,7 +2,7 @@ import {
   bulkOutputFormats,
   TXT_COORDINATE_COLUMN,
   type BulkOutputFormat
-} from '@/lib/bulk/constants'
+} from 'geoswap/bulk'
 import Papa from 'papaparse'
 
 export type BulkInputFileType = 'csv' | 'geojson' | 'txt'

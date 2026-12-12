@@ -13,6 +13,10 @@ import {
   Switch,
   Text
 } from '@chakra-ui/react'
+import type { AxisOrder, BasicPrecisionLevel } from 'geoswap'
+
+import { AxisChip, FmtTag } from '../converter/primitives'
+import { formatGroups, outputFormatAbbrs } from '../converter/readings'
 import {
   advancedPrecisionOptions,
   createOutputFormatSettings,
@@ -20,15 +24,10 @@ import {
   normalizeCoordinatePreferences,
   outputFormatOptions,
   type AdvancedPrecisionSettings,
-  type AxisOrder,
-  type BasicPrecisionLevel,
   type CoordinatePreferences,
   type OutputFormatKey,
   type PrecisionMode
-} from '@geoswap/core'
-
-import { AxisChip, FmtTag } from '../converter/primitives'
-import { formatGroups, outputFormatAbbrs } from '../converter/readings'
+} from '../preferences'
 import { ProjectionsFields } from './projectionsFields'
 import { SettingRow, SettingsSection } from './settingsSection'
 import { trackRowStyle, TrackStack } from './track'

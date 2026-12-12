@@ -1,4 +1,4 @@
-import { createOutputFormatSettings } from '@geoswap/core'
+import { createOutputFormatSettings } from '@geoswap/ui/preferences'
 import { describe, expect, it } from 'vitest'
 
 import {

@@ -1,5 +1,3 @@
-import { type CoordinateOutputOrder } from '@/lib/bulk/constants'
-import type { OrderMode } from '@/lib/bulk/types'
 import {
   Button,
   HStack,
@@ -8,8 +6,9 @@ import {
   Switch,
   Text
 } from '@chakra-ui/react'
-import type { BasicPrecisionLevel } from '@geoswap/core'
 import { formatGroups } from '@geoswap/ui/converter'
+import type { BasicPrecisionLevel } from 'geoswap'
+import type { CoordinateOutputOrder, OrderMode } from 'geoswap/bulk'
 
 import {
   allFormatSelections,

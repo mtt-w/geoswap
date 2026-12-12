@@ -1,4 +1,3 @@
-import type { CsvCoordinateMapping } from '@/lib/bulk/types'
 import {
   Alert,
   createListCollection,
@@ -7,6 +6,7 @@ import {
   Stack,
   Text
 } from '@chakra-ui/react'
+import type { CsvCoordinateMapping } from 'geoswap/bulk'
 
 import type { BulkFileInspection } from './bulkFile'
 import { CsvColumnSelect } from './csvColumnSelect'

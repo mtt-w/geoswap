@@ -7,8 +7,8 @@ import {
   storeSubmittedValue,
   storeUserSettings
 } from '@/utils/storage'
-import type { CoordinateFormat } from '@geoswap/core'
 import { storage } from '#imports'
+import type { CoordinateFormat } from 'geoswap'
 import { useNavigate } from 'react-router'
 
 import { parseSubmittedCoordinates } from './parseSubmittedCoordinates'

@@ -1,13 +1,13 @@
+import { basicPrecisionPresets } from 'geoswap'
 import { describe, expect, it } from 'vitest'
 
-import { basicPrecisionPresets } from './precision'
 import {
   defaultCoordinatePreferences,
   normalizeCoordinatePreferences,
   outputFormatOptions,
   preferenceParseOptions,
   type CoordinatePreferencesInput
-} from './preferences'
+} from './index'
 
 const untrusted = (value: unknown) => value as CoordinatePreferencesInput
 

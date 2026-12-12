@@ -12,7 +12,6 @@ import {
   Select,
   Text
 } from '@chakra-ui/react'
-import { coordinateFormatOptions, type CoordinateFormat } from '@geoswap/core'
 import {
   convertInput,
   defaultHeroSample,
@@ -23,6 +22,7 @@ import {
   readingsErrorId,
   ReadingsWorkspace
 } from '@geoswap/ui/converter'
+import { coordinateFormatOptions, type CoordinateFormat } from 'geoswap'
 import { LuSearch } from 'react-icons/lu'
 
 const inputId = 'hero-coordinate-input'

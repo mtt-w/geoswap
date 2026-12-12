@@ -1,5 +1,8 @@
-import { formatNumberPrecision } from '@geoswap/core'
-import type { AxisOrder, ConversionOutput } from '@geoswap/core'
+import {
+  formatNumberPrecision,
+  type AxisOrder,
+  type ConversionOutput
+} from 'geoswap'
 
 export interface ConverterResultRow {
   label: string

@@ -1,16 +1,19 @@
 import { performance } from 'node:perf_hooks'
-import { describe, expect, it } from 'vitest'
-
-import { errorRowModes, ROW_CAP } from './constants'
-import { bulkPointBounds } from './mapPoints'
-import type { BulkOptions } from './options'
-import { parseInput } from './parseInput'
 import {
   bulkCsv,
   bulkGeoJson,
   convertBulkRows,
-  exportedBulkRows
-} from './pipeline'
+  errorRowModes,
+  exportedBulkRows,
+  parseInput,
+  ROW_CAP,
+  type BulkOptions,
+  type OrderMode,
+  type OutputRow
+} from 'geoswap/bulk'
+import { describe, expect, it } from 'vitest'
+
+import { bulkPointBounds } from './mapPoints'
 import {
   BULK_PAGE_SIZE,
   bulkCsvPage,
@@ -20,7 +23,6 @@ import {
   readBulkFullResults,
   type BulkFullResults
 } from './results'
-import type { OrderMode, OutputRow } from './types'
 
 const options = (overrides: Partial<BulkOptions> = {}): BulkOptions => ({
   fileType: 'csv',

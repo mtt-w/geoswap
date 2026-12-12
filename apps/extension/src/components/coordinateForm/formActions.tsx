@@ -1,5 +1,5 @@
 import { createListCollection, Portal, Select } from '@chakra-ui/react'
-import { coordinateFormatOptions, type CoordinateFormat } from '@geoswap/core'
+import { coordinateFormatOptions, type CoordinateFormat } from 'geoswap'
 
 interface FormActionsProps {
   selectedFormat: CoordinateFormat

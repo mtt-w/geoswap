@@ -1,5 +1,5 @@
 import { defaultUserSettings } from '@/utils/settings'
-import { detectFormat } from '@geoswap/core'
+import { detectFormat } from 'geoswap'
 import { describe, expect, it } from 'vitest'
 
 import { parseSubmittedCoordinates } from './parseSubmittedCoordinates'

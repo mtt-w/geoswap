@@ -3,7 +3,7 @@ import {
   parseReleaseVersion,
   releaseNotes,
   type ReleaseNote
-} from '@geoswap/core/releaseNotes'
+} from '@geoswap/ui/release-notes'
 
 export const changelogUrl = 'https://geoswap.io/changelog'
 

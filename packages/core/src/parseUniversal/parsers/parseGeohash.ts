@@ -3,7 +3,7 @@
  * Supports: dr5ru7k28f (10 chars) | u4pruydq (8 chars)
  */
 
-import * as geohash from 'ngeohash'
+import geohash from 'ngeohash'
 
 import {
   isValidCoordinate,

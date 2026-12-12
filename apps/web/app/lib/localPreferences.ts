@@ -4,7 +4,7 @@ import {
   normalizeCoordinatePreferences,
   type CoordinatePreferences,
   type CoordinatePreferencesInput
-} from '@geoswap/core'
+} from '@geoswap/ui/preferences'
 
 export const localPreferencesKey = 'geoswap:preferences'
 

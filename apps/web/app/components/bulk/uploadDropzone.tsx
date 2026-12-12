@@ -1,6 +1,6 @@
 import { FmtTag } from '@/components/landing/primitives'
 import { Tooltip, useMatchMedia } from '@/components/ui'
-import { MAX_FILE_BYTES } from '@/lib/bulk/constants'
+import { MAX_FILE_BYTES } from '@/lib/bulk/runBulkInBrowser'
 import {
   Button,
   FileUpload,

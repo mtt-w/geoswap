@@ -1,7 +1,7 @@
 import proj4 from 'proj4'
 
 import { formatNumberPrecision } from '../formatNumber'
-import { isInCrsBounds } from './index'
+import { isInCrsBounds } from './definitions'
 import type { CrsDefinition } from './types'
 
 export type ProjectedCoordinate =

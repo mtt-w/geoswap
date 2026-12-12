@@ -1,5 +1,4 @@
-import type { BulkOutputFormat } from './constants'
-import type { BulkOptions } from './options'
+import type { BulkOptions, BulkOutputFormat } from 'geoswap/bulk'
 
 /**
  * Tracks whether the workbench shows the live sample preview or completed

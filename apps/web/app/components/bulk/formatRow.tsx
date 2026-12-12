@@ -1,10 +1,10 @@
 import { Tooltip } from '@/components/ui'
+import { Button, Checkbox, Flex, Span, type FlexProps } from '@chakra-ui/react'
 import {
   coordinateOutputOrders,
   isOrderedPairFormat,
   type CoordinateOutputOrder
-} from '@/lib/bulk/constants'
-import { Button, Checkbox, Flex, Span, type FlexProps } from '@chakra-ui/react'
+} from 'geoswap/bulk'
 
 import type { BulkFormatOption, FormatSelections } from './bulkFormTypes'
 import type { FormatDragHandlers } from './formatDrag'
