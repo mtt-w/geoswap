@@ -9,7 +9,13 @@ import {
 } from '@/lib/bulk/constants'
 import type { BulkOptions } from '@/lib/bulk/options'
 import type { CsvCoordinateMapping, OrderMode } from '@/lib/bulk/types'
-import type { BasicPrecisionLevel } from '@geoswap/core'
+import type {
+  AxisOrder,
+  BasicPrecisionLevel,
+  OutputFormatKey,
+  OutputFormatSettings
+} from '@geoswap/core'
+import { outputFormatAbbrs } from '@geoswap/ui/converter'
 
 import { bulkInputFileType, type BulkInputFileType } from './bulkFile'
 
@@ -38,6 +44,13 @@ export interface BulkFormValues {
   precision: BasicPrecisionLevel
 }
 
+const outputFormatKeyByAbbr = Object.fromEntries(
+  Object.entries(outputFormatAbbrs).map(([key, abbr]) => [
+    abbr,
+    key as OutputFormatKey
+  ])
+) as Partial<Record<string, OutputFormatKey>>
+
 export const allFormatSelections = (
   formatOptions: BulkFormatOption[]
 ): FormatSelections =>
@@ -49,7 +62,62 @@ export const allFormatSelections = (
   )
 
 // The options the user's preferences start the form with.
-export type BulkFormDefaults = Pick<BulkFormValues, 'padDecimals' | 'precision'>
+export interface BulkFormDefaults {
+  order?: AxisOrder
+  outputFormats?: OutputFormatSettings
+  padDecimals?: boolean
+  precision?: BasicPrecisionLevel
+}
+
+export const formatSelectionsForPreferences = (
+  formatOptions: BulkFormatOption[],
+  outputFormats?: OutputFormatSettings
+): FormatSelections => {
+  if (!outputFormats) return allFormatSelections(formatOptions)
+
+  return Object.fromEntries(
+    formatOptions.flatMap(({ value }) => {
+      const key = outputFormatKeyByAbbr[value]
+      if (key && !outputFormats[key]) return []
+
+      return [
+        [value, isOrderedPairFormat(value) ? [...coordinateOutputOrders] : null]
+      ]
+    })
+  )
+}
+
+export const syncBulkFormatSelections = (
+  current: FormatSelections,
+  formatOptions: BulkFormatOption[],
+  nextFormats: OutputFormatSettings,
+  prevFormats?: OutputFormatSettings
+): FormatSelections => {
+  let changed = false
+  const next: FormatSelections = { ...current }
+
+  for (const { value } of formatOptions) {
+    const key = outputFormatKeyByAbbr[value]
+    if (!key) continue
+
+    const nextEnabled = nextFormats[key]
+    if (prevFormats && prevFormats[key] === nextEnabled) continue
+
+    if (nextEnabled) {
+      if (next[value] === undefined) {
+        next[value] = isOrderedPairFormat(value)
+          ? [...coordinateOutputOrders]
+          : null
+        changed = true
+      }
+    } else if (value in next) {
+      delete next[value]
+      changed = true
+    }
+  }
+
+  return changed ? next : current
+}
 
 export const defaultBulkFormValues = (
   formatOptions: BulkFormatOption[],
@@ -59,15 +127,17 @@ export const defaultBulkFormValues = (
   coordinateColumn: '',
   csvMappingType: 'single',
   file: null,
-  formatSelections: allFormatSelections(formatOptions),
+  formatSelections: formatSelectionsForPreferences(
+    formatOptions,
+    defaults?.outputFormats
+  ),
   latitudeColumn: '',
   longitudeColumn: '',
-  order: 'yx',
+  order: defaults?.order ?? 'yx',
   outputs: ['csv'],
-  padDecimals: false,
+  padDecimals: defaults?.padDecimals ?? false,
   errorRows: 'all',
-  precision: 'medium',
-  ...defaults
+  precision: defaults?.precision ?? 'medium'
 })
 
 export const selectedBulkFormats = (

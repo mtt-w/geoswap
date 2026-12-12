@@ -13,6 +13,7 @@ import { useStore } from '@tanstack/react-form'
 import { bulkDownloadName } from './bulkFile'
 import {
   bulkRequestOptions,
+  syncBulkFormatSelections,
   type BulkFormatOption,
   type BulkFormDefaults
 } from './bulkFormTypes'
@@ -85,25 +86,51 @@ export function useBulkWorkbench(
   const values = useStore(form.store, (formState) => formState.values)
   const fileType = inspection?.fileType
 
-  // Keep untouched defaults synced with hydrated localStorage preferences
-  // before a file is active.
+  const prevDefaultsRef = useRef<BulkFormDefaults | undefined>(defaults)
+
+  // Keep Bulk conversion settings synced whenever Preferences change.
   useEffect(() => {
-    if (!defaults || values.file) return
+    const prev = prevDefaultsRef.current
+    prevDefaultsRef.current = defaults
+    if (!defaults) return
 
-    if (!form.getFieldMeta('precision')?.isDirty) {
+    if (defaults.order !== undefined && defaults.order !== prev?.order) {
+      form.setFieldValue('order', defaults.order, { dontUpdateMeta: true })
+    }
+
+    if (
+      defaults.precision !== undefined &&
+      defaults.precision !== prev?.precision
+    ) {
       form.setFieldValue('precision', defaults.precision, {
-        dontUpdateMeta: true,
-        dontValidate: true
+        dontUpdateMeta: true
       })
     }
 
-    if (!form.getFieldMeta('padDecimals')?.isDirty) {
+    if (
+      defaults.padDecimals !== undefined &&
+      defaults.padDecimals !== prev?.padDecimals
+    ) {
       form.setFieldValue('padDecimals', defaults.padDecimals, {
-        dontUpdateMeta: true,
-        dontValidate: true
+        dontUpdateMeta: true
       })
     }
-  }, [defaults, form, values.file])
+
+    const nextOutputFormats = defaults.outputFormats
+    if (nextOutputFormats && nextOutputFormats !== prev?.outputFormats) {
+      form.setFieldValue(
+        'formatSelections',
+        (current) =>
+          syncBulkFormatSelections(
+            current,
+            formatOptions,
+            nextOutputFormats,
+            prev?.outputFormats
+          ),
+        { dontUpdateMeta: true }
+      )
+    }
+  }, [defaults, form, formatOptions])
 
   // Only the values that change the converted output; outputs and the file do
   // not change the sample, so they are not dependencies here.

@@ -42,6 +42,8 @@ export default function Bulk({ loaderData }: Route.ComponentProps) {
     <BulkWorkbench
       authEnabled={loaderData.authEnabled}
       defaults={{
+        order: preferences.coordinateOrder,
+        outputFormats: preferences.outputFormats,
         padDecimals: preferences.padDecimals,
         precision: preferences.basicPrecision
       }}

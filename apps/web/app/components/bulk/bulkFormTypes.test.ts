@@ -1,8 +1,10 @@
+import { createOutputFormatSettings } from '@geoswap/core'
 import { describe, expect, it } from 'vitest'
 
 import {
   defaultBulkFormValues,
   selectedBulkFormats,
+  syncBulkFormatSelections,
   validateBulkForm,
   type BulkFormatOption
 } from './bulkFormTypes'
@@ -26,15 +28,62 @@ describe('bulk form values', () => {
     expect(values.errorRows).toBe('all')
   })
 
-  it('starts precision and padding from the given defaults', () => {
+  it('starts order, formats, precision, and padding from the given defaults', () => {
+    const outputFormats = {
+      ...createOutputFormatSettings(false),
+      decimalDegrees: true
+    }
     const values = defaultBulkFormValues(formatOptions, {
+      order: 'xy',
+      outputFormats,
       precision: 'high',
       padDecimals: true
     })
 
+    expect(values.order).toBe('xy')
+    expect(values.formatSelections).toEqual({
+      DD: ['yx', 'xy']
+    })
     expect(values.precision).toBe('high')
     expect(values.padDecimals).toBe(true)
     expect(values.outputs).toEqual(['csv'])
+  })
+
+  it('syncs changed output format preferences without overwriting untouched rail choices', () => {
+    const prevFormats = {
+      ...createOutputFormatSettings(false),
+      decimalDegrees: true
+    }
+    const nextFormats = {
+      ...prevFormats,
+      utm: true
+    }
+    const customized = { DD: ['xy'] as Array<'yx' | 'xy'> }
+
+    const enabledUtm = syncBulkFormatSelections(
+      customized,
+      formatOptions,
+      nextFormats,
+      prevFormats
+    )
+    expect(enabledUtm).toEqual({ DD: ['xy'], UTM: null })
+
+    const disabledDd = syncBulkFormatSelections(
+      enabledUtm,
+      formatOptions,
+      { ...nextFormats, decimalDegrees: false },
+      nextFormats
+    )
+    expect(disabledDd).toEqual({ UTM: null })
+
+    expect(
+      syncBulkFormatSelections(
+        customized,
+        formatOptions,
+        prevFormats,
+        prevFormats
+      )
+    ).toBe(customized)
   })
 
   it('builds ordered format tokens from form selections', () => {
