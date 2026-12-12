@@ -39,8 +39,7 @@ export default defineConfig({
       'seeds/**',
       'AGENTS.md',
       'README.md',
-      'eslint.config.mjs',
-      'skills-lock.json'
+      'eslint.config.mjs'
     ]
   },
   modules: ['@wxt-dev/module-react', '@wxt-dev/auto-icons'],

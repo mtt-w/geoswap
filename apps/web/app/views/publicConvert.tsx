@@ -7,9 +7,11 @@ import {
   HeroConverter
 } from '@/components/landing'
 import { Box, Flex, Heading, Text } from '@chakra-ui/react'
-import { useSearchParams } from 'react-router'
+import { useSearchParams, type ShouldRevalidateFunction } from 'react-router'
 
 import type { Route } from './+types/publicConvert'
+
+export const convertQueryParam = 'q'
 
 // Preview deployments point search engines at the production page too.
 const canonicalUrl = 'https://geoswap.io/convert'
@@ -32,10 +34,45 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
 }
 
+// Conversion input lives in ?q= and runs purely in the browser, so updating
+// the query param on /convert needs no loader round trip.
+export const shouldRevalidate: ShouldRevalidateFunction = ({
+  currentUrl,
+  nextUrl,
+  formMethod,
+  defaultShouldRevalidate
+}) =>
+  !formMethod &&
+  currentUrl.pathname === nextUrl.pathname &&
+  currentUrl.searchParams.get(convertQueryParam) !==
+    nextUrl.searchParams.get(convertQueryParam)
+    ? false
+    : defaultShouldRevalidate
+
+// Updates ?q= for a submitted coordinate without creating duplicate history
+// entries when the trimmed value is already reflected in the URL.
+export function nextConvertSearchParams(
+  current: URLSearchParams,
+  input: string
+): URLSearchParams | null {
+  const trimmed = input.trim()
+  const existing = current.get(convertQueryParam)?.trim() ?? ''
+
+  if (trimmed === existing) return null
+
+  const next = new URLSearchParams(current)
+  if (trimmed) {
+    next.set(convertQueryParam, trimmed)
+  } else {
+    next.delete(convertQueryParam)
+  }
+  return next
+}
+
 export default function PublicConvert({ loaderData }: Route.ComponentProps) {
   const { preferredStore } = loaderData
   const [searchParams, setSearchParams] = useSearchParams()
-  const initialInput = searchParams.get('q')?.trim() || undefined
+  const initialInput = searchParams.get(convertQueryParam)?.trim() || undefined
 
   return (
     <DocumentPage preferredStore={preferredStore}>
@@ -88,11 +125,8 @@ export default function PublicConvert({ loaderData }: Route.ComponentProps) {
           flowsInPage
           initialInput={initialInput}
           onInputChange={(value) => {
-            const trimmed = value.trim()
-            setSearchParams(trimmed ? { q: trimmed } : {}, {
-              preventScrollReset: true,
-              replace: true
-            })
+            const next = nextConvertSearchParams(searchParams, value)
+            if (next) setSearchParams(next, { preventScrollReset: true })
           }}
         />
       </Box>
