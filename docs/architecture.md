@@ -66,15 +66,22 @@ Web routes: `/`, `/convert`, `/bulk`, `/changelog`, `/privacy-policy`, and
 `observability.redact_query_string: true` in `apps/web/wrangler.jsonc` so
 coordinates in `/convert?q=...` never reach server logs.
 
-## Deploy pipeline
+## CI & Deploy pipeline
+
+`.github/workflows/ci.yml`:
+
+- Runs on every push to `main` and every pull request (including forks, with no
+  secrets): `npm ci`, `npm run typecheck`, `npm test`, `npm run lint`,
+  `npm run format:check`, `npm run build:package`, `npm run build:web`,
+  `npm run build:extension`.
 
 `.github/workflows/deploy-web.yml`:
 
-1. On every push/PR touching web-relevant paths: `npm ci`, `npm run typecheck`,
-   `npm test`, `npm run lint`, `npm run format:check`, `npm run build:web`.
+1. Runs only on pushes to `main` and same-repository PRs touching web-relevant
+   paths (fork PRs skip cleanly).
 2. On push to `main`: `wrangler deploy`.
-3. On PRs: `wrangler versions upload` publishes a preview and a bot comment
-   posts the URL.
+3. On same-repository PRs: `wrangler versions upload` publishes a preview and a
+   bot comment posts the URL.
 
 The extension releases separately via two chained workflows:
 `release-extension.yml` ("Extension: Release", dispatched manually) bumps the

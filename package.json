@@ -3,7 +3,16 @@
   "private": true,
   "version": "1.0.3",
   "description": "The monorepo for GeoSwap containing the browser extension, web app, and shared packages.",
+  "license": "MIT",
   "author": "Matt Williams <mpwilliams89@gmail.com>",
+  "homepage": "https://geoswap.io",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/designmatty/geoswap.git"
+  },
+  "bugs": {
+    "url": "https://github.com/designmatty/geoswap/issues"
+  },
   "workspaces": [
     "apps/*",
     "packages/*"

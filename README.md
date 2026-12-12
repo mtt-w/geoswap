@@ -102,15 +102,20 @@ which bumps `packages/core/package.json`, syncs the lockfile, tags
 (`.github/workflows/publish-package.yml`, which requires `NPM_TOKEN` and
 `--provenance` once public).
 
-## Deployment
+## CI & Deployment
+
+Continuous integration (`.github/workflows/ci.yml`) runs typechecking, tests,
+linting, formatting checks, and builds across all workspaces on every push to
+`main` and every pull request (including external forks) with no secrets
+required.
 
 The web app deploys to Cloudflare Workers via GitHub Actions
 (`.github/workflows/deploy-web.yml`):
 
 - Pushes to `main` deploy with `wrangler deploy`.
-- Pull requests upload a preview version with `wrangler versions upload`
-  and post the preview URL as a PR comment. Previews never affect
-  production traffic.
+- Same-repository pull requests upload a preview version with
+  `wrangler versions upload` and post the preview URL as a PR comment. Previews
+  never affect production traffic, and fork PRs skip the deploy job cleanly.
 
 The workflow needs these GitHub Actions repository secrets:
 
@@ -166,3 +171,10 @@ must stay listed under Service account in the store's developer dashboard
 settings. `CHROME_SERVICE_ACCOUNT_PRIVATE_KEY` holds the `private_key` from its
 JSON key, with real line breaks. To replace the key, add a new one on the
 service account's Keys tab, update the secret, then delete the old key.
+
+## Contributing & License
+
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). To report a
+security issue, see [SECURITY.md](SECURITY.md).
+
+Licensed under the [MIT License](LICENSE).
