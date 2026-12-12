@@ -1,21 +1,21 @@
+import { outputFormatAbbrs } from '@geoswap/ui/converter'
+import type {
+  OutputFormatKey,
+  OutputFormatSettings
+} from '@geoswap/ui/preferences'
+import type { AxisOrder, BasicPrecisionLevel } from 'geoswap'
 import {
   bulkOutputFormats,
   coordinateOutputOrders,
   formatToken,
   isOrderedPairFormat,
+  type BulkOptions,
   type BulkOutputFormat,
   type CoordinateOutputOrder,
-  type ErrorRowMode
-} from '@/lib/bulk/constants'
-import type { BulkOptions } from '@/lib/bulk/options'
-import type { CsvCoordinateMapping, OrderMode } from '@/lib/bulk/types'
-import type {
-  AxisOrder,
-  BasicPrecisionLevel,
-  OutputFormatKey,
-  OutputFormatSettings
-} from '@geoswap/core'
-import { outputFormatAbbrs } from '@geoswap/ui/converter'
+  type CsvCoordinateMapping,
+  type ErrorRowMode,
+  type OrderMode
+} from 'geoswap/bulk'
 
 import { bulkInputFileType, type BulkInputFileType } from './bulkFile'
 

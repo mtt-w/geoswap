@@ -1,5 +1,4 @@
 import { useContext } from 'react'
-import type { ErrorRowMode } from '@/lib/bulk/constants'
 import {
   createListCollection,
   Field,
@@ -7,6 +6,7 @@ import {
   Select,
   type ListCollection
 } from '@chakra-ui/react'
+import type { ErrorRowMode } from 'geoswap/bulk'
 
 import { fieldLabelStyle, RailPortalContext, RailSection } from './railSection'
 

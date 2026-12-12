@@ -5,7 +5,7 @@ import {
   parseReleaseVersion,
   releaseChangeKinds,
   releaseNotes
-} from './releaseNotes'
+} from './index'
 
 describe('parseReleaseVersion', () => {
   it('reads one to four numbers, padding the rest with 0', () => {

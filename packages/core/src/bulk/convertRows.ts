@@ -1,14 +1,11 @@
+import { buildConversionRows } from '../display'
+import { parseUniversal } from '../parseUniversal'
+import type { ConversionOutput } from '../parseUniversal/types'
 import {
   basicPrecisionPresets,
-  buildConversionRows,
-  parseUniversal
-} from '@geoswap/core'
-import type {
-  BasicPrecisionLevel,
-  BasicPrecisionPreset,
-  ConversionOutput
-} from '@geoswap/core'
-
+  type BasicPrecisionLevel,
+  type BasicPrecisionPreset
+} from '../precision'
 import {
   coordinateOutputOrders,
   formatColumnKey,

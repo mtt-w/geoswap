@@ -1,9 +1,9 @@
 import { BulkWorkbench } from '@/components/bulk'
 import { getPreferredExtensionStore, LandingNav } from '@/components/landing'
-import { allFormatOptions } from '@/lib/bulk/convertRows'
 import { useLocalPreferences } from '@/lib/localPreferences'
 import { routeErrorMessage } from '@/lib/routeError'
 import { Alert, Box, Button, Flex } from '@chakra-ui/react'
+import { allFormatOptions } from 'geoswap/bulk'
 import { href, isRouteErrorResponse, Link } from 'react-router'
 
 import type { Route } from './+types/bulk'

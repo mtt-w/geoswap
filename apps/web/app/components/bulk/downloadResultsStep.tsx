@@ -1,5 +1,5 @@
-import type { BulkOutputFormat } from '@/lib/bulk/constants'
 import { Span, Switch } from '@chakra-ui/react'
+import type { BulkOutputFormat } from 'geoswap/bulk'
 
 import {
   RailSection,

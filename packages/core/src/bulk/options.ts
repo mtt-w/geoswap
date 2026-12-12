@@ -1,5 +1,4 @@
-import { basicPrecisionLevels, type BasicPrecisionLevel } from '@geoswap/core'
-
+import { basicPrecisionLevels, type BasicPrecisionLevel } from '../precision'
 import {
   decodeFormatToken,
   errorRowModes,

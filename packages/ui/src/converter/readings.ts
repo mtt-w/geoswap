@@ -4,22 +4,22 @@ import {
   coordinateFormatLabels,
   detectFormat,
   formatNumberPrecision,
-  getEffectivePrecision,
-  parseWithFormatFallback
-} from '@geoswap/core'
-import type {
-  AxisOrder,
-  ConversionOutput,
-  ConversionRow,
-  CoordinateFormat,
-  CoordinatePreferences,
-  OutputFormatKey,
-  OutputFormatSettings,
-  ParseSubmittedResult,
-  PrecisionOptions
-} from '@geoswap/core'
+  parseWithFormatFallback,
+  type AxisOrder,
+  type ConversionOutput,
+  type ConversionRow,
+  type CoordinateFormat,
+  type ParseSubmittedResult,
+  type PrecisionOptions
+} from 'geoswap'
 import type { LngLat } from 'maplibre-gl'
 
+import {
+  getEffectivePrecision,
+  type CoordinatePreferences,
+  type OutputFormatKey,
+  type OutputFormatSettings
+} from '../preferences'
 import {
   buildConverterResultRows,
   defaultRowDisplay,

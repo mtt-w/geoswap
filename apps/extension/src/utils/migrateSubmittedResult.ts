@@ -1,5 +1,4 @@
-import { parseUniversal } from '@geoswap/core'
-import type { ParseResult } from '@geoswap/core'
+import { parseUniversal, type ParseResult } from 'geoswap'
 
 const migrationError = (message?: string): ParseResult => ({
   error: {

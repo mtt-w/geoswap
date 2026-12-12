@@ -1,8 +1,7 @@
 import { runBulkInWorker } from '@/lib/bulk/bulkWorkerClient'
-import { MAX_FILE_BYTES, type BulkOutputFormat } from '@/lib/bulk/constants'
+import { MAX_FILE_BYTES } from '@/lib/bulk/constants'
 import type { BulkConversionView } from '@/lib/bulk/conversionState'
 import type { BulkMapPoints } from '@/lib/bulk/mapPoints'
-import type { BulkOptions } from '@/lib/bulk/options'
 import {
   bulkPageOfRow,
   readBulkFullResults,
@@ -13,7 +12,11 @@ import {
 } from '@/lib/bulk/results'
 import type { BulkRunInput } from '@/lib/bulk/runBulkInBrowser'
 import type { BulkSamplePreview } from '@/lib/bulk/sample'
-import { BulkError } from '@/lib/bulk/types'
+import {
+  BulkError,
+  type BulkOptions,
+  type BulkOutputFormat
+} from 'geoswap/bulk'
 
 /** Everything a full conversion needs, built from the current form. */
 export interface BulkConvertRequest {

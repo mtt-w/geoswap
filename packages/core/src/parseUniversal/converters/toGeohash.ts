@@ -2,7 +2,7 @@
  * Convert decimal degrees to Geohash
  */
 
-import * as geohash from 'ngeohash'
+import geohash from 'ngeohash'
 
 import type { PrecisionOptions } from '../types'
 

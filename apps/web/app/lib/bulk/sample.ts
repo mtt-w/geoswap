@@ -1,31 +1,30 @@
-import Papa from 'papaparse'
-
-import { MAX_FILE_BYTES } from './constants'
-import { bulkMapPoints, type BulkMapPoints } from './mapPoints'
-import { validateBulkOptions, type BulkOptions } from './options'
 import {
+  assertWithinRowCap,
+  bulkCsv,
+  BulkError,
+  bulkGeoJson,
+  convertBulkRows,
+  exportedBulkRows,
+  formatBulkDecimal,
   inputTableRecordCount,
   mapInputTable,
   readInputTable,
   sliceInputTable,
+  validateBulkOptions,
+  type BulkOptions,
   type InputTable,
+  type ParsedInput,
   type ParseInputOptions
-} from './parseInput'
-import {
-  assertWithinRowCap,
-  bulkCsv,
-  bulkGeoJson,
-  convertBulkRows,
-  exportedBulkRows,
-  formatBulkDecimal
-} from './pipeline'
-import {
-  BulkError,
-  type BulkCsvRowEntry,
-  type BulkFeatureEntry,
-  type BulkOmittedErrorEntry,
-  type BulkProblem,
-  type ParsedInput
+} from 'geoswap/bulk'
+import Papa from 'papaparse'
+
+import { MAX_FILE_BYTES } from './constants'
+import { bulkMapPoints, type BulkMapPoints } from './mapPoints'
+import type {
+  BulkCsvRowEntry,
+  BulkFeatureEntry,
+  BulkOmittedErrorEntry,
+  BulkProblem
 } from './types'
 
 /** The preview converts the first records of the file and no more. */

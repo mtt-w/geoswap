@@ -1,28 +1,25 @@
 import {
   defaultCoordinatePreferences,
   normalizeCoordinatePreferences,
-  type AxisOrder,
   type CoordinatePreferences,
   type CoordinatePreferencesInput
-} from '@geoswap/core'
+} from '@geoswap/ui/preferences'
+import type { AxisOrder } from 'geoswap'
 
 // The coordinate preferences are shared with the web app through
-// @geoswap/core; the extension adds its development-only switches.
+// @geoswap/ui/preferences; the extension adds its development-only switches.
+export { basicPrecisionPresets, type BasicPrecisionLevel } from 'geoswap'
 export {
   advancedPrecisionOptions,
-  basicPrecisionPresets,
   createOutputFormatSettings,
   defaultOutputFormats,
   getEffectivePrecision,
-  outputFormatOptions
-} from '@geoswap/core'
-export type {
-  AdvancedPrecisionSettings,
-  BasicPrecisionLevel,
-  OutputFormatKey,
-  OutputFormatSettings,
-  PrecisionMode
-} from '@geoswap/core'
+  outputFormatOptions,
+  type AdvancedPrecisionSettings,
+  type OutputFormatKey,
+  type OutputFormatSettings,
+  type PrecisionMode
+} from '@geoswap/ui/preferences'
 
 export type CoordinateOrderPreference = AxisOrder
 

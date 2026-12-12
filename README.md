@@ -13,7 +13,7 @@ for the full picture.
 
 - `apps/extension/` — WXT browser extension (popup UI, typed sync storage)
 - `apps/web/` — React Router web app on Cloudflare Workers
-- `packages/core/` — `@geoswap/core`: coordinate parsing, conversion, projections, and offline country lookup
+- `packages/core/` — `geoswap`: publishable npm package for coordinate parsing, conversion, projections, offline country lookup, bulk conversion, and reverse geocoding adapters
 - `packages/ui/` — `@geoswap/ui`: shared UI components, theme, converter workspace, and settings
 - `seeds/` — sample datasets for local development (`bulk-conversion-test.csv`)
 - `script/` — standard dev workflow entry points
@@ -38,8 +38,9 @@ Prettier.
 | `./script/test`                     | Typecheck + tests + lint + format check (mirrors CI) |
 
 Underlying npm scripts still work directly: `npm run dev:web`,
-`npm run dev:extension`, `npm run build:extension`, `npm run build:web`,
-`npm test`, `npm run typecheck`, `npm run lint`, `npm run format:check`.
+`npm run dev:extension`, `npm run build:package`, `npm run build:extension`,
+`npm run build:web`, `npm test`, `npm run typecheck`, `npm run lint`,
+`npm run format:check`.
 
 ## Getting started
 
@@ -80,6 +81,26 @@ entry point is `packages/core/src/parseUniversal/index.ts`. GeoJSON input
 supports `Point` and `Feature<Point>` objects. The lat/lon format taxonomy
 and distinct packed formats are documented in
 [docs/format-taxonomy.md](docs/format-taxonomy.md).
+
+## npm package (`geoswap`)
+
+`packages/core/` publishes to npm as the unscoped package `geoswap` (MIT), built
+with `tsdown` into ESM + `.d.mts` declarations across subpaths:
+
+- `geoswap` — universal parsing, single-format conversion, format detection
+- `geoswap/projections` & `geoswap/projections/definitions` — curated EPSG
+  projected systems and `proj4` transforms
+- `geoswap/country` & `geoswap/country/names` — offline country and ocean
+  lookups
+- `geoswap/bulk` — CSV, TXT, and GeoJSON bulk coordinate conversion pipeline
+- `geoswap/geocode` — BYO-key `ReverseGeocoder` interface and BigDataCloud
+  adapter
+
+It releases via **Package: Release** (`.github/workflows/release-package.yml`),
+which bumps `packages/core/package.json`, syncs the lockfile, tags
+`geoswap-v<version>`, pushes, and dispatches **Package: Publish**
+(`.github/workflows/publish-package.yml`, which requires `NPM_TOKEN` and
+`--provenance` once public).
 
 ## Deployment
 
@@ -122,7 +143,7 @@ The browser extension releases through two workflows:
   uploading.
 
 Before a `minor` or `major` release, add its entry to
-`packages/core/src/releaseNotes.ts`: the extension's tests fail without it,
+`packages/ui/src/releaseNotes/index.ts`: the extension's tests fail without it,
 and the entry is what users see in "What's new" and on `/changelog`. Release
 with the bump type rather than editing the version by hand: the release
 workflow sets it.

@@ -13,9 +13,9 @@ import {
   Kbd,
   type HTMLChakraProps
 } from '@chakra-ui/react'
-import type { CoordinateFormat } from '@geoswap/core'
 import { formatHintFor, readingsErrorId } from '@geoswap/ui/converter'
 import { useForm } from '@tanstack/react-form'
+import type { CoordinateFormat } from 'geoswap'
 import { LuSearch } from 'react-icons/lu'
 
 import { FormActions } from './formActions'

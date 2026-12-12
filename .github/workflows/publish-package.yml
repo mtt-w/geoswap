@@ -1,0 +1,64 @@
+name: 'Package: Publish'
+
+on:
+  push:
+    tags:
+      - 'geoswap-v*'
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: 'Validate build and tarball without publishing to npm'
+        type: boolean
+        default: false
+
+concurrency:
+  group: publish-package
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check tag matches package version
+        if: github.ref_type == 'tag'
+        run: |
+          PKG_VERSION=$(node -p "require('./packages/core/package.json').version")
+          TAG_VERSION="${GITHUB_REF_NAME#geoswap-v}"
+          if [ "$PKG_VERSION" != "$TAG_VERSION" ]; then
+            echo "Tag version ($TAG_VERSION) does not match packages/core version ($PKG_VERSION)" >&2
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22.22.2'
+          cache: npm
+          registry-url: 'https://registry.npmjs.org'
+
+      - run: npm ci
+
+      - run: npm run typecheck
+
+      - run: npm test
+
+      - run: npm run lint
+
+      - run: npm run format:check
+
+      - run: npm run build:package
+
+      - run: npm --workspace geoswap pack --dry-run
+
+      - name: Publish geoswap to npm
+        working-directory: packages/core
+        env:
+          # Note: --provenance requires a public repository; run first publish
+          # after the repository goes public.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: ${{ inputs.dry-run && 'npm publish --dry-run --access public' || 'npm publish --provenance --access public' }}

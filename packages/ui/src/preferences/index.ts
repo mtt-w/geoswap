@@ -1,10 +1,11 @@
-import type { AxisOrder, PrecisionOptions } from './parseUniversal/types'
 import {
   basicPrecisionPresets,
+  type AxisOrder,
   type BasicPrecisionLevel,
-  type BasicPrecisionPreset
-} from './precision'
-import { findCrs } from './projections'
+  type BasicPrecisionPreset,
+  type PrecisionOptions
+} from 'geoswap'
+import { findCrs } from 'geoswap/projections/definitions'
 
 // How a person likes coordinates shown: the settings the extension stores in
 // browser storage and the web app stores in local storage. Both read stored

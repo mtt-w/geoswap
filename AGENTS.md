@@ -59,13 +59,13 @@ visual confirmation.
 - Web app: React Router framework mode with SSR enabled and Cloudflare Workers target.
 - Maps: MapLibre GL through `react-map-gl/maplibre` with OpenFreeMap / CARTO basemaps.
 - Storage: WXT typed storage API (`storage.defineItem`) synced through browser storage; browser `localStorage` on the web (`geoswap:preferences`).
-- Core parser: `packages/core/src/parseUniversal/` is the active parser and converter package.
+- Core parser: `packages/core/src/parseUniversal/` is the active parser and converter module in the `geoswap` npm package.
 
 Important directories:
 
 - `apps/extension/src/entrypoints/popup/` - Extension popup entry point.
 - `apps/extension/src/entrypoints/background.ts` - Background script: `runtime.onInstalled` only (release notes setup, changelog tab on major updates).
-- `packages/core/src/releaseNotes.ts` - Extension release notes, shown in the popup's "What's new" and on the web app's `/changelog`.
+- `packages/ui/src/releaseNotes/index.ts` - Extension release notes (`@geoswap/ui/release-notes`), shown in the popup's "What's new" and on the web app's `/changelog`.
 - `apps/extension/src/router/views/` - Extension views: Home (the converter), Settings.
 - `apps/extension/src/components/coordinateForm/` - Input form and submit parsing flow.
 - `packages/ui/src/converter/` - The converter shared by both apps: readings workspace, readings map, conversion rows, and demo samples (`@geoswap/ui/converter`).
@@ -73,7 +73,7 @@ Important directories:
 - `apps/extension/src/hooks/useStorage.ts` - Reactive wrapper for WXT storage.
 - `apps/web/app/views/` - Web app views.
 - `apps/web/app/components/` - Web app UI and layout components.
-- `packages/core/src/parseUniversal/` - Universal parser, converters, and tests.
+- `packages/core/` - Published unscoped npm package `geoswap` (subpaths: `geoswap`, `geoswap/projections`, `geoswap/projections/definitions`, `geoswap/country`, `geoswap/country/names`, `geoswap/bulk`, `geoswap/geocode`).
 
 ## Project commands (use these exactly)
 
@@ -89,6 +89,7 @@ Important directories:
 - Build: `npm run build:extension`
 - Build (Firefox): `npm run build:extension:firefox`
 - Build (Web): `npm run build:web`
+- Build (npm package `geoswap`): `npm run build:package`
 - Typecheck: `npm run typecheck`
 - Test: `npm test`
 - Format check: `npm run format:check`
@@ -133,7 +134,7 @@ Storage:
 
 Settings:
 
-- Coordinate preferences (axis order, precision, output formats, padding, altitude) are shared by both apps in `packages/core/src/preferences.ts`. Add them through `CoordinatePreferences`, `defaultCoordinatePreferences`, and `normalizeCoordinatePreferences()` so older stored values remain compatible.
+- Coordinate preferences (axis order, precision, output formats, padding, altitude) are shared by both apps in `packages/ui/src/preferences/index.ts` (`@geoswap/ui/preferences`). Add them through `CoordinatePreferences`, `defaultCoordinatePreferences`, and `normalizeCoordinatePreferences()` so older stored values remain compatible.
 - The extension's `apps/extension/src/utils/settings.ts` builds `UserSettings` on those, adds the development-only switches, and persists through `storeUserSettings`.
 - The web app stores them in browser `localStorage` via `apps/web/app/lib/localPreferences.ts` and edits them in `PreferencesOverlay` (`apps/web/app/components/preferences/preferencesOverlay.tsx`).
 - Use `outputFormatOptions` as the source of truth for result-format lists and bulk actions. Do not duplicate format keys in Settings UI.
@@ -161,7 +162,7 @@ Don't add tier gating, upsells, billing, or sign-in. Every feature is free:
 - Alternate map projections: proj4js conversion to a curated list of projected systems (national grids, state plane, polar and world projections), chosen in Preferences. The list lives in `packages/core/src/projections/`; regenerate it with `packages/core/scripts/generateCrsDefinitions.mjs`.
 - Bulk conversion: upload CSV/TXT/GeoJSON and download converted coordinates in the browser (web app only).
 - On-page coordinate popover: right-click or highlight coordinates anywhere on the web and show the full conversion sheet in-page. Not built yet.
-- Reverse geocoding: every reading shows its country, worked out on the device. Place-name lookups will be in the npm package, with the caller's own provider API key.
+- Reverse geocoding: every reading shows its country, worked out on the device. Place-name lookups live in `geoswap/geocode`, with the caller's own provider API key.
 
 ## Parser guidance
 

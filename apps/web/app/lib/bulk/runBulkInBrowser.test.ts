@@ -1,9 +1,8 @@
+import { BulkError, ROW_CAP, type BulkOptions } from 'geoswap/bulk'
 import { describe, expect, it } from 'vitest'
 
-import { MAX_FILE_BYTES, ROW_CAP } from './constants'
-import type { BulkOptions } from './options'
+import { MAX_FILE_BYTES } from './constants'
 import { runBulkTextConversion } from './runBulkInBrowser'
-import { BulkError } from './types'
 
 const sampleCsv =
   'name,location\nGiza,29.9792 31.1342\nLondon,51.5074 -0.1278\n'

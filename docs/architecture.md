@@ -3,17 +3,18 @@
 ## Workspace map
 
 npm workspaces monorepo: deployable apps under `apps/`, shared libraries
-under `packages/`. Library packages ship raw TypeScript source (no build
-step) — consumers compile them through their own bundlers.
+under `packages/`. `packages/core` builds ESM + declarations via `tsdown` as the
+unscoped `geoswap` npm package (`npm run build:package`), while `packages/ui`
+ships raw TypeScript source compiled by app bundlers.
 
 ```
 apps/
   extension/   WXT browser extension (the original GeoSwap product)
   web/         React Router web app on Cloudflare Workers
 packages/
-  core/        @geoswap/core — coordinate parsing/conversion (parseUniversal),
-               projections, and offline country lookup
-  ui/          @geoswap/ui — shared UI pieces, theme, converter workspace
+  core/        geoswap — coordinate parsing/conversion (parseUniversal),
+               projections, offline country lookup, bulk conversion, and geocode adapter
+  ui/          @geoswap/ui — shared UI pieces, theme, converter workspace, preferences, release notes
 seeds/         sample datasets for local development; see seeds/README.md
 script/        dev workflow entry points; see docs/dev-workflow.md
 docs/          this directory
@@ -32,14 +33,16 @@ docs/          this directory
   Chakra UI v3, MapLibre GL through `react-map-gl/maplibre`, Web Worker bulk
   conversion via `bulk.worker.ts` + PapaParse, browser `localStorage`
   preferences (`geoswap:preferences`).
-- **Core** (`packages/core`): dependency-light parsing, conversion, proj4js
-  alternate projections, and offline country lookup, tested with Vitest.
+- **Core** (`packages/core`, published as `geoswap`): dependency-light parsing,
+  conversion, proj4js alternate projections, offline country lookup, bulk
+  CSV/TXT/GeoJSON pipeline, and BYO-key reverse geocoding adapter, built with
+  `tsdown` and tested with Vitest.
 
 ## Data flow
 
 ```
 User input -> detectFormat() updates the format selector (display only)
-Submit -> parseSubmittedCoordinates() -> parseUniversal() [@geoswap/core]
+Submit -> parseSubmittedCoordinates() -> parseUniversal() [geoswap]
    extension: ParseResult -> WXT storage.sync -> Home view renders stored
               result (never reparses on render)
    web:       ParseResult rendered directly on the client (url ?q= on /convert)
@@ -79,10 +82,14 @@ version, commits, tags `extension-v<version>`, and dispatches
 `deploy-extension.yml` ("Extension: Build & Submit"), which builds and submits
 to the Chrome and Firefox stores. See the README's Deployment section.
 
-Release notes live in `packages/core/src/releaseNotes.ts`. The extension shows
+Release notes live in `packages/ui/src/releaseNotes/index.ts`. The extension shows
 the ones a user hasn't seen after a major or minor update ("What's new", with
 the last seen version in `local:lastSeenVersion`), and the web app lists them
 all on `/changelog`.
+
+The `geoswap` npm package releases through `release-package.yml` ("Package:
+Release") and `publish-package.yml` ("Package: Publish"), matching the
+extension's tag-verified pattern with `geoswap-v*` tags.
 
 ## Environment handling
 

@@ -1,5 +1,5 @@
 import { Badge, type BadgeProps } from '@chakra-ui/react'
-import type { AxisOrder } from '@geoswap/core'
+import type { AxisOrder } from 'geoswap'
 
 // Format abbreviation tag (mono pill, e.g. "DD", "MGRS").
 export const FmtTag = ({

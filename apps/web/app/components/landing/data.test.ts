@@ -1,4 +1,4 @@
-import { parseUniversal } from '@geoswap/core'
+import { parseUniversal } from 'geoswap'
 import { describe, expect, it } from 'vitest'
 
 import {

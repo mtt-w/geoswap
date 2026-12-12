@@ -10,7 +10,7 @@ import {
   releaseChangeLabels,
   releaseNotes,
   type ReleaseNote
-} from '@geoswap/core/releaseNotes'
+} from '@geoswap/ui/release-notes'
 
 export const changelogMeta = {
   title: 'Changelog | GeoSwap',

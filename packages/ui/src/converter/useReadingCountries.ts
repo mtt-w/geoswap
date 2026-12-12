@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { ReadingCountry } from './readingLocation'
 import type { HeroReading } from './readings'
 
-type CountryModule = typeof import('@geoswap/core/country')
+type CountryModule = typeof import('geoswap/country')
 
 // The module carries about 330 KB gzipped of borders and layers, so it
 // loads on first use, once per page.
@@ -11,7 +11,7 @@ let loading: Promise<CountryModule> | undefined
 let loaded: CountryModule | undefined
 
 const loadCountryModule = () =>
-  (loading ??= import('@geoswap/core/country').then((module) => {
+  (loading ??= import('geoswap/country').then((module) => {
     loaded = module
     return module
   }))

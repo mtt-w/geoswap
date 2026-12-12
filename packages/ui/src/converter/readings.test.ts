@@ -1,14 +1,16 @@
 import {
   buildConversionRows,
-  createOutputFormatSettings,
-  normalizeCoordinatePreferences,
   parseWithFormatFallback,
-  preferenceParseOptions
-} from '@geoswap/core'
-import type { AxisOrder } from '@geoswap/core'
+  type AxisOrder
+} from 'geoswap'
 import { LngLat } from 'maplibre-gl'
 import { describe, expect, it } from 'vitest'
 
+import {
+  createOutputFormatSettings,
+  normalizeCoordinatePreferences,
+  preferenceParseOptions
+} from '../preferences'
 import {
   convertedInputFrom,
   defaultHeroSample,

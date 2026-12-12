@@ -15,7 +15,7 @@ import {
   crsShortName,
   findCrs,
   type CrsDefinition
-} from '@geoswap/core'
+} from 'geoswap/projections/definitions'
 import { LuX } from 'react-icons/lu'
 
 import { Tooltip } from '../components/ui'

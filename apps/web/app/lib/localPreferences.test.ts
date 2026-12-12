@@ -1,4 +1,4 @@
-import { defaultCoordinatePreferences } from '@geoswap/core'
+import { defaultCoordinatePreferences } from '@geoswap/ui/preferences'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {

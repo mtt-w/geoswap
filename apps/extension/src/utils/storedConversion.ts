@@ -1,5 +1,5 @@
-import type { ParseResult, SubmittedFormatFallback } from '@geoswap/core'
 import { convertedInputFrom, type ConvertedInput } from '@geoswap/ui/converter'
+import type { ParseResult, SubmittedFormatFallback } from 'geoswap'
 
 // Nothing converted yet: the converter shows its examples.
 export const nothingSubmitted: ConvertedInput = {

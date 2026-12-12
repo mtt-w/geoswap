@@ -1,19 +1,19 @@
 import {
-  bulkOutputFormats,
-  MAX_FILE_BYTES,
-  type BulkOutputFormat
-} from './constants'
-import { validateBulkOptions, type BulkOptions } from './options'
-import { parseInput } from './parseInput'
-import {
   assertWithinRowCap,
   bulkCsv,
+  BulkError,
   bulkGeoJson,
+  bulkOutputFormats,
   convertBulkRows,
-  exportedBulkRows
-} from './pipeline'
+  exportedBulkRows,
+  parseInput,
+  validateBulkOptions,
+  type BulkOptions,
+  type BulkOutputFormat
+} from 'geoswap/bulk'
+
+import { MAX_FILE_BYTES } from './constants'
 import type { BulkFullResponses } from './results'
-import { BulkError } from './types'
 
 export interface BulkRunInput {
   text: string

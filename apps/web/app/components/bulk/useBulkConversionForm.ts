@@ -1,14 +1,14 @@
 import { useRef, useState } from 'react'
+import { readBulkSampleSource, type BulkSampleSource } from '@/lib/bulk/sample'
+import { useForm } from '@tanstack/react-form'
 import {
   bulkOutputFormats,
   coordinateOutputOrders,
   isOrderedPairFormat,
   type BulkOutputFormat,
-  type CoordinateOutputOrder
-} from '@/lib/bulk/constants'
-import { readBulkSampleSource, type BulkSampleSource } from '@/lib/bulk/sample'
-import type { CsvCoordinateMapping } from '@/lib/bulk/types'
-import { useForm } from '@tanstack/react-form'
+  type CoordinateOutputOrder,
+  type CsvCoordinateMapping
+} from 'geoswap/bulk'
 
 import {
   inspectBulkFile,
