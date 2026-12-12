@@ -316,3 +316,44 @@ export const convertedInputFrom = (
 })
 
 export type ConvertedInput = ReturnType<typeof convertedInputFrom>
+
+export interface AxisOrderState {
+  preferred: AxisOrder
+  order: AxisOrder
+}
+
+// Syncs the local flip toggle when the preferred axis order changes so live
+// preference updates take effect immediately, while letting flips persist
+// between preference changes.
+export const syncAxisOrderState = (
+  current: AxisOrderState,
+  preferred: AxisOrder
+): AxisOrderState =>
+  current.preferred === preferred ? current : { preferred, order: preferred }
+
+export const flipAxisOrderState = (
+  current: AxisOrderState,
+  preferred: AxisOrder
+): AxisOrderState => {
+  const synced = syncAxisOrderState(current, preferred)
+  return { preferred, order: synced.order === 'yx' ? 'xy' : 'yx' }
+}
+
+// Preserves the active reading selection when preferences update the result for
+// the same input; resets when the input changes or the index goes out of bounds.
+export const nextReadingSelection = <
+  T extends { input: string; readings: readonly unknown[] },
+  F
+>(
+  current: { result: T; selected: number; focus: F | null },
+  nextResult: T
+) => {
+  if (current.result === nextResult) return current
+  if (
+    current.result.input === nextResult.input &&
+    current.selected < nextResult.readings.length
+  ) {
+    return { ...current, result: nextResult }
+  }
+  return { result: nextResult, selected: 0, focus: null }
+}

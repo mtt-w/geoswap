@@ -27,7 +27,7 @@ declare global {
 }
 
 // Bearer-token API routes the extension may call cross-origin.
-const corsPaths = new Set(['/api/convert/bulk', '/api/reverse-geocode'])
+const corsPaths = new Set(['/api/reverse-geocode'])
 
 const requestHandler = createRequestHandler(
   () => import('virtual:react-router/server-build'),

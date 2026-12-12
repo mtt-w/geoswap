@@ -1,18 +1,8 @@
-import {
-  cloudflareContext,
-  createCloudflareContext
-} from '@/lib/cloudflare.server'
-import {
-  normalizeCoordinatePreferences,
-  type CoordinatePreferences
-} from '@geoswap/core'
-import { describe, expect, it, vi } from 'vitest'
+import { createCloudflareContext } from '@/lib/cloudflare.server'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const isAuthEnabled = vi.fn()
 const getSession = vi.fn()
-const getCoordinatePreferences = vi.fn<
-  (env: Env, userId: string) => Promise<CoordinatePreferences>
->(async () => normalizeCoordinatePreferences(null))
 
 vi.mock('@/lib/featureFlags.server', () => ({
   isAuthEnabled: (env: Env, request: Request) => isAuthEnabled(env, request)
@@ -22,130 +12,116 @@ vi.mock('@/lib/session.server', () => ({
   getSession: (request: Request, env: Env) => getSession(request, env)
 }))
 
-vi.mock('@/lib/preferences.server', () => ({
-  getCoordinatePreferences: (env: Env, userId: string) =>
-    getCoordinatePreferences(env, userId)
-}))
-
-const { loader } = await import('./bulk')
+const { loader, meta } = await import('./bulk')
+const { loader: appBulkLoader } = await import('./appBulkRedirect')
 const { middleware } = await import('./appLayout')
 
 const context = createCloudflareContext({} as Env, {} as ExecutionContext)
 
-// Runs a page the way the router does: the app layout's middleware first.
-const runAppRoute = async <Result>(
-  handler: (args: never) => Result,
-  request: Request
-) => {
+const runPublicLoader = (headers: Record<string, string> = {}) =>
+  loader({
+    request: new Request('https://geoswap.io/bulk', { headers }),
+    context,
+    params: {}
+  } as never)
+
+const runAppBulkLoader = async (search = '') => {
+  const request = new Request(`https://geoswap.io/app/bulk${search}`)
   const args = {
     request,
     url: new URL(request.url),
     context,
     params: {}
   } as never
+
   await middleware[0](args, async () => new Response())
-  return await handler(args)
+  return await appBulkLoader(args)
 }
 
-const runLoader = () =>
-  runAppRoute(loader, new Request('https://geoswap.io/bulk'))
-
-const signInAs = (tier: string) => {
-  isAuthEnabled.mockResolvedValueOnce(true)
-  getSession.mockResolvedValueOnce({
-    user: { id: '1', email: `${tier}@example.com`, name: 'Tester', tier }
-  })
-}
-
-describe('/bulk loader', () => {
-  it('stays hidden while web auth is disabled', async () => {
-    isAuthEnabled.mockResolvedValueOnce(false)
-
-    await expect(runLoader()).rejects.toMatchObject({ status: 404 })
-    expect(getSession).not.toHaveBeenCalled()
+describe('/bulk', () => {
+  beforeEach(() => {
+    isAuthEnabled.mockReset()
+    getSession.mockReset()
   })
 
-  it('redirects an anonymous user to login', async () => {
-    isAuthEnabled.mockResolvedValueOnce(true)
-    getSession.mockResolvedValueOnce(null)
+  it('is a public page, outside the signed-in app', async () => {
+    const { default: config } = await import('../routes')
 
-    const response = (await runLoader().catch(
-      (error) => error as Response
-    )) as Response
-
-    expect(response.status).toBe(302)
-    expect(response.headers.get('Location')).toBe('/login')
+    expect(config.find((route) => route.path === '/bulk')?.file).toBe(
+      'views/bulk.tsx'
+    )
+    expect(
+      config.find((route) => route.path === '/api/convert/bulk')
+    ).toBeUndefined()
   })
 
-  it('shows a free user the Pro feature-access page without conversion formats', async () => {
-    signInAs('free')
+  it.each([true, false])(
+    'loads all 16 conversion formats with auth %s without checking session',
+    async (authEnabled) => {
+      isAuthEnabled.mockResolvedValueOnce(authEnabled)
 
-    const result = await runLoader()
+      const result = await runPublicLoader()
 
-    expect(result).toEqual({
-      user: {
-        email: 'free@example.com',
-        name: 'Tester',
-        tier: 'free',
-        sidebar: 'expanded',
-        extensionStore: 'chrome'
-      },
-      access: 'upgrade'
-    })
-  })
-
-  it('treats an unknown tier as free', async () => {
-    signInAs('enterprise')
-
-    await expect(runLoader()).resolves.toMatchObject({ access: 'upgrade' })
-  })
-
-  it.each(['pro'])(
-    'returns labeled conversion formats to a %s user',
-    async (tier) => {
-      signInAs(tier)
-
-      const result = await runLoader()
-
-      expect(result.access).toBe('granted')
-      if (result.access !== 'granted') return
-      expect(result.user.tier).toBe(tier)
+      expect(result.authEnabled).toBe(authEnabled)
       expect(result.formatOptions).toHaveLength(16)
       expect(result.formatOptions).toContainEqual({
         label: 'Decimal Degrees',
         value: 'DD'
       })
+      expect(getSession).not.toHaveBeenCalled()
     }
   )
 
-  it('starts the form from the user’s precision preferences', async () => {
-    signInAs('pro')
-    getCoordinatePreferences.mockResolvedValueOnce(
-      normalizeCoordinatePreferences({
-        precisionMode: 'advanced',
-        basicPrecision: 'high',
-        padDecimals: true
+  it('offers the visitor’s own browser store', async () => {
+    isAuthEnabled.mockResolvedValueOnce(false)
+
+    await expect(
+      runPublicLoader({
+        'user-agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0'
       })
-    )
-
-    const result = await runLoader()
-
-    expect(getCoordinatePreferences).toHaveBeenLastCalledWith(
-      context.get(cloudflareContext).env,
-      '1'
-    )
-    expect(result).toMatchObject({
-      access: 'granted',
-      defaults: { precision: 'high', padDecimals: true }
-    })
+    ).resolves.toMatchObject({ preferredStore: 'firefox' })
   })
 
-  it('does not read preferences for a free user', async () => {
-    getCoordinatePreferences.mockClear()
-    signInAs('free')
+  it('has its own title, description and canonical URL', () => {
+    const tags = meta({} as never)
 
-    await runLoader()
+    expect(tags).toEqual(
+      expect.arrayContaining([
+        { title: 'Bulk conversion | GeoSwap' },
+        { name: 'description', content: expect.any(String) },
+        {
+          tagName: 'link',
+          rel: 'canonical',
+          href: 'https://geoswap.io/bulk'
+        }
+      ])
+    )
+  })
+})
 
-    expect(getCoordinatePreferences).not.toHaveBeenCalled()
+describe('/app/bulk redirect', () => {
+  beforeEach(() => {
+    isAuthEnabled.mockReset()
+    getSession.mockReset()
+  })
+
+  it('stays hidden while web auth is disabled', async () => {
+    isAuthEnabled.mockResolvedValueOnce(false)
+
+    await expect(runAppBulkLoader()).rejects.toMatchObject({ status: 404 })
+    expect(getSession).not.toHaveBeenCalled()
+  })
+
+  it('redirects a signed-in user permanently to /bulk, preserving query', async () => {
+    isAuthEnabled.mockResolvedValueOnce(true)
+    getSession.mockResolvedValueOnce({
+      user: { id: '1', email: 'user@example.com', name: 'Tester', tier: 'free' }
+    })
+
+    const response = (await runAppBulkLoader('?source=nav')) as Response
+
+    expect(response.status).toBe(301)
+    expect(response.headers.get('Location')).toBe('/bulk?source=nav')
   })
 })

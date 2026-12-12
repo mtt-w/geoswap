@@ -1,89 +1,60 @@
-import { AppShell, ProFeatureAccess } from '@/components/app'
 import { BulkWorkbench } from '@/components/bulk'
-import { appSessionContext } from '@/lib/appUser.server'
+import { getPreferredExtensionStore, LandingNav } from '@/components/landing'
 import { allFormatOptions } from '@/lib/bulk/convertRows'
 import { cloudflareContext } from '@/lib/cloudflare.server'
-import { hasTier } from '@/lib/entitlements.server'
-import { getCoordinatePreferences } from '@/lib/preferences.server'
+import { isAuthEnabled } from '@/lib/featureFlags.server'
+import { useLocalPreferences } from '@/lib/localPreferences'
 import { routeErrorMessage } from '@/lib/routeError'
-import { Alert, Button, Flex } from '@chakra-ui/react'
-import { LuFileSpreadsheet } from 'react-icons/lu'
+import { Alert, Box, Button, Flex } from '@chakra-ui/react'
 import { href, isRouteErrorResponse, Link } from 'react-router'
 
 import type { Route } from './+types/bulk'
 
+const canonicalUrl = 'https://geoswap.io/bulk'
+const title = 'Bulk conversion'
+
 export const meta: Route.MetaFunction = () => [
-  { title: 'Bulk conversion | GeoSwap' }
+  { title: 'Bulk conversion | GeoSwap' },
+  {
+    name: 'description',
+    content:
+      'Convert up to 10,000 coordinates from CSV, TXT, or GeoJSON in your browser while keeping every original field. Free, no account needed.'
+  },
+  { tagName: 'link', rel: 'canonical', href: canonicalUrl }
 ]
 
-const title = 'Bulk conversion'
-const description =
-  'Convert up to 10,000 coordinates while keeping every original field.'
-
-export async function loader({ context }: Route.LoaderArgs) {
+export async function loader({ request, context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext)
-  const { user, userId } = context.get(appSessionContext)
-
-  // The destination is visible to every signed-in user; only Pro gets the
-  // workbench. /api/convert/bulk enforces the same tier independently.
-  if (!hasTier(user.tier, 'pro')) {
-    return { user, access: 'upgrade' as const }
-  }
-
-  // Bulk has the basic precision levels only, so it starts from the basic
-  // level even when the user tunes precision per format.
-  const { basicPrecision, padDecimals } = await getCoordinatePreferences(
-    env,
-    userId
-  )
 
   return {
-    user,
-    access: 'granted' as const,
-    defaults: { padDecimals, precision: basicPrecision },
+    authEnabled: await isAuthEnabled(env, request),
+    preferredStore: getPreferredExtensionStore(
+      request.headers.get('user-agent')
+    ),
     formatOptions: allFormatOptions
   }
 }
 
 export default function Bulk({ loaderData }: Route.ComponentProps) {
-  if (loaderData.access === 'upgrade') {
-    return (
-      <AppShell
-        description={description}
-        fill
-        title={title}
-        user={loaderData.user}
-      >
-        <ProFeatureAccess
-          description='Upload a CSV or GeoJSON file and convert every coordinate in it at once.'
-          features={[
-            'Convert up to 10,000 coordinates per file',
-            'Map coordinate columns from CSV or GeoJSON',
-            'Choose output formats, precision, and axis order',
-            'Download results as CSV or GeoJSON with every original field'
-          ]}
-          icon={LuFileSpreadsheet}
-          tier={loaderData.user.tier}
-          title='Bulk conversion is a Pro feature'
-        />
-      </AppShell>
-    )
-  }
+  const { preferences } = useLocalPreferences()
 
   return (
     <BulkWorkbench
-      defaults={loaderData.defaults}
-      description={description}
+      authEnabled={loaderData.authEnabled}
+      defaults={{
+        order: preferences.coordinateOrder,
+        outputFormats: preferences.outputFormats,
+        padDecimals: preferences.padDecimals,
+        precision: preferences.basicPrecision
+      }}
       formatOptions={loaderData.formatOptions}
+      preferredStore={loaderData.preferredStore}
       title={title}
-      user={loaderData.user}
     />
   )
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  // Keep the route hidden while web auth is disabled: defer 404s to the root
-  // boundary so /bulk looks like any other unknown page.
   if (isRouteErrorResponse(error) && error.status === 404) {
     throw error
   }
@@ -97,26 +68,29 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
       : fallback
 
   return (
-    <AppShell description={description} title={title}>
-      <Alert.Root status='error' variant='subtle' rounded='xl'>
-        <Alert.Indicator />
-        <Alert.Content>
-          <Alert.Title>
-            Bulk conversion is unavailable (error {status})
-          </Alert.Title>
-          <Alert.Description>{message}</Alert.Description>
-        </Alert.Content>
-      </Alert.Root>
-      <Flex flexWrap='wrap' gap={3}>
-        <Button layerStyle='raised' asChild colorPalette='blue' size='sm'>
-          <Link reloadDocument to={href('/app/bulk')}>
-            Try again
-          </Link>
-        </Button>
-        <Button asChild size='sm' variant='outline'>
-          <Link to={href('/app/convert')}>Back to Convert</Link>
-        </Button>
-      </Flex>
-    </AppShell>
+    <Box minHeight='100svh' background='bg.page'>
+      <LandingNav authEnabled={false} preferredStore='chrome' />
+      <Box as='main' maxWidth='720px' marginX='auto' paddingX={6} paddingY={10}>
+        <Alert.Root status='error' variant='subtle' rounded='xl'>
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Title>
+              Bulk conversion is unavailable (error {status})
+            </Alert.Title>
+            <Alert.Description>{message}</Alert.Description>
+          </Alert.Content>
+        </Alert.Root>
+        <Flex flexWrap='wrap' gap={3} marginTop={4}>
+          <Button layerStyle='raised' asChild colorPalette='blue' size='sm'>
+            <Link reloadDocument to={href('/bulk')}>
+              Try again
+            </Link>
+          </Button>
+          <Button asChild size='sm' variant='outline'>
+            <Link to={href('/convert')}>Back to Converter</Link>
+          </Button>
+        </Flex>
+      </Box>
+    </Box>
   )
 }

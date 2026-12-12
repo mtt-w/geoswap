@@ -27,8 +27,7 @@ export const appDestinations: AppDestination[] = [
     group: 'Tools',
     icon: LuFileSpreadsheet,
     label: 'Bulk conversion',
-    status: 'pro',
-    to: href('/app/bulk')
+    to: href('/bulk')
   },
   {
     group: 'Library',

@@ -38,11 +38,14 @@ import {
 } from './readingLocation'
 import {
   convertedInputFrom,
+  flipAxisOrderState,
   groupFormatRows,
   heroAxisRows,
   heroConversionRows,
+  nextReadingSelection,
   rowDisplayFor,
   submitHeroInput,
+  syncAxisOrderState,
   visibleFormatRows,
   type ConvertedInput,
   type HeroReading,
@@ -469,9 +472,16 @@ const ConversionsRail = ({
   // Laid out as from lg at every size.
   wide?: boolean
 }) => {
-  const [axisOrder, setAxisOrder] = useState<AxisOrder>(
-    preferences?.coordinateOrder ?? 'yx'
-  )
+  const preferredOrder: AxisOrder = preferences?.coordinateOrder ?? 'yx'
+  const [orderState, setOrderState] = useState(() => ({
+    preferred: preferredOrder,
+    order: preferredOrder
+  }))
+  const syncedOrderState = syncAxisOrderState(orderState, preferredOrder)
+  if (syncedOrderState !== orderState) {
+    setOrderState(syncedOrderState)
+  }
+  const axisOrder = syncedOrderState.order
   const flowsBelowLg = stickyTop !== undefined
   const display = preferences && rowDisplayFor(preferences)
   const axisRows = heroAxisRows(reading.output, display)
@@ -540,7 +550,9 @@ const ConversionsRail = ({
               aria-pressed={axisOrder === 'xy'}
               colorPalette={reading.color}
               onClick={() =>
-                setAxisOrder((current) => (current === 'yx' ? 'xy' : 'yx'))
+                setOrderState((current) =>
+                  flipAxisOrderState(current, preferredOrder)
+                )
               }
               size='2xs'
               variant='subtle'
@@ -659,10 +671,11 @@ export const ReadingsWorkspace = ({
     selected: 0,
     focus: null
   })
-  const { selected, focus } = selection
-  if (selection.result !== result) {
-    setSelection({ result, selected: 0, focus: null })
+  const syncedSelection = nextReadingSelection(selection, result)
+  if (syncedSelection !== selection) {
+    setSelection(syncedSelection)
   }
+  const { selected, focus } = syncedSelection
   const cardRef = useRef<HTMLDivElement>(null)
   const { colorMode } = useColorMode()
   const { fallback: fallbackWarning, note, readings } = result

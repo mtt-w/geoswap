@@ -22,7 +22,7 @@ export interface BulkExportFeature {
   properties: Record<string, unknown>
 }
 
-/** Response bodies from /api/convert/bulk for one full conversion. */
+/** Generated CSV and/or GeoJSON outputs for one full conversion. */
 export interface BulkFullResponses {
   csv?: string
   geojson?: string

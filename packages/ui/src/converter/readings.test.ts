@@ -13,6 +13,7 @@ import {
   convertedInputFrom,
   defaultHeroSample,
   fallbackNote,
+  flipAxisOrderState,
   formatHintFor,
   formatMapPointInput,
   groupFormatRows,
@@ -20,10 +21,12 @@ import {
   heroConversionRows,
   heroSamples,
   isUnchangedSubmission,
+  nextReadingSelection,
   readingsFor,
   readingsNote,
   rowDisplayFor,
   submitHeroInput,
+  syncAxisOrderState,
   visibleFormatRows
 } from './readings'
 
@@ -416,5 +419,76 @@ describe('convertedInputFrom', () => {
     expect(convertedInputFrom('36R UU 19994 17967', submission).fallback).toBe(
       fallbackNote(submission)
     )
+  })
+})
+
+describe('syncAxisOrderState and flipAxisOrderState', () => {
+  it('updates axis order immediately when preferred order changes', () => {
+    const initial = { preferred: 'yx' as const, order: 'yx' as const }
+    const next = syncAxisOrderState(initial, 'xy')
+
+    expect(next).toEqual({ preferred: 'xy', order: 'xy' })
+    expect(syncAxisOrderState(next, 'xy')).toBe(next)
+  })
+
+  it('keeps a local flip while preferred order is unchanged', () => {
+    const initial = { preferred: 'yx' as const, order: 'yx' as const }
+    const flipped = flipAxisOrderState(initial, 'yx')
+
+    expect(flipped).toEqual({ preferred: 'yx', order: 'xy' })
+    expect(syncAxisOrderState(flipped, 'yx')).toBe(flipped)
+  })
+
+  it('does not resurrect an old flip after preferred order changes and reverts', () => {
+    const flipped = flipAxisOrderState({ preferred: 'yx', order: 'yx' }, 'yx')
+    const changed = syncAxisOrderState(flipped, 'xy')
+    const reverted = syncAxisOrderState(changed, 'yx')
+
+    expect(changed).toEqual({ preferred: 'xy', order: 'xy' })
+    expect(reverted).toEqual({ preferred: 'yx', order: 'yx' })
+  })
+})
+
+describe('nextReadingSelection', () => {
+  it('preserves selected reading and focus when preferences change on the same input', () => {
+    const first = convertedInputFrom(
+      '31.1342, 29.9794',
+      submitHeroInput('31.1342, 29.9794')
+    )
+    const updated = convertedInputFrom(
+      '31.1342, 29.9794',
+      submitHeroInput('31.1342, 29.9794')
+    )
+    const focus = { index: 1, count: 1 }
+
+    const next = nextReadingSelection(
+      { result: first, selected: 1, focus },
+      updated
+    )
+
+    expect(next).toEqual({ result: updated, selected: 1, focus })
+  })
+
+  it('resets to the first reading when the input changes or readings shrink', () => {
+    const ambiguous = convertedInputFrom(
+      '31.1342, 29.9794',
+      submitHeroInput('31.1342, 29.9794')
+    )
+    const different = convertedInputFrom(
+      '40.446, -79.982',
+      submitHeroInput('40.446, -79.982')
+    )
+    const shrunk = convertedInputFrom(
+      '31.1342, 29.9794',
+      submitHeroInput('51.5, 120.5')
+    )
+    const focus = { index: 1, count: 1 }
+
+    expect(
+      nextReadingSelection({ result: ambiguous, selected: 1, focus }, different)
+    ).toEqual({ result: different, selected: 0, focus: null })
+    expect(
+      nextReadingSelection({ result: ambiguous, selected: 1, focus }, shrunk)
+    ).toEqual({ result: shrunk, selected: 0, focus: null })
   })
 })

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type RefObject } from 'react'
 import {
   Button,
   Flex,
@@ -174,10 +174,12 @@ const PrecisionSlider = ({
 
 export const ResetPreferencesButton = ({
   disabled,
-  onReset
+  onReset,
+  portalRef
 }: {
   disabled: boolean
   onReset: () => void
+  portalRef?: RefObject<HTMLElement | null>
 }) => {
   const [open, setOpen] = useState(false)
 
@@ -192,7 +194,7 @@ export const ResetPreferencesButton = ({
           Reset to defaults
         </Button>
       </Popover.Trigger>
-      <Portal>
+      <Portal container={portalRef}>
         <Popover.Positioner>
           <Popover.Content maxWidth='280px'>
             <Popover.Arrow />
@@ -238,12 +240,14 @@ export const ResetPreferencesButton = ({
 // Each change saves at once.
 export const PreferencesFields = ({
   locationDetail,
+  portalRef,
   preferences,
   save
 }: {
   // Shows the Location section, for an app that looks places up. City
   // (Medium) needs Pro.
   locationDetail?: { pro: boolean }
+  portalRef?: RefObject<HTMLElement | null>
   preferences: CoordinatePreferences
   // Saves a change. The fields show `preferences`, so a caller that saves
   // asynchronously passes the pending value to show it at once.
@@ -488,6 +492,7 @@ export const PreferencesFields = ({
       ) : null}
 
       <ProjectionsFields
+        portalRef={portalRef}
         projections={preferences.projections}
         save={(projections) => save({ projections })}
       />

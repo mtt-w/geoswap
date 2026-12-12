@@ -1,3 +1,4 @@
+import type { RefObject } from 'react'
 import {
   Combobox,
   Flex,
@@ -32,10 +33,12 @@ const projectionNote = ({ accuracy, region }: CrsDefinition) =>
 // the first match, so Enter adds it.
 const AddProjection = ({
   added,
-  onAdd
+  onAdd,
+  portalRef
 }: {
   added: number[]
   onAdd: (code: number) => void
+  portalRef?: RefObject<HTMLElement | null>
 }) => {
   const { contains } = useFilter({ sensitivity: 'base' })
   const { collection, filter } = useListCollection<CrsDefinition>({
@@ -70,7 +73,7 @@ const AddProjection = ({
           <Combobox.Trigger />
         </Combobox.IndicatorGroup>
       </Combobox.Control>
-      <Portal>
+      <Portal container={portalRef}>
         <Combobox.Positioner>
           <Combobox.Content width='340px' maxHeight='320px'>
             <Combobox.Empty>No matching systems</Combobox.Empty>
@@ -97,9 +100,11 @@ const AddProjection = ({
 // The projected systems shown with each reading: national grids, state
 // plane and other projections, from a curated list.
 export const ProjectionsFields = ({
+  portalRef,
   projections,
   save
 }: {
+  portalRef?: RefObject<HTMLElement | null>
   projections: number[]
   save: (projections: number[]) => void
 }) => {
@@ -129,6 +134,7 @@ export const ProjectionsFields = ({
             key={projections.join()}
             added={projections}
             onAdd={(code) => save([...projections, code])}
+            portalRef={portalRef}
           />
         </Flex>
         {added.length ? (

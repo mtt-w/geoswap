@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useLocalPreferences } from '@/lib/localPreferences'
 import {
   Box,
   Button,
@@ -197,8 +198,14 @@ const ConverterToolbar = ({
 // conversions run on in the page below lg rather than scrolling in a box
 // inside it.
 const HeroConverter = ({ flowsInPage = false }: { flowsInPage?: boolean }) => {
-  const [result, setResult] = useState(() =>
-    convertInput(defaultHeroSample.raw)
+  const { preferences } = useLocalPreferences()
+  const [submitted, setSubmitted] = useState<{
+    input: string
+    format?: CoordinateFormat
+  }>({ input: defaultHeroSample.raw })
+  const result = useMemo(
+    () => convertInput(submitted.input, submitted.format, preferences),
+    [submitted, preferences]
   )
   // Bumped on every conversion, so the workspace resets even when the same
   // input is converted again.
@@ -227,7 +234,7 @@ const HeroConverter = ({ flowsInPage = false }: { flowsInPage?: boolean }) => {
         hasError={!result.readings.length}
         submittedInput={result.input}
         onConvert={(value, format) => {
-          setResult(convertInput(value, format))
+          setSubmitted({ input: value, format })
           setConversion((count) => count + 1)
         }}
       />
@@ -235,12 +242,13 @@ const HeroConverter = ({ flowsInPage = false }: { flowsInPage?: boolean }) => {
         key={conversion}
         height={{ base: '420px', md: '500px', lg: '620px' }}
         onPickPoint={(coordinate) => {
-          setResult(convertInput(coordinate))
+          setSubmitted({ input: coordinate })
           setPicked((current) => ({
             count: current.count + 1,
             input: coordinate
           }))
         }}
+        preferences={preferences}
         // The landing nav's height, with its border.
         railStickyTop={flowsInPage ? '65px' : undefined}
         result={result}
