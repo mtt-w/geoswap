@@ -2,7 +2,7 @@ import { performance } from 'node:perf_hooks'
 import { ROW_CAP, type BulkOptions } from 'geoswap/bulk'
 import { describe, expect, it } from 'vitest'
 
-import { MAX_FILE_BYTES } from './constants'
+import { MAX_FILE_BYTES } from './runBulkInBrowser'
 import {
   bulkSampleSourceFromText,
   createBulkSamplePreviewer,

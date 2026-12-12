@@ -12,8 +12,9 @@ import {
   type BulkOutputFormat
 } from 'geoswap/bulk'
 
-import { MAX_FILE_BYTES } from './constants'
 import type { BulkFullResponses } from './results'
+
+export const MAX_FILE_BYTES = 10 * 1024 * 1024
 
 export interface BulkRunInput {
   text: string

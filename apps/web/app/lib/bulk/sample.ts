@@ -18,8 +18,8 @@ import {
 } from 'geoswap/bulk'
 import Papa from 'papaparse'
 
-import { MAX_FILE_BYTES } from './constants'
 import { bulkMapPoints, type BulkMapPoints } from './mapPoints'
+import { MAX_FILE_BYTES } from './runBulkInBrowser'
 import type {
   BulkCsvRowEntry,
   BulkFeatureEntry,
