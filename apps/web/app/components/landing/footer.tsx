@@ -7,9 +7,8 @@ import { LiveGlobe } from '@/components/landing/liveGlobe'
 import { Logo } from '@/components/ui'
 import { Box, Flex, Link, Text } from '@chakra-ui/react'
 
-// Privacy and Terms aren't published yet, so they render as plain text rather
-// than links. In-page links start with / so they also work from the other
-// public pages, which share this footer.
+// In-page links start with / so they also work from the other public pages,
+// which share this footer.
 const Footer = ({ preferredStore }: { preferredStore: ExtensionStore }) => {
   const columns = [
     {
@@ -28,8 +27,7 @@ const Footer = ({ preferredStore }: { preferredStore: ExtensionStore }) => {
       heading: 'Reference',
       links: [
         { label: 'Formats', href: '/#formats' },
-        { label: 'Privacy (coming soon)' },
-        { label: 'Terms (coming soon)' }
+        { label: 'Privacy', href: '/privacy-policy' }
       ]
     }
   ]
@@ -81,28 +79,24 @@ const Footer = ({ preferredStore }: { preferredStore: ExtensionStore }) => {
                 <Text color='fg' fontWeight='medium'>
                   {column.heading}
                 </Text>
-                {column.links.map((link) =>
-                  link.href ? (
-                    <Link
-                      key={link.label}
-                      color='fg.muted'
-                      _hover={{ color: 'fg', textDecoration: 'none' }}
-                      href={link.href}
-                      rel={
-                        link.href.startsWith('https://')
-                          ? 'noreferrer'
-                          : undefined
-                      }
-                      target={
-                        link.href.startsWith('https://') ? '_blank' : undefined
-                      }
-                    >
-                      {link.label}
-                    </Link>
-                  ) : (
-                    <Text key={link.label}>{link.label}</Text>
-                  )
-                )}
+                {column.links.map((link) => (
+                  <Link
+                    key={link.label}
+                    color='fg.muted'
+                    _hover={{ color: 'fg', textDecoration: 'none' }}
+                    href={link.href}
+                    rel={
+                      link.href.startsWith('https://')
+                        ? 'noreferrer'
+                        : undefined
+                    }
+                    target={
+                      link.href.startsWith('https://') ? '_blank' : undefined
+                    }
+                  >
+                    {link.label}
+                  </Link>
+                ))}
               </Flex>
             ))}
           </Flex>
