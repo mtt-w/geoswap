@@ -99,8 +99,13 @@ with `tsdown` into ESM + `.d.mts` declarations across subpaths:
 It releases via **Package: Release** (`.github/workflows/release-package.yml`),
 which bumps `packages/core/package.json`, syncs the lockfile, tags
 `geoswap-v<version>`, pushes, and dispatches **Package: Publish**
-(`.github/workflows/publish-package.yml`, which requires `NPM_TOKEN` and
-`--provenance` once public).
+(`.github/workflows/publish-package.yml`).
+
+Publishing uses npm's
+[trusted publishing](https://docs.npmjs.com/trusted-publishers), so there's no
+npm token to store. The package's Trusted Publisher setting on npm names this
+repository and `publish-package.yml`, with `npm publish` allowed. npm drops a new
+setting that hasn't published within two days, so add it just before a release.
 
 ## CI & Deployment
 

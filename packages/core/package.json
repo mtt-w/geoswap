@@ -7,7 +7,7 @@
   "homepage": "https://geoswap.io",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mtt-w/geoswap.git",
+    "url": "git+https://github.com/mtt-w/geoswap.git",
     "directory": "packages/core"
   },
   "bugs": {

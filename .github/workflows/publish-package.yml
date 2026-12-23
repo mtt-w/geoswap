@@ -55,10 +55,11 @@ jobs:
 
       - run: npm --workspace geoswap pack --dry-run
 
+      # Trusted publishing (OIDC) needs npm 11.5.1 or later; Node 22 ships 10.
+      - run: npm install -g npm@11
+
+      # No token: npm trusts this workflow file by name, through the package's
+      # Trusted Publisher setting, and adds provenance on its own.
       - name: Publish geoswap to npm
         working-directory: packages/core
-        env:
-          # Note: --provenance requires a public repository; run first publish
-          # after the repository goes public.
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: ${{ inputs.dry-run && 'npm publish --dry-run --access public' || 'npm publish --provenance --access public' }}
+        run: npm publish --access public${{ inputs.dry-run && ' --dry-run' || '' }}
