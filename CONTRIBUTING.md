@@ -16,7 +16,7 @@ See [docs/architecture.md](docs/architecture.md) and [docs/dev-workflow.md](docs
 Prerequisites: [mise](https://mise.jdx.dev/) (pins Node 22) or Node.js 22.
 
 ```bash
-git clone https://github.com/designmatty/geoswap.git
+git clone https://github.com/mtt-w/geoswap.git
 cd geoswap
 ./script/setup
 ./script/server web        # or: ./script/server extension
@@ -43,5 +43,5 @@ This runs typechecking, Vitest tests across all workspaces, ESLint, and Prettier
 
 ## Reporting bugs and proposing features
 
-- Open an issue on [GitHub Issues](https://github.com/designmatty/geoswap/issues) with reproduction steps or sample coordinate inputs.
+- Open an issue on [GitHub Issues](https://github.com/mtt-w/geoswap/issues) with reproduction steps or sample coordinate inputs.
 - For security vulnerabilities, please follow [SECURITY.md](SECURITY.md) instead of opening a public issue.

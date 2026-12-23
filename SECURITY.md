@@ -6,7 +6,7 @@ Please **do not** report security vulnerabilities through public GitHub issues.
 
 Instead, report them privately using GitHub Security Advisories:
 
-- https://github.com/designmatty/geoswap/security/advisories/new
+- https://github.com/mtt-w/geoswap/security/advisories/new
 
 Include as much detail as possible to help reproduce and assess the issue (affected package or app, sample input or reproduction steps, and potential impact).
 
