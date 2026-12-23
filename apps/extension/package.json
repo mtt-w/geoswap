@@ -1,7 +1,7 @@
 {
   "name": "@geoswap/extension",
   "private": true,
-  "version": "1.1.0",
+  "version": "2.0.0",
   "displayName": "GeoSwap",
   "description": "GeoSwap parses freeform coordinates, detects formats, and converts between coordinate systems for geospatial workflows.",
   "scripts": {
