@@ -1,25 +1,20 @@
 import { DitherBackdrop } from '@/components/landing/ditherBackdrop'
-import {
-  extensionStores,
-  type ExtensionStore
-} from '@/components/landing/extensionStore'
+import { extensionStores } from '@/components/landing/extensionStore'
 import { LiveGlobe } from '@/components/landing/liveGlobe'
 import { Logo } from '@/components/ui'
 import { Box, Flex, Link, Text } from '@chakra-ui/react'
 
 // In-page links start with / so they also work from the other public pages,
 // which share this footer.
-const Footer = ({ preferredStore }: { preferredStore: ExtensionStore }) => {
+const Footer = () => {
   const columns = [
     {
       heading: 'Product',
       links: [
         { label: 'Converter', href: '/convert' },
         { label: 'Bulk conversion', href: '/bulk' },
-        {
-          label: 'Browser extension',
-          href: extensionStores[preferredStore].url
-        },
+        { label: 'Chrome extension', href: extensionStores.chrome.url },
+        { label: 'Firefox extension', href: extensionStores.firefox.url },
         { label: 'Changelog', href: '/changelog' }
       ]
     },

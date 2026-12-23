@@ -13,7 +13,7 @@ const DocumentPage = ({ preferredStore, children }: DocumentPageProps) => (
   <Box minHeight='100svh' background='bg.page'>
     <LandingNav preferredStore={preferredStore} />
     <Box as='main'>{children}</Box>
-    <Footer preferredStore={preferredStore} />
+    <Footer />
   </Box>
 )
 

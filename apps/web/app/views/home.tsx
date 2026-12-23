@@ -38,7 +38,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <TrustStrip />
       <Formats />
       <UseCases />
-      <Footer preferredStore={loaderData.preferredStore} />
+      <Footer />
     </Box>
   )
 }
