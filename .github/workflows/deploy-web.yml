@@ -29,6 +29,11 @@ permissions:
 
 jobs:
   deploy:
+    # Skip fork PRs: they do not receive Cloudflare secrets or write tokens.
+    # Fork PRs are validated by .github/workflows/ci.yml.
+    if: >-
+      github.event_name == 'push' ||
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

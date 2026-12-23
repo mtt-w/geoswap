@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Universal geographic coordinate parser, converter, map projections, offline country lookup, bulk file converter, and reverse geocoding adapter.",
   "license": "MIT",
-  "author": "Matt Williams <mpwilliams89@gmail.com>",
+  "author": "Matt Williams <support@geoswap.io>",
   "homepage": "https://geoswap.io",
   "repository": {
     "type": "git",
