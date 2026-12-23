@@ -35,7 +35,7 @@ export const releaseChangeLabels: Record<ReleaseChangeKind, string> = {
 export const releaseNotes: ReleaseNote[] = [
   {
     version: '2.0.0',
-    date: '2026-12-05',
+    date: '2026-12-23',
     title: 'A redesigned GeoSwap',
     summary:
       'A new look: type a coordinate at the top, and see every way to read it on one map, with its conversions beside it.',
