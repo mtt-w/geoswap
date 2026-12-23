@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-05
-- Issue: [#37](https://github.com/designmatty/geoswap/issues/37)
+- Issue: [#37](https://github.com/mtt-w/geoswap/issues/37)
 
 ## Context
 
