@@ -219,7 +219,7 @@ Code style:
 
 ### Issue tracker
 
-Track issues and specs in GitHub Issues for `designmatty/geoswap`. See `docs/agents/issue-tracker.md`.
+Track issues and specs in GitHub Issues for `mtt-w/geoswap`. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

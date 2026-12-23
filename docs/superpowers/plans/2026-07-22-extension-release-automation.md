@@ -16,7 +16,7 @@
 - Node version in workflows is `22.22.2` (matches existing `deploy-extension.yml`).
 - The root `package-lock.json` records the extension version (`packages["apps/extension"].version`); any version bump MUST also update the lockfile or the deploy job's `npm ci` fails.
 - `main` has no branch protection; the workflow pushes to it directly with the default `GITHUB_TOKEN` (`contents: write`).
-- Repo is `designmatty/geoswap`; workflows live in `.github/workflows/`.
+- Repo is `mtt-w/geoswap`; workflows live in `.github/workflows/`.
 
 ---
 

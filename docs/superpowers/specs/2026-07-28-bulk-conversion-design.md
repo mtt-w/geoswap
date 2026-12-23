@@ -300,7 +300,7 @@ the extension work. The device-authorization flow that mints those tokens stays
 out of scope.
 
 > The original navigation decision below is superseded by the agreed signed-in
-> workspace redesign in [issue #18](https://github.com/designmatty/geoswap/issues/18),
+> workspace redesign in [issue #18](https://github.com/mtt-w/geoswap/issues/18),
 > which adds Bulk conversion to the shared application navbar.
 
 The original entry point is a card on `/account`, not a nav link. There is no logged-in

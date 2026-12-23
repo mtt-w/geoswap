@@ -1,7 +1,7 @@
 # Issue tracker: GitHub
 
-Issues and specs live in GitHub Issues for `designmatty/geoswap`.
-Use the `gh` CLI from this clone, or pass `--repo designmatty/geoswap`
+Issues and specs live in GitHub Issues for `mtt-w/geoswap`.
+Use the `gh` CLI from this clone, or pass `--repo mtt-w/geoswap`
 explicitly. Authenticate with `gh auth login` before tracker operations.
 
 ## Conventions
