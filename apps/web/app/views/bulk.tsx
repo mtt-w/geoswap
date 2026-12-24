@@ -2,6 +2,7 @@ import { BulkWorkbench } from '@/components/bulk'
 import { getPreferredExtensionStore, LandingNav } from '@/components/landing'
 import { useLocalPreferences } from '@/lib/localPreferences'
 import { routeErrorMessage } from '@/lib/routeError'
+import { socialMeta } from '@/lib/socialMeta'
 import { Alert, Box, Button, Flex } from '@chakra-ui/react'
 import { allFormatOptions } from 'geoswap/bulk'
 import { href, isRouteErrorResponse, Link } from 'react-router'
@@ -11,13 +12,14 @@ import type { Route } from './+types/bulk'
 const canonicalUrl = 'https://geoswap.io/bulk'
 const title = 'Bulk conversion'
 
+const metaTitle = 'Bulk conversion | GeoSwap'
+const metaDescription =
+  'Convert up to 10,000 coordinates from CSV, TXT, or GeoJSON in your browser while keeping every original field. Free, no account needed.'
+
 export const meta: Route.MetaFunction = () => [
-  { title: 'Bulk conversion | GeoSwap' },
-  {
-    name: 'description',
-    content:
-      'Convert up to 10,000 coordinates from CSV, TXT, or GeoJSON in your browser while keeping every original field. Free, no account needed.'
-  },
+  { title: metaTitle },
+  { name: 'description', content: metaDescription },
+  ...socialMeta(metaTitle, metaDescription),
   { tagName: 'link', rel: 'canonical', href: canonicalUrl }
 ]
 
