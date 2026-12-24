@@ -97,9 +97,23 @@ Pass these as the second argument to `parseUniversal` or the third to `convertCo
 | `padDecimals`      | Keep trailing zeros                                   | `false` |
 | `preserveAltitude` | Keep the input's altitude in formats that support it  | `true`  |
 
-GEOREF uses equal groups for longitude and latitude, in that order. Four digits give whole minutes, six give tenths and eight give hundredths. Decoding returns the cell center for whole minutes and the southwest corner for fractional minutes.
+GEOREF uses equal groups for longitude and latitude, in that order. Four digits give whole minutes, six give tenths and eight give hundredths.
 
 For strict GEOREF input, pass `{ overrideFormat: 'GEOREF' }` to `parseUniversal`. Some strings with unsupported digit counts are also valid geohashes.
+
+### Which point represents a grid cell?
+
+When you enter an area reference, GeoSwap uses the point below for the map and conversions. Two tools may show different points in the same cell if one uses its center and the other uses a corner.
+
+| Input                                          | Point GeoSwap uses                                                                         |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| GARS, Maidenhead, Geohash, full Plus Code      | Cell center                                                                                |
+| GEOREF with 4 digits (whole minutes)           | Cell center                                                                                |
+| GEOREF with 6 or 8 digits (fractional minutes) | Southwest corner                                                                           |
+| MGRS and USNG, including polar references      | Lower-left corner in the UTM or UPS grid, at the smallest easting and northing in the cell |
+| UTM and UPS coordinates                        | The supplied easting and northing identify a point directly                                |
+
+For example, GARS `391JL41` covers a five-minute cell. GeoSwap returns its center at **11.208333° N, 15.291667° E**. A tool using the southwest corner returns **11.166667° N, 15.250000° E**.
 
 ## Alternate Projections (`geoswap/projections`)
 
