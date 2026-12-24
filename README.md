@@ -106,6 +106,8 @@ if ('interpretations' in result) {
 | **Geocentric**           | ECEF                                                                                                       |
 | **Geometry**             | GeoJSON, WKT                                                                                               |
 
+Grid references describe areas. See [which point represents a grid cell](packages/core/README.md#which-point-represents-a-grid-cell) for the center and corner conventions GeoSwap uses.
+
 ## Additional modules
 
 Each optional feature lives under its own subpath export so unused datasets stay out of your bundle:
