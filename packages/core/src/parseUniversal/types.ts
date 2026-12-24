@@ -100,8 +100,12 @@ export interface AmbiguousResult {
   ]
 }
 
+// UTM band S is a different convention, independent of axis order.
+// Keep the hemisphere reading at the top level for existing consumers.
+type WithUtmBand<T> = T & { utmBandAlternative?: T }
+
 export type ParseResult =
-  | ConversionOutput
+  | WithUtmBand<ConversionOutput>
   | AmbiguousResult
   | { error: ParseError }
 
@@ -122,7 +126,7 @@ export interface AmbiguousFormattedResult {
 }
 
 export type ConvertResult =
-  | FormattedOutput
+  | WithUtmBand<FormattedOutput>
   | AmbiguousFormattedResult
   | { error: ParseError }
 

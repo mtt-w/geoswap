@@ -179,6 +179,7 @@ type DecimalParseResult =
       detectedFormat: CoordinateFormat
       order?: CoordinateOrder
       coordinate: DecimalCoordinate
+      utmBandAlternative?: DecimalCoordinate
     }
   | {
       detectedFormat: CoordinateFormat
@@ -257,8 +258,7 @@ function parseToDecimal(
       return { detectedFormat: format, order, coordinate }
     }
     case 'UTM':
-      parseResult = parseUTM(normalized)
-      break
+      return parseUTM(normalized)
     case 'MGRS':
       parseResult = parseMGRS(normalized)
       break
@@ -357,14 +357,18 @@ export function parseUniversal(
     }
   }
 
-  // Return single interpretation with the detected order
   try {
-    return convertToAllFormats(
-      parsed.coordinate,
-      parsed.detectedFormat,
-      parsed.order,
-      options
-    )
+    const convert = (coordinate: DecimalCoordinate) =>
+      convertToAllFormats(
+        coordinate,
+        parsed.detectedFormat,
+        parsed.order,
+        options
+      )
+    const result = convert(parsed.coordinate)
+    return parsed.utmBandAlternative
+      ? { ...result, utmBandAlternative: convert(parsed.utmBandAlternative) }
+      : result
   } catch (error) {
     return {
       error: {
@@ -412,11 +416,15 @@ export function convertCoordinate(
       }
     }
 
-    return {
+    const convert = (coordinate: DecimalCoordinate) => ({
       detectedFormat,
       order: parsed.order,
-      value: convertToFormat(parsed.coordinate, outputFormat, options)
-    }
+      value: convertToFormat(coordinate, outputFormat, options)
+    })
+    const result = convert(parsed.coordinate)
+    return parsed.utmBandAlternative
+      ? { ...result, utmBandAlternative: convert(parsed.utmBandAlternative) }
+      : result
   } catch (error) {
     return {
       error: {

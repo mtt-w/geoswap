@@ -82,11 +82,20 @@ No separators; DDMMSS.sss + hemisphere concatenation.
 
 ## UTM (Universal Transverse Mercator)
 
-Zone + hemisphere + easting + northing.
+Zone and hemisphere or latitude band, then easting and northing in meters.
+The zone and letter can also follow the easting and northing.
 
 - `17 N 589138.14 4477813.19`
 - `17 N 589138 4477813`
 - `18 S 584419 4511486`
+- `554577,4183342,10S`
+- `554577.25, 4183342.75, 10 S`
+
+GeoSwap writes `N` and `S` for the hemisphere. In `11S 300891 3719717`,
+`S` can also mean latitude band S, which runs from 32° N up to 40° N.
+The converter shows the southern reading first and offers the northern
+reading when it lies in that band. Band N and hemisphere N give the same
+location, so they never produce two readings.
 
 ## MGRS (Military Grid Reference System)
 

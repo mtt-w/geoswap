@@ -1,6 +1,7 @@
 /**
  * Parse UTM (Universal Transverse Mercator) format
  * Supports: 17 N 589138.14 4477813.19 | 17N 589138 4477813 | 31U 452483 5411728
+ * or easting first: 554577,4183342,10S
  * and, in the polar regions UTM leaves out, UPS: Z 2426773mE 1530125mN
  */
 
@@ -11,19 +12,28 @@ import type { DecimalCoordinate, ParseError } from '../types'
 import { hasUPSAltitude, isUPS, parseUPS } from './parseUPS'
 
 const UTM_BANDS = 'CDEFGHJKLMNPQRSTUVWX'
-const UTM_PATTERN = /^(\d{1,2})\s*([C-HJ-NP-X])\s+(\d+\.?\d*)\s+(\d+\.?\d*)$/i
-// UTM shape followed by a trailing altitude value, e.g. "17 N 589138 4477813 250m"
-const UTM_WITH_ALTITUDE_PATTERN =
-  /^(\d{1,2})\s*([C-HJ-NP-X])\s+(\d+\.?\d*)\s+(\d+\.?\d*)\s+[+-]?\d+\.?\d*\s*m?$/i
+// A trailing altitude must reach the UTM error below. Keep the same
+// five-digit minimum for eastings that might otherwise be a lat/lon angle.
+const zoneFirst =
+  /^(\d{1,2})\s*([C-HJ-NP-X])\s+(\d+(?:\.\d*)?)\s+(\d+(?:\.\d*)?)(?:\s+([+-]?\d+(?:\.\d*)?)\s*m?)?$/i
+const eastingFirst =
+  /^(\d{5,}(?:\.\d*)?)\s+(\d+(?:\.\d*)?)\s+(\d{1,2})\s*([C-HJ-NP-X])(?:\s+([+-]?\d+(?:\.\d*)?)\s*m?)?$/i
 
-/**
- * True when the input is a UTM reference with a trailing altitude value.
- * Requires a 5+ digit easting so lat/lon inputs are never claimed as UTM.
- */
-export function hasUTMAltitude(input: string): boolean {
-  const match = normalizeInput(input).match(UTM_WITH_ALTITUDE_PATTERN)
+function utmParts(normalized: string) {
+  const first = normalized.match(zoneFirst)
+  if (first) {
+    const [, zone, designator, easting, northing, altitude] = first
+    if (altitude !== undefined && easting.split('.')[0].length < 5) return null
+    return { zone, designator, easting, northing, altitude }
+  }
+  const last = normalized.match(eastingFirst)
+  if (!last) return null
+  const [, easting, northing, zone, designator, altitude] = last
+  return { zone, designator, easting, northing, altitude }
+}
 
-  return match !== null && match[3].split('.')[0].length >= 5
+export function isUTM(normalized: string): boolean {
+  return utmParts(normalized) !== null
 }
 
 function latitudeBandToHemisphere(band: string): 'N' | 'S' {
@@ -44,17 +54,52 @@ function isLatitudeInBand(lat: number, band: string): boolean {
   return lat >= min && (band.toUpperCase() === 'X' ? lat <= max : lat < max)
 }
 
-export function parseUTM(
-  input: string
+type UtmResult = {
+  detectedFormat: 'UTM'
+  coordinate: DecimalCoordinate
+  utmBandAlternative?: DecimalCoordinate
+}
+
+function projectUTM(
+  zone: number,
+  hemisphere: 'N' | 'S',
+  east: number,
+  north: number
 ): DecimalCoordinate | { error: ParseError } {
+  try {
+    const { lat, lon: lng } = new Utm(zone, hemisphere, east, north).toLatLon()
+    if (!isValidCoordinate(lat, lng)) {
+      return {
+        error: {
+          code: 'OUT_OF_RANGE',
+          message: 'Converted UTM coordinates out of range'
+        }
+      }
+    }
+    return { lat, lng }
+  } catch (error) {
+    return {
+      error: {
+        code: 'INVALID_FORMAT',
+        message: `Failed to convert UTM coordinates: ${error instanceof Error ? error.message : 'Unknown error'}`
+      }
+    }
+  }
+}
+
+export function parseUTM(input: string): UtmResult | { error: ParseError } {
   const normalized = normalizeInput(input)
 
   // UPS is the polar half of the UTM output, so UTM reads it too.
   if (isUPS(normalized) || hasUPSAltitude(normalized)) {
-    return parseUPS(normalized)
+    const coordinate = parseUPS(normalized)
+    return 'error' in coordinate
+      ? coordinate
+      : { detectedFormat: 'UTM', coordinate }
   }
 
-  if (hasUTMAltitude(normalized)) {
+  const parts = utmParts(normalized)
+  if (parts?.altitude !== undefined) {
     return {
       error: {
         code: 'ALTITUDE_NOT_ALLOWED',
@@ -64,30 +109,20 @@ export function parseUTM(
     }
   }
 
-  // Pattern: zone, hemisphere or latitude band, easting, northing
-  const match = normalized.match(UTM_PATTERN)
-
-  if (!match) {
+  if (!parts) {
     return {
       error: {
         code: 'INVALID_FORMAT',
         message:
-          'Could not parse as UTM format. Expected: zone hemisphere/band easting northing'
+          'Expected a UTM zone with a hemisphere or band before or after the easting and northing'
       }
     }
   }
 
-  const [, zone, designator, easting, northing] = match
-
-  const zoneNum = parseInt(zone)
-  const upperDesignator = designator.toUpperCase()
-  const isNorthSouth = upperDesignator === 'N' || upperDesignator === 'S'
-  const usesLatitudeBand = !isNorthSouth
-  const hem = usesLatitudeBand
-    ? latitudeBandToHemisphere(upperDesignator)
-    : (upperDesignator as 'N' | 'S')
-  const east = parseFloat(easting)
-  const north = parseFloat(northing)
+  const zoneNum = Number(parts.zone)
+  const designator = parts.designator.toUpperCase()
+  const east = Number(parts.easting)
+  const north = Number(parts.northing)
 
   // Validate zone
   if (zoneNum < 1 || zoneNum > 60) {
@@ -99,43 +134,30 @@ export function parseUTM(
     }
   }
 
-  try {
-    // Parse UTM string and convert using geodesy
-    // Format must be: "zone hemisphere easting northing" (4 whitespace-separated elements)
-    const utm = Utm.parse(`${zoneNum} ${hem} ${east} ${north}`)
+  // GeoSwap writes hemisphere letters, so retain that reading first.
+  const isHemisphere = designator === 'N' || designator === 'S'
+  const hemisphere = isHemisphere
+    ? designator
+    : latitudeBandToHemisphere(designator)
+  const coordinate = projectUTM(zoneNum, hemisphere, east, north)
+  if ('error' in coordinate) return coordinate
 
-    // Convert to lat/lng
-    const latLng = utm.toLatLon()
-
-    const lat = latLng.lat
-    const lng = latLng.lon
-
-    if (usesLatitudeBand && !isLatitudeInBand(lat, upperDesignator)) {
-      return {
-        error: {
-          code: 'OUT_OF_RANGE',
-          message: `UTM latitude band ${upperDesignator} does not match converted latitude: ${lat}`
-        }
-      }
-    }
-
-    // Validate the result
-    if (!isValidCoordinate(lat, lng)) {
-      return {
-        error: {
-          code: 'OUT_OF_RANGE',
-          message: `Converted coordinates out of range: ${lat}, ${lng}`
-        }
-      }
-    }
-
-    return { lat, lng }
-  } catch (error) {
+  if (!isHemisphere && !isLatitudeInBand(coordinate.lat, designator)) {
     return {
       error: {
-        code: 'INVALID_FORMAT',
-        message: `Failed to convert UTM coordinates: ${error instanceof Error ? error.message : 'Unknown error'}`
+        code: 'OUT_OF_RANGE',
+        message: `UTM latitude band ${designator} does not match converted latitude: ${coordinate.lat}`
       }
     }
   }
+
+  // Band N is already in the northern hemisphere. Only S can yield two
+  // locations. Failure of the northern projection never invalidates the south.
+  if (designator === 'S') {
+    const band = projectUTM(zoneNum, 'N', east, north)
+    if (!('error' in band) && isLatitudeInBand(band.lat, 'S')) {
+      return { detectedFormat: 'UTM', coordinate, utmBandAlternative: band }
+    }
+  }
+  return { detectedFormat: 'UTM', coordinate }
 }

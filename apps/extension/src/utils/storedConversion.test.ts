@@ -1,3 +1,5 @@
+import { parseSubmittedCoordinates } from '@/components/coordinateForm/parseSubmittedCoordinates'
+import { defaultUserSettings } from '@/utils/settings'
 import { parseUniversal, parseWithFormatFallback } from 'geoswap'
 import { describe, expect, it } from 'vitest'
 
@@ -19,6 +21,20 @@ describe('storedConversion', () => {
     expect(result.readings.map((reading) => reading.order)).toEqual([
       'Lat, Lng',
       'Lng, Lat'
+    ])
+  })
+
+  it('stores both UTM conventions on submit and restores them without the input', () => {
+    const submitted = parseSubmittedCoordinates(
+      '11S 300891 3719717',
+      'UTM',
+      defaultUserSettings
+    )
+    const stored = JSON.parse(JSON.stringify(submitted.parseResult))
+    const result = storedConversion(stored, null)
+    expect(result.readings).toMatchObject([
+      { utmConvention: 'Hemisphere S', lat: -56.62435 },
+      { utmConvention: 'Band S (north)', lat: 33.59862 }
     ])
   })
 

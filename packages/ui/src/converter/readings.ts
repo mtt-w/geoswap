@@ -32,6 +32,7 @@ export interface HeroReading {
   letter: 'A' | 'B'
   color: 'blue' | 'lime'
   order: 'Lat, Lng' | 'Lng, Lat'
+  utmConvention?: 'Hemisphere S' | 'Band S (north)'
   lat: number
   lng: number
   // Display coordinate in the reading's own order, so it matches the input.
@@ -93,7 +94,8 @@ const placeFor = (lat: number, lng: number) =>
 
 const toReading = (
   output: ConversionOutput,
-  letter: HeroReading['letter']
+  letter: HeroReading['letter'],
+  utmConvention?: HeroReading['utmConvention']
 ): HeroReading => {
   const { lat, lng } = output.decimal
   const lngFirst = axisForOrder(output.order) === 'xy'
@@ -103,9 +105,9 @@ const toReading = (
   const place = placeFor(lat, lng)
   return {
     letter,
-    // Lat, Lng (Y, X) readings are lime and Lng, Lat (X, Y) blue, matching
-    // the axis chips everywhere else.
-    color: lngFirst ? 'blue' : 'lime',
+    // A second UTM location needs a distinct pin even with the same axis order.
+    color: lngFirst || letter === 'B' ? 'blue' : 'lime',
+    utmConvention,
     order: lngFirst ? 'Lng, Lat' : 'Lat, Lng',
     lat,
     lng,
@@ -116,8 +118,8 @@ const toReading = (
   }
 }
 
-// Reading A is the latitude-first interpretation; an ambiguous input adds the
-// longitude-first one as reading B.
+// The primary reading is latitude first for axis ambiguity and hemisphere
+// first for UTM. Both UTM coordinates display in latitude-first order.
 export const readingsFor = ({
   parseResult
 }: ParseSubmittedResult): HeroReading[] => {
@@ -125,6 +127,12 @@ export const readingsFor = ({
   if ('interpretations' in parseResult) {
     const [latLng, lngLat] = parseResult.interpretations
     return [toReading(latLng, 'A'), toReading(lngLat, 'B')]
+  }
+  if (parseResult.utmBandAlternative) {
+    return [
+      toReading(parseResult, 'A', 'Hemisphere S'),
+      toReading(parseResult.utmBandAlternative, 'B', 'Band S (north)')
+    ]
   }
   return [toReading(parseResult, 'A')]
 }
@@ -148,6 +156,9 @@ export const readingsNote = ({
   if ('error' in parseResult) return parseResult.error.message
   if ('interpretations' in parseResult) {
     return 'Both orders are in range, so both readings are plotted. Pick the one you meant.'
+  }
+  if (parseResult.utmBandAlternative) {
+    return 'S can mean the southern hemisphere or latitude band S (32° to 40° N). Pick the location you meant.'
   }
   const lead = fallbackInfo
     ? ''

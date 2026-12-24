@@ -171,7 +171,12 @@ const ReadingMarker = ({
       paddingY={0.5}
       rounded='sm'
     >
-      {reading.letter} · {reading.order.replace(' ', '')}
+      {reading.letter} ·{' '}
+      {reading.utmConvention
+        ? reading.utmConvention === 'Hemisphere S'
+          ? 'South'
+          : 'Band S'
+        : reading.order.replace(' ', '')}
     </Span>
   </Span>
 )
@@ -372,7 +377,7 @@ const ReadingsMap = ({
               const element = marker?.getElement()
               element?.setAttribute(
                 'aria-label',
-                `Reading ${reading.letter}, ${reading.order}`
+                `Reading ${reading.letter}, ${reading.utmConvention ?? reading.order}`
               )
               element?.setAttribute('aria-pressed', String(index === selected))
             }}
