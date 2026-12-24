@@ -2,7 +2,11 @@
  * Detect coordinate format from input string
  */
 
-import { normalizeInput, removeWhitespace } from '../normalize'
+import {
+  normalizeDecimalCommas,
+  normalizeInput,
+  removeWhitespace
+} from '../normalize'
 import { isValidOpenLocationCode } from '../openLocationCode'
 import type { CoordinateFormat } from '../types'
 import { isPolarMgrs } from '../ups'
@@ -61,12 +65,14 @@ export function detectFormat(input: string): CoordinateFormat {
     return labeledFormat
   }
 
-  const normalized = normalizeInput(input)
+  const pair = normalizeDecimalCommas(input)
+  if (pair === null) return 'Unknown'
+  const normalized = normalizeInput(pair)
   const noSpace = removeWhitespace(normalized)
 
   // Check if original input had coordinate separators (commas, spaces, etc.)
   // This helps distinguish "36, 12, 33" (coordinates) from "361233" (geohash)
-  const hadSeparators = /[,\s|/\\_]+/.test(input)
+  const hadSeparators = /[,;\s|/\\_]+/.test(input)
 
   // 1. GeoJSON - Check for JSON structure with "type":"Point" or Feature<Point>
   // Very specific format, check early
@@ -298,7 +304,7 @@ export function detectFormat(input: string): CoordinateFormat {
     // Check for DMS: Has both ' and " or has 3 space-separated numbers per coordinate or packed format
     if (
       (normalized.includes("'") && normalized.includes('"')) ||
-      /\d+[°\s]+\d+[′'\s]+\d+[″"\s]*[NSEW]/i.test(normalized) ||
+      /\d+[°\s]+\d+[′'\s]+\d+(?:\.\d+)?[″"\s]*[NSEW]/i.test(normalized) ||
       /\d+\s+\d+\s+\d+\.?\d*\s*[NSEW]/i.test(normalized) ||
       /\d{6,7}([NS])\s+\d{7,8}([EW])/i.test(normalized)
     ) {

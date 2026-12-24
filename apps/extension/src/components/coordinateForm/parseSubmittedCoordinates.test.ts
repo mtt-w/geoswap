@@ -5,6 +5,22 @@ import { describe, expect, it } from 'vitest'
 import { parseSubmittedCoordinates } from './parseSubmittedCoordinates'
 
 describe('parseSubmittedCoordinates', () => {
+  it('preserves both readings for decimal commas on submit', () => {
+    const input = '31,1342; 29,9794'
+    const { parseResult, fallbackInfo } = parseSubmittedCoordinates(
+      input,
+      detectFormat(input),
+      defaultUserSettings
+    )
+    expect(fallbackInfo).toBeUndefined()
+    expect(parseResult).toMatchObject({
+      interpretations: [
+        { decimal: { lat: 31.1342, lng: 29.9794 } },
+        { decimal: { lat: 29.9794, lng: 31.1342 } }
+      ]
+    })
+  })
+
   it('uses the selected format override on submit when valid', () => {
     const { parseResult, fallbackInfo } = parseSubmittedCoordinates(
       '5903.750N05037.500W',

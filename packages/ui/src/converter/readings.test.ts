@@ -186,6 +186,14 @@ describe('readingsFor', () => {
 })
 
 describe('readingsNote', () => {
+  it('explains why equal axes have only one reading', () => {
+    const submission = submitHeroInput('0, 0')
+    expect(readingsFor(submission)).toHaveLength(1)
+    expect(readingsNote(submission)).toContain(
+      'Both orders point to the same location.'
+    )
+  })
+
   it('explains the ambiguity', () => {
     expect(readingsNote(submitHeroInput(sample('Ambiguous')))).toMatch(
       /Both orders are in range/

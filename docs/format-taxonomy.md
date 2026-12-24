@@ -18,6 +18,15 @@ Notation variants only:
 - `40.123, -74.123, 250`
 - `40.123 -74.123 250m`
 
+Pairs accept a comma, space, semicolon, pipe, slash, backslash, underscore or
+colon. For decimal commas, separate the axes with an explicit delimiter such
+as `31,1342; 29,9794`. Use a semicolon if a comma or space could also split
+a decimal value.
+
+When both orders of an unlabeled pair are valid, GeoSwap shows both locations.
+Equal axes such as `0, 0` give one location. Labels and hemispheres specify the
+order, as do WKT and GeoJSON.
+
 ## Degrees Decimal Minutes (DDM)
 
 Notation variants only:
@@ -41,6 +50,7 @@ Notation variants only:
 - `40°7’23" -74°7’23"`
 - `40d 7’ 23" N 74d 7’ 23" W`
 - `40°7’22.8"N, 74°7’22.8"W 250m`
+- `31d08m03.12sN 29d58m45.84sE`
 
 ## Distinct formats (own parsers/formatters)
 

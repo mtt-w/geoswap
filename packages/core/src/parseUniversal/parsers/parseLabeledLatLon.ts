@@ -31,7 +31,7 @@ const fieldByKey: Record<string, Field> = {
 // A key at the start or after a pair separator (comma, space or &), bare or
 // quoted, followed by `:`, `=` or whitespace.
 const keyPattern =
-  /(^|[\s,&])(["']?)(latitude|longitude|lat|lng|long|lon|altitude|alt|elevation)\2(?:\s*[:=]\s*|\s+)/gi
+  /(^|[\s,;&])(["']?)(latitude|longitude|lat|lng|long|lon|altitude|alt|elevation)\2(?:\s*[:=]\s*|\s+)/gi
 
 const altitudePattern = /^([+-]?\d+(?:\.\d+)?)(?:\s*m)?$/i
 
@@ -57,9 +57,12 @@ const unwrap = (input: string): string => {
 
 // Drop the trailing pair separator and quotes around the value.
 const cleanValue = (raw: string): string => {
-  const value = raw.replace(/[\s,&]+$/, '')
+  const value = raw.replace(/[\s,;&]+$/, '')
   const quoted = value.match(/^(["'])([\s\S]*)\1$/)
-  return (quoted ? quoted[2] : value).trim()
+  // The next key fixes the end of each value, even with decimal commas.
+  return (quoted ? quoted[2] : value)
+    .trim()
+    .replace(/^(\s*[NSEW]?\s*[+-]?\d+),(\d+\s*°?\s*[NSEWm]?)$/i, '$1.$2')
 }
 
 /**
