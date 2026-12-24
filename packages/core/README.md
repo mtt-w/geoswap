@@ -78,6 +78,24 @@ if ('value' in mgrs) console.log(mgrs.value) // '17T NE 86328 77758'
 const detected = detectFormat('17T NE 86328 77758') // 'MGRS'
 ```
 
+### Precision options
+
+Pass these as the second argument to `parseUniversal` or the third to `convertCoordinate`, for example `{ mgrs: 6 }`:
+
+| Option             | Controls                                              | Default |
+| ------------------ | ----------------------------------------------------- | ------- |
+| `decimal`          | Decimal places for DD                                 | 6       |
+| `ddm`              | Decimal places for DDM minutes                        | 3       |
+| `dms`              | Decimal places for DMS seconds                        | 3       |
+| `utm`              | Decimal places for UTM easting and northing           | 2       |
+| `mgrs`             | MGRS and USNG digits: 2, 4, 6, 8 or 10                | 10      |
+| `geohash`          | Geohash length: 1 to 15                               | 10      |
+| `plusCode`         | Plus Code length: 2, 4, 6, 8 or 10 to 15              | 10      |
+| `maidenhead`       | Maidenhead length: 4, 6, 8, 10, 12 or 14              | 10      |
+| `ecef`             | Decimal places for ECEF text from `convertCoordinate` | 2       |
+| `padDecimals`      | Keep trailing zeros                                   | `false` |
+| `preserveAltitude` | Keep the input's altitude in formats that support it  | `true`  |
+
 ## Alternate Projections (`geoswap/projections`)
 
 Project WGS 84 coordinates into curated national grids, State Plane zones, UTM/MGA zones, and polar projections:
