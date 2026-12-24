@@ -67,7 +67,7 @@ if ('error' in result) {
   const [latFirst, lngFirst] = result.interpretations
   console.log(latFirst.mgrs, lngFirst.mgrs)
 } else {
-  // Single unambiguous reading
+  // Primary reading
   console.log(result.detectedFormat, result.utm, result.wkt)
 }
 ```
@@ -80,6 +80,10 @@ if ('value' in mgrs) console.log(mgrs.value) // '17T NE 86328 77758'
 
 const detected = detectFormat('17T NE 86328 77758') // 'MGRS'
 ```
+
+### UTM conventions
+
+Both `11S 300891 3719717` and the easting-first layout `554577,4183342,10S` can refer to two locations. GeoSwap writes `N` and `S` as hemisphere letters, and both core APIs keep that reading at the top level. When `S` also gives a valid location in northern latitude band S, `parseUniversal` supplies a second conversion in `utmBandAlternative` and `convertCoordinate` supplies the alternative string in `utmBandAlternative.value`. Bulk conversion keeps the hemisphere reading. The `interpretations` pair remains specific to axis order.
 
 ### Precision options
 

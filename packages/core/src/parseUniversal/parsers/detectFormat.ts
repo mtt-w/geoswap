@@ -10,7 +10,7 @@ import { parseCoordinateLink } from './parseCoordinateLink'
 import { detectLabeledLatLonFormat } from './parseLabeledLatLon'
 import { hasMGRSAltitude } from './parseMGRS'
 import { hasUPSAltitude, isUPS } from './parseUPS'
-import { hasUTMAltitude } from './parseUTM'
+import { isUTM } from './parseUTM'
 
 // Degrees, minutes and optional seconds run together, in range for their axis.
 const isPackedAngle = (digits: string, direction: string) => {
@@ -120,7 +120,7 @@ export function detectFormat(input: string): CoordinateFormat {
   // here so the grid parser can report ALTITUDE_NOT_ALLOWED instead of the
   // input falling through to lat/lon parsing or having the altitude digits
   // merged into a compact MGRS reference.
-  if (hasUTMAltitude(normalized) || hasUPSAltitude(normalized)) {
+  if (hasUPSAltitude(normalized)) {
     return 'UTM'
   }
   if (hasMGRSAltitude(normalized)) {
@@ -128,10 +128,9 @@ export function detectFormat(input: string): CoordinateFormat {
   }
 
   // 3. UTM - zone number + hemisphere/band + easting + northing
-  // Format: 17 N 589138.14 4477813.19 or 31U 452483 5411728
+  // Format: 17 N 589138.14 4477813.19 or 554577,4183342,10S
   // Check before DD to avoid false positives
-  const utmPattern = /^(\d{1,2})\s*([C-HJ-NP-X])\s+(\d+\.?\d*)\s+(\d+\.?\d*)$/i
-  if (utmPattern.test(normalized)) {
+  if (isUTM(normalized)) {
     return 'UTM'
   }
 

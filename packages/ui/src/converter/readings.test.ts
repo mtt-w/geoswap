@@ -152,6 +152,27 @@ describe('map point conversion', () => {
 })
 
 describe('readingsFor', () => {
+  it('labels both UTM conventions without reversing the coordinate pair', () => {
+    const submission = submitHeroInput('554577,4183342,10S')
+    expect(readingsFor(submission)).toMatchObject([
+      {
+        letter: 'A',
+        color: 'lime',
+        utmConvention: 'Hemisphere S',
+        coordinate: '-52.497323, -122.196057'
+      },
+      {
+        letter: 'B',
+        color: 'blue',
+        utmConvention: 'Band S (north)',
+        coordinate: '37.795819, -122.380093'
+      }
+    ])
+    expect(readingsNote(submission)).toContain(
+      'southern hemisphere or latitude band S'
+    )
+  })
+
   it('colours readings by axis order: Lat, Lng lime and Lng, Lat blue', () => {
     const [latFirst] = readingsFor(submitHeroInput('31.1342 N, 29.9794 W'))
     const [lngFirst] = readingsFor(submitHeroInput('29.9794 W, 31.1342 N'))

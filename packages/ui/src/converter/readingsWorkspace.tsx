@@ -520,9 +520,10 @@ const ConversionsRail = ({
         <ReadingDot color={reading.color} />
         <Text flex={1}>
           Parsed as{' '}
-          {reading.order === 'Lat, Lng'
-            ? 'Latitude, Longitude'
-            : 'Longitude, Latitude'}
+          {reading.utmConvention ??
+            (reading.order === 'Lat, Lng'
+              ? 'Latitude, Longitude'
+              : 'Longitude, Latitude')}
         </Text>
         {/* Swaps the order of the pair formats, as in the previous demo. */}
         {pairRows.length ? (
@@ -810,7 +811,10 @@ export const ReadingsWorkspace = ({
                       fontSize='xs'
                       fontWeight='normal'
                     >
-                      {reading.letter} · {reading.order} · {reading.coordinate}
+                      {reading.letter} ·{' '}
+                      {reading.utmConvention ?? reading.order}
+                      {reading.utmConvention ? <br /> : ' · '}
+                      {reading.coordinate}
                     </Span>
                   </Span>
                 </chakra.button>
