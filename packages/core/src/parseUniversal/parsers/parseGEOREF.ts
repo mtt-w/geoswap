@@ -1,107 +1,63 @@
 /**
- * Parse GEOREF (World Geographic Reference System) format
- * Supports: PGAM16281221 (full precision) | PGAM1628 (minute precision)
+ * Parse GEOREF (World Geographic Reference System) format.
  */
 
-import {
-  isValidCoordinate,
-  normalizeInput,
-  removeWhitespace
-} from '../normalize'
+import { normalizeInput, removeWhitespace } from '../normalize'
 import type { DecimalCoordinate, ParseError } from '../types'
+
+const longitudeZones = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
+const latitudeZones = 'ABCDEFGHJKLM'
+const degreeLetters = 'ABCDEFGHJKLMNPQ'
 
 export function parseGEOREF(
   input: string
 ): DecimalCoordinate | { error: ParseError } {
-  const normalized = normalizeInput(input)
-  const georef = removeWhitespace(normalized).toUpperCase()
-
-  // GEOREF format: 4 letters (2 for 15° lng cell, 2 for 15° lat cell) +
-  //                4 letters (2 for 1° lng subcell, 2 for 1° lat subcell) +
-  //                optional digits for minutes
-  const pattern = /^([A-Z]{4})(\d{4,8})$/
-  const match = georef.match(pattern)
-
+  const georef = removeWhitespace(normalizeInput(input)).toUpperCase()
+  const match = georef.match(/^([A-Z]{4})(\d{4}|\d{6}|\d{8})$/)
   if (!match) {
     return {
       error: {
         code: 'INVALID_FORMAT',
-        message: 'Invalid GEOREF format. Expected: 4 letters + 4-8 digits'
+        message: 'Expected 4 GEOREF letters followed by 4, 6 or 8 digits'
       }
     }
   }
 
   const [, letters, digits] = match
-
-  try {
-    // Skip 'I' and 'O' in alphabet
-    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
-
-    // First two letters: 15° longitude cell (A-Z at equator, wrapping)
-    const lngCell1 = alphabet.indexOf(letters[0])
-    const latCell1 = alphabet.indexOf(letters[1])
-
-    // Next two letters: 1° subcell within the 15° cell
-    const lngCell2 = alphabet.indexOf(letters[2])
-    const latCell2 = alphabet.indexOf(letters[3])
-
-    if (
-      lngCell1 === -1 ||
-      latCell1 === -1 ||
-      lngCell2 === -1 ||
-      latCell2 === -1
-    ) {
-      return {
-        error: {
-          code: 'INVALID_FORMAT',
-          message: 'Invalid GEOREF letters. Use A-Z excluding I and O'
-        }
-      }
-    }
-
-    // Calculate base longitude and latitude
-    let lng = -180 + lngCell1 * 15 + lngCell2
-    let lat = -90 + latCell1 * 15 + latCell2
-
-    // Parse minute digits
-    const minuteDigits = digits.length
-    if (minuteDigits >= 4) {
-      const lngMinutes = parseInt(digits.substring(0, 2))
-      const latMinutes = parseInt(digits.substring(2, 4))
-      lng += lngMinutes / 60
-      lat += latMinutes / 60
-    }
-
-    // Optional decimal minutes (hundredths)
-    if (minuteDigits >= 8) {
-      const lngDecimals = parseInt(digits.substring(4, 6))
-      const latDecimals = parseInt(digits.substring(6, 8))
-      lng += lngDecimals / 6000
-      lat += latDecimals / 6000
-    }
-
-    // Return center of the cell if no decimal minutes
-    if (minuteDigits === 4) {
-      lng += 0.5 / 60 // Center of minute cell
-      lat += 0.5 / 60
-    }
-
-    if (!isValidCoordinate(lat, lng)) {
-      return {
-        error: {
-          code: 'OUT_OF_RANGE',
-          message: `Converted coordinates out of range: ${lat}, ${lng}`
-        }
-      }
-    }
-
-    return { lat, lng }
-  } catch (error) {
+  const lngZone = longitudeZones.indexOf(letters[0])
+  const latZone = latitudeZones.indexOf(letters[1])
+  const lngDegree = degreeLetters.indexOf(letters[2])
+  const latDegree = degreeLetters.indexOf(letters[3])
+  if (lngZone < 0 || latZone < 0 || lngDegree < 0 || latDegree < 0) {
     return {
       error: {
         code: 'INVALID_FORMAT',
-        message: `Failed to parse GEOREF coordinates: ${error instanceof Error ? error.message : 'Unknown error'}`
+        message: 'Invalid GEOREF zone or degree letters'
       }
     }
+  }
+
+  // Each half starts with two whole minute digits. Keep the fractional
+  // digits as integer units until the final conversion to degrees.
+  const width = digits.length / 2
+  const unitsPerDegree = 60 * 10 ** (width - 2)
+  const lngUnits = Number(digits.slice(0, width))
+  const latUnits = Number(digits.slice(width))
+  if (lngUnits >= unitsPerDegree || latUnits >= unitsPerDegree) {
+    return {
+      error: {
+        code: 'OUT_OF_RANGE',
+        message: 'GEOREF minutes must be less than 60'
+      }
+    }
+  }
+
+  // Preserve the whole-minute cell center and fractional-minute SW corner.
+  const offset = width === 2 ? 0.5 : 0
+  const west = lngZone * 15 + lngDegree - 180
+  const south = latZone * 15 + latDegree - 90
+  return {
+    lat: (south * unitsPerDegree + latUnits + offset) / unitsPerDegree,
+    lng: (west * unitsPerDegree + lngUnits + offset) / unitsPerDegree
   }
 }

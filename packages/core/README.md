@@ -89,12 +89,17 @@ Pass these as the second argument to `parseUniversal` or the third to `convertCo
 | `dms`              | Decimal places for DMS seconds                        | 3       |
 | `utm`              | Decimal places for UTM easting and northing           | 2       |
 | `mgrs`             | MGRS and USNG digits: 2, 4, 6, 8 or 10                | 10      |
+| `georef`           | GEOREF digits for both axes combined (4, 6 or 8)      | 8       |
 | `geohash`          | Geohash length: 1 to 15                               | 10      |
 | `plusCode`         | Plus Code length: 2, 4, 6, 8 or 10 to 15              | 10      |
 | `maidenhead`       | Maidenhead length: 4, 6, 8, 10, 12 or 14              | 10      |
 | `ecef`             | Decimal places for ECEF text from `convertCoordinate` | 2       |
 | `padDecimals`      | Keep trailing zeros                                   | `false` |
 | `preserveAltitude` | Keep the input's altitude in formats that support it  | `true`  |
+
+GEOREF uses equal groups for longitude and latitude, in that order. Four digits give whole minutes, six give tenths and eight give hundredths. Decoding returns the cell center for whole minutes and the southwest corner for fractional minutes.
+
+For strict GEOREF input, pass `{ overrideFormat: 'GEOREF' }` to `parseUniversal`. Some strings with unsupported digit counts are also valid geohashes.
 
 ## Alternate Projections (`geoswap/projections`)
 

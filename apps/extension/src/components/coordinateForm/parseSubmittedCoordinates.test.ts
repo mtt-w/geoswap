@@ -33,6 +33,20 @@ describe('parseSubmittedCoordinates', () => {
     })
   })
 
+  it('submits GEOREF with complete longitude and latitude minute groups', () => {
+    const { parseResult } = parseSubmittedCoordinates(
+      'NGAA150075',
+      'Unknown',
+      defaultUserSettings
+    )
+
+    expect(parseResult).toMatchObject({
+      detectedFormat: 'GEOREF',
+      decimal: { lat: 0.125, lng: 0.25 },
+      georef: 'NGAA15000750'
+    })
+  })
+
   it('falls back to auto-detect when the selected format fails', () => {
     const { parseResult, fallbackInfo } = parseSubmittedCoordinates(
       '5903.750N05037.500W',
