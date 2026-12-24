@@ -5,6 +5,39 @@ import { describe, expect, it } from 'vitest'
 import { parseSubmittedCoordinates } from './parseSubmittedCoordinates'
 
 describe('parseSubmittedCoordinates', () => {
+  it.each([
+    ['40;74;250m', 74],
+    ['40,-74,250', -74]
+  ] as const)('submits %s as decimal degrees with altitude', (input, lng) => {
+    const { parseResult, fallbackInfo } = parseSubmittedCoordinates(
+      input,
+      detectFormat(input),
+      defaultUserSettings
+    )
+    expect(fallbackInfo).toBeUndefined()
+    expect(parseResult).toMatchObject({
+      detectedFormat: 'DD',
+      interpretations: [
+        { decimal: { lat: 40, lng, altitude: 250 } },
+        { decimal: { lat: lng, lng: 40, altitude: 250 } }
+      ]
+    })
+  })
+
+  it('keeps a lowercase south when submitting DMS', () => {
+    const input = '31d08m03.12s 29d58m45.84e'
+    const { parseResult, fallbackInfo } = parseSubmittedCoordinates(
+      input,
+      detectFormat(input),
+      defaultUserSettings
+    )
+    expect(fallbackInfo).toBeUndefined()
+    expect(parseResult).toMatchObject({
+      detectedFormat: 'DMS',
+      decimal: { lat: -31.1342, lng: 29.9794 }
+    })
+  })
+
   it('preserves both readings for decimal commas on submit', () => {
     const input = '31,1342; 29,9794'
     const { parseResult, fallbackInfo } = parseSubmittedCoordinates(

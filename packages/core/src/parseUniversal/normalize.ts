@@ -2,6 +2,8 @@
  * Unicode normalization and input cleanup utilities
  */
 
+import type { ParseError } from './types'
+
 /**
  * Unicode variants for degree, minute, and second symbols
  */
@@ -15,38 +17,95 @@ const SECOND_SYMBOLS = ['"', '″', 'ʺ', '¨']
  */
 const COORDINATE_SEPARATORS = /[,;|/\\_:]+|\s{2,}/g
 
-// Resolve decimal punctuation before separator normalization erases it.
-// A tight comma can be a decimal mark or a separator. A bare two-number
-// pair still uses the comma as its separator, as in "12,22".
-export function normalizeDecimalCommas(input: string): string | null {
+// Keep captures separate until the coordinate boundaries are known. In
+// "31,5; 29,5, 100m" only the first two commas are decimal marks.
+const angle = String.raw`(?:[NSEW] ?)?[+-]?\d{1,3}(?:[.,]\d+)?(?: ?°)?(?: ?[NSEW])?`
+const separator = String.raw`(?: ?[;|/\\_:,] ?| |(?=[NSEW][+-]?\d))`
+const altitudeValue = String.raw`[+-]?\d+(?:[.,]\d+)?(?: ?[a-z]+)?`
+const decimalPair = new RegExp(
+  String.raw`^(${angle})(${separator})(${angle})(?:${separator}(${altitudeValue}))?$`,
+  'i'
+)
+
+function normalizeDecimalCommas(input: string): string | null {
   if (!/\d,\d/.test(input)) return input
 
   const pair = input
     .trim()
     .replace(/^(?:coordinates?|location)\s*:\s*/i, '')
-    .replace(/\([a-z ]+\)$/i, '')
+    .replace(/\([a-z .]+\)$/i, '')
     .trim()
     .replace(/^[([{<"']|[)\]}>"'!]$/g, '')
     .trim()
-  const parts = pair.split(/[;|/\\_:]/).map((part) => part.trim())
-  const angle = /^[NSEW]?\s*[+-]?\d{1,3}(?:[.,]\d+)?\s*°?\s*[NSEW]?$/i
+    .replace(/\s+/g, ' ')
+
+  // A consistent three-field comma list is the existing DD + altitude
+  // syntax, even without spaces or a trailing unit (40,-74,250).
+  const commaTriple =
+    /^(?:[+-]?\d{1,3}(?:\.\d+)? ?, ?){2}[+-]?\d+(?:\.\d+)? ?m?$/i
+  if (commaTriple.test(pair)) return input
+
+  // In "40 26,79 58" both sides already have degrees and minutes.
+  const parts = pair.split(',')
   if (
-    (parts.length === 2 ||
-      (parts.length === 3 && /^[+-]?\d+(?:[.,]\d+)?\s*m?$/i.test(parts[2]))) &&
-    angle.test(parts[0]) &&
-    angle.test(parts[1])
+    parts.length === 2 &&
+    parts.every((part) => /^[+-]?\d{1,3} \d{1,2}(?:\.\d+)?$/.test(part))
   ) {
-    return pair.replace(/(\d),(\d)/g, '$1.$2')
+    return input
   }
 
-  // Avoid silently manufacturing altitude or DDM from decimal-comma input.
-  if (
-    /^[+-]?\d{1,3}(?:,\d+)?(?:\s*,\s*|\s+)[+-]?\d{1,3}(?:,\d+)?$/.test(pair) &&
-    pair.split(/[\s,]+/).length > 2
-  ) {
+  const match = pair.match(decimalPair)
+  if (!match) return input
+  const [, first, delimiter, second, altitude] = match
+  const explicit = /[;|/\\_:]/.test(delimiter)
+  const directed = /[NS]/i.test(pair) && /[EW]/i.test(pair)
+  if (explicit || directed || (first.includes('°') && second.includes('°'))) {
+    return [first, second, altitude]
+      .filter(Boolean)
+      .join(' ')
+      .replaceAll(',', '.')
+  }
+
+  // A comma between the axes is fine. A comma *inside* either number
+  // without clear axis boundaries could silently create DDM or altitude.
+  if (first.includes(',') || second.includes(',') || altitude?.includes(',')) {
     return null
   }
   return input
+}
+
+// Detection and submission must agree even when the form supplies a DD
+// override for an unknown format.
+export function normalizeCoordinateInput(
+  input: string
+): string | { error: ParseError } {
+  const pair = normalizeDecimalCommas(input)
+  if (pair === null) {
+    return {
+      error: {
+        code: 'AMBIGUOUS_FORMAT',
+        message:
+          'Use a semicolon between coordinates with decimal commas, e.g. 31,1342; 29,9794.'
+      }
+    }
+  }
+
+  const normalized = normalizeInput(pair)
+  // With numeric components, a suffix like "ft" must not be folded into
+  // a Geohash or discarded as if the value were in metres. Single letters
+  // can also be hemispheres or UTM bands.
+  const unit = normalized.match(
+    /^(?:[+-]?\d+(?:\.\d+)? ){2,6}[+-]?\d+(?:\.\d+)? ?([a-z]{2,})$/i
+  )?.[1]
+  if (unit && !/^met(?:er|re)s?$/i.test(unit)) {
+    return {
+      error: {
+        code: 'INVALID_FORMAT',
+        message: 'Use metres for altitude, e.g. 40, -74, 250m.'
+      }
+    }
+  }
+  return normalized
 }
 
 /**
@@ -70,7 +129,7 @@ export function normalizeSeparators(input: string): string {
  * Normalize Unicode characters and clean up input
  * Applies NFKC normalization and replaces symbol variants
  */
-export function normalizeInput(input: string): string {
+export function normalizeInput(input: string, labeledPair?: string): string {
   if (!input) return ''
 
   let normalized = input
@@ -94,16 +153,26 @@ export function normalizeInput(input: string): string {
   // Apply NFKC normalization to handle copy-paste artifacts
   normalized = normalized.normalize('NFKC')
 
-  // In d/m/s notation lowercase s marks seconds. With an explicit
-  // hemisphere, also accept uppercase S and mixed unit symbols.
+  // Two matching d/m/s suffixes mark units. A lone "s" paired with
+  // an east/west suffix is a hemisphere, as in 31d08m03s 29d58m45e.
+  const angleWithSuffix =
+    /(\d{1,3})\s*d\s*(\d{1,2})\s*m\s*(\d{1,2}(?:\.\d+)?)\s*([NSEW])/gi
+  const angles = (labeledPair ?? normalized).match(angleWithSuffix)
+  if (angles?.length === 2 && angles.every((value) => value.endsWith('s'))) {
+    normalized = normalized.replace(angleWithSuffix, '$1°$2\'$3"')
+  }
+  // A hemisphere following the unit disambiguates it too. A direction
+  // attached to the next value, as in "03s E29d", belongs to that value.
   normalized = normalized.replace(
-    /(\d{1,3})\s*[dD]\s*(\d{1,2})\s*[mM]\s*(\d{1,2}(?:\.\d+)?)\s*s/g,
+    /(\d{1,3})\s*[d°]\s*(\d{1,2})\s*[m']\s*(\d{1,2}(?:\.\d+)?)\s*s(?=[NSEW]|\s+[NSEW](?![+-]?\d))/gi,
     '$1°$2\'$3"'
   )
-  normalized = normalized.replace(
-    /(\d{1,3})\s*[d°]\s*(\d{1,2})\s*[m']\s*(\d{1,2}(?:\.\d+)?)\s*s(?=\s*[NSEW])/gi,
-    '$1°$2\'$3"'
-  )
+
+  // A single labeled axis requires explicit unit symbols. Leave a
+  // remaining hemisphere on the angle when converting d and m.
+  if (labeledPair) {
+    normalized = normalized.replace(angleWithSuffix, '$1°$2\'$3"$4')
+  }
 
   // Normalize "deg"/"d" degree markers to the degree symbol
   normalized = normalized.replace(/(\d)\s*deg\b/gi, '$1°')

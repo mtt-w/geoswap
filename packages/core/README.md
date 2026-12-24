@@ -50,7 +50,7 @@ ESM only. Needs Node.js 20 or later, and also works in browsers and edge runtime
 
 ### Parse to all formats & resolve ambiguity
 
-`parseUniversal` accepts Unicode coordinate punctuation, never throws on invalid strings, and returns both `lat,lng` and `lng,lat` interpretations when both orders of an unlabelled pair give distinct, valid locations. Use a semicolon between axes with decimal commas, as in `31,1342; 29,9794`. Unclear comma placement returns `AMBIGUOUS_FORMAT`.
+`parseUniversal` accepts Unicode coordinate punctuation, never throws on invalid strings, and returns both `lat,lng` and `lng,lat` interpretations when both orders of an unlabelled pair give distinct, valid locations. Use a semicolon between axes with decimal commas, as in `31,1342; 29,9794`. Three comma-separated numbers such as `40,-74,250` retain the third value as altitude in metres. For decimal commas with altitude, use `31,5; 29,5; 100m`. Unclear comma placement returns `AMBIGUOUS_FORMAT`.
 
 ```ts
 import { convertCoordinate, detectFormat, parseUniversal } from 'geoswap'

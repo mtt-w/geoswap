@@ -97,8 +97,15 @@ const readLabeledLatLon = (
     )
   }
 
-  const lat = parseLatLonAxisValue(normalizeInput(latFields[0].value), 'lat')
-  const lng = parseLatLonAxisValue(normalizeInput(lngFields[0].value), 'lng')
+  // Keep the pair available to distinguish seconds units from south.
+  const lat = parseLatLonAxisValue(
+    normalizeInput(latFields[0].value, body),
+    'lat'
+  )
+  const lng = parseLatLonAxisValue(
+    normalizeInput(lngFields[0].value, body),
+    'lng'
+  )
 
   if (!lat || !lng) {
     return invalid('Could not read the labeled latitude and longitude values')

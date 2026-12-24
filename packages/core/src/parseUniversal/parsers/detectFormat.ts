@@ -2,11 +2,7 @@
  * Detect coordinate format from input string
  */
 
-import {
-  normalizeDecimalCommas,
-  normalizeInput,
-  removeWhitespace
-} from '../normalize'
+import { normalizeCoordinateInput, removeWhitespace } from '../normalize'
 import { isValidOpenLocationCode } from '../openLocationCode'
 import type { CoordinateFormat } from '../types'
 import { isPolarMgrs } from '../ups'
@@ -65,14 +61,13 @@ export function detectFormat(input: string): CoordinateFormat {
     return labeledFormat
   }
 
-  const pair = normalizeDecimalCommas(input)
-  if (pair === null) return 'Unknown'
-  const normalized = normalizeInput(pair)
+  const normalized = normalizeCoordinateInput(input)
+  if (typeof normalized !== 'string') return 'Unknown'
   const noSpace = removeWhitespace(normalized)
 
-  // Check if original input had coordinate separators (commas, spaces, etc.)
-  // This helps distinguish "36, 12, 33" (coordinates) from "361233" (geohash)
-  const hadSeparators = /[,;\s|/\\_]+/.test(input)
+  // Use the same separators as the parser. For example, "36:12:33"
+  // has three components, while "361233" can be a Geohash.
+  const hadSeparators = normalized.length !== noSpace.length
 
   // 1. GeoJSON - Check for JSON structure with "type":"Point" or Feature<Point>
   // Very specific format, check early
@@ -222,25 +217,22 @@ export function detectFormat(input: string): CoordinateFormat {
       .every((char) => geohashAlphabet.includes(char))
     const hasInvalidChars = /[ailo]/.test(noSpace.toLowerCase())
     const isPurelyNumeric = /^\d+$/.test(noSpace)
+    // "40;74;250m" only looks like a Geohash after stripping separators.
+    const hasMetreSuffix = /^\d+(?: \d+){2,6} ?m$/i.test(normalized)
     const isShortNumeric = isPurelyNumeric && noSpace.length <= 5
     const hasDirectionLetters = /[NSEW]/i.test(noSpace)
 
-    // Only match as geohash if:
-    // 1. Uses valid geohash alphabet
-    // 2. Doesn't have invalid chars (a, i, l, o)
-    // 3. Either has letters OR (is purely numeric AND didn't have separators)
-    // Skip if it's a purely numeric string that originally had separators (likely coordinates)
-    if (isGeohash && !hasInvalidChars && !isShortNumeric) {
-      // If separators were present and direction letters are present, it's likely lat/lng
-      if (hadSeparators && hasDirectionLetters) {
-        // Skip geohash, continue to DD detection
-      } else if (isPurelyNumeric && hadSeparators) {
-        // Skip geohash, continue to DD detection
-      } else if (isWholePackedLatLon(noSpace)) {
-        // Skip geohash, continue to packed DDM/DMS detection
-      } else {
-        return 'Geohash'
-      }
+    if (
+      isGeohash &&
+      !hasInvalidChars &&
+      !isShortNumeric &&
+      !(
+        hadSeparators &&
+        (isPurelyNumeric || hasDirectionLetters || hasMetreSuffix)
+      ) &&
+      !isWholePackedLatLon(noSpace)
+    ) {
+      return 'Geohash'
     }
   }
 

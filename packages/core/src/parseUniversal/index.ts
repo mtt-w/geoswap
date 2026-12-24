@@ -22,7 +22,7 @@ import {
   toUTM,
   toWKT
 } from './converters'
-import { normalizeDecimalCommas, normalizeInput } from './normalize'
+import { normalizeCoordinateInput } from './normalize'
 import {
   detectFormat,
   parseECEF,
@@ -227,18 +227,8 @@ function parseToDecimal(
     return labeled
   }
 
-  const pair = normalizeDecimalCommas(input)
-  if (pair === null) {
-    return {
-      error: {
-        code: 'AMBIGUOUS_FORMAT',
-        message:
-          'Use a semicolon between coordinates with decimal commas, e.g. 31,1342; 29,9794.'
-      }
-    }
-  }
-
-  const normalized = normalizeInput(pair)
+  const normalized = normalizeCoordinateInput(input)
+  if (typeof normalized !== 'string') return normalized
   const format = options?.overrideFormat || detectFormat(normalized)
   let parseResult: DecimalCoordinate | { error: ParseError }
 

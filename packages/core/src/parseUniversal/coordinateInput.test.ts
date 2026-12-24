@@ -46,6 +46,8 @@ describe('Coordinate order', () => {
     '31.1342;29.9794',
     '31,1342; 29,9794',
     '31,1342; 29,9794 (approx)',
+    '31,1342; 29,9794 (approx.)',
+    '31,1342° 29,9794°',
     '31,1342 | 29,9794',
     '31,1342 / 29,9794',
     '31,1342\\29,9794',
@@ -91,6 +93,11 @@ describe('Coordinate order', () => {
   it.each([
     ['(120, 45)', 'lng,lat', 45, 120],
     ['Location: 31 N, 29 W', 'lat,lng', 31, -29],
+    ['31,5N29,5E', 'lat,lng', 31.5, 29.5],
+    ['W29,5S31,5', 'lng,lat', -31.5, -29.5],
+    ['31,5 N 29,5 E', 'lat,lng', 31.5, 29.5],
+    ['31,5S, 29,5W', 'lat,lng', -31.5, -29.5],
+    ['W29,5 N31,5', 'lng,lat', 31.5, -29.5],
     ['29,5 W; 31,5 N', 'lng,lat', 31.5, -29.5],
     ['lat: 31,1342; lng: 29,9794', 'lat,lng', 31.1342, 29.9794],
     ['lat: 31, lon: 29', 'lat,lng', 31, 29],
@@ -106,16 +113,115 @@ describe('Coordinate order', () => {
     }
   )
 
-  it.each(['31,1342 29,9794', '31,5,29,5', '31,5, 29,5', '31,5 29', '31 29,5'])(
-    'asks for an explicit separator for %s',
+  it.each([
+    '31,1342 29,9794',
+    '31,5,29,5',
+    '31,5, 29,5',
+    '31,5 29',
+    '31 29,5',
+    '31,5 29.5',
+    '31.5 29,5',
+    '31,5 29,5 100m'
+  ])('asks for an explicit separator for %s', (input) => {
+    expect(detectFormat(input)).toBe('Unknown')
+    expect(parseUniversal(input)).toMatchObject({
+      error: { code: 'AMBIGUOUS_FORMAT' }
+    })
+    expect(convertCoordinate(input, 'DD')).toHaveProperty('error')
+  })
+})
+
+describe('Coordinate triples and competing formats', () => {
+  it.each([
+    ['40;74;250m', 40, 74, 250],
+    ['40; 74; 250 M', 40, 74, 250],
+    ['40 74 250m', 40, 74, 250],
+    ['40,74,250m', 40, 74, 250],
+    ['40:74:250', 40, 74, 250],
+    ['40|74|250m', 40, 74, 250],
+    ['40,-74,250', 40, -74, 250],
+    ['40,74,250', 40, 74, 250],
+    ['40,74,-50', 40, 74, -50],
+    ['40.5,-74.25,250', 40.5, -74.25, 250],
+    ['31,5; 29,5; 100 metres', 31.5, 29.5, 100],
+    ['31,5; 29,5; 100meters', 31.5, 29.5, 100],
+    ['31,5; 29,5 100m', 31.5, 29.5, 100],
+    ['31,5; 29,5, 100m', 31.5, 29.5, 100],
+    ['31,5; 29,5; -12,5m', 31.5, 29.5, -12.5]
+  ] as const)(
+    'keeps the altitude and both readings of %s',
+    (input, lat, lng, altitude) => {
+      expect(detectFormat(input)).toBe('DD')
+      expect(parseUniversal(input)).toMatchObject({
+        detectedFormat: 'DD',
+        interpretations: [
+          { decimal: { lat, lng, altitude } },
+          { decimal: { lat: lng, lng: lat, altitude } }
+        ]
+      })
+      expect(convertCoordinate(input, 'WKT')).toMatchObject({
+        interpretations: [
+          { value: `POINT Z (${lng} ${lat} ${altitude})` },
+          { value: `POINT Z (${lat} ${lng} ${altitude})` }
+        ]
+      })
+    }
+  )
+
+  it.each([
+    ['40 26,79 58', 'DDM', 40.433333, 79.966667],
+    ['40 26 79 58 100m', 'DDM', 40.433333, 79.966667],
+    ['40 26 46 79 58 56 100m', 'DMS', 40.446111, 79.982222]
+  ] as const)('keeps numeric angles in %s', (input, format, lat, lng) => {
+    expect(detectFormat(input)).toBe(format)
+    expect(parseUniversal(input)).toMatchObject({
+      interpretations: [
+        { decimal: { lat, lng } },
+        { decimal: { lat: lng, lng: lat } }
+      ]
+    })
+  })
+
+  it.each(['40;74;250ft', '40,-74,250 ft', '31,5;29,5;100ft', '40 74 2km'])(
+    'rejects unsupported altitude units in %s even with a DD hint',
     (input) => {
       expect(detectFormat(input)).toBe('Unknown')
       expect(parseUniversal(input)).toMatchObject({
-        error: { code: 'AMBIGUOUS_FORMAT' }
+        error: { code: 'INVALID_FORMAT' }
       })
-      expect(convertCoordinate(input, 'DD')).toHaveProperty('error')
+      expect(parseUniversal(input, { overrideFormat: 'DD' })).toHaveProperty(
+        'error'
+      )
+      expect(convertCoordinate(input, 'WKT')).toHaveProperty('error')
     }
   )
+
+  it('retains zero altitude when both orders give the same point', () => {
+    expect(parseUniversal('0,0,0')).toMatchObject({
+      decimal: { lat: 0, lng: 0, altitude: 0 }
+    })
+  })
+
+  it('checks the axes before picking an order for a compact triple', () => {
+    expect(parseUniversal('-122,37,250')).toMatchObject({
+      order: 'lng,lat',
+      decimal: { lat: 37, lng: -122, altitude: 250 }
+    })
+    expect(parseUniversal('200;300;100m')).toMatchObject({
+      error: { code: 'OUT_OF_RANGE' }
+    })
+  })
+
+  it.each(['4074250m', '4074250ft', 'u4pruydqm', '01234567'])(
+    'keeps %s as a compact geohash',
+    (input) => {
+      expect(detectFormat(input)).toBe('Geohash')
+    }
+  )
+
+  it('keeps Earth-centered coordinates distinct from an altitude triple', () => {
+    expect(detectFormat('6378137,0,0')).toBe('ECEF')
+  })
 })
 
 describe('DMS seconds and hemispheres', () => {
@@ -129,6 +235,18 @@ describe('DMS seconds and hemispheres', () => {
   })
 
   it.each([
+    ['lat: 31d08m03.12s, lng: 29d58m45.84s', 31.1342, 29.9794],
+    ['lat: 31d08m03.12s, lng: 29d58m45.84e', -31.1342, 29.9794],
+    ['lng: 29d58m45.84w, lat: 31d08m03.12s', -31.1342, -29.9794],
+    ['31d08m03.12s E29d58m45.84', -31.1342, 29.9794],
+    ['31d08m03.12s W29d58m45.84', -31.1342, -29.9794],
+    ['31d08m03s 29d58m45e', -31.134167, 29.979167],
+    ['N31d08m03.12s E29d58m45.84s', 31.1342, 29.9794],
+    ['W29d58m45.84s S31d08m03.12s', -31.1342, -29.9794],
+    ['31d08m03.12s 29d58m45.84e', -31.1342, 29.9794],
+    ['31d 08m 03.12 s, 29d 58m 45.84 w', -31.1342, -29.9794],
+    ['29d58m45.84W 31d08m03.12s', -31.1342, -29.9794],
+    ['31d08m03.12S 29d58m45.84E', -31.1342, 29.9794],
     ['31d08m03.12sN 29d58m45.84sE', 31.1342, 29.9794],
     ['31d08m03.12s N29d58m45.84s E', 31.1342, 29.9794],
     ['31d08m03.12sS 29d58m45.84sW', -31.1342, -29.9794],

@@ -21,7 +21,10 @@ Notation variants only:
 Pairs accept a comma, space, semicolon, pipe, slash, backslash, underscore or
 colon. For decimal commas, separate the axes with an explicit delimiter such
 as `31,1342; 29,9794`. Use a semicolon if a comma or space could also split
-a decimal value.
+a decimal value. A list of three comma-separated numbers such as
+`40,-74,250` has two axes and an altitude in metres. `40;74;250m` also
+keeps the altitude. For decimal commas with altitude, use `31,5; 29,5; 100m`.
+Convert feet or kilometres to metres before pasting a numeric triple.
 
 When both orders of an unlabeled pair are valid, GeoSwap shows both locations.
 Equal axes such as `0, 0` give one location. Labels and hemispheres specify the
@@ -51,6 +54,10 @@ Notation variants only:
 - `40d 7’ 23" N 74d 7’ 23" W`
 - `40°7’22.8"N, 74°7’22.8"W 250m`
 - `31d08m03.12sN 29d58m45.84sE`
+
+In d/m/s notation, a lowercase `s` on both values marks seconds. A separate
+hemisphere can follow it, as in `03.12sN`. In `31d08m03.12s 29d58m45.84e`,
+the two suffixes indicate south and east.
 
 ## Distinct formats (own parsers/formatters)
 

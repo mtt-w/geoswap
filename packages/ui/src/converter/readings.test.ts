@@ -69,6 +69,23 @@ describe('formatHintFor', () => {
 })
 
 describe('submitHeroInput', () => {
+  it('keeps the altitude in the suggested format and submitted readings', () => {
+    const input = '40;74;250m'
+    expect(formatHintFor(input)).toBe('DD')
+    expect(readingsFor(submitHeroInput(input))).toMatchObject([
+      { lat: 40, lng: 74, output: { decimal: { altitude: 250 } } },
+      { lat: 74, lng: 40, output: { decimal: { altitude: 250 } } }
+    ])
+  })
+
+  it('keeps unsupported altitude units out of the map', () => {
+    const submitted = submitHeroInput('40;74;250ft')
+    expect(readingsFor(submitted)).toEqual([])
+    expect(submitted.parseResult).toMatchObject({
+      error: { code: 'INVALID_FORMAT' }
+    })
+  })
+
   it('parses with the chosen format', () => {
     const { parseResult, fallbackInfo } = submitHeroInput(
       sample('MGRS'),
