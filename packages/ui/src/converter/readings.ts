@@ -152,6 +152,13 @@ export const readingsNote = ({
   const lead = fallbackInfo
     ? ''
     : `Detected ${coordinateFormatLabels[parseResult.detectedFormat]}. `
+  if (
+    !parseResult.order &&
+    ['DD', 'DDM', 'DMS'].includes(parseResult.detectedFormat) &&
+    parseResult.decimal.lat === parseResult.decimal.lng
+  ) {
+    return `${lead}Both orders point to the same location.`
+  }
   const order =
     parseResult.order === 'lat,lng'
       ? 'Read as latitude, longitude.'

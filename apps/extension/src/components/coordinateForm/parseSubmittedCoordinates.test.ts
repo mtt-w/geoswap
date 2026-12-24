@@ -5,6 +5,69 @@ import { describe, expect, it } from 'vitest'
 import { parseSubmittedCoordinates } from './parseSubmittedCoordinates'
 
 describe('parseSubmittedCoordinates', () => {
+  it.each([
+    ['40;74;250m', 74],
+    ['40,-74,250', -74]
+  ] as const)('submits %s as decimal degrees with altitude', (input, lng) => {
+    const { parseResult, fallbackInfo } = parseSubmittedCoordinates(
+      input,
+      detectFormat(input),
+      defaultUserSettings
+    )
+    expect(fallbackInfo).toBeUndefined()
+    expect(parseResult).toMatchObject({
+      detectedFormat: 'DD',
+      interpretations: [
+        { decimal: { lat: 40, lng, altitude: 250 } },
+        { decimal: { lat: lng, lng: 40, altitude: 250 } }
+      ]
+    })
+  })
+
+  it.each([
+    ['31d08m03.12s 29d58m45.84e', 'DMS', { lat: -31.1342, lng: 29.9794 }],
+    ['31d08m03.12S E 29d58m45.84', 'DMS', { lat: -31.1342, lng: 29.9794 }],
+    ['N40,W74,250', 'DD', { lat: 40, lng: -74, altitude: 250 }],
+    ['40N74W', 'DD', { lat: 40, lng: -74 }]
+  ] as const)(
+    'submits %s with the intended directions',
+    (input, detectedFormat, decimal) => {
+      const { parseResult, fallbackInfo } = parseSubmittedCoordinates(
+        input,
+        detectFormat(input),
+        defaultUserSettings
+      )
+      expect(fallbackInfo).toBeUndefined()
+      expect(parseResult).toMatchObject({ detectedFormat, decimal })
+    }
+  )
+
+  it('rejects wrapped feet even when DD is selected', () => {
+    const { parseResult, fallbackInfo } = parseSubmittedCoordinates(
+      '(40;74;250ft)',
+      'DD',
+      defaultUserSettings
+    )
+    expect(fallbackInfo).toBeUndefined()
+    expect(parseResult).toMatchObject({ error: { code: 'INVALID_FORMAT' } })
+  })
+
+  it('preserves both readings for decimal commas on submit', () => {
+    const input = '31,1342; 29,9794'
+    const { parseResult, fallbackInfo } = parseSubmittedCoordinates(
+      input,
+      detectFormat(input),
+      defaultUserSettings
+    )
+    expect(fallbackInfo).toBeUndefined()
+    expect(parseResult).toMatchObject({
+      interpretations: [
+        { decimal: { lat: 31.1342, lng: 29.9794 } },
+        { decimal: { lat: 29.9794, lng: 31.1342 } }
+      ]
+    })
+  })
+
   it('uses the selected format override on submit when valid', () => {
     const { parseResult, fallbackInfo } = parseSubmittedCoordinates(
       '5903.750N05037.500W',

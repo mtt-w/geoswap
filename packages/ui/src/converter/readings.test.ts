@@ -69,6 +69,36 @@ describe('formatHintFor', () => {
 })
 
 describe('submitHeroInput', () => {
+  it('keeps the altitude in the suggested format and submitted readings', () => {
+    const input = '40;74;250m'
+    expect(formatHintFor(input)).toBe('DD')
+    expect(readingsFor(submitHeroInput(input))).toMatchObject([
+      { lat: 40, lng: 74, output: { decimal: { altitude: 250 } } },
+      { lat: 74, lng: 40, output: { decimal: { altitude: 250 } } }
+    ])
+  })
+
+  it.each([
+    ['N40,W74,250', 'POINT Z (-74 40 250)'],
+    ['40N74W', 'POINT (-74 40)'],
+    ['31d08m03.12S E 29d58m45.84', 'POINT (29.9794 -31.1342)']
+  ])('maps a single directed reading for %s', (input, wkt) => {
+    expect(readingsFor(submitHeroInput(input))).toMatchObject([
+      { output: { wkt } }
+    ])
+  })
+
+  it.each(['40;74;250ft', '(40;74;250ft)', '40N 74E 250ft'])(
+    'keeps unsupported altitude units in %s out of the map',
+    (input) => {
+      const submitted = submitHeroInput(input)
+      expect(readingsFor(submitted)).toEqual([])
+      expect(submitted.parseResult).toMatchObject({
+        error: { code: 'INVALID_FORMAT' }
+      })
+    }
+  )
+
   it('parses with the chosen format', () => {
     const { parseResult, fallbackInfo } = submitHeroInput(
       sample('MGRS'),
@@ -186,6 +216,14 @@ describe('readingsFor', () => {
 })
 
 describe('readingsNote', () => {
+  it('explains why equal axes have only one reading', () => {
+    const submission = submitHeroInput('0, 0')
+    expect(readingsFor(submission)).toHaveLength(1)
+    expect(readingsNote(submission)).toContain(
+      'Both orders point to the same location.'
+    )
+  })
+
   it('explains the ambiguity', () => {
     expect(readingsNote(submitHeroInput(sample('Ambiguous')))).toMatch(
       /Both orders are in range/
