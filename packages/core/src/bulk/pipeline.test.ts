@@ -38,7 +38,15 @@ describe('convertBulk', () => {
   })
 
   it('keeps altitude and hemisphere in text and single-column CSV exports', () => {
-    const lines = ['40;74;250m', '40,-74,250', '31d08m03.12s 29d58m45.84e']
+    const lines = [
+      '40;74;250m',
+      '40,-74,250',
+      '31d08m03.12s 29d58m45.84e',
+      'N40,W74,250',
+      '31d08m03.12S E 29d58m45.84',
+      '40N74W',
+      '(40;74;250ft)'
+    ]
     const txt = convertBulk(lines.join('\n'), {
       fileType: 'txt',
       formats: ['WKT']
@@ -52,12 +60,16 @@ describe('convertBulk', () => {
       }
     )
     for (const result of [txt, csv]) {
+      expect(result.rows.at(-1)?.status).toBe('error')
       expect(
         result.toGeoJson().features.map((row) => row.geometry.coordinates)
       ).toEqual([
         [74, 40, 250],
         [-74, 40, 250],
-        [29.9794, -31.1342]
+        [29.9794, -31.1342],
+        [-74, 40, 250],
+        [29.9794, -31.1342],
+        [-74, 40]
       ])
     }
   })

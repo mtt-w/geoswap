@@ -22,8 +22,10 @@ Pairs accept a comma, space, semicolon, pipe, slash, backslash, underscore or
 colon. For decimal commas, separate the axes with an explicit delimiter such
 as `31,1342; 29,9794`. Use a semicolon if a comma or space could also split
 a decimal value. A list of three comma-separated numbers such as
-`40,-74,250` has two axes and an altitude in metres. `40;74;250m` also
-keeps the altitude. For decimal commas with altitude, use `31,5; 29,5; 100m`.
+`40,-74,250` or `N40,W74,250` has two axes and an altitude in metres.
+`N40 W74,250` is ambiguous. Use `N40; W74,250` for 74.25° west, or
+`N40 W74 250m` for 74° west with altitude. For decimal commas with altitude,
+use `31,5; 29,5; 100m`.
 Convert feet or kilometres to metres before pasting a numeric triple.
 
 When both orders of an unlabeled pair are valid, GeoSwap shows both locations.
@@ -57,7 +59,8 @@ Notation variants only:
 
 In d/m/s notation, a lowercase `s` on both values marks seconds. A separate
 hemisphere can follow it, as in `03.12sN`. In `31d08m03.12s 29d58m45.84e`,
-the two suffixes indicate south and east.
+the two suffixes indicate south and east. The same applies when the
+longitude starts with its direction, as in `31d08m03.12S E 29d58m45.84`.
 
 ## Distinct formats (own parsers/formatters)
 
@@ -131,6 +134,10 @@ Base32 geohash string (1–12 chars).
 
 - `dr5ru7k28f`
 - `u4pruydq`
+
+Some Geohashes also spell a valid coordinate with two directions, such as
+`40N74W`. Auto-detection gives in-range degrees and packed coordinates
+priority. Select Geohash explicitly to read the string as a Geohash.
 
 ## Open Location Code / Plus Code
 

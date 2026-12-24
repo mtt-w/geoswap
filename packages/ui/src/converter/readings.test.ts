@@ -78,13 +78,26 @@ describe('submitHeroInput', () => {
     ])
   })
 
-  it('keeps unsupported altitude units out of the map', () => {
-    const submitted = submitHeroInput('40;74;250ft')
-    expect(readingsFor(submitted)).toEqual([])
-    expect(submitted.parseResult).toMatchObject({
-      error: { code: 'INVALID_FORMAT' }
-    })
+  it.each([
+    ['N40,W74,250', 'POINT Z (-74 40 250)'],
+    ['40N74W', 'POINT (-74 40)'],
+    ['31d08m03.12S E 29d58m45.84', 'POINT (29.9794 -31.1342)']
+  ])('maps a single directed reading for %s', (input, wkt) => {
+    expect(readingsFor(submitHeroInput(input))).toMatchObject([
+      { output: { wkt } }
+    ])
   })
+
+  it.each(['40;74;250ft', '(40;74;250ft)', '40N 74E 250ft'])(
+    'keeps unsupported altitude units in %s out of the map',
+    (input) => {
+      const submitted = submitHeroInput(input)
+      expect(readingsFor(submitted)).toEqual([])
+      expect(submitted.parseResult).toMatchObject({
+        error: { code: 'INVALID_FORMAT' }
+      })
+    }
+  )
 
   it('parses with the chosen format', () => {
     const { parseResult, fallbackInfo } = submitHeroInput(

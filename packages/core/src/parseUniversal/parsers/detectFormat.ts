@@ -29,9 +29,9 @@ const isPackedAngle = (digits: string, direction: string) => {
   )
 }
 
-// Packed DDM or DMS in whole minutes or seconds (402646N0795856W). With no
-// decimal point, every character is also valid in a geohash.
-const isWholePackedLatLon = (value: string) => {
+// Whole degrees (40N74W) and packed minutes/seconds (402646N0795856W)
+// also use the Geohash alphabet. Require two valid angles in matching units.
+const isWholeLatLon = (value: string) => {
   const trailing = value.match(/^(\d+)([NSEW])(\d+)([NSEW])$/i)
   const leading = value.match(/^([NSEW])(\d+)([NSEW])(\d+)$/i)
   const [digits1, dir1, digits2, dir2] = trailing
@@ -43,10 +43,16 @@ const isWholePackedLatLon = (value: string) => {
     return false
   }
 
-  const hasOneOfEachAxis = /[NS]/i.test(dir1) !== /[NS]/i.test(dir2)
+  const firstIsLat = /[NS]/i.test(dir1)
+  if (firstIsLat === /[NS]/i.test(dir2)) return false
+  if (digits1.length <= 3 && digits2.length <= 3) {
+    return (
+      Number(digits1) <= (firstIsLat ? 90 : 180) &&
+      Number(digits2) <= (firstIsLat ? 180 : 90)
+    )
+  }
   const hasMatchingUnits = digits1.length >= 6 === digits2.length >= 6
   return (
-    hasOneOfEachAxis &&
     hasMatchingUnits &&
     isPackedAngle(digits1, dir1) &&
     isPackedAngle(digits2, dir2)
@@ -230,7 +236,7 @@ export function detectFormat(input: string): CoordinateFormat {
         hadSeparators &&
         (isPurelyNumeric || hasDirectionLetters || hasMetreSuffix)
       ) &&
-      !isWholePackedLatLon(noSpace)
+      !isWholeLatLon(noSpace)
     ) {
       return 'Geohash'
     }
