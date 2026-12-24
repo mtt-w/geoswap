@@ -121,6 +121,23 @@ Alternating letters/numbers, 4–14 chars.
 - `FN00aa12bc`
 - `FN00aa12bc34de`
 
+## Coordinate links
+
+Links specify latitude first and produce a single DD reading. GeoSwap reads
+coordinates locally without opening the link or resolving shortened URLs.
+
+- [Geographic URIs](https://www.rfc-editor.org/rfc/rfc5870.html) such as
+  `geo:37.423021,-122.083739,25;u=10` may include altitude in meters.
+  GeoSwap accepts WGS 84 and ignores the optional uncertainty.
+- [Google Maps](https://developers.google.com/maps/documentation/urls/get-started)
+  links can supply `q`, `query`, `ll`, or `center` coordinate pairs,
+  such as `https://www.google.com/maps?q=37.423021,-122.083739`.
+  A place pin (`!3d…!4d…`) takes precedence over its viewport. A plain
+  `/maps/@lat,lng,zoom` frame also works.
+- [Apple Maps](https://developer.apple.com/documentation/mapkit/unified-map-urls)
+  links can supply `coordinate`, `center`, `ll`, or a coordinate pair in `q`.
+  For example, `https://maps.apple.com/frame?center=38.875270%2C-77.007590`.
+
 ## ECEF (Earth-Centered, Earth-Fixed)
 
 Three large numbers (X, Y, Z in meters).

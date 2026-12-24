@@ -6,6 +6,7 @@ import { normalizeCoordinateInput, removeWhitespace } from '../normalize'
 import { isValidOpenLocationCode } from '../openLocationCode'
 import type { CoordinateFormat } from '../types'
 import { isPolarMgrs } from '../ups'
+import { parseCoordinateLink } from './parseCoordinateLink'
 import { detectLabeledLatLonFormat } from './parseLabeledLatLon'
 import { hasMGRSAltitude } from './parseMGRS'
 import { hasUPSAltitude, isUPS } from './parseUPS'
@@ -60,6 +61,13 @@ const isWholeLatLon = (value: string) => {
 }
 
 export function detectFormat(input: string): CoordinateFormat {
+  const link = parseCoordinateLink(input)
+  if (link) {
+    return 'error' in link && link.error.code === 'INVALID_FORMAT'
+      ? 'Unknown'
+      : 'DD'
+  }
+
   // 0. Labeled lat/lng (`lat: 40.4, lng: -79.9`) - the format of its values.
   // Read before normalization changes its quotes and separators
   const labeledFormat = detectLabeledLatLonFormat(input)

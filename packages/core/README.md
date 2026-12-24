@@ -37,6 +37,7 @@ ESM only. Needs Node.js 20 or later, and also works in browsers and edge runtime
 - Decimal Degrees (`DD`): signed pairs, degree symbols, compass directions, optional altitude (`40.446, -79.982`, `40.446° N 79.982° W 250 m`)
 - Degrees Decimal Minutes (`DDM`) & Packed DDM (`DDM_PACKED`)
 - Degrees Minutes Seconds (`DMS`) & Packed DMS (`DMS_PACKED`)
+- `geo:` URIs with optional altitude and Google Maps or Apple Maps links with an embedded coordinate pair. These are read offline as latitude-first DD.
 - Labeled latitude/longitude (`lat: 40.446, lng: -79.982`, JSON objects, `lat=40.446&lon=-79.982` query strings) — key names fix axis order so labeled inputs are never ambiguous
 - `UTM`, `MGRS`, and `USNG` (including `UPS` and polar MGRS zones `A`, `B`, `Y`, `Z` north of 84°N and south of 80°S)
 - `Maidenhead` locator
