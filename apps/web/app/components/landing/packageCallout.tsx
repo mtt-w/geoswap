@@ -1,5 +1,6 @@
 import { openSource } from '@/components/landing/data'
-import { Code, Flex, Heading, Link, Text } from '@chakra-ui/react'
+import { OpenSourceLinks } from '@/components/landing/openSourceLinks'
+import { Code, Flex, Heading, Text } from '@chakra-ui/react'
 import { ClipboardIconButton, ClipboardRoot } from '@geoswap/ui'
 
 // Points developers at the open source npm package.
@@ -20,29 +21,7 @@ const PackageCallout = () => (
         Use GeoSwap in your own code
       </Heading>
       <Text color='fg.muted' fontSize='sm' lineHeight='1.55'>
-        Free and open source under the MIT license, on{' '}
-        <Link
-          color='fg'
-          textDecoration='underline'
-          href={openSource.npmUrl}
-          rel='noreferrer'
-          target='_blank'
-          textUnderlineOffset='3px'
-        >
-          npm
-        </Link>{' '}
-        and{' '}
-        <Link
-          color='fg'
-          textDecoration='underline'
-          href={openSource.githubUrl}
-          rel='noreferrer'
-          target='_blank'
-          textUnderlineOffset='3px'
-        >
-          GitHub
-        </Link>
-        .
+        Free and open source under the MIT license, on <OpenSourceLinks />.
       </Text>
     </Flex>
     <ClipboardRoot

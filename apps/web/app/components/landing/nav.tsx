@@ -1,4 +1,5 @@
 import type { MouseEvent } from 'react'
+import { openSource } from '@/components/landing/data'
 import {
   ExtensionInstallButton,
   storeIcons
@@ -19,6 +20,7 @@ import {
   Menu,
   Portal
 } from '@chakra-ui/react'
+import { FaGithub, FaNpm } from 'react-icons/fa6'
 import { LuFileSpreadsheet, LuHash, LuMenu, LuRepeat } from 'react-icons/lu'
 import { href, NavLink, Link as RouterLink, useLocation } from 'react-router'
 
@@ -91,6 +93,22 @@ const NavMenu = ({ preferredStore }: NavProps) => {
                   <StoreIcon />
                 </Icon>
                 Add to browser
+              </a>
+            </Menu.Item>
+            <Menu.Item asChild value='github'>
+              <a href={openSource.githubUrl} rel='noreferrer' target='_blank'>
+                <Icon>
+                  <FaGithub />
+                </Icon>
+                GitHub
+              </a>
+            </Menu.Item>
+            <Menu.Item asChild value='npm'>
+              <a href={openSource.npmUrl} rel='noreferrer' target='_blank'>
+                <Icon>
+                  <FaNpm />
+                </Icon>
+                npm
               </a>
             </Menu.Item>
           </Menu.Content>
@@ -166,6 +184,32 @@ const LandingNav = ({ preferredStore }: NavProps) => {
             variant='outline'
           />
           <HStack gap={2} hideBelow='md'>
+            <IconButton
+              borderColor='border'
+              aria-label='GeoSwap on GitHub'
+              asChild
+              rounded='md'
+              size='sm'
+              variant='outline'
+            >
+              <a href={openSource.githubUrl} rel='noreferrer' target='_blank'>
+                <FaGithub />
+              </a>
+            </IconButton>
+            <IconButton
+              borderColor='border'
+              // The wordmark is unreadable at the default icon size.
+              _icon={{ boxSize: 6 }}
+              aria-label='GeoSwap on npm'
+              asChild
+              rounded='md'
+              size='sm'
+              variant='outline'
+            >
+              <a href={openSource.npmUrl} rel='noreferrer' target='_blank'>
+                <FaNpm />
+              </a>
+            </IconButton>
             <ExtensionInstallButton
               colorPalette='blue'
               layerStyle='raised'

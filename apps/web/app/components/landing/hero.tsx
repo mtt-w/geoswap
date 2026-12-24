@@ -2,6 +2,7 @@ import { DitherBackdrop } from '@/components/landing/ditherBackdrop'
 import { ExtensionInstallButton } from '@/components/landing/extensionInstallButton'
 import type { ExtensionStore } from '@/components/landing/extensionStore'
 import { HeroConverter } from '@/components/landing/heroConverter'
+import { OpenSourceLinks } from '@/components/landing/openSourceLinks'
 import { Box, Button, Flex, Heading, Text } from '@chakra-ui/react'
 
 const Hero = ({ preferredStore }: { preferredStore: ExtensionStore }) => (
@@ -77,6 +78,9 @@ const Hero = ({ preferredStore }: { preferredStore: ExtensionStore }) => (
               <a href='/convert'>Try the converter</a>
             </Button>
           </Flex>
+          <Text color='fg.muted' fontSize='sm'>
+            Open source on <OpenSourceLinks />.
+          </Text>
         </Flex>
       </Flex>
       <HeroConverter />
