@@ -181,4 +181,20 @@ describe('parseSubmittedCoordinates', () => {
     })
     expect(parseResult).toMatchObject({ order: 'lat,lng' })
   })
+
+  it('reports a format fallback while keeping map link coordinates in the defined order', () => {
+    const { parseResult, fallbackInfo } = parseSubmittedCoordinates(
+      'https://maps.apple.com/frame?center=31.1342%2C29.9794',
+      'UTM',
+      defaultUserSettings
+    )
+    expect(fallbackInfo).toEqual({
+      selectedFormat: 'UTM',
+      detectedFormat: 'DD'
+    })
+    expect(parseResult).toMatchObject({
+      order: 'lat,lng',
+      decimal: { lat: 31.1342, lng: 29.9794 }
+    })
+  })
 })

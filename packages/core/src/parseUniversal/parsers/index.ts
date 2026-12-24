@@ -3,6 +3,7 @@
  */
 
 export * from './detectFormat'
+export * from './parseCoordinateLink'
 export * from './parseLabeledLatLon'
 export * from './parseLatLonTokenized'
 export * from './parseUTM'

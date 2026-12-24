@@ -25,6 +25,7 @@ import {
 import { normalizeCoordinateInput } from './normalize'
 import {
   detectFormat,
+  parseCoordinateLink,
   parseECEF,
   parseGARS,
   parseGeohash,
@@ -206,25 +207,24 @@ function parseToDecimal(
     }
   }
 
-  // Labeled input (`lat: 40.4, lng: -79.9`) is read before normalization
-  // changes its quotes and separators. Its keys fix the order, so it is
-  // never ambiguous.
-  const labeled = parseLabeledLatLon(input)
-  if (labeled) {
+  // Links and labeled inputs define their own order and separators.
+  // Read them before normalization changes the punctuation.
+  const explicit = parseCoordinateLink(input) ?? parseLabeledLatLon(input)
+  if (explicit) {
     const overrideFormat = options?.overrideFormat
     if (
-      !('error' in labeled) &&
+      !('error' in explicit) &&
       overrideFormat &&
-      overrideFormat !== labeled.detectedFormat
+      overrideFormat !== explicit.detectedFormat
     ) {
       return {
         error: {
           code: 'INVALID_FORMAT',
-          message: `Labeled coordinates are ${labeled.detectedFormat}, not ${overrideFormat}`
+          message: `Expected ${overrideFormat} but found ${explicit.detectedFormat}`
         }
       }
     }
-    return labeled
+    return explicit
   }
 
   const normalized = normalizeCoordinateInput(input)
