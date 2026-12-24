@@ -112,7 +112,8 @@ Follow current `detectFormat()` behavior. The high-level order is:
 8. GEOREF
 9. ECEF
 10. Plus Code / Open Location Code
-11. Geohash
+11. Geohash, except in-range packed DDM/DMS in whole minutes or seconds
+    (`402646N0795856W`), which only uses geohash characters
 12. Latitude/longitude formats
 
 Check the source before changing ordering; false positives are common in this

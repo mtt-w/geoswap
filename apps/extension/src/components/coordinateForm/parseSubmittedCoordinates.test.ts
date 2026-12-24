@@ -20,6 +20,19 @@ describe('parseSubmittedCoordinates', () => {
     }
   })
 
+  it('auto-detects packed DMS in whole seconds, not a geohash', () => {
+    const { parseResult } = parseSubmittedCoordinates(
+      '402646N0795856W',
+      'Unknown',
+      defaultUserSettings
+    )
+
+    expect(parseResult).toMatchObject({
+      detectedFormat: 'DMS_PACKED',
+      decimal: { lat: 40.44611, lng: -79.98222 }
+    })
+  })
+
   it('falls back to auto-detect when the selected format fails', () => {
     const { parseResult, fallbackInfo } = parseSubmittedCoordinates(
       '5903.750N05037.500W',
