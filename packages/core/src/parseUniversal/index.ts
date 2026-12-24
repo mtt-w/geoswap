@@ -101,7 +101,7 @@ function convertToAllFormats(
       geohash: toGeohash(lat, lng, options),
       plusCode: toPlusCode(lat, lng, options),
       gars: toGARS(lat, lng),
-      georef: toGEOREF(lat, lng),
+      georef: toGEOREF(lat, lng, options),
       geojson: toGeoJSON(lat, lng, altitude),
       wkt: toWKT(lat, lng, altitude)
     }
@@ -169,7 +169,7 @@ function convertToFormat(
     case 'GARS':
       return toGARS(lat, lng)
     case 'GEOREF':
-      return toGEOREF(lat, lng)
+      return toGEOREF(lat, lng, options)
     case 'GeoJSON':
       return JSON.stringify(toGeoJSON(lat, lng, altitude))
     case 'WKT':

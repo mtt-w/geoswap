@@ -82,6 +82,7 @@ export interface PrecisionOptions {
   ddm?: number // Decimal places for DDM minutes (default: 3)
   utm?: number // Decimal places for UTM easting/northing (default: 2)
   mgrs?: number // Grid precision digits for MGRS/USNG (2|4|6|8|10, default: 10)
+  georef?: 4 | 6 | 8 // Total GEOREF minute digits (default: 8)
   geohash?: number // Geohash length 1-15 (default: 10)
   plusCode?: number // Plus Code length 2|4|6|8|10-15 (default: 10)
   maidenhead?: number // Maidenhead length 4|6|8|10|12|14 (default: 10)

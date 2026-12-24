@@ -38,6 +38,7 @@ describe('giza format rows', () => {
     const byAbbr = Object.fromEntries(buildGizaRows().map((r) => [r.abbr, r]))
     expect(byAbbr.DD.value).toBe('29.9794, 31.1342')
     expect(byAbbr.MGRS.value).toBe('36R UU 19994 17967')
+    expect(byAbbr.GEOREF.value).toBe('QHBQ08055876')
   })
 
   it('keeps the compact GeoJSON value valid and in longitude-first order', () => {

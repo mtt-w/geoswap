@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 
 import { convertCoordinate, parseUniversal } from './index'
 import { detectFormat } from './parsers/detectFormat'
+import { parseGEOREF } from './parsers/parseGEOREF'
 import type { ConversionOutput } from './types'
 
 describe('parseUniversal', () => {
@@ -998,15 +999,120 @@ describe('parseUniversal', () => {
   })
 
   describe('GEOREF format', () => {
-    it('parses GEOREF full precision', () => {
-      const result = parseUniversal('PGAM16281221')
-      expect(result).not.toHaveProperty('error')
+    // GeographicLib 2.3 Georef::Forward (prec 2/3/4) and Reverse with
+    // centerp=true for whole minutes and false for fractional minutes.
+    // Use -180 for both representations of the antimeridian.
+    it.each([
+      [4, 'NGAA1507', 1 / 60, 0.25833333333333336],
+      [6, 'NGAA150075', 1 / 600, 0.25],
+      [8, 'NGAA15000750', 1 / 6000, 0.25]
+    ] as const)('uses %i digits for %s', (georef, code, size, lng) => {
+      const input = '0.125° N, 0.25° E'
+      expect(parseUniversal(input, { georef })).toMatchObject({ georef: code })
+      expect(convertCoordinate(input, 'GEOREF', { georef })).toMatchObject({
+        value: code
+      })
+      expect(detectFormat(code)).toBe('GEOREF')
+
+      const point = parseGEOREF(code)
+      expect(point).toEqual({ lat: 0.125, lng })
+      if ('error' in point) return
+      const offset = georef === 4 ? size / 2 : 0
+      const west = point.lng - offset
+      const south = point.lat - offset
+      expect(0.25).toBeGreaterThanOrEqual(west)
+      expect(0.25).toBeLessThan(west + size)
+      expect(0.125).toBeGreaterThanOrEqual(south)
+      expect(0.125).toBeLessThan(south + size)
     })
 
-    it('parses GEOREF minute precision', () => {
-      const result = parseUniversal('PGAM1628')
-      expect(result).not.toHaveProperty('error')
+    it.each([
+      ['PGAM1628', 11.475, 15.275],
+      ['PGAM16281221', 11.2035, 15.271333333333333],
+      ['mkpg 1200 0400', 51.06666666666667, -1.8],
+      ['YDBM125078', -33.87, 151.20833333333334],
+      ['JDBL37102377', -34.603833333333334, -58.38166666666667],
+      ['ZMQQ59995999', 89.99983333333333, 179.99983333333333],
+      ['AAAA00000000', -90, -180],
+      // A valid code in its own right, even though older versions emitted
+      // it for 0.125 N, 0.25 E.
+      ['NGAA15070050', 0.008333333333333333, 0.25116666666666665]
+    ] as const)('decodes %s', (input, lat, lng) => {
+      expect(parseUniversal(input, { decimal: 12 })).toMatchObject({
+        detectedFormat: 'GEOREF',
+        decimal: { lat: expect.closeTo(lat, 10), lng: expect.closeTo(lng, 10) }
+      })
     })
+
+    it.each([
+      [0.125, 0.25, 'NGAA15000750'],
+      [51.5074, -0.1278, 'MKQG52333044'],
+      [-33.8688, 151.2093, 'YDBM12550787'],
+      [-34.6037, -58.3816, 'JDBL37102377'],
+      [0.004499999999999999, 0.008999999999999998, 'NGAA00530026'],
+      [0.0045, 0.009, 'NGAA00540027'],
+      [-0.000001, -0.000001, 'MFQQ59995999'],
+      [0, 0, 'NGAA00000000'],
+      [0.999999, 0.999999, 'NGAA59995999'],
+      [1, 1, 'NGBB00000000'],
+      [14.999999, 14.999999, 'NGQQ59995999'],
+      [15, 15, 'PHAA00000000'],
+      [89.99999999999999, 179.99999999999997, 'ZMQQ59995999'],
+      [90, 0, 'NMAQ00005999'],
+      [-90, 0, 'NAAA00000000'],
+      [0, -180, 'AGAA00000000'],
+      [0, 180, 'AGAA00000000']
+    ] as const)(
+      'formats %s, %s at hundredth minutes by default',
+      (lat, lng, value) => {
+        const input = `lat: ${lat}, lng: ${lng}`
+        expect(convertCoordinate(input, 'GEOREF')).toMatchObject({ value })
+      }
+    )
+
+    it.each([
+      'NGAA6000',
+      'NGAA0060',
+      'NGAA600000',
+      'NGAA000600',
+      'NGAA60000000',
+      'NGAA00009999'
+    ])('rejects out-of-range minutes in %s', (input) => {
+      expect(parseUniversal(input)).toMatchObject({
+        error: { code: 'OUT_OF_RANGE' }
+      })
+    })
+
+    it.each([
+      'IGAA0000',
+      'OGAA0000',
+      'NNAA0000',
+      'NGRA0000',
+      'NGAR0000',
+      'NGIA0000',
+      'NGAO0000',
+      'NGAA',
+      'NGAA00',
+      'NGAA000',
+      'NGAA00000',
+      'NGAA0000000',
+      'NGAA000000000',
+      'NGAA0000000000',
+      'NGAA00X0',
+      'GJQF4500030000'
+    ])('rejects invalid GEOREF letters or digits in %s', (input) => {
+      const result = parseUniversal(input, { overrideFormat: 'GEOREF' })
+      expect(result).toMatchObject({ error: { code: 'INVALID_FORMAT' } })
+    })
+
+    it.each(['GJQF12345', 'GJQF1234567'])(
+      'rejects odd GEOREF digit counts before geohash fallback for %s',
+      (input) => {
+        expect(parseUniversal(input)).toMatchObject({
+          error: { code: 'INVALID_FORMAT' }
+        })
+      }
+    )
   })
 
   describe('GeoJSON format', () => {

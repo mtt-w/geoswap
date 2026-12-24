@@ -1,45 +1,50 @@
 /**
- * Convert decimal degrees to GEOREF format
+ * Convert decimal degrees to GEOREF format.
  */
 
-export function toGEOREF(lat: number, lng: number): string {
-  // Skip 'I' and 'O' in alphabet
-  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
+import type { PrecisionOptions } from '../types'
 
-  // Adjust coordinates to start from -180, -90
-  const adjustedLng = lng + 180
-  const adjustedLat = lat + 90
+const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
 
-  // 15° cells
-  const lngCell1 = Math.floor(adjustedLng / 15)
-  const latCell1 = Math.floor(adjustedLat / 15)
+// Find the containing cell before shifting the origin. Compare against the
+// nearest boundary in degrees because multiplying can round across it
+// (e.g. 0.0045 * 6000 is just below 27).
+function cellIndex(degrees: number, unitsPerDegree: number): number {
+  const nearest = Math.round(degrees * unitsPerDegree)
+  return degrees < nearest / unitsPerDegree ? nearest - 1 : nearest
+}
 
-  // 1° subcells within 15° cells
-  const lngRemainder1 = adjustedLng - lngCell1 * 15
-  const latRemainder1 = adjustedLat - latCell1 * 15
-  const lngCell2 = Math.floor(lngRemainder1)
-  const latCell2 = Math.floor(latRemainder1)
+export function toGEOREF(
+  lat: number,
+  lng: number,
+  options?: PrecisionOptions
+): string {
+  const digits = options?.georef ?? 8
+  if (digits !== 4 && digits !== 6 && digits !== 8) {
+    throw new RangeError('GEOREF requires 4, 6 or 8 digits')
+  }
 
-  // Minutes within 1° subcells
-  const lngRemainder2 = lngRemainder1 - lngCell2
-  const latRemainder2 = latRemainder1 - latCell2
-  const lngMinutes = Math.floor(lngRemainder2 * 60)
-  const latMinutes = Math.floor(latRemainder2 * 60)
+  const width = digits / 2
+  const unitsPerDegree = 60 * 10 ** (width - 2)
 
-  // Decimal minutes (hundredths)
-  const lngDecimals = Math.floor((lngRemainder2 * 60 - lngMinutes) * 100)
-  const latDecimals = Math.floor((latRemainder2 * 60 - latMinutes) * 100)
+  // The antimeridian wraps to 180°W. The North Pole belongs to the last row.
+  const x =
+    cellIndex(lng === 180 ? -180 : lng, unitsPerDegree) + 180 * unitsPerDegree
+  const y = Math.min(
+    cellIndex(lat, unitsPerDegree) + 90 * unitsPerDegree,
+    180 * unitsPerDegree - 1
+  )
+  const lngDegree = Math.floor(x / unitsPerDegree)
+  const latDegree = Math.floor(y / unitsPerDegree)
+  const minutes = (units: number) =>
+    (units % unitsPerDegree).toString().padStart(width, '0')
 
-  // Build GEOREF string
-  let georef = ''
-  georef += alphabet[lngCell1]
-  georef += alphabet[latCell1]
-  georef += alphabet[lngCell2]
-  georef += alphabet[latCell2]
-  georef += lngMinutes.toString().padStart(2, '0')
-  georef += latMinutes.toString().padStart(2, '0')
-  georef += lngDecimals.toString().padStart(2, '0')
-  georef += latDecimals.toString().padStart(2, '0')
-
-  return georef
+  return (
+    alphabet[Math.floor(lngDegree / 15)] +
+    alphabet[Math.floor(latDegree / 15)] +
+    alphabet[lngDegree % 15] +
+    alphabet[latDegree % 15] +
+    minutes(x) +
+    minutes(y)
+  )
 }
