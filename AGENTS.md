@@ -6,7 +6,7 @@ This is the canonical instruction file for GeoSwap agents. The old
 `.github/copilot-instructions.md` file intentionally points back here.
 
 For the workspace layout, tech stack, data flow, deploy pipeline, and env
-handling, read `docs/architecture.md` first.
+handling, read `docs/dev/architecture.md` first.
 
 Parser-specific guidance now lives in the repo-local skill:
 
@@ -54,7 +54,7 @@ visual confirmation.
 
 ## Architecture
 
-- Repo shape: npm workspaces with `apps/{extension,web}` and `packages/{core,ui}`; sample dataset convention lives in root `seeds/`.
+- Repo shape: npm workspaces with `apps/{extension,web}` and `packages/{core,ui}`.
 - Extension: WXT, React 19, React Compiler, React Router `MemoryRouter`, Chakra UI v3.
 - Web app: React Router framework mode with SSR enabled and Cloudflare Workers target.
 - Maps: MapLibre GL through `react-map-gl/maplibre` with OpenFreeMap / CARTO basemaps.
@@ -81,7 +81,7 @@ Important directories:
 - Full check before pushing: `./script/test` (typecheck + tests + lint + format check, mirrors CI)
 - Dev servers: `./script/server [web|extension|extension:debug|extension:firefox]`
   (`extension:debug` also opens a DevTools-attachable Brave with the dev build
-  loaded; see `docs/dev-workflow.md#extension-debugging`)
+  loaded; see `docs/dev/dev-workflow.md#extension-debugging`)
 - Install: `npm install`
 - Dev (Brave): `npm run dev:extension`
 - Dev (Firefox): `npm run dev:extension:firefox`
@@ -208,23 +208,14 @@ Extension constraints:
 
 - Bundle size matters; the extension runs in browser-extension contexts.
 - Use `sync:` storage for cross-device sync and `local:` for device-only data.
-- Only the `storage` permission is currently declared in `apps/extension/wxt.config.ts`; do not add permissions casually. Follow `docs/adr/0001-extension-permissions.md` for features that need more.
+- Only the `storage` permission is currently declared in `apps/extension/wxt.config.ts`; do not add permissions casually. Follow `docs/dev/architecture.md#extension-permissions` for features that need more.
 
 Code style:
 
 - Keep formatting stable.
 - Only run `npm run format` when needed for touched files.
 
-## Agent skills
+## Issues and terms
 
-### Issue tracker
-
-Track issues and specs in GitHub Issues for `mtt-w/geoswap`. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Use `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, and `wontfix`. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Use a single-context layout: root `GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.md`.
+- Track issues in GitHub Issues for `mtt-w/geoswap`. Triage labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, and `wontfix`.
+- Use the terms in `docs/glossary.md`.

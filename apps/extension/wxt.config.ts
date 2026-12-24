@@ -36,7 +36,6 @@ export default defineConfig({
       'apps/extension/store/**',
       'docs/**',
       'script/**',
-      'seeds/**',
       'AGENTS.md',
       'README.md',
       'eslint.config.mjs'

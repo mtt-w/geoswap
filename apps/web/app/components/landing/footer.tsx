@@ -1,3 +1,4 @@
+import { openSource } from '@/components/landing/data'
 import { DitherBackdrop } from '@/components/landing/ditherBackdrop'
 import { extensionStores } from '@/components/landing/extensionStore'
 import { LiveGlobe } from '@/components/landing/liveGlobe'
@@ -22,6 +23,8 @@ const Footer = () => {
       heading: 'Reference',
       links: [
         { label: 'Formats', href: '/#formats' },
+        { label: 'GitHub', href: openSource.githubUrl },
+        { label: 'npm', href: openSource.npmUrl },
         { label: 'Privacy', href: '/privacy-policy' }
       ]
     }
