@@ -1,5 +1,13 @@
 # geoswap
 
+[![npm version](https://img.shields.io/npm/v/geoswap)](https://www.npmjs.com/package/geoswap)
+[![CI](https://img.shields.io/github/actions/workflow/status/mtt-w/geoswap/ci.yml?branch=main&label=CI)](https://github.com/mtt-w/geoswap/actions/workflows/ci.yml)
+[![TypeScript types](https://img.shields.io/npm/types/geoswap)](https://www.npmjs.com/package/geoswap)
+[![Node.js version](https://img.shields.io/node/v/geoswap)](https://www.npmjs.com/package/geoswap)
+[![MIT license](https://img.shields.io/npm/l/geoswap)](https://github.com/mtt-w/geoswap/blob/main/packages/core/LICENSE)
+
+[Live demo](https://geoswap.io) · [GitHub](https://github.com/mtt-w/geoswap)
+
 Universal geographic coordinate parser, converter, map projections, offline country lookup, bulk file converter, and reverse geocoding adapter.
 
 ## Installation
@@ -7,6 +15,8 @@ Universal geographic coordinate parser, converter, map projections, offline coun
 ```bash
 npm install geoswap
 ```
+
+ESM only. Needs Node.js 20 or later, and also works in browsers and edge runtimes such as Cloudflare Workers.
 
 ## Subpaths
 
@@ -18,7 +28,7 @@ npm install geoswap
 - `geoswap/bulk` — Runtime-agnostic CSV, TXT, and GeoJSON bulk coordinate conversion (`convertBulk`, `parseInput`, `convertRows`, `filterErrorRows`, `toCsv`, `toGeoJson`)
 - `geoswap/geocode` — Provider-agnostic reverse geocoding interface (`ReverseGeocoder`) with built-in BigDataCloud adapter (`createBigDataCloudGeocoder`)
 
-Heavy optional modules (`proj4` in `geoswap/projections`, Natural Earth + country-coder boundaries in `geoswap/country`, `papaparse` in `geoswap/bulk`) live behind their own subpaths so importing `geoswap` stays lightweight.
+**Bundle size:** the heavy modules load only from their own subpaths: `proj4` in `geoswap/projections`, `@rapideditor/country-coder` and boundary data in `geoswap/country`, and `papaparse` in `geoswap/bulk`. Import only `geoswap` and they stay out of your frontend bundle. They're still regular dependencies, so npm installs them in `node_modules` either way.
 
 ## Universal Coordinate Parsing (`geoswap`)
 
@@ -59,12 +69,32 @@ if ('error' in result) {
 }
 ```
 
-Convert directly to a single format string:
+Convert to a single format. The result has one `value`, or one for each reading when the order is ambiguous:
 
 ```ts
-const mgrs = convertCoordinate('40.446, -79.982', 'MGRS', { mgrs: 10 })
-const detected = detectFormat('17T NE 89138 47781') // 'MGRS'
+const mgrs = convertCoordinate('lat: 40.446, lng: -79.982', 'MGRS')
+if ('value' in mgrs) console.log(mgrs.value) // '17T NE 86328 77758'
+
+const detected = detectFormat('17T NE 86328 77758') // 'MGRS'
 ```
+
+### Precision options
+
+Pass these as the second argument to `parseUniversal` or the third to `convertCoordinate`, for example `{ mgrs: 6 }`:
+
+| Option             | Controls                                              | Default |
+| ------------------ | ----------------------------------------------------- | ------- |
+| `decimal`          | Decimal places for DD                                 | 6       |
+| `ddm`              | Decimal places for DDM minutes                        | 3       |
+| `dms`              | Decimal places for DMS seconds                        | 3       |
+| `utm`              | Decimal places for UTM easting and northing           | 2       |
+| `mgrs`             | MGRS and USNG digits: 2, 4, 6, 8 or 10                | 10      |
+| `geohash`          | Geohash length: 1 to 15                               | 10      |
+| `plusCode`         | Plus Code length: 2, 4, 6, 8 or 10 to 15              | 10      |
+| `maidenhead`       | Maidenhead length: 4, 6, 8, 10, 12 or 14              | 10      |
+| `ecef`             | Decimal places for ECEF text from `convertCoordinate` | 2       |
+| `padDecimals`      | Keep trailing zeros                                   | `false` |
+| `preserveAltitude` | Keep the input's altitude in formats that support it  | `true`  |
 
 ## Alternate Projections (`geoswap/projections`)
 
@@ -135,6 +165,10 @@ if (place) {
   console.log(place.label) // e.g. "Bulaq Abu al Ila, Cairo, Egypt"
 }
 ```
+
+## Changelog
+
+See [CHANGELOG.md](https://github.com/mtt-w/geoswap/blob/main/packages/core/CHANGELOG.md).
 
 ## License
 

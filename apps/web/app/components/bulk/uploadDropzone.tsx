@@ -9,10 +9,9 @@ import {
   Span,
   type FileUploadFileChangeDetails
 } from '@chakra-ui/react'
-import { LuFileUp, LuFlaskConical, LuUpload } from 'react-icons/lu'
+import { LuFileUp, LuUpload } from 'react-icons/lu'
 
 import { bulkFileAccept } from './bulkFile'
-import { loadBulkSeedFile } from './seedFile'
 
 interface FileSelectionProps {
   onRejectedFile: () => void
@@ -72,22 +71,6 @@ export const UploadDropzone = ({
           <FmtTag colorPalette='gray'>JSON</FmtTag>
           <FmtTag colorPalette='gray'>GeoJSON</FmtTag>
         </HStack>
-        {loadBulkSeedFile ? (
-          // Dev only. Stops the click here, so the file picker stays shut.
-          <Button
-            alignSelf='center'
-            marginTop={4}
-            onClick={(event) => {
-              event.stopPropagation()
-              void loadBulkSeedFile?.().then(selection.onSelectedFile)
-            }}
-            size='xs'
-            variant='outline'
-          >
-            <LuFlaskConical />
-            Load seed data (dev)
-          </Button>
-        ) : null}
       </FileUpload.DropzoneContent>
     </FileUpload.Dropzone>
   </FileUpload.Root>

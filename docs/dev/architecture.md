@@ -15,9 +15,8 @@ packages/
   core/        geoswap — coordinate parsing/conversion (parseUniversal),
                projections, offline country lookup, bulk conversion, and geocode adapter
   ui/          @geoswap/ui — shared UI pieces, theme, converter workspace, preferences, release notes
-seeds/         sample datasets for local development; see seeds/README.md
-script/        dev workflow entry points; see docs/dev-workflow.md
-docs/          this directory
+script/        dev workflow entry points; see docs/dev/dev-workflow.md
+docs/          contributor docs
 ```
 
 ## Tech stack
@@ -26,8 +25,8 @@ docs/          this directory
   Router (`MemoryRouter`), Chakra UI v3, WXT typed storage synced through
   browser storage. Only the `storage` permission is declared. A background
   script listens for `runtime.onInstalled` to set up release notes and open
-  the changelog after a major update; see
-  [ADR 0001](adr/0001-extension-permissions.md) before adding permissions.
+  the changelog after a major update. See
+  [Extension permissions](#extension-permissions) before adding any.
 - **Web** (`apps/web`): React Router v8 framework mode with SSR and React
   Compiler, deployed to Cloudflare Workers via the Cloudflare Vite plugin.
   Chakra UI v3, MapLibre GL through `react-map-gl/maplibre`, Web Worker bulk
@@ -66,6 +65,28 @@ Web routes: `/`, `/convert`, `/bulk`, `/changelog`, `/privacy-policy`, and
 `observability.redact_query_string: true` in `apps/web/wrangler.jsonc` so
 coordinates in `/convert?q=...` never reach server logs.
 
+## Extension permissions
+
+The extension declares only `storage`. Chrome disables an extension after an
+update that adds a permission with an install warning, until the user approves
+it, so new permissions must not trigger one.
+
+- **No permission needed:** calling web APIs that allow CORS, opening a tab with
+  `tabs.create`, and anything that runs locally.
+- **No Chrome warning:** `contextMenus`, `activeTab` and `scripting`. Use these
+  for right-click features. `activeTab` reaches the current tab only when the
+  user picks the menu item.
+- **Warns, so must be optional:** access to every site. Declare `<all_urls>`
+  under `optional_host_permissions`, then ask for it at runtime:
+  - Call `browser.permissions.request()` first in the click handler. Firefox
+    rejects it if anything is awaited before it.
+  - Ask from a full extension page, not the popup, which the prompt can close.
+  - Register the content script with `scripting.registerContentScripts` after
+    it's granted, and handle `permissions.onRemoved`.
+
+Before releasing a new permission, update from the previous build in Chrome and
+Firefox and check the extension stays enabled with no prompt.
+
 ## CI & Deploy pipeline
 
 `.github/workflows/ci.yml`:
@@ -87,7 +108,7 @@ The extension releases separately via two chained workflows:
 `release-extension.yml` ("Extension: Release", dispatched manually) bumps the
 version, commits, tags `extension-v<version>`, and dispatches
 `deploy-extension.yml` ("Extension: Build & Submit"), which builds and submits
-to the Chrome and Firefox stores. See the README's Deployment section.
+to the Chrome and Firefox stores. See [releasing.md](releasing.md).
 
 Release notes live in `packages/ui/src/releaseNotes/index.ts`. The extension shows
 the ones a user hasn't seen after a major or minor update ("What's new", with
@@ -110,4 +131,4 @@ extension's tag-verified pattern with `geoswap-v*` tags.
 
 `script/{bootstrap,setup,update,server,test}` are the standard entry points
 ("scripts-to-rule-them-all"). They wrap the npm scripts and route node through
-mise when available. Details in [docs/dev-workflow.md](./dev-workflow.md).
+mise when available. Details in [dev-workflow.md](dev-workflow.md).

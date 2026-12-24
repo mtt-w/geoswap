@@ -1,4 +1,5 @@
 import { alsoUsedBy, geoswapUseCases } from '@/components/landing/data'
+import { PackageCallout } from '@/components/landing/packageCallout'
 import {
   MicroLabel,
   Section,
@@ -57,6 +58,7 @@ const UseCases = () => (
         </Text>
       ))}
     </Flex>
+    <PackageCallout />
   </Section>
 )
 

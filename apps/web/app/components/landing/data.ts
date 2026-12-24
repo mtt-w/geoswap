@@ -127,6 +127,13 @@ export const alsoUsedBy = [
   'Surveyors & engineers'
 ]
 
+// Where the code lives, for the footer and the package callout.
+export const openSource = {
+  githubUrl: 'https://github.com/mtt-w/geoswap',
+  npmUrl: 'https://www.npmjs.com/package/geoswap',
+  installCommand: 'npm install geoswap'
+}
+
 export interface TrustItem {
   title: string
   description: string

@@ -233,6 +233,36 @@ describe('parseUniversal', () => {
       expectParsed('402505.994N743828.008W', packedLat, packedLng)
     })
 
+    // Without a decimal point, these are all valid geohash characters.
+    it.each([
+      ['402646N0795856W', 'DMS_PACKED', 40.446111, -79.982222],
+      ['402646n0795856w', 'DMS_PACKED', 40.446111, -79.982222],
+      ['402646N795856W', 'DMS_PACKED', 40.446111, -79.982222],
+      ['0795856W402646N', 'DMS_PACKED', 40.446111, -79.982222],
+      ['N402646W0795856', 'DMS_PACKED', 40.446111, -79.982222],
+      ['335208S1511233E', 'DMS_PACKED', -33.868889, 151.209167],
+      ['900000N1800000E', 'DMS_PACKED', 90, 180],
+      ['4026N07958W', 'DDM_PACKED', 40.433333, -79.966667],
+      ['4026N7958W', 'DDM_PACKED', 40.433333, -79.966667],
+      ['W07958N4026', 'DDM_PACKED', 40.433333, -79.966667]
+    ])('reads %s as %s, not a geohash', (input, format, lat, lng) => {
+      expect(detectFormat(input)).toBe(format)
+      expectParsed(input, lat, lng)
+    })
+
+    it('reads back its own packed output', () => {
+      for (const input of ['40.5, -120.25', '-33.5, 151.25', '0, 180']) {
+        const result = parseUniversal(input)
+        if ('error' in result || 'interpretations' in result) {
+          throw new Error(`Expected one reading of ${input}`)
+        }
+
+        const { lat, lng } = result.decimal
+        expectParsed(result.packedDms, lat, lng)
+        expectParsed(result.packedDdm, lat, lng)
+      }
+    })
+
     it('parses packed DMS with longitude first', () => {
       expectParsed(
         '0402505.995E743828.007S',
@@ -801,6 +831,17 @@ describe('parseUniversal', () => {
     it('parses 15-character geohash', () => {
       const result = parseUniversal('dr5ru7k28f9znnx')
       expect(result).not.toHaveProperty('error')
+    })
+
+    it.each([
+      ['4026n99958w', 'longitude over 180°'],
+      ['9126n07958w', 'latitude over 90°'],
+      ['4076n07958w', 'minutes over 59'],
+      ['402699n0795856w', 'seconds over 59'],
+      ['4026n0795856w', 'seconds on one side only'],
+      ['4026n07958s', 'two latitudes']
+    ])('keeps %s as a geohash: %s', (input) => {
+      expect(detectFormat(input)).toBe('Geohash')
     })
 
     it('rejects invalid geohash alphabet', () => {

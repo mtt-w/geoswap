@@ -14,6 +14,26 @@ assuming a clean slate.
 | `./script/server extension:debug`                     | Debug the extension      | `server extension`, plus a Brave on DevTools port 9222 with the dev build loaded. See [Extension debugging](#extension-debugging). |
 | `./script/test`                                       | Before pushing           | Mirrors CI order: typecheck → tests → lint → format check.                                                                         |
 
+The npm scripts also work directly: `npm run dev:web`,
+`npm run dev:extension`, `npm run build:package`, `npm run build:web`,
+`npm run build:extension`, `npm test`, `npm run typecheck`, `npm run lint` and
+`npm run format:check`.
+
+## Windows
+
+On Windows, the same `./script/...` commands work from Git Bash or PowerShell
+(`script/*.ps1` hand off to Git Bash, since plain `bash` is usually WSL).
+`mise.toml` points npm at Git Bash there, so npm scripts get the same POSIX
+shell as on macOS/Linux (the `submit*` scripts rely on `*` globs). The
+`script/` commands pick this up automatically. For direct `npm`/`node` use,
+put mise's shims on PATH in `~/.bashrc` (`mise activate bash` writes
+Windows-style PATH entries that break Git Bash):
+
+```bash
+export PATH="$(cygpath -u "$LOCALAPPDATA")/mise/shims:$PATH"
+unalias node 2>/dev/null  # Git Bash's `winpty node.exe` alias bypasses the shim
+```
+
 ## Web React tooling
 
 Both apps use React Router 8.5.3 and React 19.3. The npm workspace install
@@ -75,12 +95,6 @@ Drop `cmd /c` on macOS and Linux. On Windows, run it from Git Bash with
 `MSYS_NO_PATHCONV=1` set; PowerShell drops the bare `--`, and Git Bash rewrites
 `/c` as a path.
 
-## Seeds
-
-Sample datasets live in root `seeds/` (see `seeds/README.md`).
-`seeds/bulk-conversion-test.csv` provides one sample row per coordinate format
-and is wired into `/bulk` in dev mode via `loadBulkSeedFile`.
-
 ## Troubleshooting
 
 - **`mise` not trusted** — on a fresh checkout mise may refuse
@@ -95,7 +109,7 @@ and is wired into `/bulk` in dev mode via `loadBulkSeedFile`.
 - **`submit*` scripts can't find `.output/*.zip` on Windows** — npm ran
   outside mise and fell back to cmd.exe, which doesn't expand globs. Use the
   `script/` commands or `mise exec -- npm ...`, or put mise's shims on PATH as
-  described in the README.
+  described in [Windows](#windows).
 - **Type errors in `apps/extension` after clean checkout** — WXT's generated
   types are missing; `npm install` (postinstall runs `wxt prepare`) or
   `npm --workspace @geoswap/extension run prepare:wxt`.

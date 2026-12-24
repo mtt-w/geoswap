@@ -11,6 +11,48 @@ import { hasMGRSAltitude } from './parseMGRS'
 import { hasUPSAltitude, isUPS } from './parseUPS'
 import { hasUTMAltitude } from './parseUTM'
 
+// Degrees, minutes and optional seconds run together, in range for their axis.
+const isPackedAngle = (digits: string, direction: string) => {
+  const isLat = /[NS]/i.test(direction)
+  const match = digits.match(
+    isLat ? /^(\d{2})(\d{2})(\d{2})?$/ : /^(\d{2,3})(\d{2})(\d{2})?$/
+  )
+  if (!match) {
+    return false
+  }
+
+  const [degrees, minutes, seconds] = match.slice(1).map((n) => Number(n ?? 0))
+  return (
+    minutes < 60 &&
+    seconds < 60 &&
+    degrees + minutes / 60 + seconds / 3600 <= (isLat ? 90 : 180)
+  )
+}
+
+// Packed DDM or DMS in whole minutes or seconds (402646N0795856W). With no
+// decimal point, every character is also valid in a geohash.
+const isWholePackedLatLon = (value: string) => {
+  const trailing = value.match(/^(\d+)([NSEW])(\d+)([NSEW])$/i)
+  const leading = value.match(/^([NSEW])(\d+)([NSEW])(\d+)$/i)
+  const [digits1, dir1, digits2, dir2] = trailing
+    ? trailing.slice(1)
+    : leading
+      ? [leading[2], leading[1], leading[4], leading[3]]
+      : []
+  if (!digits1) {
+    return false
+  }
+
+  const hasOneOfEachAxis = /[NS]/i.test(dir1) !== /[NS]/i.test(dir2)
+  const hasMatchingUnits = digits1.length >= 6 === digits2.length >= 6
+  return (
+    hasOneOfEachAxis &&
+    hasMatchingUnits &&
+    isPackedAngle(digits1, dir1) &&
+    isPackedAngle(digits2, dir2)
+  )
+}
+
 export function detectFormat(input: string): CoordinateFormat {
   // 0. Labeled lat/lng (`lat: 40.4, lng: -79.9`) - the format of its values.
   // Read before normalization changes its quotes and separators
@@ -188,6 +230,8 @@ export function detectFormat(input: string): CoordinateFormat {
         // Skip geohash, continue to DD detection
       } else if (isPurelyNumeric && hadSeparators) {
         // Skip geohash, continue to DD detection
+      } else if (isWholePackedLatLon(noSpace)) {
+        // Skip geohash, continue to packed DDM/DMS detection
       } else {
         return 'Geohash'
       }

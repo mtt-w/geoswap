@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { parseUniversal } from 'geoswap'
 import { describe, expect, it } from 'vitest'
 
@@ -11,11 +12,27 @@ import {
   geoswapUseCases,
   giza,
   liveFeed,
+  openSource,
   trustItems
 } from './data'
 
 const inRange = (lat: number, lng: number) =>
   lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180
+
+describe('open source links', () => {
+  it('match the published package', () => {
+    const { name, repository } = JSON.parse(
+      readFileSync(
+        new URL('../../../../../packages/core/package.json', import.meta.url),
+        'utf8'
+      )
+    )
+
+    expect(repository.url).toBe(`git+${openSource.githubUrl}.git`)
+    expect(openSource.npmUrl).toBe(`https://www.npmjs.com/package/${name}`)
+    expect(openSource.installCommand).toBe(`npm install ${name}`)
+  })
+})
 
 describe('landing demo presets', () => {
   it('has unique tab labels', () => {

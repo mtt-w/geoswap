@@ -31,8 +31,7 @@ export default [
       '**/.wrangler/**',
       '**/.wxt/**',
       '**/.output/**',
-      '.agents/skills/**',
-      '.claude/skills/**'
+      '.agents/skills/**'
     ]
   },
   ...recommendedConfigs,

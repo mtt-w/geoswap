@@ -1,6 +1,6 @@
 # Contributing to GeoSwap
 
-Thanks for your interest in contributing to GeoSwap. Everything in GeoSwap — the web app, the browser extension, and the `geoswap` npm package — is open source under the [MIT License](LICENSE), with no accounts, tracking, or paid tiers.
+Thanks for your interest in contributing to GeoSwap. Everything in GeoSwap — the web app, the browser extension, and the `geoswap` npm package — is open source under the [MIT License](../LICENSE), with no accounts, tracking, or paid tiers.
 
 ## Workspace overview
 
@@ -9,7 +9,14 @@ Thanks for your interest in contributing to GeoSwap. Everything in GeoSwap — t
 - `apps/extension/` — WXT browser extension (Chrome and Firefox)
 - `apps/web/` — React Router web app deployed on Cloudflare Workers
 
-See [docs/architecture.md](docs/architecture.md) and [docs/dev-workflow.md](docs/dev-workflow.md) for the full architecture and workflow details.
+More detail:
+
+- [Architecture](dev/architecture.md): how the apps and packages fit together
+- [Dev workflow](dev/dev-workflow.md): scripts, Windows setup, extension debugging, troubleshooting
+- [Releasing](dev/releasing.md): npm, web and extension releases, for maintainers
+- [Format taxonomy](format-taxonomy.md): how each coordinate format is defined
+- [Glossary](glossary.md): the terms used in the code and docs
+- [Store images](../apps/extension/store/README.md): making the extension's store screenshots
 
 ## Getting started
 
@@ -28,7 +35,7 @@ No database, API keys, or external accounts are required to run or test the proj
 
 - Keep pull requests focused and minimal.
 - Add or update focused Vitest tests alongside feature or bug-fix changes.
-- Preserve privacy and client-side execution: do not add analytics, tracking, or unnecessary browser extension permissions (see [ADR 0001](docs/adr/0001-extension-permissions.md)).
+- Preserve privacy and client-side execution: do not add analytics, tracking, or unnecessary browser extension permissions (see [Extension permissions](dev/architecture.md#extension-permissions)).
 - Treat user coordinate inputs and uploaded files as untrusted; return structured errors instead of throwing unhandled exceptions.
 
 ## Before opening a pull request

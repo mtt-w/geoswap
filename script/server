@@ -9,7 +9,7 @@ source "$(dirname "$0")/_common.sh"
 target="${1:-web}"
 
 # DevTools port for extension:debug. 9222 is what chrome-devtools-mcp's
-# --browserUrl points at (see docs/dev-workflow.md).
+# --browserUrl points at (see docs/dev/dev-workflow.md).
 DEBUG_PORT="${DEBUG_PORT:-9222}"
 BRAVE_PROFILE_DIR="${BRAVE_PROFILE_DIR:-$HOME/.cache/geoswap/brave-debug-profile}"
 
