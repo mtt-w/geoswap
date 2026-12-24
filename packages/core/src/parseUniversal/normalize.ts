@@ -148,6 +148,38 @@ export function normalizeSeparators(input: string): string {
   return normalized
 }
 
+// UTM and MGRS zones in latitude band D: "31D EF 72571 52582",
+// "31D 472571 2252582" or, easting first, "472571 2252582 31D".
+const gridZoneInBandD =
+  /^\s*(?:\d{1,2}\s*D\s*(?:[A-HJ-NP-Z]{2}\s*(?:\d|$)|[\s,;|/\\_:]\s*\d{5})|\d{5,}(?:\.\d*)?[\s,;|/\\_:]+\d+(?:\.\d*)?[\s,;|/\\_:]+\d{1,2}\s*D\b)/i
+
+/**
+ * Turn the "d" in angles such as "40.5d" and "N40d" into a degree symbol.
+ * A "d" can also end a Geohash (1ku0gu2r6d) or name a grid zone (31D).
+ */
+function replaceDegreeLetter(input: string, isLabeledAngle: boolean): string {
+  if (gridZoneInBandD.test(input)) return input
+
+  // One angle is not a coordinate, so a lone "40d" can only be a Geohash.
+  if (
+    !isLabeledAngle &&
+    /^\s*[a-z\d]+\s*$/i.test(input) &&
+    !/^\s*[NS]\d{1,3}[EW]\d{1,3}d\s*$/i.test(input)
+  ) {
+    return input
+  }
+
+  return input.replace(
+    /(\d[.,])?([a-z\d]*\d)\s*d\b/gi,
+    (match, fraction: string | undefined, digits: string) => {
+      const isAngle = fraction
+        ? /^\d+$/.test(digits)
+        : /^(?:[NS]\d{1,3}[EW]|[NSEW])?\d{1,3}$/i.test(digits)
+      return isAngle ? `${fraction ?? ''}${digits}°` : match
+    }
+  )
+}
+
 /**
  * Normalize Unicode characters and clean up input
  * Applies NFKC normalization and replaces symbol variants
@@ -212,7 +244,7 @@ export function normalizeInput(input: string, labeledPair?: string): string {
 
   // Normalize "deg"/"d" degree markers to the degree symbol
   normalized = normalized.replace(/(\d)\s*deg\b/gi, '$1°')
-  normalized = normalized.replace(/(\d)\s*d\b/gi, '$1°')
+  normalized = replaceDegreeLetter(normalized, labeledPair !== undefined)
 
   // Skip separator normalization for structured formats (JSON, WKT)
   // These formats have their own delimiters that shouldn't be modified

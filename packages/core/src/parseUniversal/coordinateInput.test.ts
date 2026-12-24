@@ -378,3 +378,68 @@ describe('DMS seconds and hemispheres', () => {
     })
   })
 })
+
+describe('A "d" after a digit', () => {
+  it.each([
+    ['1ku0gu2r6d', -63.12481, -117.95975],
+    ['85du5h0z8d', 20.4139, -175.99992],
+    ['8wdc92vb3d', 36.83035, -153.56991],
+    ['jgez4b0g3d', -69.08146, 84.14539],
+    ['Q1D', -35.85938, 93.51563]
+  ])('reads %s as a Geohash', (input, lat, lng) => {
+    const result = parseUniversal(input)
+    expect(result).toMatchObject({
+      detectedFormat: 'Geohash',
+      decimal: {
+        lat: expect.closeTo(lat, 4),
+        lng: expect.closeTo(lng, 4)
+      }
+    })
+    expect(parseUniversal(input, { overrideFormat: 'Geohash' })).toEqual(result)
+  })
+
+  it.each([
+    ['31D EF 72571 52582', 'MGRS'],
+    ['31DEF7257152582', 'MGRS'],
+    ['31D EF7257152582', 'MGRS'],
+    ['31D 572571 2552582', 'UTM'],
+    ['31D, 572571, 2552582', 'UTM'],
+    ['572571 2552582 31D', 'UTM'],
+    ['572571, 2552582, 31D', 'UTM']
+  ])('keeps zone 31D in %s', (input, format) => {
+    expect(parseUniversal(input)).toMatchObject({
+      detectedFormat: format,
+      mgrs: '31D EF 72571 52582'
+    })
+  })
+
+  it.each([
+    '40.5d, -74.25d',
+    '40.5d -74.25d',
+    '40.5 d N, 74.25 d W',
+    'N40.5d W74.25d',
+    '40.5D N 74.25D W',
+    '40.5deg, -74.25deg',
+    "40d 30' N 74d 15' W",
+    '40d 30.0m N 74d 15.0m W',
+    'lat: 40.5d, lng: -74.25d'
+  ])('still marks degrees in %s', (input) => {
+    const result = parseUniversal(input)
+    const [first] =
+      'interpretations' in result ? result.interpretations : [result]
+    expect(first).toMatchObject({ decimal: { lat: 40.5, lng: -74.25 } })
+  })
+
+  it.each([
+    '40d, 74d',
+    'N40d E74d',
+    'N40E74d',
+    '40d N 74d E',
+    'lat: 40d, lng: 74d'
+  ])('still marks whole degrees in %s', (input) => {
+    const result = parseUniversal(input)
+    const [first] =
+      'interpretations' in result ? result.interpretations : [result]
+    expect(first).toMatchObject({ decimal: { lat: 40, lng: 74 } })
+  })
+})

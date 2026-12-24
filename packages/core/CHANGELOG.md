@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3 (2026-12-24)
+
+- Fixed Geohashes ending in a digit and `d`, such as `1ku0gu2r6d`, being read as degrees. Most returned a wrong location instead of an error.
+- Fixed UTM, MGRS and USNG input in latitude band D, such as `31D EF 72571 52582`, being rejected.
+
 ## 1.0.2 (2026-12-24)
 
 - Corrected GEOREF parsing and formatting so the complete longitude minutes precede the latitude minutes. For 0.125° N, 0.25° E, the default output is now `NGAA15000750`. The `georef` option accepts 4, 6 or 8 digits. Grid center and corner conventions are unchanged.
