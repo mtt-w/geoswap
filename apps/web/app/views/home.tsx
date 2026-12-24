@@ -9,17 +9,19 @@ import {
   TrustStrip,
   UseCases
 } from '@/components/landing'
+import { socialMeta } from '@/lib/socialMeta'
 import { Box } from '@chakra-ui/react'
 
 import type { Route } from './+types/home'
 
+const metaTitle = 'GeoSwap | A smarter coordinate converter'
+const metaDescription =
+  'Paste coordinates in any format and GeoSwap detects it, shows both lat/lng and lng/lat readings when the order is ambiguous, and converts to 16 formats including DD, DMS, UTM and MGRS.'
+
 export const meta: Route.MetaFunction = () => [
-  { title: 'GeoSwap | A smarter coordinate converter' },
-  {
-    name: 'description',
-    content:
-      'Paste coordinates in any format and GeoSwap detects it, shows both lat/lng and lng/lat readings when the order is ambiguous, and converts to 16 formats including DD, DMS, UTM and MGRS.'
-  }
+  { title: metaTitle },
+  { name: 'description', content: metaDescription },
+  ...socialMeta(metaTitle, metaDescription)
 ]
 
 export async function loader({ request }: Route.LoaderArgs) {

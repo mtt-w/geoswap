@@ -6,6 +6,7 @@ import {
   getPreferredExtensionStore,
   HeroConverter
 } from '@/components/landing'
+import { socialMeta } from '@/lib/socialMeta'
 import { Box, Flex, Heading, Text } from '@chakra-ui/react'
 import { useSearchParams, type ShouldRevalidateFunction } from 'react-router'
 
@@ -16,13 +17,14 @@ export const convertQueryParam = 'q'
 // Preview deployments point search engines at the production page too.
 const canonicalUrl = 'https://geoswap.io/convert'
 
+const metaTitle = 'Coordinate converter | GeoSwap'
+const metaDescription =
+  'Convert coordinates between 16 formats, including DD, DMS, UTM and MGRS. Paste them in any format and GeoSwap detects it and shows both readings when the lat/lng order is ambiguous. Free, no account needed.'
+
 export const meta: Route.MetaFunction = () => [
-  { title: 'Coordinate converter | GeoSwap' },
-  {
-    name: 'description',
-    content:
-      'Convert coordinates between 16 formats, including DD, DMS, UTM and MGRS. Paste them in any format and GeoSwap detects it and shows both readings when the lat/lng order is ambiguous. Free, no account needed.'
-  },
+  { title: metaTitle },
+  { name: 'description', content: metaDescription },
+  ...socialMeta(metaTitle, metaDescription),
   { tagName: 'link', rel: 'canonical', href: canonicalUrl }
 ]
 

@@ -1,12 +1,14 @@
 import { DocumentPage } from '@/components/document'
 import { getPreferredExtensionStore } from '@/components/landing'
 import { LegalDocument, privacyPolicy } from '@/components/legal'
+import { socialMeta } from '@/lib/socialMeta'
 
 import type { Route } from './+types/privacyPolicy'
 
 export const meta: Route.MetaFunction = () => [
   { title: privacyPolicy.metaTitle },
-  { name: 'description', content: privacyPolicy.description }
+  { name: 'description', content: privacyPolicy.description },
+  ...socialMeta(privacyPolicy.metaTitle, privacyPolicy.description)
 ]
 
 export async function loader({ request }: Route.LoaderArgs) {
